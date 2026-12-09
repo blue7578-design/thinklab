@@ -110,7 +110,7 @@
     <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-beige-200/90">
         <div class="max-w-[1400px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
             <!-- 좌측: 브랜드 로고 + 시리즈명 + 세계관 배지 -->
-            <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer" onclick="navigateToHome()">
+            <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer group" onclick="goMainHub()" title="통합 메인 화면으로 이동">
                 <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-lavender-500 to-lavender-700 text-white flex items-center justify-center shadow-sm shadow-lavender-500/25 shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="11" cy="11" r="7"/>
@@ -1006,6 +1006,14 @@
 
         function renderTopicsGrid() {
             updateGlobalHeaderCounters();
+        }
+
+        function goMainHub() {
+            if (sessionConfig && sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 통합 메인으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = '../index.html';
         }
 
         function navigateToHome() {

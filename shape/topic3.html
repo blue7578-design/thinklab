@@ -157,7 +157,7 @@
     <!-- ==================== 컴팩트 상단 공통 헤더 ==================== -->
     <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#EFE5D5] px-3 sm:px-5 py-2">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+            <div class="flex items-center gap-2.5 cursor-pointer group" onclick="goMainHub()" title="통합 메인 화면으로 이동">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-sm text-white text-lg">
                     🧩
                 </div>
@@ -935,6 +935,14 @@
 
 
 
+        function goMainHub() {
+            if (sessionConfig && sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 통합 메인으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = '../index.html';
+        }
+
         function goHome() {
             if (sessionConfig.isStudentMode) {
                 showToast('선생님이 배정한 수업 화면에서는 메인 목록으로 이동할 수 없어요!');
@@ -1213,6 +1221,16 @@
                 document.getElementById('success-modal').classList.remove('hidden');
             }
         }
+        function renderPuzzleBoard() {
+            const wrapper = document.getElementById('puzzle-board-wrapper');
+            const label = document.getElementById('board-problem-label');
+            const status = document.getElementById('status-banner');
+            const countCallout = document.getElementById('sutile-count-callout');
+            const sideAnswerPanel = document.getElementById('side-answer-panel');
+            countCallout.classList.add('hidden');
+            sideAnswerPanel.classList.add('hidden');
+            sideAnswerPanel.innerHTML = '';
+
                 const lvl = VERIFIED_TETRO_LEVELS[tetroState.levelIdx], prob = lvl.problems[tetroState.problemIdx];
                 label.textContent = `테트로미노 · ${lvl.title} 문제 ${prob.id}${prob.label ? ` (${prob.label})` : ''}`;
                 status.textContent = `배치됨: ${tetroState.placedPieces.length} / ${prob.requiredCount}조각`;
@@ -1229,6 +1247,8 @@
                     return `<div onclick="handleTetroSlotClick(${x}, ${y})" data-coord="${key}" class="target-slot absolute cursor-pointer hover:bg-indigo-50/70" style="left:${x*sz+5}px; top:${y*sz+5}px; width:${sz-1}px; height:${sz-1}px;"></div>`;
                 }).join('');
                 wrapper.innerHTML = `<div id="main-puzzle-board" class="relative bg-[#FAF4E8]/60 border border-[#E6D8C5] rounded-2xl shadow-inner" style="width:${(maxX+1)*sz+12}px; height:${(maxY+1)*sz+12}px;">${slotsHtml}</div>`;
+        }
+
 
         /* =========================================================================
            9. 공통 회전 / 뒤집기 / 힌트 / 초기화 컨트롤

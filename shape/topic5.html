@@ -157,7 +157,7 @@
     <!-- ==================== 컴팩트 상단 공통 헤더 ==================== -->
     <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#EFE5D5] px-3 sm:px-5 py-2">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+            <div class="flex items-center gap-2.5 cursor-pointer group" onclick="goMainHub()" title="통합 메인 화면으로 이동">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-sm text-white text-lg">
                     🧩
                 </div>
@@ -935,6 +935,14 @@
 
 
 
+        function goMainHub() {
+            if (sessionConfig && sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 통합 메인으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = '../index.html';
+        }
+
         function goHome() {
             if (sessionConfig.isStudentMode) {
                 showToast('선생님이 배정한 수업 화면에서는 메인 목록으로 이동할 수 없어요!');
@@ -1137,6 +1145,16 @@
             else if (extra > 0) showToast(`⚠️ 대칭이 아닌 칸이 ${extra}칸 칠해져 있어요! 다시 눌러 지워보세요.`);
             else showToast(`아직 ${missing}칸이 더 필요해요! 접는 선을 따라 다시 확인해 보세요.`);
         }
+        function renderPuzzleBoard() {
+            const wrapper = document.getElementById('puzzle-board-wrapper');
+            const label = document.getElementById('board-problem-label');
+            const status = document.getElementById('status-banner');
+            const countCallout = document.getElementById('sutile-count-callout');
+            const sideAnswerPanel = document.getElementById('side-answer-panel');
+            countCallout.classList.add('hidden');
+            sideAnswerPanel.classList.add('hidden');
+            sideAnswerPanel.innerHTML = '';
+
                 const lvl = VERIFIED_MIRROR_LEVELS[mirrorState.levelIdx], prob = lvl.problems[mirrorState.problemIdx];
                 label.textContent = `거울 대칭 · ${lvl.title} 문제 ${prob.id}${prob.label ? ` (${prob.label})` : ''}`;
                 status.textContent = `색칠한 칸: ${mirrorState.userCells.size} / ${prob.targetAnswer.length}칸 (터치 또는 드래그)`;
@@ -1172,6 +1190,8 @@
                     }
                 });
                 wrapper.innerHTML = `<div id="main-puzzle-board" class="relative bg-white border border-[#CBD5E1] rounded-2xl shadow-inner touch-none" style="width:${gridW + pad * 2}px; height:${gridH + pad * 2}px;">${cellsHtml}<svg class="absolute inset-0 pointer-events-none z-20" width="${gridW + pad * 2}" height="${gridH + pad * 2}">${svgLines}</svg></div>`;
+        }
+
 
         /* =========================================================================
            9. 공통 회전 / 뒤집기 / 힌트 / 초기화 컨트롤

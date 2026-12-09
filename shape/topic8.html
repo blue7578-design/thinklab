@@ -157,7 +157,7 @@
     <!-- ==================== 컴팩트 상단 공통 헤더 ==================== -->
     <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#EFE5D5] px-3 sm:px-5 py-2">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+            <div class="flex items-center gap-2.5 cursor-pointer group" onclick="goMainHub()" title="통합 메인 화면으로 이동">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-sm text-white text-lg">
                     🧩
                 </div>
@@ -935,6 +935,14 @@
 
 
 
+        function goMainHub() {
+            if (sessionConfig && sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 통합 메인으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = '../index.html';
+        }
+
         function goHome() {
             if (sessionConfig.isStudentMode) {
                 showToast('선생님이 배정한 수업 화면에서는 메인 목록으로 이동할 수 없어요!');
@@ -1225,6 +1233,16 @@
                 }
             }
         }
+        function renderPuzzleBoard() {
+            const wrapper = document.getElementById('puzzle-board-wrapper');
+            const label = document.getElementById('board-problem-label');
+            const status = document.getElementById('status-banner');
+            const countCallout = document.getElementById('sutile-count-callout');
+            const sideAnswerPanel = document.getElementById('side-answer-panel');
+            countCallout.classList.add('hidden');
+            sideAnswerPanel.classList.add('hidden');
+            sideAnswerPanel.innerHTML = '';
+
                 const lvl = AREA_LEVELS[areaState.levelIdx], prob = lvl.problems[areaState.problemIdx];
                 label.textContent = `도형의 넓이 · ${lvl.title} 문제 ${prob.id}${prob.label ? ` (${prob.label})` : ''}`;
                 if (lvl.mode === 'countArea') {
@@ -1236,6 +1254,8 @@
                     status.textContent = prob.freeBuildCount ? `모눈의 선분을 눌러 성냥개비 ${prob.freeBuildCount}개로 넓이 ${prob.targetArea}인 닫힌 도형을 만드세요` : `성냥개비를 눌러 집어 든 뒤 다른 빈 선분을 눌러 옮기세요 (${prob.moveCount}개 이동 → 넓이 ${prob.targetArea})`;
                     wrapper.innerHTML = renderAreaMatchstickMoveSvg(lvl.shape, prob);
                 }
+        }
+
         function getPolygonVertexPoints(shape, cell, unit) {
             if (shape === 'sq') {
                 const [x, y] = cell;

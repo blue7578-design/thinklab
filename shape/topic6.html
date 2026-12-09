@@ -157,7 +157,7 @@
     <!-- ==================== 컴팩트 상단 공통 헤더 ==================== -->
     <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#EFE5D5] px-3 sm:px-5 py-2">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+            <div class="flex items-center gap-2.5 cursor-pointer group" onclick="goMainHub()" title="통합 메인 화면으로 이동">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-sm text-white text-lg">
                     🧩
                 </div>
@@ -935,6 +935,14 @@
 
 
 
+        function goMainHub() {
+            if (sessionConfig && sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 통합 메인으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = '../index.html';
+        }
+
         function goHome() {
             if (sessionConfig.isStudentMode) {
                 showToast('선생님이 배정한 수업 화면에서는 메인 목록으로 이동할 수 없어요!');
@@ -1183,12 +1191,24 @@
                 checkRotateAutoWin();
             }
         }
+        function renderPuzzleBoard() {
+            const wrapper = document.getElementById('puzzle-board-wrapper');
+            const label = document.getElementById('board-problem-label');
+            const status = document.getElementById('status-banner');
+            const countCallout = document.getElementById('sutile-count-callout');
+            const sideAnswerPanel = document.getElementById('side-answer-panel');
+            countCallout.classList.add('hidden');
+            sideAnswerPanel.classList.add('hidden');
+            sideAnswerPanel.innerHTML = '';
+
                 const lvl = VERIFIED_ROTATE_LEVELS[rotateState.levelIdx], prob = lvl.problems[rotateState.problemIdx];
                 label.textContent = `도형 돌리기 · ${lvl.title} 문제 ${prob.id}${prob.label ? ` (${prob.label})` : ''}`;
                 if (prob.mode === 'cells') { status.textContent = `색칠한 칸: ${rotateState.userCells.size} / ${prob.targetCells.length}칸 (칸 터치 또는 드래그)`; wrapper.innerHTML = renderRotateCellsBoard(prob); }
                 else if (prob.mode === 'polySingle') { status.textContent = `연결한 선분: ${rotateState.userEdges[0].size} / ${prob.targetEdgeSet.size}개 (격자점을 차례로 클릭)`; wrapper.innerHTML = renderRotatePolySingleBoard(prob); }
                 else if (prob.mode === 'polyChain') { status.textContent = '원래 도형을 시계방향 90°, 180°, 270° 돌린 모양을 세 격자판에 각각 그려보세요!'; wrapper.innerHTML = renderRotatePolyChainBoard(prob); }
                 else { status.textContent = `연결한 선분: ${rotateState.userEdges[0].size} / ${prob.targetEdgeSet.size}개 (중심 ● 기준 회전)`; wrapper.innerHTML = renderRotatePolyCenterBoard(prob); }
+        }
+
         /* =========================================================================
            10-1-B. [주제 6: 도형 돌리기] SVG·격자 보드 렌더러
            ========================================================================= */

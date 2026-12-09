@@ -157,7 +157,7 @@
     <!-- ==================== 컴팩트 상단 공통 헤더 ==================== -->
     <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#EFE5D5] px-3 sm:px-5 py-2">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+            <div class="flex items-center gap-2.5 cursor-pointer group" onclick="goMainHub()" title="통합 메인 화면으로 이동">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-sm text-white text-lg">
                     🧩
                 </div>
@@ -935,6 +935,14 @@
 
 
 
+        function goMainHub() {
+            if (sessionConfig && sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 통합 메인으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = '../index.html';
+        }
+
         function goHome() {
             if (sessionConfig.isStudentMode) {
                 showToast('선생님이 배정한 수업 화면에서는 메인 목록으로 이동할 수 없어요!');
@@ -1233,34 +1241,6 @@
             document.getElementById('game-view').classList.add('hidden');
             document.getElementById('dashboard-view').classList.remove('hidden');
             renderDashboard();
-        }
-
-        function openTopic(topicId) {
-            if (sessionConfig.isStudentMode && sessionConfig.assignedTopic && topicId !== sessionConfig.assignedTopic) {
-                showToast('배정된 주제만 학습할 수 있습니다.');
-                return;
-            }
-            const topic = TOPICS.find(t => t.id === topicId);
-            if (!topic || !topic.ready) { showToast('곧 추가될 다음 도형 주제입니다! 기대해 주세요 😊'); return; }
-            activeTopic = topicId;
-            document.getElementById('dashboard-view').classList.add('hidden');
-            document.getElementById('game-view').classList.remove('hidden');
-            document.getElementById('game-topic-badge').textContent = `주제 ${topic.num}`;
-            document.getElementById('game-topic-title').textContent = topic.title;
-
-            const defaultLevel = (sessionConfig.isStudentMode && Array.isArray(sessionConfig.allowedLevels) && sessionConfig.allowedLevels.length > 0)
-                ? sessionConfig.allowedLevels[0]
-                : null;
-
-            if (activeTopic === 'brick') loadBrickProblem(defaultLevel !== null ? defaultLevel : brickState.levelIdx, defaultLevel !== null ? 0 : brickState.problemIdx);
-            else if (activeTopic === 'sutile') loadSuTileProblem(defaultLevel !== null ? defaultLevel : suTileState.levelIdx, defaultLevel !== null ? 0 : suTileState.problemIdx);
-            else if (activeTopic === 'tetromino') loadTetroProblem(defaultLevel !== null ? defaultLevel : tetroState.levelIdx, defaultLevel !== null ? 0 : tetroState.problemIdx);
-            else if (activeTopic === 'pentomino') loadPentoProblem(defaultLevel !== null ? defaultLevel : pentoState.levelIdx, defaultLevel !== null ? 0 : pentoState.problemIdx);
-            else if (activeTopic === 'mirror') loadMirrorProblem(defaultLevel !== null ? defaultLevel : mirrorState.levelIdx, defaultLevel !== null ? 0 : mirrorState.problemIdx);
-            else if (activeTopic === 'rotate') loadRotateProblem(defaultLevel !== null ? defaultLevel : rotateState.levelIdx, defaultLevel !== null ? 0 : rotateState.problemIdx);
-            else if (activeTopic === 'perimeter') loadPerimeterProblem(defaultLevel !== null ? defaultLevel : perimeterState.levelIdx, defaultLevel !== null ? 0 : perimeterState.problemIdx);
-            else if (activeTopic === 'area') loadAreaProblem(defaultLevel !== null ? defaultLevel : areaState.levelIdx, defaultLevel !== null ? 0 : areaState.problemIdx);
-            else if (activeTopic === 'cube') loadCubeProblem(defaultLevel !== null ? defaultLevel : cubeState.levelIdx, defaultLevel !== null ? 0 : cubeState.problemIdx);
         }
 
         // 정규화 시에도 짝수/홀수 행의 반칸 어긋남 위상을 보존
@@ -1638,6 +1618,16 @@
                 document.getElementById('success-modal').classList.remove('hidden');
             }
         }
+        function renderPuzzleBoard() {
+            const wrapper = document.getElementById('puzzle-board-wrapper');
+            const label = document.getElementById('board-problem-label');
+            const status = document.getElementById('status-banner');
+            const countCallout = document.getElementById('sutile-count-callout');
+            const sideAnswerPanel = document.getElementById('side-answer-panel');
+            countCallout.classList.add('hidden');
+            sideAnswerPanel.classList.add('hidden');
+            sideAnswerPanel.innerHTML = '';
+
                 const lvl = VERIFIED_BRICK_LEVELS[brickState.levelIdx], prob = lvl.problems[brickState.problemIdx];
                 label.textContent = `창의력 블릭 · ${lvl.title} 문제 ${prob.id}`;
                 status.textContent = `배치됨: ${brickState.placedPieces.length} / ${prob.requiredCount}조각`;
@@ -1654,6 +1644,8 @@
                     return `<div onclick="handleBrickSlotClick(${x}, ${y})" data-coord="${key}" class="target-slot rounded-lg absolute cursor-pointer hover:bg-amber-50/70" style="left:${x*cw+6}px; top:${y*ch+6}px; width:${cw-2}px; height:${ch-2}px;"></div>`;
                 }).join('');
                 wrapper.innerHTML = `<div id="main-puzzle-board" class="relative bg-[#FAF4E8]/70 border border-[#E6D8C5] rounded-2xl shadow-inner" style="width:${(maxX+1)*cw+14}px; height:${(maxY+1)*ch+14}px;">${slotsHtml}</div>`;
+        }
+
 
         /* =========================================================================
            9. 공통 회전 / 뒤집기 / 힌트 / 초기화 컨트롤

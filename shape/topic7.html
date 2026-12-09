@@ -157,7 +157,7 @@
     <!-- ==================== 컴팩트 상단 공통 헤더 ==================== -->
     <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#EFE5D5] px-3 sm:px-5 py-2">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+            <div class="flex items-center gap-2.5 cursor-pointer group" onclick="goMainHub()" title="통합 메인 화면으로 이동">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-sm text-white text-lg">
                     🧩
                 </div>
@@ -935,6 +935,14 @@
 
 
 
+        function goMainHub() {
+            if (sessionConfig && sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 통합 메인으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = '../index.html';
+        }
+
         function goHome() {
             if (sessionConfig.isStudentMode) {
                 showToast('선생님이 배정한 수업 화면에서는 메인 목록으로 이동할 수 없어요!');
@@ -1258,6 +1266,16 @@
                 document.getElementById('success-modal').classList.remove('hidden');
             }
         }
+        function renderPuzzleBoard() {
+            const wrapper = document.getElementById('puzzle-board-wrapper');
+            const label = document.getElementById('board-problem-label');
+            const status = document.getElementById('status-banner');
+            const countCallout = document.getElementById('sutile-count-callout');
+            const sideAnswerPanel = document.getElementById('side-answer-panel');
+            countCallout.classList.add('hidden');
+            sideAnswerPanel.classList.add('hidden');
+            sideAnswerPanel.innerHTML = '';
+
                 const lvl = PERIMETER_LEVELS[perimeterState.levelIdx], prob = lvl.problems[perimeterState.problemIdx];
                 label.textContent = `도형의 둘레 · ${lvl.title} 문제 ${prob.id}${prob.label ? ` (${prob.label})` : ''}`;
                 if (lvl.mode === 'count') {
@@ -1272,6 +1290,8 @@
                     status.textContent = `왼쪽·오른쪽 격자에 각각 ${prob.exactTiles}개씩 이어 붙여 둘레 ${prob.targetPerim}인 서로 다른 모양 2개를 완성하세요!`;
                     wrapper.innerHTML = renderPerimeterGridBuildSvg(prob, 0) + renderPerimeterGridBuildSvg(prob, 1);
                 }
+        }
+
         /* =========================================================================
            10-2. [주제 7, 8, 9] 전용 SVG 보드 렌더러
            ========================================================================= */
