@@ -95,7 +95,7 @@
           </div>
 
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold text-[#475569]">단계 선택 (초3~6)</span>
+            <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
             <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
           </div>
 
@@ -206,7 +206,7 @@
     let highlightedLine = null; // { type: 'row'|'col', idx: number }
 
     // ==========================================
-    // 초등 3~6학년 4단계 × 12문항 (총 48문항) 네모로직 도안
+    // 4단계 × 12문항 (총 48문항) 네모로직 도안
     // ==========================================
     const nonogramPuzzles = (() => {
       function calcLineRuns(arr) {
@@ -232,7 +232,7 @@
         return { title, size, sol: grid, rowClues, colClues };
       }
 
-      // 1단계 (초3 입문): 5×5 격자 · 꽉 찬 줄(5, 3 1, 2 2)과 0 줄부터 확정하기
+      // 1단계: 5×5 격자 · 꽉 찬 줄(5, 3 1, 2 2)과 0 줄부터 확정하기
       const stage1 = [
         makeNono("십자가", [[0,0,1,0,0],[0,0,1,0,0],[1,1,1,1,1],[0,0,1,0,0],[0,0,1,0,0]]),
         makeNono("네모 액자", [[1,1,1,1,1],[1,0,0,0,1],[1,0,1,0,1],[1,0,0,0,1],[1,1,1,1,1]]),
@@ -248,7 +248,7 @@
         makeNono("왕관", [[1,0,1,0,1],[1,0,1,0,1],[1,1,1,1,1],[1,1,1,1,1],[0,0,0,0,0]])
       ];
 
-      // 2단계 (초3~4 기초): 5×5 ~ 6×6 격자 · 교집합(가운데 겹치는 칸) 원리 추리
+      // 2단계: 5×5 ~ 6×6 격자 · 교집합(가운데 겹치는 칸) 원리 추리
       const stage2 = [
         makeNono("다이아몬드", [[0,0,1,0,0],[0,1,1,1,0],[1,1,1,1,1],[0,1,1,1,0],[0,0,1,0,0]]),
         makeNono("별", [[0,0,1,0,0],[1,1,1,1,1],[0,1,1,1,0],[0,1,0,1,0],[1,0,0,0,1]]),
@@ -264,7 +264,7 @@
         makeNono("선인장", [[0,0,1,1,0,0],[1,0,1,1,0,1],[1,1,1,1,1,1],[0,0,1,1,0,0],[0,0,1,1,0,0],[0,1,1,1,1,0]])
       ];
 
-      // 3단계 (초4~5 응용): 6×6 ~ 7×7 격자 · 경계면(벽) 조건과 다중 묶음 추리
+      // 3단계: 6×6 ~ 7×7 격자 · 경계면(벽) 조건과 다중 묶음 추리
       const stage3 = [
         makeNono("달팽이", [[0,1,1,1,0,0],[1,0,0,0,1,0],[1,0,1,0,1,0],[1,0,0,1,1,0],[0,1,1,1,1,1],[0,0,0,0,0,0]]),
         makeNono("주전자", [[0,0,1,1,0,0],[0,1,1,1,1,0],[1,1,1,1,1,1],[1,0,1,1,1,0],[1,1,1,1,1,0],[0,1,1,1,0,0]]),
@@ -280,7 +280,7 @@
         makeNono("아이스크림 콘", [[0,0,1,1,1,0,0],[0,1,1,1,1,1,0],[0,1,1,1,1,1,0],[0,0,1,0,1,0,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0],[0,0,0,1,0,0,0]])
       ];
 
-      // 4단계 (초5~6 심화): 7×7 ~ 8×8 격자 · 빈칸 소거 및 정교한 픽셀 아트
+      // 4단계: 7×7 ~ 8×8 격자 · 빈칸 소거 및 정교한 픽셀 아트
       const stage4 = [
         makeNono("강아지 얼굴", [[1,1,0,0,0,1,1],[1,1,1,1,1,1,1],[1,0,1,1,1,0,1],[0,1,1,0,1,1,0],[0,1,1,1,1,1,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]]),
         makeNono("비행기", [[0,0,0,1,0,0,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0],[1,1,1,1,1,1,1],[0,0,0,1,0,0,0],[0,0,1,1,1,0,0],[0,0,0,1,0,0,0]]),
@@ -308,9 +308,9 @@
         playerType: "bead",
         tip: "숫자가 칸 수와 같으면 그 줄은 모두 구슬, 0이면 모두 빈칸이에요!",
         stages: [
-          { name: "1단계", count: 12, rule: "3×3 격자 기초 추리 (힌트 구슬 제공)" },
-          { name: "2단계", count: 14, rule: "4×4 격자 응용 추리 (힌트 구슬 제공)" },
-          { name: "3단계", count: 14, rule: "4×4 격자 심화 추리 (힌트 없이 숫자만)" }
+          { name: "1단계", count: 12, rule: "3×3 격자 추리 (힌트 구슬 제공)" },
+          { name: "2단계", count: 14, rule: "4×4 격자 추리 (힌트 구슬 제공)" },
+          { name: "3단계", count: 14, rule: "4×4 격자 추리 (힌트 없이 숫자만)" }
         ]
       },
       {
@@ -323,7 +323,7 @@
         stages: [
           { name: "1단계", count: 12, rule: "3×3~4×4 격자 (1~2번: 선 수 세기, 3~12번: 울타리 완성)" },
           { name: "2단계", count: 12, rule: "4×4 격자 일부 숫자 단서로 울타리 추리" },
-          { name: "3단계", count: 12, rule: "5×5 격자 심화 단일 폐곡선 울타리" }
+          { name: "3단계", count: 12, rule: "5×5 격자 단일 폐곡선 울타리" }
         ]
       },
       {
@@ -345,12 +345,12 @@
         desc: "가로·세로 연속 묶음 숫자 단서로 숨겨진 그림을 찾아내는 논리 퍼즐",
         color: "#7A94B0",
         playerType: "nonogram",
-        tip: "숫자가 여러 개면 각 묶음 사이에 최소 1칸 이상의 빈칸이 들어가야 합니다. 우클릭으로 × 표시도 할 수 있어요!",
+        tip: "숫자가 여러 개면 각 묶음 사이에 반드시 최소 1칸 이상의 빈칸이 들어가야 합니다. 우클릭으로 × 표시도 할 수 있어요!",
         stages: [
-          { name: "1단계", count: 12, rule: "초3 입문 · 5×5 격자 (꽉 찬 줄과 0 줄 확정)" },
-          { name: "2단계", count: 12, rule: "초3~4 기초 · 5×5~6×6 격자 (교집합 원리)" },
-          { name: "3단계", count: 12, rule: "초4~5 응용 · 6×6~7×7 격자 (경계면·다중 단서)" },
-          { name: "4단계", count: 12, rule: "초5~6 심화 · 7×7~8×8 격자 (빈칸 소거 픽셀 아트)" }
+          { name: "1단계", count: 12, rule: "5×5 격자 (꽉 찬 줄과 0 줄 확정)" },
+          { name: "2단계", count: 12, rule: "5×5~6×6 격자 (교집합 원리)" },
+          { name: "3단계", count: 12, rule: "6×6~7×7 격자 (경계면·다중 단서)" },
+          { name: "4단계", count: 12, rule: "7×7~8×8 격자 (빈칸 소거 픽셀 아트)" }
         ]
       },
       {
@@ -363,7 +363,7 @@
         stages: [
           { name: "1단계", count: 12, rule: "4×4~5×5 소형 격자 네모 나누기" },
           { name: "2단계", count: 14, rule: "6×6 중형 격자 네모 나누기" },
-          { name: "3단계", count: 14, rule: "7×7~8×8 대형 격자 심화 분할" }
+          { name: "3단계", count: 14, rule: "7×7~8×8 대형 격자 분할" }
         ]
       },
       {
@@ -376,7 +376,7 @@
         stages: [
           { name: "1단계", count: 12, rule: "4개 클립 일렬 위치·이웃 추리" },
           { name: "2단계", count: 12, rule: "5개 클립 중복·이웃 금지·대칭 추리" },
-          { name: "3단계", count: 12, rule: "6~8개 클립 2줄 평행 쌍·대칭 심화 추리" }
+          { name: "3단계", count: 12, rule: "6~8개 클립 2줄 평행 쌍·대칭 추리" }
         ]
       },
       {
@@ -400,9 +400,9 @@
         playerType: "star",
         tip: "연결 수가 '1'인 외곽 별부터 잇고, 두 덩어리로 갈라지거나 선분이 교차하지 않게 주의하세요!",
         stages: [
-          { name: "1단계", count: 12, rule: "4×4 격자 · 4~5개 별 기본 연결 추리" },
+          { name: "1단계", count: 12, rule: "4×4 격자 · 4~5개 별 연결 추리" },
           { name: "2단계", count: 12, rule: "5×5 격자 · 교차 금지 별자리 네트워크" },
-          { name: "3단계", count: 12, rule: "5×5~6×6 격자 · 최대 2줄(이중선) 심화 연결" }
+          { name: "3단계", count: 12, rule: "5×5~6×6 격자 · 최대 2줄(이중선) 연결" }
         ]
       },
       {
@@ -438,7 +438,7 @@
         stages: [
           { name: "1단계", count: 12, rule: "4장 카드 순서 및 위치 단서 추리" },
           { name: "2단계", count: 14, rule: "5장 카드 부등호·거리 조건 배열" },
-          { name: "3단계", count: 14, rule: "2차원 격자 카드 배치 심화 추리" }
+          { name: "3단계", count: 14, rule: "2차원 격자 카드 배치 추리" }
         ]
       },
       {
@@ -450,7 +450,7 @@
         stages: [
           { name: "1단계", count: 12, rule: "4×4 라틴 방진 및 미니 스도쿠" },
           { name: "2단계", count: 14, rule: "5×5 영역별 중복 금지 빈칸 채우기" },
-          { name: "3단계", count: 14, rule: "6×6 영역 + 합계 조건 심화 스도쿠" }
+          { name: "3단계", count: 14, rule: "6×6 영역 + 합계 조건 스도쿠" }
         ]
       }
     ];
@@ -541,7 +541,7 @@
       document.getElementById("wsTopicTitle").textContent = topic.title;
       document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
       document.getElementById("wsStageRuleBox").textContent = stage.rule;
-      document.getElementById("wsQuestionListLabel").textContent = `${stage.name} 문항 목록:`;
+      document.getElementById("wsQuestionListLabel").textContent = `${stage.name}:`;
       document.getElementById("wsTopicTip").textContent = topic.tip;
 
       document.getElementById("wsStageButtons").innerHTML = topic.stages.map((st, idx) => {
@@ -584,7 +584,7 @@
       document.getElementById("wsFeedbackBox").classList.add("hidden");
 
       const toolGuide = document.getElementById("wsToolGuide");
-      toolGuide.innerHTML = `<span>⬛ 좌클릭: 색칠</span><span class="text-slate-300">|</span><span class="text-[#64748B]">✕ 우클릭: 빈칸 표시</span>`;
+      toolGuide.innerHTML = `<span class="text-[#0D9488]">■ 좌클릭: 색칠</span><span class="text-slate-300">|</span><span class="text-[#64748B]">✕ 우클릭: 빈칸 표시</span>`;
       initNonogramBoardState();
       renderNonogramBoard();
     }
@@ -598,7 +598,6 @@
     }
 
     function toggleNonogramCell(r, c) {
-      // 1이면 0으로, 0이나 2(X)면 1(색칠)로 전환
       nonogramState[r][c] = nonogramState[r][c] === 1 ? 0 : 1;
       highlightedLine = null;
       document.getElementById("wsFeedbackBox").classList.add("hidden");
@@ -607,7 +606,6 @@
 
     function markNonogramCross(e, r, c) {
       e.preventDefault();
-      // 2(X)면 0으로, 0이나 1이면 2(X)로 전환
       nonogramState[r][c] = nonogramState[r][c] === 2 ? 0 : 2;
       highlightedLine = null;
       document.getElementById("wsFeedbackBox").classList.add("hidden");
@@ -642,49 +640,46 @@
       }
       document.getElementById("wsStatusPill").textContent = `칠한 칸: ${filledCount}칸`;
 
-      // 5×5 ~ 8×8 격자 크기에 따른 셀 크기 자동 조절
       const cellPx = N === 5 ? 48 : N === 6 ? 42 : N === 7 ? 36 : 32;
 
       let html = `<div class="inline-flex flex-col items-center select-none bg-white p-4 sm:p-5 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
       html += `<div style="display:grid;grid-template-columns:auto repeat(${N}, ${cellPx}px);gap:4px;align-items:center;">`;
 
-      html += `<div class="p-1 text-[10px] font-extrabold text-[#94A3B8] text-center">${N}×${N}</div>`;
+      html += `<div class="p-1 text-[10px] font-extrabold text-[#64748B] text-center">${N}×${N}</div>`;
 
-      // 상단 열 단서 배지
       for (let c = 0; c < N; c++) {
         const colArr = [];
         for (let r = 0; r < N; r++) colArr.push(nonogramState[r][c]);
         const isMatch = arraysEqual(getCurrentLineRuns(colArr), puzzle.colClues[c]);
         const isHinted = highlightedLine && highlightedLine.type === "col" && highlightedLine.idx === c;
 
-        let badgeClass = "bg-[#F7F3EA] text-[#5C5346] border border-[#E5DEC9]";
+        let badgeClass = "bg-[#F7F3EA] text-[#1E293B] border border-[#D8CEBE]";
         if (isMatch) {
-          badgeClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#0D9488]";
+          badgeClass = "bg-[#E6F7F2] text-[#065F46] border-2 border-[#0D9488]";
         } else if (isHinted) {
-          badgeClass = "bg-[#FEF3C7] text-[#B45309] border-2 border-[#F59E0B]";
+          badgeClass = "bg-[#FEF3C7] text-[#78350F] border-2 border-[#F59E0B]";
         }
 
         html += `
-          <div class="min-h-[56px] py-1 px-1 rounded-xl flex flex-col items-center justify-end gap-0.5 text-xs font-black transition ${badgeClass}">
+          <div class="min-h-[56px] py-1 px-1 rounded-xl flex flex-col items-center justify-end gap-0.5 text-[13px] font-black transition ${badgeClass}">
             ${puzzle.colClues[c].map(n => `<span class="leading-tight">${n}</span>`).join("")}
           </div>
         `;
       }
 
-      // 좌측 행 단서 배지 + 격자 버튼
       for (let r = 0; r < N; r++) {
         const isMatch = arraysEqual(getCurrentLineRuns(nonogramState[r]), puzzle.rowClues[r]);
         const isHinted = highlightedLine && highlightedLine.type === "row" && highlightedLine.idx === r;
 
-        let badgeClass = "bg-[#F7F3EA] text-[#5C5346] border border-[#E5DEC9]";
+        let badgeClass = "bg-[#F7F3EA] text-[#1E293B] border border-[#D8CEBE]";
         if (isMatch) {
-          badgeClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#0D9488]";
+          badgeClass = "bg-[#E6F7F2] text-[#065F46] border-2 border-[#0D9488]";
         } else if (isHinted) {
-          badgeClass = "bg-[#FEF3C7] text-[#B45309] border-2 border-[#F59E0B]";
+          badgeClass = "bg-[#FEF3C7] text-[#78350F] border-2 border-[#F59E0B]";
         }
 
         html += `
-          <div class="min-w-[58px] px-2 rounded-xl flex items-center justify-end gap-1.5 text-xs font-black transition ${badgeClass}" style="height:${cellPx}px;">
+          <div class="min-w-[58px] px-2 rounded-xl flex items-center justify-end gap-1.5 text-[13px] font-black transition ${badgeClass}" style="height:${cellPx}px;">
             ${puzzle.rowClues[r].map(n => `<span>${n}</span>`).join("")}
           </div>
         `;
@@ -700,7 +695,7 @@
           let cellContent = "";
 
           if (val === 1) {
-            cellClass = "bg-[#1E293B] border-[#0F172A] shadow-2xs";
+            cellClass = "bg-[#0D9488] border-[#0F766E] shadow-2xs";
           } else if (val === 2) {
             cellClass = "bg-[#F8FAFC] border-[#CBD5E1] text-[#94A3B8] font-black text-xs";
             cellContent = "×";
@@ -723,12 +718,10 @@
       area.innerHTML = html;
     }
 
-    // 스마트 논리 힌트 기능 (잘못된 색칠/X 마킹 교정 및 확정 칸 안내)
     function showHintStep() {
       const puzzle = nonogramPuzzles[activeStageIdx][currentProblemIdx];
       const N = puzzle.size;
 
-      // 1. 잘못 칠해진 칸이 있다면 먼저 X 표시로 교정
       for (let r = 0; r < N; r++) {
         for (let c = 0; c < N; c++) {
           if (nonogramState[r][c] === 1 && puzzle.sol[r][c] === 0) {
@@ -744,7 +737,6 @@
         }
       }
 
-      // 2. 아직 칠하지 않은 정답 칸 1개를 찾아 채워주고 해당 줄 하이라이트
       for (let r = 0; r < N; r++) {
         for (let c = 0; c < N; c++) {
           if (puzzle.sol[r][c] === 1 && nonogramState[r][c] !== 1) {
@@ -772,7 +764,6 @@
       document.getElementById("wsFeedbackBox").classList.add("hidden");
     }
 
-    // 버튼 onclick="checkCurrentAnswer()"와 연결되는 함수
     function checkCurrentAnswer() {
       checkNonogramAnswer();
     }
@@ -813,7 +804,6 @@
 
       document.getElementById("successModalDesc").textContent = `${stage.name} ${currentProblemIdx + 1}번 「${puzzle.title}」 도안을 완성했어요!`;
 
-      // 완성된 픽셀 아트 미니 미리보기 렌더링
       const N = puzzle.size;
       const miniPx = N <= 6 ? 16 : 13;
       let miniGrid = `<div style="display:grid;grid-template-columns:repeat(${N}, ${miniPx}px);gap:2px;">`;

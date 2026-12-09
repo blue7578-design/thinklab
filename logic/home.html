@@ -70,7 +70,7 @@
           <span class="text-[#F59E0B]">★</span>
           <span>완료</span>
           <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
-          <span class="text-[#9C9283]">/ <span id="totalQuestions">456</span></span>
+          <span class="text-[#9C9283]">/ <span id="totalQuestions">576</span></span>
         </div>
       </div>
     </div>
@@ -150,8 +150,9 @@
         tip: "숫자가 칸 수와 같으면 그 줄은 모두 구슬, 0이면 모두 빈칸이에요!",
         stages: [
           { name: "1단계", count: 12, rule: "3×3 격자 기초 추리 (힌트 구슬 제공)" },
-          { name: "2단계", count: 14, rule: "4×4 격자 응용 추리 (힌트 구슬 제공)" },
-          { name: "3단계", count: 14, rule: "4×4 격자 심화 추리 (힌트 없이 숫자만)" }
+          { name: "2단계", count: 12, rule: "4×4 격자 응용 추리 (힌트 구슬 제공)" },
+          { name: "3단계", count: 12, rule: "4×4 격자 심화 추리 (힌트 없이 숫자만)" },
+          { name: "4단계", count: 12, rule: "5×5 격자 고난도 추리 (숫자 단서만)" }
         ],
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><circle cx="6" cy="6" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/></svg>`
       },
@@ -165,7 +166,8 @@
         stages: [
           { name: "1단계", count: 12, rule: "3×3~4×4 격자 (1~2번: 선 수 세기, 3~12번: 울타리 완성)" },
           { name: "2단계", count: 12, rule: "4×4 격자 일부 숫자 단서로 울타리 추리" },
-          { name: "3단계", count: 12, rule: "5×5 격자 심화 단일 폐곡선 울타리" }
+          { name: "3단계", count: 12, rule: "5×5 격자 심화 단일 폐곡선 울타리" },
+          { name: "4단계", count: 12, rule: "6×6 격자 고난도 단일 폐곡선 울타리" }
         ],
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h6v8h10V6H10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="11" r="1" fill="currentColor"/></svg>`
       },
@@ -179,7 +181,8 @@
         stages: [
           { name: "1단계", count: 12, rule: "4줄×3단 · 주어진 횟수만큼 잘라 1~4 각 1개씩 남기기" },
           { name: "2단계", count: 12, rule: "5줄×4단 · 5회 잘라 1~5 각 1개씩 남기기" },
-          { name: "3단계", count: 12, rule: "6줄×5단 · 7~8회 잘라 1~6 각 1개씩 남기기" }
+          { name: "3단계", count: 12, rule: "6줄×5단 · 7~8회 잘라 1~6 각 1개씩 남기기" },
+          { name: "4단계", count: 12, rule: "7줄×6단 · 복합 길이 조건 및 최소 절단 추리" }
         ],
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="4" x2="20" y2="4" stroke-linecap="round"/><line x1="7" y1="4" x2="7" y2="12"/><line x1="12" y1="4" x2="12" y2="19"/><line x1="17" y1="4" x2="17" y2="15"/><path d="M5 15l4-4M9 15l-4-4" stroke-linecap="round"/></svg>`
       },
@@ -193,7 +196,8 @@
         stages: [
           { name: "1단계", count: 12, rule: "5×5 격자 기초 네모로직" },
           { name: "2단계", count: 12, rule: "5×5~6×6 격자 응용 픽셀 아트" },
-          { name: "3단계", count: 12, rule: "6×6~7×7 격자 심화 도안 완성" }
+          { name: "3단계", count: 12, rule: "6×6~7×7 격자 심화 도안 완성" },
+          { name: "4단계", count: 12, rule: "8×8 격자 고난도 정밀 네모로직" }
         ],
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="7" y="7" width="4" height="4" fill="currentColor"/><rect x="13" y="7" width="4" height="4" fill="currentColor"/><rect x="7" y="13" width="10" height="4" fill="currentColor"/></svg>`
       },
@@ -206,8 +210,9 @@
         tip: "소수(3, 5)나 큰 숫자부터 길쭉한 모양이 가능한 방향을 먼저 찾아보세요.",
         stages: [
           { name: "1단계", count: 12, rule: "4×4~5×5 소형 격자 네모 나누기" },
-          { name: "2단계", count: 14, rule: "6×6 중형 격자 네모 나누기" },
-          { name: "3단계", count: 14, rule: "7×7~8×8 대형 격자 심화 분할" }
+          { name: "2단계", count: 12, rule: "6×6 중형 격자 네모 나누기" },
+          { name: "3단계", count: 12, rule: "7×7~8×8 대형 격자 심화 분할" },
+          { name: "4단계", count: 12, rule: "9×9~10×10 초대형 격자 고난도 분할" }
         ],
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="13" x2="12" y2="13"/><line x1="12" y1="9" x2="21" y2="9"/></svg>`
       },
@@ -221,7 +226,8 @@
         stages: [
           { name: "1단계", count: 12, rule: "4개 클립 일렬 위치·이웃 추리" },
           { name: "2단계", count: 12, rule: "5개 클립 중복·이웃 금지·대칭 추리" },
-          { name: "3단계", count: 12, rule: "6~8개 클립 2줄 평행 쌍·대칭 심화 추리" }
+          { name: "3단계", count: 12, rule: "6~8개 클립 2줄 평행 쌍·대칭 심화 추리" },
+          { name: "4단계", count: 12, rule: "8~10개 클립 다중 교차·복합 조건 마스터" }
         ],
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke-linecap="round"/></svg>`
       },
@@ -235,7 +241,8 @@
         stages: [
           { name: "1단계", count: 12, rule: "4×4 격자 모든 빈 방 한 번씩 통과" },
           { name: "2단계", count: 12, rule: "4×4~5×5 다중 지뢰 우회 경로 찾기" },
-          { name: "3단계", count: 12, rule: "5×5~6×6 격자 방 통과 순서 번호 맞추기" }
+          { name: "3단계", count: 12, rule: "5×5~6×6 격자 방 통과 순서 번호 맞추기" },
+          { name: "4단계", count: 12, rule: "6×6~7×7 격자 다중 체크포인트 경로 추리" }
         ],
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h5v6h6v6h5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="7" r="2.2" fill="currentColor"/><path d="M18 18l2 0m-1-1l0 2" stroke-linecap="round"/></svg>`
       },
@@ -249,7 +256,8 @@
         stages: [
           { name: "1단계", count: 12, rule: "4×4 격자 · 4~5개 별 기본 연결 추리" },
           { name: "2단계", count: 12, rule: "5×5 격자 · 교차 금지 별자리 네트워크" },
-          { name: "3단계", count: 12, rule: "5×5~6×6 격자 · 최대 2줄(이중선) 심화 연결" }
+          { name: "3단계", count: 12, rule: "5×5~6×6 격자 · 최대 2줄(이중선) 심화 연결" },
+          { name: "4단계", count: 12, rule: "7×7 격자 · 다수 별자리 고난도 네트워크" }
         ],
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 14.8 8.5 22 9.2 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.2 9.2 8.5 12 2" stroke-linejoin="round"/></svg>`
       },
@@ -261,8 +269,9 @@
         tip: "결과에서 출발점으로 거꾸로 올라가며 만나는 가로선을 따라가 보세요.",
         stages: [
           { name: "1단계", count: 12, rule: "3~4줄 사다리 빈 가로선 1~2개 찾기" },
-          { name: "2단계", count: 14, rule: "4~5줄 사다리 도착 결과 일치시키기" },
-          { name: "3단계", count: 14, rule: "최소 가로선 개수로 목표 순열 만들기" }
+          { name: "2단계", count: 12, rule: "4~5줄 사다리 도착 결과 일치시키기" },
+          { name: "3단계", count: 12, rule: "최소 가로선 개수로 목표 순열 만들기" },
+          { name: "4단계", count: 12, rule: "5~6줄 사다리 가려진 구간 및 다중 조건 추리" }
         ],
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="6" y1="3" x2="6" y2="21"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="18" y1="3" x2="18" y2="21"/><line x1="6" y1="8" x2="12" y2="8"/><line x1="12" y1="14" x2="18" y2="14"/><line x1="6" y1="18" x2="12" y2="18"/></svg>`
       },
@@ -274,8 +283,9 @@
         tip: "가로 방향, 세로 방향, 대각선 방향으로 값이 어떻게 변하는지 비교해 보세요.",
         stages: [
           { name: "1단계", count: 12, rule: "색깔·모양 반복 및 회전 규칙 찾기" },
-          { name: "2단계", count: 14, rule: "2차원 표 속 수와 도형의 변화 규칙" },
-          { name: "3단계", count: 14, rule: "복합 연산 및 대칭 패턴 추론" }
+          { name: "2단계", count: 12, rule: "2차원 표 속 수와 도형의 변화 규칙" },
+          { name: "3단계", count: 12, rule: "복합 연산 및 대칭 패턴 추론" },
+          { name: "4단계", count: 12, rule: "다중 변수 교차 및 숨은 알고리즘 추론" }
         ],
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6" cy="12" r="2.5"/><polygon points="12 9.5 14.5 14 9.5 14"/><rect x="16.5" y="9.5" width="4.5" height="4.5" rx="1"/></svg>`
       },
@@ -287,8 +297,9 @@
         tip: "가장 크거나 가장 작은 카드의 위치부터 확정하면 나머지 순서가 쉽게 풀립니다.",
         stages: [
           { name: "1단계", count: 12, rule: "4장 카드 순서 및 위치 단서 추리" },
-          { name: "2단계", count: 14, rule: "5장 카드 부등호·거리 조건 배열" },
-          { name: "3단계", count: 14, rule: "2차원 격자 카드 배치 심화 추리" }
+          { name: "2단계", count: 12, rule: "5장 카드 부등호·거리 조건 배열" },
+          { name: "3단계", count: 12, rule: "2차원 격자 카드 배치 심화 추리" },
+          { name: "4단계", count: 12, rule: "3×3 격자 부등호·합계 복합 카드 추리" }
         ],
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="7" height="14" rx="1.5"/><rect x="13" y="5" width="7" height="14" rx="1.5"/><text x="7.5" y="14" text-anchor="middle" font-size="7" font-weight="bold" fill="currentColor" stroke="none">1</text><text x="16.5" y="14" text-anchor="middle" font-size="7" font-weight="bold" fill="currentColor" stroke="none">2</text></svg>`
       },
@@ -300,8 +311,9 @@
         tip: "이미 숫자가 가장 많이 채워진 가로줄이나 세로줄부터 빈칸을 좁혀 나가세요.",
         stages: [
           { name: "1단계", count: 12, rule: "4×4 라틴 방진 및 미니 스도쿠" },
-          { name: "2단계", count: 14, rule: "5×5 영역별 중복 금지 빈칸 채우기" },
-          { name: "3단계", count: 14, rule: "6×6 영역 + 합계 조건 심화 스도쿠" }
+          { name: "2단계", count: 12, rule: "5×5 영역별 중복 금지 빈칸 채우기" },
+          { name: "3단계", count: 12, rule: "6×6 영역 + 합계 조건 심화 스도쿠" },
+          { name: "4단계", count: 12, rule: "6×6 불규칙 영역 + 사칙연산 킬러 스도쿠" }
         ],
         icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M15.5 16.5h2v2h-2z" fill="currentColor"/></svg>`
       }
@@ -309,7 +321,7 @@
 
     const completedMap = {};
     topics.forEach(t => {
-      completedMap[t.id] = [[], [], []];
+      completedMap[t.id] = [[], [], [], []];
     });
 
     function loadProgress() {
@@ -322,7 +334,8 @@
             completedMap[t.id] = [
               Array.isArray(parsed[t.id][0]) ? parsed[t.id][0] : [],
               Array.isArray(parsed[t.id][1]) ? parsed[t.id][1] : [],
-              Array.isArray(parsed[t.id][2]) ? parsed[t.id][2] : []
+              Array.isArray(parsed[t.id][2]) ? parsed[t.id][2] : [],
+              Array.isArray(parsed[t.id][3]) ? parsed[t.id][3] : []
             ];
           }
         });
@@ -365,7 +378,7 @@
         const stageBadgesHtml = topic.stages.map((st, sIdx) => {
           const doneCount = completedMap[topic.id][sIdx].length;
           return `
-            <span class="px-2.5 py-1 rounded-full bg-[#F7F3EA] border border-[#E7E0D0] text-[11px] font-bold text-[#6E6557]">
+            <span class="px-2 py-1 rounded-full bg-[#F7F3EA] border border-[#E7E0D0] text-[11px] font-bold text-[#6E6557]">
               ${st.name}: ${doneCount}/${st.count}
             </span>
           `;

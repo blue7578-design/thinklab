@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생각을 키워요 - 논리 탐정단</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #FDFBF7;
+      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: #2D3748;
+    }
+    .card-hover {
+      transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(15, 118, 110, 0.14);
+      border-color: #99D5C9;
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #EBF8F4 0%, #F7F1E5 100%);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5F1E8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    input[type="number"].calc-bot-input::-webkit-inner-spin-button,
+    input[type="number"].calc-bot-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"].calc-bot-input {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 바 -->
+  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
+      <div onclick="goHome()" title="주제 목록으로 돌아가기" class="flex items-center gap-2.5 cursor-pointer group">
+        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
+          </svg>
+        </div>
+        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
+          논리 탐정단 · 주제 9
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <button onclick="goHome()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-[#5C5346] text-xs font-bold shadow-2xs transition cursor-pointer active:scale-95">
+          <span>🏠</span>
+          <span>메인으로</span>
+        </button>
+        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer active:scale-95">
+          <span>🗂️</span>
+          <span>교사 관리</span>
+        </button>
+        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
+          <span class="text-[#F59E0B]">★</span>
+          <span>완료</span>
+          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
+          <span class="text-[#9C9283]">/ <span id="totalQuestions">48</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 워크스페이스 뷰 (주제 9: 사다리 타기 전용) -->
+  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
+    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
+
+      <aside class="w-full md:w-[248px] lg:w-[276px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
+        <div>
+          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
+            <span id="wsTopicBadge" class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
+              주제 9
+            </span>
+            <h2 id="wsTopicTitle" class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate">
+              사다리 타기
+            </h2>
+          </div>
+
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
+            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
+          </div>
+
+          <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
+
+          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5">
+            3~4줄 사다리 · 빈칸 채우기, 빠진 가로선, 가림막 &amp; 덧셈 경로 추리
+          </div>
+
+          <div>
+            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계:</div>
+            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-[#F3EFE6]">
+          <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] p-2.5 lg:p-3">
+            <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
+            <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
+          </div>
+        </div>
+      </aside>
+
+      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
+        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
+              입력 방식
+            </span>
+            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]">
+              <span>🪜 점선 가로선 클릭</span>
+            </div>
+          </div>
+
+          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
+            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
+              <span>💡</span>
+              <span>힌트</span>
+            </button>
+            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
+              <span>🔄</span>
+              <span>다시하기</span>
+            </button>
+            <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
+              <span>✨</span>
+              <span>정답 확인</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-4 lg:p-6 flex flex-col justify-between relative min-h-0 overflow-y-auto">
+          <div class="flex items-center justify-between gap-2 shrink-0">
+            <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#1E293B]">
+              사다리 타기 · 1단계 문제 1
+            </h3>
+            <div class="flex items-center gap-2">
+              <span id="wsStatusPill" class="px-3 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#6E6557]">
+                채운 빈칸: 0 / 2칸
+              </span>
+            </div>
+          </div>
+
+          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-2"></div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
+            <div class="flex items-center gap-2 ml-auto">
+              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
+                ← 이전 문제
+              </button>
+              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
+                다음 문제 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 정답 완료 모달 -->
+  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
+    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
+      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
+        🎉
+      </div>
+      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
+      <p id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6">
+        문제를 해결했어요!
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
+          다시 보기
+        </button>
+        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
+          다음 문제 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 교사 관리 안내 토스트 -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    교사 관리 기능이 곧 연결될 예정입니다.
+  </div>
+
+  <script>
+    const STORAGE_KEY = "logic_detective_progress_v1";
+
+    const ladderPuzzles = (() => {
+      function applyOp(val, op) {
+        if (!op) return val;
+        const kind = op[0];
+        const num = parseInt(op.slice(1), 10);
+        if (kind === "+") return val + num;
+        if (kind === "-") return val - num;
+        if (kind === "×") return val * num;
+        return val;
+      }
+
+      function traceLadder(cols, rungs, topLabels, rungOps) {
+        const cur = [...topLabels];
+        for (let r = 0; r < rungs.length; r++) {
+          for (let c = 0; c < cols - 1; c++) {
+            if (rungs[r][c] === 1) {
+              const op = rungOps && rungOps[r] ? rungOps[r][c] : null;
+              const leftVal = applyOp(cur[c], op);
+              const rightVal = applyOp(cur[c + 1], op);
+              cur[c] = rightVal;
+              cur[c + 1] = leftVal;
+            }
+          }
+        }
+        return cur;
+      }
+
+      // type: "trace_blank" | "missing_rungs" | "curtain_rungs" | "min_rungs" | "calc_rungs"
+      function makeLadder(cols, rows, type, fixedRungs, solRungs, opts = {}) {
+        const topLabels = opts.topLabels || Array.from({ length: cols }, (_, i) => i + 1);
+        const rungOps = opts.rungOps || null;
+        const botLabels = traceLadder(cols, solRungs, topLabels, rungOps);
+        const targetCount = solRungs.flat().filter(v => v === 1).length;
+        return {
+          cols,
+          rows,
+          type,
+          fixedRungs,
+          solRungs,
+          topLabels,
+          botLabels,
+          rungOps,
+          targetCount,
+          hideTop: opts.hideTop || [],
+          hideBot: opts.hideBot || [],
+          curtainRows: opts.curtainRows || [],
+          unknownBot: opts.unknownBot || [],
+          guides: opts.guides || []
+        };
+      }
+
+      // ==========================================
+      // 1단계 (초3 기초): 3~4줄 · 12문항
+      // ==========================================
+      const stage1 = [
+        // 1~3번: trace_blank (사다리 기본 원리 & 빈칸 채우기)
+        makeLadder(3, 4, "trace_blank",
+          [[1,0],[0,1],[1,0],[0,0]],
+          [[1,0],[0,1],[1,0],[0,0]],
+          {
+            hideBot: [0, 2],
+            guides: [
+              "1번 출발선을 따라 내려가며 만나는 가로선마다 옆 줄로 건너가 보세요.",
+              "1번은 첫 번째 가로선에서 2번 줄로, 두 번째 가로선에서 3번 줄로 이동해 맨 오른쪽에 도착합니다."
+            ]
+          }
+        ),
+        makeLadder(4, 4, "trace_blank",
+          [[0,1,0],[1,0,1],[0,1,0],[0,0,0]],
+          [[0,1,0],[1,0,1],[0,1,0],[0,0,0]],
+          {
+            hideBot: [1, 3],
+            guides: [
+              "위쪽 1번과 4번 출발점에서 시작해 가로선을 만날 때마다 방향을 꺾어 내려가 보세요.",
+              "아래쪽 빈칸에는 1~4 중 아직 나오지 않은 남은 숫자 두 개가 들어갑니다."
+            ]
+          }
+        ),
+        makeLadder(4, 4, "trace_blank",
+          [[1,0,0],[0,1,0],[0,0,1],[1,0,0]],
+          [[1,0,0],[0,1,0],[0,0,1],[1,0,0]],
+          {
+            hideTop: [0, 2],
+            guides: [
+              "위쪽 빈칸을 찾으려면 아래쪽 도착 숫자에서 거꾸로 위로 올라가며 추적해 보세요!",
+              "아래쪽 맨 왼쪽(2)에서 위로 거슬러 올라가면 첫 번째 가로선을 건너 위쪽 1번째 칸에 닿습니다."
+            ]
+          }
+        ),
+        // 4~6번: missing_rungs (4줄×4단 빠진 가로선 1개 찾기)
+        makeLadder(4, 4, "missing_rungs",
+          [[0,1,0],[1,0,0],[0,1,0],[0,0,1]],
+          [[0,1,0],[1,0,1],[0,1,0],[0,0,1]],
+          {
+            guides: [
+              "현재 사다리대로 3번과 4번을 내려보내 보면 목표 도착 위치와 서로 바뀌어 있습니다.",
+              "2번째 높이의 오른쪽 칸(3번~4번 줄 사이)에 가로선 1개를 연결하면 두 숫자가 바뀝니다."
+            ]
+          }
+        ),
+        makeLadder(4, 4, "missing_rungs",
+          [[1,0,1],[0,1,0],[0,0,0],[1,0,0]],
+          [[1,0,1],[0,1,0],[0,0,1],[1,0,0]],
+          {
+            guides: [
+              "1번 출발 숫자가 현재는 4번째 도착 칸으로 가고, 2번 출발 숫자가 3번째 도착 칸으로 가고 있어요.",
+              "3번째 높이에서 오른쪽 두 줄(3~4열)을 연결해 1번과 2번의 도착 위치를 맞바꿔 보세요."
+            ]
+          }
+        ),
+        makeLadder(4, 4, "missing_rungs",
+          [[0,0,1],[0,1,0],[1,0,0],[0,0,1]],
+          [[0,0,1],[0,1,0],[1,0,1],[0,0,1]],
+          {
+            guides: [
+              "위쪽 3번과 4번이 내려오는 길을 끝까지 따라가 목표 숫자와 비교해 보세요.",
+              "3번째 높이의 맨 오른쪽 칸에 가로선을 하나 추가하면 모든 도착 숫자가 일치합니다."
+            ]
+          }
+        ),
+        // 7~9번: curtain_rungs (4줄×4단 가림막 속 가로선 2개 추리)
+        makeLadder(4, 4, "curtain_rungs",
+          [[1,0,0],[0,0,0],[0,0,0],[0,0,1]],
+          [[1,0,0],[0,1,0],[1,0,0],[0,0,1]],
+          {
+            curtainRows: [1, 2],
+            guides: [
+              "가림막 위쪽의 고정 가로선(1-2열)과 아래쪽 고정 가로선(3-4열)을 먼저 통과시킨 뒤 위치를 비교해 보세요.",
+              "가림막 윗줄 가운데(2-3열)와 아랫줄 왼쪽(1-2열)에 가로선이 하나씩 숨어 있습니다."
+            ]
+          }
+        ),
+        makeLadder(4, 4, "curtain_rungs",
+          [[0,0,1],[0,0,0],[0,0,0],[1,0,0]],
+          [[0,0,1],[0,1,0],[0,0,1],[1,0,0]],
+          {
+            curtainRows: [1, 2],
+            guides: [
+              "위쪽 1번은 가림막에 들어가기 전까지 1번 줄 그대로 내려옵니다. 그런데 도착은 3번째 칸(1)입니다!",
+              "1번이 오른쪽으로 두 번 건너가려면 가림막 윗줄 가운데(2-3열)와 아랫줄 오른쪽(3-4열)이 필요합니다."
+            ]
+          }
+        ),
+        makeLadder(4, 5, "curtain_rungs",
+          [[0,1,0],[0,0,0],[0,0,0],[1,0,1],[0,1,0]],
+          [[0,1,0],[1,0,0],[0,0,1],[1,0,1],[0,1,0]],
+          {
+            curtainRows: [1, 2],
+            guides: [
+              "가림막 아래쪽에 이미 가로선이 3개나 고정되어 있으므로, 도착 숫자에서 거꾸로 가림막 바로 아래까지 올라와 보세요.",
+              "가림막 윗줄은 왼쪽(1-2열), 아랫줄은 오른쪽(3-4열)에 가로선이 위치합니다."
+            ]
+          }
+        ),
+        // 10~12번: calc_rungs (중간 연산 - 한 자릿수 덧셈 경로)
+        makeLadder(3, 4, "calc_rungs",
+          [[0,0],[0,0],[0,0],[0,0]],
+          [[1,0],[0,1],[0,0],[0,0]],
+          {
+            topLabels: [2, 3, 1],
+            rungOps: [
+              ["+3", "+2"],
+              ["+1", "+4"],
+              ["+2", "+1"],
+              ["+3", "+2"]
+            ],
+            unknownBot: [1],
+            guides: [
+              "상단 출발 숫자를 눌러 경로를 확인하면서, 가로선 2개로 목표 합계를 만들어 보세요."
+            ]
+          }
+        ),
+        makeLadder(4, 4, "calc_rungs",
+          [[1,0,0],[0,0,0],[0,0,0],[0,0,1]],
+          [[1,0,0],[0,1,0],[1,0,0],[0,0,1]],
+          {
+            topLabels: [1, 2, 3, 4],
+            rungOps: [
+              ["+2", "+1", "+3"],
+              ["+1", "+4", "+2"],
+              ["+3", "+2", "+1"],
+              ["+2", "+3", "+2"]
+            ],
+            unknownBot: [1, 3],
+            guides: [
+              "고정 가로선 2개 외에 가로선 2개를 더 연결하여 1번째와 3번째 도착 합계를 맞추세요."
+            ]
+          }
+        ),
+        makeLadder(4, 4, "calc_rungs",
+          [[0,0,0],[0,0,0],[0,0,0],[0,0,0]],
+          [[0,1,0],[1,0,1],[0,0,0],[0,0,0]],
+          {
+            topLabels: [3, 1, 4, 2],
+            rungOps: [
+              ["+2", "+5", "+1"],
+              ["+3", "+1", "+4"],
+              ["+4", "+2", "+3"],
+              ["+1", "+3", "+2"]
+            ],
+            unknownBot: [0, 2],
+            guides: [
+              "가로선 3개를 배치해 2번째와 4번째 도착 칸의 숫자를 완성하세요."
+            ]
+          }
+        )
+      ];
+
+      // ==========================================
+      // 2단계 (초4 응용): 4~5줄 · 12문항
+      // ==========================================
+      const stage2 = [
+        // 1~4번: missing_rungs (4~5줄 다중 가로선 2~3개 복원)
+        makeLadder(4, 5, "missing_rungs",
+          [[1,0,0],[0,0,0],[0,1,0],[0,0,0],[0,0,1]],
+          [[1,0,0],[0,1,0],[0,1,0],[1,0,1],[0,0,1]],
+          {
+            guides: [
+              "전체 가로선은 6개이며, 현재 3개가 고정되어 있으므로 3개의 가로선을 더 찾아야 합니다.",
+              "2번째 높이는 가운데(2-3열)만 가능하고, 4번째 높이에는 양쪽(1-2열, 3-4열)에 가로선이 들어갑니다."
+            ]
+          }
+        ),
+        makeLadder(5, 5, "missing_rungs",
+          [[1,0,0,0],[0,0,0,1],[0,0,0,0],[0,1,0,0],[0,0,0,0]],
+          [[1,0,0,0],[0,1,0,1],[0,0,1,0],[0,1,0,0],[1,0,0,1]],
+          {
+            guides: [
+              "5번 출발 숫자가 맨 왼쪽(1번째 칸)까지 이동하려면 매 층마다 왼쪽으로 건너갈 가로선이 필요합니다.",
+              "2번째 높이(2-3열)와 3번째 높이(3-4열)를 먼저 연결해 5번이 왼쪽으로 건너오는 길을 열어주세요."
+            ]
+          }
+        ),
+        makeLadder(5, 5, "missing_rungs",
+          [[0,1,0,0],[0,0,0,0],[1,0,0,1],[0,0,0,0],[0,0,1,0]],
+          [[0,1,0,0],[0,0,1,0],[1,0,0,1],[0,1,0,1],[0,0,1,0]],
+          {
+            guides: [
+              "1번 출발 숫자는 첫 번째 가로선을 건너지 않고 내려오다 3번째 높이에서 2번 줄로 이동합니다.",
+              "2번째 높이는 3-4열, 4번째 높이는 2-3열과 4-5열에 가로선이 놓입니다."
+            ]
+          }
+        ),
+        makeLadder(5, 5, "missing_rungs",
+          [[1,0,0,1],[0,0,0,0],[0,1,0,0],[0,0,0,0],[0,0,1,0]],
+          [[1,0,0,1],[0,1,0,0],[0,1,0,1],[1,0,0,0],[0,0,1,0]],
+          {
+            guides: [
+              "4번 출발 숫자가 1번째 높이에서 5번 줄로 건너간 뒤, 도착 칸은 맨 오른쪽(5번째)입니다.",
+              "3번째 높이의 오른쪽(4-5열)에 가로선이 있으면 4번이 다시 4번 줄로 돌아와 5번째 칸으로 내려갑니다."
+            ]
+          }
+        ),
+        // 5~9번: curtain_rungs (5줄 가림막 속 가로선 3개 추리)
+        makeLadder(5, 5, "curtain_rungs",
+          [[1,0,0,1],[0,0,0,0],[0,0,0,0],[0,1,0,0],[0,0,1,0]],
+          [[1,0,0,1],[0,1,0,0],[0,0,1,0],[0,1,0,0],[0,0,1,0]],
+          {
+            curtainRows: [1, 2],
+            guides: [
+              "가림막 윗줄과 아랫줄을 합쳐 총 2개의 가로선만 숨어 있습니다(전체 6개 중 4개 고정).",
+              "가림막 윗줄은 2-3열, 아랫줄은 3-4열에 가로선을 놓아 경로를 연결해 보세요."
+            ]
+          }
+        ),
+        makeLadder(5, 5, "curtain_rungs",
+          [[0,1,0,1],[0,0,0,0],[0,0,0,0],[1,0,1,0],[0,1,0,0]],
+          [[0,1,0,1],[1,0,0,0],[0,0,0,1],[1,0,1,0],[0,1,0,0]],
+          {
+            curtainRows: [1, 2],
+            guides: [
+              "위쪽 3번은 1번째 가로선에서 2번 줄로 이동한 뒤, 도착 위치가 맨 왼쪽(1번째 칸)입니다.",
+              "가림막 윗줄 맨 왼쪽(1-2열)에 가로선이 있어야 3번이 1번 줄로 건너갈 수 있습니다."
+            ]
+          }
+        ),
+        makeLadder(5, 5, "curtain_rungs",
+          [[0,0,1,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[1,0,0,1]],
+          [[0,0,1,0],[1,0,0,1],[0,1,0,0],[0,0,1,0],[1,0,0,1]],
+          {
+            curtainRows: [1, 2, 3],
+            guides: [
+              "3층짜리 넓은 가림막 안에 총 4개의 가로선이 숨어 있습니다.",
+              "가림막 첫째 줄에는 양 끝(1-2열, 4-5열)에 가로선이 대칭으로 배치되어 있습니다."
+            ]
+          }
+        ),
+        makeLadder(5, 6, "curtain_rungs",
+          [[1,0,0,0],[0,1,0,1],[0,0,0,0],[0,0,0,0],[0,0,1,0],[1,0,0,1]],
+          [[1,0,0,0],[0,1,0,1],[0,0,1,0],[1,0,0,1],[0,0,1,0],[1,0,0,1]],
+          {
+            curtainRows: [2, 3],
+            guides: [
+              "가림막 위쪽 2개 층의 고정 가로선을 따라가면 가림막 입구에서의 순서가 [2, 3, 1, 5, 4]가 됩니다.",
+              "가림막 윗줄은 가운데(3-4열), 아랫줄은 양 끝(1-2열, 4-5열)에 가로선이 들어갑니다."
+            ]
+          }
+        ),
+        makeLadder(5, 6, "curtain_rungs",
+          [[0,1,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[1,0,1,0],[0,0,0,1]],
+          [[0,1,0,0],[1,0,1,0],[0,1,0,1],[1,0,0,0],[1,0,1,0],[0,0,0,1]],
+          {
+            curtainRows: [1, 2, 3],
+            guides: [
+              "전체 8개의 가로선 중 3개가 고정되어 있으므로, 가림막 3개 층 안에 5개의 가로선이 들어갑니다.",
+              "가림막 첫째 줄(1-2열, 3-4열), 둘째 줄(2-3열, 4-5열), 셋째 줄(1-2열) 순서로 채워 보세요."
+            ]
+          }
+        ),
+        // 10~12번: calc_rungs (중간 연산 - 덧셈·뺄셈 가감산 경로)
+        makeLadder(4, 5, "calc_rungs",
+          [[1,0,0],[0,0,0],[0,0,0],[0,0,1],[0,0,0]],
+          [[1,0,0],[0,1,0],[1,0,1],[0,0,1],[0,1,0]],
+          {
+            topLabels: [5, 4, 6, 3],
+            rungOps: [
+              ["+3", "-1", "+2"],
+              ["+2", "+4", "-2"],
+              ["-2", "+3", "+5"],
+              ["+4", "-1", "-3"],
+              ["+1", "+2", "+4"]
+            ],
+            unknownBot: [1, 3],
+            guides: [
+              "고정 가로선 2개 외에 4개의 가로선을 추가해 1번째와 3번째 도착 숫자를 맞추세요."
+            ]
+          }
+        ),
+        makeLadder(5, 5, "calc_rungs",
+          [[0,1,0,0],[0,0,0,0],[0,0,0,0],[1,0,0,1],[0,0,0,0]],
+          [[0,1,0,0],[1,0,1,0],[0,1,0,1],[1,0,0,1],[0,0,1,0]],
+          {
+            topLabels: [6, 5, 4, 7, 3],
+            rungOps: [
+              ["+2", "+3", "-1", "+4"],
+              ["-3", "+4", "+2", "-2"],
+              ["+5", "-2", "+3", "+1"],
+              ["+2", "+1", "-3", "+4"],
+              ["-1", "+3", "+5", "-2"]
+            ],
+            unknownBot: [0, 2, 4],
+            guides: [
+              "상단 출발 숫자를 눌러 경로를 추적하면서 목표값이 공개된 2번째와 4번째 도착 칸을 먼저 맞춰보세요."
+            ]
+          }
+        ),
+        makeLadder(5, 5, "calc_rungs",
+          [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+          [[1,0,0,1],[0,1,0,0],[0,0,1,0],[0,1,0,1],[1,0,0,0]],
+          {
+            topLabels: [4, 6, 5, 8, 3],
+            rungOps: [
+              ["+4", "-2", "+3", "-1"],
+              ["+2", "+5", "-3", "+4"],
+              ["-1", "+3", "+6", "-2"],
+              ["+3", "-4", "+2", "+5"],
+              ["+2", "+1", "-2", "+3"]
+            ],
+            unknownBot: [1, 3],
+            guides: [
+              "총 7개의 가로선을 사용해 1번째, 3번째, 5번째 도착 칸의 목표 합계를 모두 완성하세요."
+            ]
+          }
+        )
+      ];
+
+      // ==========================================
+      // 3단계 (초5 심화): 5~6줄 · 12문항
+      // ==========================================
+      const stage3 = [
+        // 1~4번: curtain_rungs (가림막 + 일부 '?' 비공개 복합 추리)
+        makeLadder(5, 5, "curtain_rungs",
+          [[1,0,0,1],[0,0,0,0],[0,0,0,0],[0,1,0,0],[0,0,1,0]],
+          [[1,0,0,1],[0,1,0,0],[0,0,1,0],[0,1,0,0],[0,0,1,0]],
+          {
+            curtainRows: [1, 2],
+            unknownBot: [1, 4],
+            guides: [
+              "도착점의 '?' 두 곳에는 공개되지 않은 숫자 1과 3이 들어갑니다.",
+              "공개된 도착 숫자(5, 2, 4)의 역추적 경로를 먼저 확정하면 가림막 속 2개의 가로선이 드러납니다."
+            ]
+          }
+        ),
+        makeLadder(5, 6, "curtain_rungs",
+          [[0,0,1,0],[1,0,0,1],[0,0,0,0],[0,0,0,0],[0,1,0,0],[0,0,0,1]],
+          [[0,0,1,0],[1,0,0,1],[0,1,0,0],[0,0,1,0],[0,1,0,0],[0,0,0,1]],
+          {
+            curtainRows: [2, 3],
+            unknownBot: [1, 3],
+            guides: [
+              "전체 7개 가로선 중 5개가 이미 고정되어 있어 가림막 안에는 2개만 숨어 있습니다.",
+              "가림막 윗줄 2-3열, 아랫줄 3-4열을 연결해 공개된 도착 숫자 세 개를 모두 만족시키세요."
+            ]
+          }
+        ),
+        makeLadder(6, 6, "curtain_rungs",
+          [[1,0,0,1,0],[0,0,0,0,0],[0,0,0,0,0],[0,1,0,0,1],[1,0,1,0,0],[0,0,0,1,0]],
+          [[1,0,0,1,0],[0,1,0,0,1],[0,0,1,0,0],[0,1,0,0,1],[1,0,1,0,0],[0,0,0,1,0]],
+          {
+            curtainRows: [1, 2],
+            unknownBot: [1, 4],
+            guides: [
+              "6줄 사다리입니다. 가림막 위(2개)와 아래(5개)의 고정 가로선 경로를 먼저 연결해 보세요.",
+              "가림막 윗줄에는 2-3열과 5-6열, 아랫줄에는 가운데 3-4열에 가로선이 위치합니다."
+            ]
+          }
+        ),
+        makeLadder(6, 6, "curtain_rungs",
+          [[0,1,0,0,1],[0,0,0,0,0],[0,0,0,0,0],[1,0,1,0,0],[0,0,0,1,0],[0,1,0,0,1]],
+          [[0,1,0,0,1],[1,0,0,1,0],[0,1,0,0,1],[1,0,1,0,0],[0,0,0,1,0],[0,1,0,0,1]],
+          {
+            curtainRows: [1, 2],
+            unknownBot: [0, 3, 5],
+            guides: [
+              "도착 숫자 3개만 공개되어 있지만, 전체 가로선이 정확히 10개(고정 6개 + 가림막 4개)라는 점이 핵심 단서입니다!",
+              "가림막 윗줄은 1-2열과 4-5열, 아랫줄은 2-3열과 5-6열에 각각 2개씩 가로선이 들어갑니다."
+            ]
+          }
+        ),
+        // 5~9번: min_rungs (빈 사다리에서 최소 가로선만으로 목표 순열 만들기)
+        makeLadder(5, 5, "min_rungs",
+          [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+          [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1],[0,0,0,0]],
+          {
+            guides: [
+              "1번 출발 숫자가 맨 오른쪽(5번째 칸)까지 한 칸씩 계단처럼 이동하려면 4개의 가로선이 필요합니다.",
+              "1층(1-2열), 2층(2-3열), 3층(3-4열), 4층(4-5열) 순서로 계단 모양 가로선을 연결해 보세요."
+            ]
+          }
+        ),
+        makeLadder(5, 5, "min_rungs",
+          [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+          [[0,0,0,1],[0,0,1,0],[0,1,0,0],[1,0,0,0],[0,0,0,0]],
+          {
+            guides: [
+              "이번에는 5번 출발 숫자가 맨 왼쪽(1번째 칸)까지 이동해야 합니다.",
+              "위에서부터 오른쪽 끝(4-5열)에서 왼쪽 끝(1-2열) 방향으로 계단식 가로선 4개를 배치하세요."
+            ]
+          }
+        ),
+        makeLadder(5, 6, "min_rungs",
+          [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],
+          [[0,1,0,0],[1,0,1,0],[0,1,0,1],[0,0,1,0],[0,0,0,0],[0,0,0,0]],
+          {
+            guides: [
+              "정확히 6개의 가로선만 사용해 목표 순열 [3, 4, 5, 1, 2]를 만들어야 합니다.",
+              "1~3번 묶음과 4~5번 묶음이 통째로 자리를 바꾸도록 2-3열에서 시작해 마름모 형태로 가로선을 펼쳐 보세요."
+            ]
+          }
+        ),
+        makeLadder(6, 6, "min_rungs",
+          [[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
+          [[1,0,0,0,0],[0,1,0,0,0],[0,0,1,0,0],[0,0,0,1,0],[0,0,0,0,1],[0,0,0,0,0]],
+          {
+            guides: [
+              "6줄 사다리에서 1번이 맨 끝(6번째 칸)으로 이동하고 나머지 숫자가 한 칸씩 왼쪽으로 밀리는 순열입니다.",
+              "1층(1-2열)부터 5층(5-6열)까지 다섯 개의 가로선을 차례대로 계단처럼 연결하세요."
+            ]
+          }
+        ),
+        makeLadder(6, 6, "min_rungs",
+          [[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
+          [[0,1,0,1,0],[1,0,1,0,1],[0,1,0,1,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
+          {
+            guides: [
+              "앞의 3개 숫자(1,2,3)와 뒤의 3개 숫자(4,5,6)가 각각 역순([3,2,1]과 [6,5,4])이 되는 대칭 구조입니다.",
+              "1층과 3층은 2-3열·4-5열에, 2층은 1-2열·3-4열·5-6열에 가로선 총 7개를 배치하세요."
+            ]
+          }
+        ),
+        // 10~12번: calc_rungs (중간 연산 - 덧셈·곱셈 혼합 연산 순서 추리)
+        makeLadder(5, 5, "calc_rungs",
+          [[1,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,1],[0,0,0,0]],
+          [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1],[0,0,1,0]],
+          {
+            topLabels: [2, 3, 4, 1, 5],
+            rungOps: [
+              ["+3", "+2", "×2", "+1"],
+              ["+1", "×2", "+3", "-2"],
+              ["×2", "+2", "+4", "+1"],
+              ["+2", "-1", "+3", "×2"],
+              ["+4", "+1", "+2", "+3"]
+            ],
+            unknownBot: [0, 2, 4],
+            guides: [
+              "곱셈(×2) 가로선을 지나기 전에 덧셈을 먼저 하느냐 나중에 하느냐에 따라 도착 숫자가 크게 달라집니다."
+            ]
+          }
+        ),
+        makeLadder(5, 6, "calc_rungs",
+          [[0,1,0,0],[0,0,0,0],[0,0,0,0],[1,0,0,1],[0,0,0,0],[0,0,1,0]],
+          [[0,1,0,0],[1,0,1,0],[0,1,0,0],[1,0,0,1],[0,0,0,1],[0,0,1,0]],
+          {
+            topLabels: [3, 2, 4, 1, 5],
+            rungOps: [
+              ["+2", "+3", "+1", "×2"],
+              ["×2", "+2", "+4", "+1"],
+              ["+3", "×2", "-1", "+2"],
+              ["+1", "+4", "+2", "×2"],
+              ["+2", "-2", "+3", "+4"],
+              ["+3", "+1", "×2", "+2"]
+            ],
+            unknownBot: [1, 3],
+            guides: [
+              "고정 가로선 4개 외에 4개의 가로선을 추가해 1번째, 3번째, 5번째 도착 칸의 숫자를 맞추세요."
+            ]
+          }
+        ),
+        makeLadder(6, 6, "calc_rungs",
+          [[1,0,0,0,1],[0,0,0,0,0],[0,0,0,0,0],[0,1,0,1,0],[0,0,0,0,0],[0,0,1,0,0]],
+          [[1,0,0,0,1],[0,1,0,0,0],[0,0,1,0,1],[0,1,0,1,0],[1,0,0,0,0],[0,0,1,0,0]],
+          {
+            topLabels: [2, 4, 1, 3, 2, 5],
+            rungOps: [
+              ["+3", "+1", "×2", "+2", "+4"],
+              ["+2", "×2", "+3", "-1", "+2"],
+              ["×2", "+2", "+4", "+1", "×2"],
+              ["+1", "+3", "-2", "×2", "+3"],
+              ["+4", "+2", "+1", "+3", "-2"],
+              ["+2", "×2", "+3", "+1", "+4"]
+            ],
+            unknownBot: [0, 2, 4],
+            guides: [
+              "총 9개의 가로선을 완성해 2번째, 4번째, 6번째 도착 칸의 목표값을 동시에 만족시키세요."
+            ]
+          }
+        )
+      ];
+
+      // ==========================================
+      // 4단계 (초6 마스터): 6줄 · 12문항
+      // ==========================================
+      const stage4 = [
+        // 1~4번: curtain_rungs (6줄×6~7단 대형 가림막 + 다중 '?' 단서 추리)
+        makeLadder(6, 6, "curtain_rungs",
+          [[1,0,1,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,1,0,1,0],[1,0,0,0,1]],
+          [[1,0,1,0,0],[0,1,0,0,1],[0,0,1,0,0],[1,0,0,1,0],[0,1,0,1,0],[1,0,0,0,1]],
+          {
+            curtainRows: [1, 2, 3],
+            unknownBot: [1, 3, 5],
+            guides: [
+              "3개 층의 대형 가림막 안에 정확히 5개의 가로선이 숨어 있습니다.",
+              "공개된 1번째(6), 3번째(2), 5번째(4) 도착 칸에서 위로 거꾸로 올라가 가림막 아래쪽 출구 위치를 먼저 확인하세요.",
+              "가림막 위에서부터 1층(2-3열, 5-6열), 2층(3-4열), 3층(1-2열, 4-5열)에 가로선이 놓입니다."
+            ]
+          }
+        ),
+        makeLadder(6, 6, "curtain_rungs",
+          [[0,1,0,1,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[1,0,1,0,1],[0,0,0,0,0]],
+          [[0,1,0,1,0],[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[1,0,1,0,1],[0,1,0,1,0]],
+          {
+            curtainRows: [1, 2, 3],
+            unknownBot: [0, 2, 4],
+            guides: [
+              "가림막 아래쪽에 고정 가로선 3개(5층)와 빈 슬롯(6층)이 함께 있습니다. 6층의 가로선 2개도 잊지 마세요!",
+              "전체 가로선은 12개입니다. 6층에는 2-3열과 4-5열에 가로선이 들어갑니다."
+            ]
+          }
+        ),
+        makeLadder(6, 7, "curtain_rungs",
+          [[1,0,0,0,1],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,1,0,1,0],[0,0,1,0,0],[1,0,0,0,1]],
+          [[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[1,0,0,0,1]],
+          {
+            curtainRows: [1, 2, 3],
+            unknownBot: [1, 4],
+            guides: [
+              "7단 높이의 대칭형 사다리입니다. 위아래 고정 가로선의 대칭 구조를 유심히 살펴보세요.",
+              "가림막 1층(2-3열, 4-5열), 2층(3-4열), 3층(1-2열, 5-6열)으로 연결하면 완전한 대칭이 됩니다."
+            ]
+          }
+        ),
+        makeLadder(6, 7, "curtain_rungs",
+          [[0,0,1,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[1,0,0,0,1],[0,1,0,1,0]],
+          [[0,0,1,0,0],[0,1,0,1,0],[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[1,0,0,0,1],[0,1,0,1,0]],
+          {
+            curtainRows: [1, 2, 3, 4],
+            unknownBot: [0, 2, 5],
+            guides: [
+              "4개 층에 걸친 초대형 가림막 안에 6개의 가로선이 숨어 있습니다.",
+              "가림막 1층(2-3열, 4-5열) → 2층(1-2열, 5-6열) → 3층(2-3열, 4-5열) → 4층(3-4열) 순서로 마름모를 이룹니다."
+            ]
+          }
+        ),
+        // 5~8번: min_rungs (6줄 사다리 최소 가로선 순열 최적화)
+        makeLadder(6, 6, "min_rungs",
+          [[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
+          [[0,0,0,0,1],[0,0,0,1,0],[0,0,1,0,0],[0,1,0,0,0],[1,0,0,0,0],[0,0,0,0,0]],
+          {
+            guides: [
+              "6번 출발 숫자가 맨 왼쪽(1번째 칸)으로 이동하고 1~5번이 오른쪽으로 한 칸씩 밀리는 순열입니다.",
+              "5-6열에서 시작해 1-2열까지 왼쪽 아래 방향으로 5개의 가로선을 계단처럼 연결하세요."
+            ]
+          }
+        ),
+        makeLadder(6, 6, "min_rungs",
+          [[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
+          [[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[0,1,0,1,0],[0,0,0,0,0],[0,0,0,0,0]],
+          {
+            guides: [
+              "1번과 6번이 정가운데에서 교차해 서로의 반대편 끝으로 이동하는 7개 가로선 퍼즐입니다.",
+              "양 끝(1-2열, 5-6열)에서 시작해 가운데(3-4열)에서 만난 뒤 다시 2-3열·4-5열로 뻗어 나가게 배치하세요."
+            ]
+          }
+        ),
+        makeLadder(6, 6, "min_rungs",
+          [[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
+          [[0,0,1,0,0],[0,1,0,1,0],[1,0,1,0,1],[0,1,0,1,0],[0,0,1,0,0],[0,0,0,0,0]],
+          {
+            guides: [
+              "앞의 세 숫자(1,2,3)와 뒤의 세 숫자(4,5,6)가 순서를 유지한 채 통째로 위치를 맞바꾸는 순열([4, 5, 6, 1, 2, 3])입니다.",
+              "가운데 3-4열에서 시작해 3층(1-2열, 3-4열, 5-6열)까지 넓어졌다가 다시 3-4열로 모이는 9개 가로선 마름모를 만드세요."
+            ]
+          }
+        ),
+        makeLadder(6, 7, "min_rungs",
+          [[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
+          [[1,0,1,0,0],[0,1,0,1,0],[1,0,1,0,1],[0,1,0,1,0],[0,0,1,0,1],[0,0,0,1,0],[0,0,0,0,0]],
+          {
+            guides: [
+              "6번이 맨 왼쪽(1번째)으로 오고 1번이 맨 오른쪽(6번째)으로 가며 가운데 숫자들이 교차하는 12개 가로선 고난도 순열입니다.",
+              "1층(1-2열, 3-4열), 2층(2-3열, 4-5열), 3층(1-2열, 3-4열, 5-6열) 순으로 왼쪽 위에서 오른쪽 아래로 기울어진 평행사변형 모양을 만드세요."
+            ]
+          }
+        ),
+        // 9~12번: calc_rungs (중간 연산 - 6줄 다중 혼합 연산 최적화)
+        makeLadder(6, 6, "calc_rungs",
+          [[0,1,0,0,0],[0,0,0,0,1],[0,0,0,0,0],[1,0,0,0,0],[0,0,0,1,0],[0,0,0,0,0]],
+          [[0,1,0,0,0],[0,0,1,0,1],[0,1,0,1,0],[1,0,0,0,0],[0,0,1,0,1],[0,1,0,1,0]],
+          {
+            topLabels: [3, 2, 5, 4, 1, 6],
+            rungOps: [
+              ["+2", "×2", "+1", "+3", "-2"],
+              ["+4", "+2", "+3", "×2", "+1"],
+              ["-1", "×2", "+2", "+4", "+3"],
+              ["+3", "+1", "×2", "-2", "+2"],
+              ["+2", "+4", "+3", "+1", "×2"],
+              ["+1", "+3", "-1", "×2", "+4"]
+            ],
+            unknownBot: [1, 3, 5],
+            guides: [
+              "상단 출발 숫자를 클릭해 이동 경로를 확인하면서, 공개된 1번째, 3번째, 5번째 도착 칸의 목표 합계를 맞추세요."
+            ]
+          }
+        ),
+        makeLadder(6, 6, "calc_rungs",
+          [[1,0,0,1,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,1,0,0],[0,0,0,0,0],[0,1,0,0,1]],
+          [[1,0,0,1,0],[0,1,0,0,1],[0,0,1,0,0],[1,0,1,0,1],[0,1,0,1,0],[0,1,0,0,1]],
+          {
+            topLabels: [4, 3, 2, 5, 6, 1],
+            rungOps: [
+              ["+2", "+3", "×2", "-1", "+4"],
+              ["×2", "+4", "+1", "+2", "×2"],
+              ["+3", "-2", "×2", "+4", "+1"],
+              ["+1", "+2", "+3", "×2", "-2"],
+              ["+4", "×2", "-1", "+3", "+2"],
+              ["+2", "+1", "+4", "-2", "×2"]
+            ],
+            unknownBot: [0, 2, 4],
+            guides: [
+              "고정 가로선 5개 외에 6개의 가로선을 추가로 연결하여 2번째, 4번째, 6번째 도착 숫자를 완성하세요."
+            ]
+          }
+        ),
+        makeLadder(6, 7, "calc_rungs",
+          [[0,0,1,0,0],[0,0,0,0,0],[1,0,0,0,1],[0,0,0,0,0],[0,1,0,1,0],[0,0,0,0,0],[0,0,1,0,0]],
+          [[0,0,1,0,0],[0,1,0,1,0],[1,0,0,0,1],[0,0,1,0,0],[0,1,0,1,0],[1,0,0,0,1],[0,0,1,0,0]],
+          {
+            topLabels: [2, 5, 3, 4, 1, 6],
+            rungOps: [
+              ["+3", "+1", "×2", "+2", "+4"],
+              ["+2", "×2", "+3", "-1", "+2"],
+              ["×2", "+2", "+4", "+1", "×2"],
+              ["+1", "+3", "×2", "-2", "+3"],
+              ["+4", "+2", "+1", "+3", "-2"],
+              ["+2", "×2", "+3", "+1", "+4"],
+              ["+3", "-1", "+2", "×2", "+1"]
+            ],
+            unknownBot: [1, 3, 5],
+            guides: [
+              "7층 사다리의 1번째, 3번째, 5번째 도착 칸에 적힌 고득점 목표값을 만들기 위해 총 11개의 가로선을 완성하세요."
+            ]
+          }
+        ),
+        makeLadder(6, 7, "calc_rungs",
+          [[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
+          [[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[1,0,1,0,1]],
+          {
+            topLabels: [3, 4, 2, 5, 1, 6],
+            rungOps: [
+              ["×2", "+2", "+3", "-1", "+4"],
+              ["+3", "×2", "+1", "+4", "-2"],
+              ["+2", "-1", "×2", "+3", "+2"],
+              ["+4", "+3", "+2", "×2", "+1"],
+              ["-2", "+4", "+3", "+1", "×2"],
+              ["+1", "+2", "×2", "+4", "-1"],
+              ["+3", "+1", "+2", "-2", "×2"]
+            ],
+            unknownBot: [0, 2, 4],
+            guides: [
+              "사다리 타기 최종 마스터 문제입니다! 빈 사다리에 11개의 가로선을 배치해 2번째, 4번째, 6번째 도착 숫자를 모두 맞추세요."
+            ]
+          }
+        )
+      ];
+
+      return [stage1, stage2, stage3, stage4];
+    })();
+
+    // ==========================================
+    // 주제 9 '사다리 타기' 메타데이터 및 상태 관리
+    // ==========================================
+    const topic9 = {
+      id: 9,
+      title: "사다리 타기",
+      desc: "출발과 도착 결과를 역추적하여 빠진 가로선을 완성하는 퍼즐",
+      color: "#849E7A",
+      playerType: "ladder",
+      tip: "도착 결과에서 출발점으로 거꾸로 올라가며 만나는 가로선을 따라가 보세요. 연산 문제에서는 상단 번호를 눌러 경로를 추적할 수 있어요!",
+      stages: [
+        { name: "1단계", count: 12, rule: "초3 기초 · 3~4줄 빈칸, 빠진 가로선, 가림막 & 덧셈 경로" },
+        { name: "2단계", count: 12, rule: "초4 응용 · 4~5줄 다중 가로선, 가림막 & 가감산 경로" },
+        { name: "3단계", count: 12, rule: "초5 심화 · 5~6줄 복합 '?' 단서, 최소 가로선 & 혼합 연산" },
+        { name: "4단계", count: 12, rule: "초6 마스터 · 6줄 대형 가림막, 최소 순열 & 다중 혼합 연산" }
+      ]
+    };
+
+    let activeStageIdx = 0;
+    let currentProblemIdx = 0;
+    let ladderRungsState = [];
+    let ladderTopInputState = [];
+    let ladderBotInputState = [];
+    let ladderTraceLine = null;
+    let currentHintStep = 0;
+    const completedSetByStage = [new Set(), new Set(), new Set(), new Set()];
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed[9])) {
+          for (let s = 0; s < 4; s++) {
+            if (Array.isArray(parsed[9][s])) {
+              completedSetByStage[s] = new Set(parsed[9][s]);
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        parsed[9] = completedSetByStage.map(set => Array.from(set));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+      } catch (e) {}
+    }
+
+    function getTotalQuestions() {
+      return topic9.stages.reduce((s, st) => s + st.count, 0);
+    }
+
+    function getTotalCompleted() {
+      return completedSetByStage.reduce((sum, set) => sum + set.size, 0);
+    }
+
+    function updateHeaderProgress() {
+      document.getElementById("totalQuestions").textContent = getTotalQuestions();
+      document.getElementById("totalCompleted").textContent = getTotalCompleted();
+    }
+
+    function goHome() {
+      window.location.href = "home.html";
+    }
+
+    function selectStage(stageIdx) {
+      activeStageIdx = stageIdx;
+      currentProblemIdx = 0;
+      renderWorkspace();
+    }
+
+    function selectProblem(problemIdx) {
+      currentProblemIdx = problemIdx;
+      renderWorkspace();
+    }
+
+    function prevProblem() {
+      if (currentProblemIdx > 0) {
+        currentProblemIdx--;
+        renderWorkspace();
+      }
+    }
+
+    function nextProblem() {
+      const maxCount = topic9.stages[activeStageIdx].count;
+      if (currentProblemIdx < maxCount - 1) {
+        currentProblemIdx++;
+        renderWorkspace();
+      }
+    }
+
+    function renderWorkspace() {
+      const stage = topic9.stages[activeStageIdx];
+      const completedSet = completedSetByStage[activeStageIdx];
+
+      updateHeaderProgress();
+
+      document.getElementById("wsTopicBadge").textContent = `주제 ${topic9.id}`;
+      document.getElementById("wsTopicTitle").textContent = topic9.title;
+      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
+      document.getElementById("wsStageRuleBox").textContent = stage.rule;
+      document.getElementById("wsQuestionListLabel").textContent = `${stage.name}:`;
+      document.getElementById("wsTopicTip").textContent = topic9.tip;
+
+      document.getElementById("wsStageButtons").innerHTML = topic9.stages.map((st, idx) => {
+        const isSelected = idx === activeStageIdx;
+        return `
+          <button onclick="selectStage(${idx})" class="py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+            isSelected
+              ? "bg-[#0D9488] text-white shadow-xs"
+              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
+          }">
+            ${st.name}
+          </button>
+        `;
+      }).join("");
+
+      let qHtml = "";
+      for (let i = 0; i < stage.count; i++) {
+        const num = i + 1;
+        const isCurrent = i === currentProblemIdx;
+        const isDone = completedSet.has(num);
+
+        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
+        if (isCurrent) {
+          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
+        } else if (isDone) {
+          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
+        }
+
+        qHtml += `
+          <button onclick="selectProblem(${i})" class="h-10 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
+            ${num}
+          </button>
+        `;
+      }
+      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
+
+      document.getElementById("wsProblemHeading").textContent = `${topic9.title} · ${stage.name} 문제 ${currentProblemIdx + 1}`;
+      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
+      document.getElementById("wsNextBtn").disabled = currentProblemIdx === stage.count - 1;
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+
+      const lp = ladderPuzzles[activeStageIdx][currentProblemIdx];
+      const toolGuide = document.getElementById("wsToolGuide");
+      if (lp.type === "trace_blank") {
+        toolGuide.innerHTML = `<span>🔢 '?' 칸 터치해 번호 선택</span><span class="text-slate-300">·</span><span>💡 힌트 버튼으로 추리 가이드 보기</span>`;
+      } else if (lp.type === "calc_rungs") {
+        toolGuide.innerHTML = `<span>🪜 가로선 클릭</span><span class="text-slate-300">·</span><span>🔢 '?' 칸에 계산 결과 숫자 입력</span>`;
+      } else if (lp.unknownBot && lp.unknownBot.length > 0) {
+        toolGuide.innerHTML = `<span>🪜 점선 가로선 클릭</span><span class="text-slate-300">·</span><span>🔢 '?' 칸에 도착 번호 입력</span>`;
+      } else {
+        toolGuide.innerHTML = `<span>🪜 점선 가로선 클릭</span><span class="text-slate-300">·</span><span>💡 힌트 버튼으로 단계별 가이드 보기</span>`;
+      }
+
+      currentHintStep = 0;
+      initLadderBoardState();
+      renderLadderBoard();
+    }
+
+    // ==========================================
+    // 9번 주제 '사다리 타기' 플레이어 로직
+    // ==========================================
+    function initLadderBoardState() {
+      const puzzle = ladderPuzzles[activeStageIdx][currentProblemIdx];
+      ladderRungsState = puzzle.fixedRungs.map(row => [...row]);
+      ladderTopInputState = puzzle.topLabels.map((val, c) =>
+        puzzle.hideTop.includes(c) ? null : val
+      );
+      ladderBotInputState = puzzle.botLabels.map((val, c) =>
+        (puzzle.hideBot.includes(c) || puzzle.unknownBot.includes(c)) ? null : val
+      );
+      ladderTraceLine = null;
+    }
+
+    function toggleLadderRung(r, c) {
+      const puzzle = ladderPuzzles[activeStageIdx][currentProblemIdx];
+      if (puzzle.type === "trace_blank") return;
+      if (puzzle.fixedRungs[r][c] === 1) return;
+
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+
+      if (ladderRungsState[r][c] === 1) {
+        ladderRungsState[r][c] = 0;
+        renderLadderBoard();
+        return;
+      }
+
+      if ((c > 0 && ladderRungsState[r][c - 1] === 1) || (c < puzzle.cols - 2 && ladderRungsState[r][c + 1] === 1)) {
+        showWsFeedback("⚠️ 같은 높이에서 바로 옆 칸과 가로선을 나란히 연결할 수 없습니다!", "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+        return;
+      }
+
+      ladderRungsState[r][c] = 1;
+      renderLadderBoard();
+    }
+
+    function cycleLadderLabel(pos, c) {
+      const puzzle = ladderPuzzles[activeStageIdx][currentProblemIdx];
+      if (puzzle.type !== "trace_blank") return;
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+
+      if (pos === "top" && puzzle.hideTop.includes(c)) {
+        const cur = ladderTopInputState[c];
+        ladderTopInputState[c] = cur === null ? 1 : (cur >= puzzle.cols ? null : cur + 1);
+        renderLadderBoard();
+      } else if (pos === "bot" && puzzle.hideBot.includes(c)) {
+        const cur = ladderBotInputState[c];
+        ladderBotInputState[c] = cur === null ? 1 : (cur >= puzzle.cols ? null : cur + 1);
+        renderLadderBoard();
+      }
+    }
+
+    function updateCalcBotInput(c, rawVal) {
+      const puzzle = ladderPuzzles[activeStageIdx][currentProblemIdx];
+      if (!puzzle.unknownBot || !puzzle.unknownBot.includes(c)) return;
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+      const trimmed = String(rawVal).trim();
+      if (trimmed === "" || trimmed === "-") {
+        ladderBotInputState[c] = null;
+      } else {
+        const parsed = parseInt(trimmed, 10);
+        ladderBotInputState[c] = Number.isNaN(parsed) ? null : parsed;
+      }
+      const inputEl = document.getElementById(`calc-bot-input-${c}`);
+      if (inputEl) {
+        if (ladderBotInputState[c] !== null) {
+          inputEl.classList.remove("bg-[#FEF3C7]", "border-dashed", "border-[#F59E0B]", "text-[#B45309]");
+          inputEl.classList.add("bg-[#E6F7F2]", "border-[#0D9488]", "text-[#0F766E]");
+        } else {
+          inputEl.classList.remove("bg-[#E6F7F2]", "border-[#0D9488]", "text-[#0F766E]");
+          inputEl.classList.add("bg-[#FEF3C7]", "border-dashed", "border-[#F59E0B]", "text-[#B45309]");
+        }
+      }
+    }
+
+    function selectLadderTrace(colIdx) {
+      const puzzle = ladderPuzzles[activeStageIdx][currentProblemIdx];
+      if (puzzle.type !== "calc_rungs") return;
+      ladderTraceLine = ladderTraceLine === colIdx ? null : colIdx;
+      renderLadderBoard();
+    }
+
+    function computeSingleTracePoints(cols, rows, rungs, startCol, colGap, rowGap, topPad) {
+      let c = startCol;
+      const pts = [];
+      const xOf = col => col * colGap + 24;
+      const yOf = row => topPad + row * rowGap;
+
+      pts.push([xOf(c), 8]);
+      for (let r = 0; r < rows; r++) {
+        const y = yOf(r);
+        pts.push([xOf(c), y]);
+        if (c < cols - 1 && rungs[r][c] === 1) {
+          c = c + 1;
+          pts.push([xOf(c), y]);
+        } else if (c > 0 && rungs[r][c - 1] === 1) {
+          c = c - 1;
+          pts.push([xOf(c), y]);
+        }
+      }
+      pts.push([xOf(c), topPad + (rows - 1) * rowGap + 28]);
+      return { pts, endCol: c };
+    }
+
+    function renderLadderBoard() {
+      const puzzle = ladderPuzzles[activeStageIdx][currentProblemIdx];
+      const { cols, rows } = puzzle;
+      const area = document.getElementById("wsBoardArea");
+      const isCalcType = puzzle.type === "calc_rungs";
+
+      const curRungCount = ladderRungsState.flat().filter(v => v === 1).length;
+      if (puzzle.type === "trace_blank") {
+        const totalBlanks = puzzle.hideTop.length + puzzle.hideBot.length;
+        const filledBlanks =
+          puzzle.hideTop.filter(c => ladderTopInputState[c] !== null).length +
+          puzzle.hideBot.filter(c => ladderBotInputState[c] !== null).length;
+        document.getElementById("wsStatusPill").textContent = `채운 빈칸: ${filledBlanks} / ${totalBlanks}칸`;
+      } else {
+        document.getElementById("wsStatusPill").textContent = `전체 가로선: ${curRungCount} / ${puzzle.targetCount}개`;
+      }
+
+      const colGap = cols === 3 ? 92 : cols === 4 ? 78 : cols === 5 ? 68 : 60;
+      const rowGap = isCalcType
+        ? (rows <= 4 ? 50 : rows === 5 ? 44 : 40)
+        : (rows <= 4 ? 44 : rows === 5 ? 38 : 34);
+      const topPad = 26;
+      const boardW = (cols - 1) * colGap + 48;
+      const boardH = topPad + (rows - 1) * rowGap + 36;
+
+      let guideText = "";
+      if (puzzle.type === "trace_blank") {
+        guideText = "사다리 줄을 따라가며 '?' 칸을 터치해 알맞은 번호를 입력하세요";
+      } else if (puzzle.type === "curtain_rungs" && puzzle.unknownBot && puzzle.unknownBot.length > 0) {
+        guideText = "가림막 속 가로선을 완성하고 아래쪽 '?' 칸에 도착 번호를 입력하세요";
+      } else if (puzzle.type === "curtain_rungs") {
+        guideText = "구름 가림막 영역 안의 점선을 클릭해 숨겨진 가로선을 완성하세요";
+      } else if (puzzle.type === "min_rungs") {
+        guideText = `정확히 ${puzzle.targetCount}개의 가로선만 그려 아래 도착 순서를 만드세요`;
+      } else if (puzzle.type === "calc_rungs") {
+        guideText = `가로선 ${puzzle.targetCount}개를 연결하고 '?' 칸에 계산된 도착 숫자를 입력하세요`;
+      } else {
+        guideText = `빠진 가로선을 찾아 총 ${puzzle.targetCount}개의 가로선으로 목표 순서를 만드세요`;
+      }
+
+      let traceInfo = null;
+      if (isCalcType && ladderTraceLine !== null) {
+        traceInfo = computeSingleTracePoints(cols, rows, ladderRungsState, ladderTraceLine, colGap, rowGap, topPad);
+      }
+
+      let html = `<div class="inline-flex flex-col items-center select-none bg-white p-4 sm:p-6 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
+      html += `<div class="mb-3 px-3 py-1 rounded-full bg-[#FEF9E7] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309]">${guideText}</div>`;
+
+      // 상단 출발 배지 행
+      html += `<div class="relative mb-1.5" style="width:${boardW}px;height:40px;">`;
+      for (let c = 0; c < cols; c++) {
+        const leftPx = c * colGap + 4;
+        const isHidden = puzzle.hideTop.includes(c);
+        const val = ladderTopInputState[c];
+        const isTraced = isCalcType && ladderTraceLine === c;
+
+        if (isHidden) {
+          html += `
+            <button
+              onclick="cycleLadderLabel('top', ${c})"
+              style="left:${leftPx}px;width:40px;height:40px;"
+              class="absolute top-0 rounded-full border-2 font-black text-sm flex items-center justify-center transition cursor-pointer active:scale-95 ${
+                val !== null
+                  ? "bg-[#E6F7F2] border-[#0D9488] text-[#0F766E]"
+                  : "bg-[#FEF3C7] border-dashed border-[#F59E0B] text-[#B45309]"
+              }"
+            >
+              ${val !== null ? val : "?"}
+            </button>
+          `;
+        } else if (isCalcType) {
+          html += `
+            <button
+              onclick="selectLadderTrace(${c})"
+              title="클릭하여 경로 추적"
+              style="left:${leftPx}px;width:40px;height:40px;"
+              class="absolute top-0 rounded-full border-2 font-black text-sm flex items-center justify-center transition cursor-pointer active:scale-95 ${
+                isTraced
+                  ? "bg-[#0D9488] border-[#0F766E] text-white ring-3 ring-[#99D5C9] scale-105"
+                  : "bg-[#F7F3EA] hover:bg-[#E6F7F2] border-[#D6CEBF] text-[#1E293B]"
+              }"
+            >
+              ${puzzle.topLabels[c]}
+            </button>
+          `;
+        } else {
+          html += `
+            <div
+              style="left:${leftPx}px;width:40px;height:40px;"
+              class="absolute top-0 rounded-full border-2 bg-[#F7F3EA] border-[#D6CEBF] text-[#1E293B] font-black text-sm flex items-center justify-center"
+            >
+              ${puzzle.topLabels[c]}
+            </div>
+          `;
+        }
+      }
+      html += `</div>`;
+
+      // 중앙 사다리 몸체
+      html += `<div class="relative" style="width:${boardW}px;height:${boardH}px;">`;
+
+      // 구름 가림막 영역 표시
+      if (puzzle.curtainRows && puzzle.curtainRows.length > 0) {
+        const minR = Math.min(...puzzle.curtainRows);
+        const maxR = Math.max(...puzzle.curtainRows);
+        const cTop = topPad + minR * rowGap - 18;
+        const cHeight = (maxR - minR) * rowGap + 36;
+        html += `
+          <div
+            style="top:${cTop}px;height:${cHeight}px;left:8px;right:8px;"
+            class="absolute rounded-2xl bg-[#E0F2FE]/65 border-2 border-dashed border-[#7DD3FC] pointer-events-none flex items-start justify-end px-2.5 py-1 z-10"
+          >
+            <span class="text-[10px] font-extrabold text-[#0369A1]">☁️ 가림막 구간</span>
+          </div>
+        `;
+      }
+
+      // SVG 세로줄 + 고정/사용자 가로선 + 경로 추적선
+      html += `<svg width="${boardW}" height="${boardH}" class="absolute inset-0 pointer-events-none z-20">`;
+      for (let c = 0; c < cols; c++) {
+        const x = c * colGap + 24;
+        html += `<line x1="${x}" y1="6" x2="${x}" y2="${boardH - 6}" stroke="#64748B" stroke-width="3.5" stroke-linecap="round" />`;
+      }
+
+      for (let r = 0; r < rows; r++) {
+        const y = topPad + r * rowGap;
+        for (let c = 0; c < cols - 1; c++) {
+          if (ladderRungsState[r][c] === 1) {
+            const x1 = c * colGap + 24;
+            const x2 = (c + 1) * colGap + 24;
+            const isFixed = puzzle.fixedRungs[r][c] === 1;
+            html += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${isFixed ? "#475569" : "#0D9488"}" stroke-width="5" stroke-linecap="round" />`;
+          }
+        }
+      }
+
+      if (traceInfo) {
+        const polyPts = traceInfo.pts.map(([px, py]) => `${px},${py}`).join(" ");
+        html += `<polyline points="${polyPts}" fill="none" stroke="#F59E0B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9" />`;
+      }
+      html += `</svg>`;
+
+      // 연산 배지 표시 (고정 가로선 위 연산 배지)
+      if (isCalcType && puzzle.rungOps) {
+        for (let r = 0; r < rows; r++) {
+          const y = topPad + r * rowGap;
+          for (let c = 0; c < cols - 1; c++) {
+            const op = puzzle.rungOps[r][c];
+            if (!op) continue;
+            const isFixed = puzzle.fixedRungs[r][c] === 1;
+            if (!isFixed) continue;
+            const midX = c * colGap + 24 + colGap / 2;
+            html += `
+              <div
+                style="left:${midX - 16}px;top:${y - 10}px;width:32px;height:20px;"
+                class="absolute z-30 pointer-events-none rounded-full bg-[#334155] text-white text-[10px] font-black flex items-center justify-center shadow-2xs"
+              >
+                ${op}
+              </div>
+            `;
+          }
+        }
+      }
+
+      // 클릭 가능한 가로선 슬롯 버튼
+      if (puzzle.type !== "trace_blank") {
+        for (let r = 0; r < rows; r++) {
+          const y = topPad + r * rowGap;
+          for (let c = 0; c < cols - 1; c++) {
+            const isFixed = puzzle.fixedRungs[r][c] === 1;
+            if (isFixed) continue;
+            const isOn = ladderRungsState[r][c] === 1;
+            const x1 = c * colGap + 24;
+            const w = colGap;
+            const op = isCalcType && puzzle.rungOps ? puzzle.rungOps[r][c] : null;
+
+            if (op) {
+              html += `
+                <button
+                  onclick="toggleLadderRung(${r}, ${c})"
+                  title="클릭하여 연산 가로선 연결/해제"
+                  style="left:${x1 + 4}px;top:${y - 13}px;width:${w - 8}px;height:26px;"
+                  class="absolute z-30 flex items-center justify-center group cursor-pointer"
+                >
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black transition-all ${
+                    isOn
+                      ? "bg-[#0D9488] text-white shadow-xs scale-105"
+                      : "bg-white/95 border border-dashed border-[#CBD5E1] text-[#64748B] group-hover:border-[#0D9488] group-hover:text-[#0F766E] group-hover:bg-[#E6F7F2]"
+                  }">
+                    ${op}
+                  </span>
+                </button>
+              `;
+            } else {
+              html += `
+                <button
+                  onclick="toggleLadderRung(${r}, ${c})"
+                  title="클릭하여 가로선 연결/해제"
+                  style="left:${x1 + 6}px;top:${y - 12}px;width:${w - 12}px;height:24px;"
+                  class="absolute z-30 flex items-center justify-center group cursor-pointer"
+                >
+                  <span class="w-full h-2 rounded-full transition-all ${
+                    isOn
+                      ? "bg-transparent"
+                      : "border-b-2 border-dashed border-[#CBD5E1] group-hover:border-[#0D9488] group-hover:bg-[#E6F7F2]/60"
+                  }"></span>
+                </button>
+              `;
+            }
+          }
+        }
+      }
+
+      html += `</div>`;
+
+      // 하단 목표 도착 배지 행
+      html += `<div class="relative mt-1.5" style="width:${boardW}px;height:40px;">`;
+      for (let c = 0; c < cols; c++) {
+        const leftPx = c * colGap + 4;
+        const isHidden = puzzle.hideBot.includes(c);
+        const isUnknown = puzzle.unknownBot.includes(c);
+        const isTracedEnd = traceInfo && traceInfo.endCol === c;
+
+        if (isHidden) {
+          const val = ladderBotInputState[c];
+          html += `
+            <button
+              onclick="cycleLadderLabel('bot', ${c})"
+              style="left:${leftPx}px;width:40px;height:40px;"
+              class="absolute top-0 rounded-xl border-2 font-black text-sm flex items-center justify-center transition cursor-pointer active:scale-95 ${
+                val !== null
+                  ? "bg-[#E6F7F2] border-[#0D9488] text-[#0F766E]"
+                  : "bg-[#FEF3C7] border-dashed border-[#F59E0B] text-[#B45309]"
+              }"
+            >
+              ${val !== null ? val : "?"}
+            </button>
+          `;
+        } else if (isUnknown) {
+          const val = ladderBotInputState[c];
+          html += `
+            <input
+              id="calc-bot-input-${c}"
+              type="number"
+              inputmode="numeric"
+              placeholder="?"
+              value="${val !== null ? val : ""}"
+              oninput="updateCalcBotInput(${c}, this.value)"
+              title="${isCalcType ? "계산된 도착 숫자를 입력하세요" : "도착 번호를 입력하세요"}"
+              style="left:${leftPx}px;width:42px;height:40px;"
+              class="calc-bot-input absolute top-0 rounded-xl border-2 font-black text-sm text-center outline-none transition focus:ring-2 focus:ring-[#99D5C9] placeholder:text-[#B45309] ${
+                val !== null
+                  ? "bg-[#E6F7F2] border-[#0D9488] text-[#0F766E]"
+                  : "bg-[#FEF3C7] border-dashed border-[#F59E0B] text-[#B45309]"
+              } ${isTracedEnd ? "ring-2 ring-[#F59E0B] scale-105" : ""}"
+            />
+          `;
+        } else {
+          html += `
+            <div
+              style="left:${leftPx}px;width:40px;height:40px;"
+              class="absolute top-0 rounded-xl border-2 font-black text-sm flex items-center justify-center transition ${
+                isTracedEnd
+                  ? "bg-[#FEF3C7] border-[#F59E0B] text-[#B45309] scale-105 shadow-2xs"
+                  : "bg-[#F4F9F7] border-[#99D5C9] text-[#0F766E]"
+              }"
+            >
+              ${puzzle.botLabels[c]}
+            </div>
+          `;
+        }
+      }
+      html += `</div>`;
+
+      if (isCalcType) {
+        html += `<div class="mt-3 text-[11px] font-bold text-[#7C7265]">💡 위쪽 출발 숫자를 누르면 이동 경로만 표시됩니다. 지나는 가로선의 연산은 직접 계산해 보세요!</div>`;
+      } else {
+        html += `<div class="mt-3 text-[11px] font-bold text-[#7C7265]">💡 막힐 때는 상단의 '💡 힌트' 버튼을 눌러 단계별 추리 가이드를 확인하세요</div>`;
+      }
+      html += `</div>`;
+
+      area.innerHTML = html;
+    }
+
+    // ==========================================
+    // 공통 액션 (힌트 / 다시하기 / 정답 확인)
+    // ==========================================
+    function showHintStep() {
+      const puzzle = ladderPuzzles[activeStageIdx][currentProblemIdx];
+
+      // 연산 문항(calc_rungs)이 아닌 경우 단계별 추리 가이드 문구 1개씩 제공
+      if (puzzle.type !== "calc_rungs" && puzzle.guides && puzzle.guides.length > 0) {
+        const idx = Math.min(currentHintStep, puzzle.guides.length - 1);
+        const guideMsg = puzzle.guides[idx];
+        const total = puzzle.guides.length;
+        const badgeText = total > 1 ? ` (${idx + 1}/${total})` : "";
+        currentHintStep = (currentHintStep + 1) % total;
+        showWsFeedback(`💡 추리 가이드${badgeText}: ${guideMsg}`, "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+        return;
+      }
+
+      // 연산 문항(calc_rungs)에서는 정답 가로선 1개를 배치해 힌트 제공
+      for (let r = 0; r < puzzle.rows; r++) {
+        for (let c = 0; c < puzzle.cols - 1; c++) {
+          if (ladderRungsState[r][c] !== puzzle.solRungs[r][c]) {
+            if (puzzle.solRungs[r][c] === 1) {
+              if (c > 0 && puzzle.fixedRungs[r][c - 1] === 0) ladderRungsState[r][c - 1] = 0;
+              if (c < puzzle.cols - 2 && puzzle.fixedRungs[r][c + 1] === 0) ladderRungsState[r][c + 1] = 0;
+            }
+            ladderRungsState[r][c] = puzzle.solRungs[r][c];
+            renderLadderBoard();
+            showWsFeedback(
+              puzzle.solRungs[r][c] === 1
+                ? `🔍 ${r + 1}번째 높이의 연산 가로선 하나를 올바르게 연결했습니다!`
+                : `🔍 ${r + 1}번째 높이의 불필요한 가로선을 제거했습니다!`,
+              "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]"
+            );
+            return;
+          }
+        }
+      }
+      if (puzzle.type === "calc_rungs") {
+        for (const c of puzzle.unknownBot) {
+          if (ladderBotInputState[c] !== puzzle.botLabels[c]) {
+            ladderBotInputState[c] = puzzle.botLabels[c];
+            renderLadderBoard();
+            showWsFeedback(`🔍 아래쪽 ${c + 1}번째 '?' 칸의 계산 결과는 '${puzzle.botLabels[c]}'입니다!`, "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+            return;
+          }
+        }
+      }
+      showWsFeedback("✨ 이미 사다리와 계산 결과가 모두 완성되었습니다!", "bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]");
+    }
+
+    function resetCurrentProblem() {
+      currentHintStep = 0;
+      initLadderBoardState();
+      renderLadderBoard();
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+    }
+
+    function checkCurrentAnswer() {
+      checkLadderAnswer();
+    }
+
+    function checkLadderAnswer() {
+      const puzzle = ladderPuzzles[activeStageIdx][currentProblemIdx];
+
+      if (puzzle.type === "trace_blank") {
+        for (const c of puzzle.hideTop) {
+          if (ladderTopInputState[c] === null) {
+            showWsFeedback("❌ 위쪽 출발 빈칸(?)을 모두 채워주세요.", "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+            return;
+          }
+          if (ladderTopInputState[c] !== puzzle.topLabels[c]) {
+            showWsFeedback(`❌ 위쪽 ${c + 1}번째 출발 칸의 번호를 다시 따라가 보세요!`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+            return;
+          }
+        }
+        for (const c of puzzle.hideBot) {
+          if (ladderBotInputState[c] === null) {
+            showWsFeedback("❌ 아래쪽 도착 빈칸(?)을 모두 채워주세요.", "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+            return;
+          }
+          if (ladderBotInputState[c] !== puzzle.botLabels[c]) {
+            showWsFeedback(`❌ 아래쪽 ${c + 1}번째 도착 칸의 번호를 다시 따라가 보세요!`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+            return;
+          }
+        }
+
+        completedSetByStage[activeStageIdx].add(currentProblemIdx + 1);
+        saveProgress();
+        renderWorkspace();
+        openSuccessModal();
+        return;
+      }
+
+      const curRungCount = ladderRungsState.flat().filter(v => v === 1).length;
+      if (curRungCount !== puzzle.targetCount) {
+        showWsFeedback(`❌ 전체 가로선이 정확히 ${puzzle.targetCount}개여야 합니다. (현재 ${curRungCount}개)`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+        return;
+      }
+
+      const curResult = [...puzzle.topLabels];
+      for (let r = 0; r < puzzle.rows; r++) {
+        for (let c = 0; c < puzzle.cols - 1; c++) {
+          if (ladderRungsState[r][c] === 1) {
+            const op = puzzle.rungOps && puzzle.rungOps[r] ? puzzle.rungOps[r][c] : null;
+            const leftVal = op ? (op[0] === "+" ? curResult[c] + parseInt(op.slice(1), 10) : op[0] === "-" ? curResult[c] - parseInt(op.slice(1), 10) : curResult[c] * parseInt(op.slice(1), 10)) : curResult[c];
+            const rightVal = op ? (op[0] === "+" ? curResult[c + 1] + parseInt(op.slice(1), 10) : op[0] === "-" ? curResult[c + 1] - parseInt(op.slice(1), 10) : curResult[c + 1] * parseInt(op.slice(1), 10)) : curResult[c + 1];
+            curResult[c] = rightVal;
+            curResult[c + 1] = leftVal;
+          }
+        }
+      }
+
+      for (let c = 0; c < puzzle.cols; c++) {
+        if (puzzle.unknownBot.includes(c)) continue;
+        if (curResult[c] !== puzzle.botLabels[c]) {
+          showWsFeedback(`❌ 아래쪽 ${c + 1}번째 도착 결과는 '${puzzle.botLabels[c]}'이어야 합니다. (현재 '${curResult[c]}')`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+          return;
+        }
+      }
+
+      if (puzzle.unknownBot && puzzle.unknownBot.length > 0) {
+        const labelWord = puzzle.type === "calc_rungs" ? "계산된 도착 숫자" : "도착 번호";
+        for (const c of puzzle.unknownBot) {
+          const userVal = ladderBotInputState[c];
+          if (userVal === null || Number.isNaN(userVal)) {
+            showWsFeedback(`❌ 아래쪽 ${c + 1}번째 '?' 칸에 ${labelWord}를 입력해 주세요!`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+            return;
+          }
+          if (userVal !== curResult[c]) {
+            showWsFeedback(`❌ 아래쪽 ${c + 1}번째 '?' 칸에 입력한 값(${userVal})이 사다리 도착 결과와 다릅니다. 다시 확인해 보세요!`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+            return;
+          }
+        }
+      }
+
+      completedSetByStage[activeStageIdx].add(currentProblemIdx + 1);
+      saveProgress();
+      renderWorkspace();
+      openSuccessModal();
+    }
+
+    function openSuccessModal() {
+      const stage = topic9.stages[activeStageIdx];
+      document.getElementById("successModalDesc").textContent = `${topic9.title} ${stage.name} ${currentProblemIdx + 1}번 문제를 해결했어요!`;
+
+      const nextBtn = document.getElementById("successNextBtn");
+      if (currentProblemIdx >= stage.count - 1 && activeStageIdx >= topic9.stages.length - 1) {
+        nextBtn.textContent = "처음으로 ↺";
+      } else {
+        nextBtn.textContent = "다음 문제 →";
+      }
+
+      const modal = document.getElementById("successModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSuccessModal() {
+      const modal = document.getElementById("successModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function goNextFromModal() {
+      closeSuccessModal();
+      const stage = topic9.stages[activeStageIdx];
+
+      if (currentProblemIdx < stage.count - 1) {
+        currentProblemIdx++;
+        renderWorkspace();
+      } else if (activeStageIdx < topic9.stages.length - 1) {
+        activeStageIdx++;
+        currentProblemIdx = 0;
+        renderWorkspace();
+      } else {
+        activeStageIdx = 0;
+        currentProblemIdx = 0;
+        renderWorkspace();
+      }
+    }
+
+    function showWsFeedback(msg, styleClasses) {
+      const box = document.getElementById("wsFeedbackBox");
+      box.textContent = msg;
+      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
+      box.classList.remove("hidden");
+    }
+
+    function openTeacherNotice() {
+      const toast = document.getElementById("toast");
+      toast.classList.remove("opacity-0");
+      setTimeout(() => {
+        toast.classList.add("opacity-0");
+      }, 2600);
+    }
+
+    // 초기 실행 시 진도 불러오기 및 주제 9 워크스페이스 렌더링
+    loadProgress();
+    renderWorkspace();
+  </script>
+</body>
+</html>

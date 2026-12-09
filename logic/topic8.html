@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생각을 키워요 - 논리 탐정단 (주제 8: 별 연결하기)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #FDFBF7;
+      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: #2D3748;
+    }
+    .edge-hit-area {
+      cursor: pointer;
+    }
+    .edge-hit-area:hover + .edge-visible {
+      stroke: #EF4444;
+      stroke-width: 6.5;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5F1E8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 바 -->
+  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
+      <div onclick="backToDashboard()" title="논리 탐정단 홈으로 이동" class="flex items-center gap-2.5 cursor-pointer">
+        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
+          </svg>
+        </div>
+        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
+          논리 탐정단
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer">
+          <span>🗂️</span>
+          <span>교사 관리</span>
+        </button>
+        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
+          <span class="text-[#F59E0B]">★</span>
+          <span>완료</span>
+          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
+          <span class="text-[#9C9283]">/ <span id="totalQuestions">48</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 워크스페이스 뷰 -->
+  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
+    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
+
+      <!-- 좌측 사이드바 -->
+      <aside class="w-full md:w-[248px] lg:w-[276px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
+        <div>
+          <button onclick="backToDashboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] transition cursor-pointer mb-3">
+            <span>←</span>
+            <span>메인으로</span>
+          </button>
+
+          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
+            <span id="wsTopicBadge" class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
+              주제 8
+            </span>
+            <h2 id="wsTopicTitle" class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate"></h2>
+          </div>
+
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
+            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
+          </div>
+
+          <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
+
+          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5"></div>
+
+          <div>
+            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계:</div>
+            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-[#F3EFE6]">
+          <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] p-2.5 lg:p-3">
+            <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
+            <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 우측 메인 보드 영역 -->
+      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
+        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
+              입력 방식
+            </span>
+            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]"></div>
+          </div>
+
+          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
+            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
+              <span>💡</span>
+              <span>힌트</span>
+            </button>
+            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
+              <span>🔄</span>
+              <span>다시하기</span>
+            </button>
+            <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
+              <span>✨</span>
+              <span>정답 확인</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-4 lg:p-5 flex flex-col justify-between relative min-h-0 overflow-y-auto">
+          <div class="flex items-center justify-between gap-2 shrink-0">
+            <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#1E293B]"></h3>
+            <div class="flex items-center gap-2">
+              <span id="wsStatusPill" class="px-3 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#6E6557]"></span>
+            </div>
+          </div>
+
+          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-2"></div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
+            <div class="flex items-center gap-2 ml-auto">
+              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
+                ← 이전 문제
+              </button>
+              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
+                다음 문제 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 정답 완료 모달 -->
+  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
+    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
+      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
+        🎉
+      </div>
+      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
+      <p id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6">
+        문제를 해결했어요!
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
+          다시 보기
+        </button>
+        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
+          다음 문제 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 교사 관리 안내 토스트 -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    교사 관리 기능이 연결될 예정입니다.
+  </div>
+
+  <script>
+    const STORAGE_KEY = "logic_detective_topic8_v8";
+    const activeTopicId = 8;
+    let activeStageIdx = 0;
+    let currentProblemIdx = 0;
+    let starEdgesState = [];
+    let starSelectedIdx = null;
+    let countInputState = [];
+
+    const starTopic = {
+      id: 8,
+      title: "별 연결하기",
+      tip: "모서리 별은 최대 3방향, 테두리 변 별은 최대 5방향, 내부 별은 최대 8방향까지 연결할 수 있어요. 선택지가 1가지뿐인 별부터 확정해 보세요!",
+      stages: [
+        { name: "1단계", count: 12, rule: "선 개수 세기(1번) 및 3×3 격자 이웃 별 기본 연결" },
+        { name: "2단계", count: 12, rule: "3×3 격자 고차수 허브·교차 회피 응용 연결" },
+        { name: "3단계", count: 12, rule: "4×4 격자(16개 별) 다중 허브 추리 연결" },
+        { name: "4단계", count: 12, rule: "5×5 격자(25개 별) 종합 심화 연결" }
+      ]
+    };
+
+    const starPuzzles = (() => {
+      function makeGridPuzzle(rows, cols, solEdges, mode = "connect", prefilled = []) {
+        const stars = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            stars.push({ r, c, target: 0 });
+          }
+        }
+        solEdges.forEach(([u, v]) => {
+          stars[u].target += 1;
+          stars[v].target += 1;
+        });
+        return { mode, rows, cols, stars, solEdges, prefilled };
+      }
+
+      // 1단계 (3학년 수준 이상: 2x2 제거, 1번 선 세기 + 2~12번 3x3 격자 기본 추리)
+      // 3x3 인덱스:
+      // 0 1 2
+      // 3 4 5
+      // 6 7 8
+      const stage1 = [
+        // 1-1: 선 개수 세기 워밍업 (3x3 격자)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [1, 2], [1, 4], [1, 5], [2, 5], [3, 4], [4, 7], [4, 8], [5, 8]
+        ], "count", [4]),
+        // 1-2: 3x3 기본 (중앙 5방향 허브 + 모서리 추리)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [1, 2], [1, 4], [3, 4], [4, 5], [4, 6], [4, 8], [6, 7], [7, 8]
+        ]),
+        // 1-3: 3x3 기본 (모서리 3방향 완전 연결 + 대칭 허브)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [0, 3], [0, 4], [1, 2], [2, 5], [3, 6], [4, 7], [5, 8], [6, 7], [7, 8]
+        ]),
+        // 1-4: 3x3 기본 (상단·하단 허브 교차 추리)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [1, 2], [1, 3], [1, 4], [1, 5], [3, 6], [4, 7], [5, 8], [6, 7]
+        ]),
+        // 1-5: 3x3 기본 (대각선 교차 회피 추리)
+        makeGridPuzzle(3, 3, [
+          [0, 3], [0, 4], [1, 2], [1, 4], [2, 5], [3, 6], [4, 5], [4, 7], [7, 8]
+        ]),
+        // 1-6: 3x3 기본 (분리된 2개 그룹 포함)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [0, 3], [1, 3], [2, 4], [2, 5], [4, 6], [4, 7], [4, 8], [5, 8]
+        ]),
+        // 1-7: 3x3 기본 (우측 변 5방향 완전 연결)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [1, 2], [1, 5], [2, 5], [3, 4], [3, 6], [4, 5], [5, 7], [5, 8], [6, 7]
+        ]),
+        // 1-8: 3x3 기본 (중앙 6방향 + 모서리 3방향)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [0, 3], [0, 4], [1, 4], [2, 4], [2, 5], [3, 6], [4, 6], [4, 7], [4, 8], [7, 8]
+        ]),
+        // 1-9: 3x3 기본 (좌·우 대칭 사다리형)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [0, 3], [1, 2], [1, 4], [2, 5], [3, 4], [3, 6], [4, 5], [5, 8], [6, 7], [7, 8]
+        ]),
+        // 1-10: 3x3 기본 (하단 5방향 + 대각선)
+        makeGridPuzzle(3, 3, [
+          [0, 3], [1, 2], [1, 4], [2, 5], [3, 6], [3, 7], [4, 7], [5, 7], [5, 8], [6, 7], [7, 8]
+        ]),
+        // 1-11: 3x3 기본 (모서리 두 곳 3방향 확정)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [0, 3], [0, 4], [1, 2], [2, 5], [3, 6], [4, 8], [5, 8], [6, 7], [7, 8]
+        ]),
+        // 1-12: 3x3 기본 (중앙 6방향 복합)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [1, 2], [1, 4], [2, 4], [2, 5], [3, 4], [3, 6], [4, 6], [4, 7], [4, 8], [5, 8]
+        ])
+      ];
+
+      // 2단계 (다양한 추리 패턴: 모서리 3 강제 대각선, 분리 그룹, 테두리 중심, 고차수 허브 12문항)
+      const stage2 = [
+        // 2-1 (모서리 3 강제 대각선 + 중앙 5방향)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [0, 3], [0, 4], [1, 2], [1, 4], [2, 5], [3, 4], [3, 6], [4, 5], [4, 8], [6, 7], [7, 8]
+        ]),
+        // 2-2 (우상단·좌하단 모서리 3 대칭 대각선 + 중앙 4방향)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [0, 3], [1, 2], [2, 4], [2, 5], [3, 6], [4, 5], [4, 6], [4, 7], [5, 8], [6, 7], [7, 8]
+        ]),
+        // 2-3 (분리된 2개 그룹 + 대각선 교차 회피)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [0, 3], [0, 4], [1, 4], [2, 5], [4, 5], [4, 8], [5, 8], [6, 7]
+        ]),
+        // 2-4 (중앙 7방향 + 외곽 비대칭)
+        makeGridPuzzle(3, 3, [
+          [4, 0], [4, 1], [4, 2], [4, 3], [4, 5], [4, 6], [4, 8],
+          [0, 3], [1, 2], [2, 5], [3, 6], [6, 7], [7, 8]
+        ]),
+        // 2-5 (상단·하단 테두리 5방향 허브 + 중앙 3방향)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [0, 3], [1, 2], [1, 3], [1, 4], [1, 5], [2, 5], [3, 6], [4, 7], [5, 8], [6, 7], [7, 8]
+        ]),
+        // 2-6 (중앙 6방향 대칭 + 모서리 3 두 곳)
+        makeGridPuzzle(3, 3, [
+          [4, 0], [4, 2], [4, 3], [4, 5], [4, 6], [4, 8],
+          [0, 1], [0, 3], [1, 2], [2, 5], [3, 6], [5, 8], [6, 7], [7, 8]
+        ]),
+        // 2-7 (중앙 6방향 + 비교차 다중 대각선)
+        makeGridPuzzle(3, 3, [
+          [4, 1], [4, 2], [4, 3], [4, 5], [4, 6], [4, 7],
+          [0, 1], [0, 3], [1, 2], [2, 5], [3, 6], [5, 7], [5, 8], [6, 7], [7, 8]
+        ]),
+        // 2-8 (중앙 7방향 변형)
+        makeGridPuzzle(3, 3, [
+          [4, 0], [4, 1], [4, 3], [4, 5], [4, 6], [4, 7], [4, 8],
+          [0, 1], [1, 2], [2, 5], [3, 6], [5, 8]
+        ]),
+        // 2-9 (좌·우 변 5방향 + 중앙 4방향)
+        makeGridPuzzle(3, 3, [
+          [0, 1], [0, 3], [0, 4], [1, 2], [1, 5], [2, 5], [3, 4], [3, 6], [3, 7], [4, 5], [4, 8], [5, 8], [6, 7], [7, 8]
+        ]),
+        // 2-10 (중앙 8방향 + 일부 외곽)
+        makeGridPuzzle(3, 3, [
+          [4, 0], [4, 1], [4, 2], [4, 3], [4, 5], [4, 6], [4, 7], [4, 8],
+          [0, 3], [1, 2], [3, 6], [7, 8]
+        ]),
+        // 2-11 (중앙 7방향 + 테두리 순환)
+        makeGridPuzzle(3, 3, [
+          [4, 0], [4, 1], [4, 2], [4, 3], [4, 5], [4, 6], [4, 7],
+          [0, 1], [0, 3], [1, 2], [2, 5], [3, 6], [5, 8], [6, 7], [7, 8]
+        ]),
+        // 2-12 (중앙 8방향 + 전체 테두리 완성)
+        makeGridPuzzle(3, 3, [
+          [4, 0], [4, 1], [4, 2], [4, 3], [4, 5], [4, 6], [4, 7], [4, 8],
+          [0, 1], [0, 3], [1, 2], [2, 5], [3, 6], [5, 8], [6, 7], [7, 8]
+        ])
+      ];
+
+      // 3단계 (5학년 수준: 4x4 격자 16개 별 다중 내부 허브 추리 12문항)
+      // 4x4 인덱스:
+      //  0  1  2  3
+      //  4  5  6  7
+      //  8  9 10 11
+      // 12 13 14 15
+      const stage3 = [
+        // 3-1
+        makeGridPuzzle(4, 4, [
+          [0,1],[0,4],[1,2],[1,5],[2,3],[2,6],[3,7],
+          [4,5],[4,8],[5,6],[5,9],[5,10],[6,7],[6,11],
+          [8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[11,15],
+          [12,13],[14,15]
+        ]),
+        // 3-2
+        makeGridPuzzle(4, 4, [
+          [0,1],[0,5],[1,2],[2,6],[2,3],[3,7],
+          [4,5],[4,8],[5,6],[5,8],[5,9],[6,7],[6,10],[6,11],[7,11],
+          [8,12],[9,10],[9,12],[9,13],[10,14],[11,15],
+          [13,14],[14,15]
+        ]),
+        // 3-3 (내부 5, 6, 9, 10 고차수 허브)
+        makeGridPuzzle(4, 4, [
+          [0,4],[0,5],[1,2],[1,5],[1,6],[2,3],[2,7],[3,7],
+          [4,5],[4,8],[5,6],[5,9],[6,7],[6,9],[6,10],[7,11],
+          [8,9],[8,12],[9,10],[9,13],[10,11],[10,14],[10,15],[11,15],
+          [12,13],[13,14]
+        ]),
+        // 3-4
+        makeGridPuzzle(4, 4, [
+          [0,1],[0,4],[1,5],[2,3],[2,5],[2,6],[2,7],[3,7],
+          [4,8],[4,9],[5,6],[5,9],[6,10],[6,11],[7,11],
+          [8,12],[9,10],[9,12],[9,13],[10,14],[11,14],[11,15],
+          [12,13],[14,15]
+        ]),
+        // 3-5
+        makeGridPuzzle(4, 4, [
+          [0,1],[0,4],[0,5],[1,2],[1,6],[2,3],[3,6],[3,7],
+          [4,5],[4,8],[5,6],[5,8],[5,9],[6,7],[6,10],[7,11],
+          [8,12],[9,10],[9,13],[9,14],[10,11],[10,14],[11,15],
+          [12,13],[13,14],[14,15]
+        ]),
+        // 3-6
+        makeGridPuzzle(4, 4, [
+          [0,4],[1,2],[1,4],[1,5],[1,6],[2,3],[3,7],
+          [4,5],[4,8],[5,9],[5,10],[6,7],[6,10],[6,11],[7,11],
+          [8,9],[8,12],[9,12],[9,13],[10,14],[11,15],
+          [12,13],[13,14],[14,15]
+        ]),
+        // 3-7
+        makeGridPuzzle(4, 4, [
+          [0,1],[0,5],[1,2],[1,5],[2,3],[2,6],[2,7],[3,7],
+          [4,5],[4,8],[4,9],[5,6],[5,9],[6,10],[7,10],[7,11],
+          [8,12],[9,10],[9,13],[10,11],[10,14],[11,15],
+          [12,13],[13,14],[14,15]
+        ]),
+        // 3-8
+        makeGridPuzzle(4, 4, [
+          [0,1],[0,4],[0,5],[1,2],[2,6],[3,6],[3,7],
+          [4,8],[5,6],[5,8],[5,9],[5,10],[6,7],[6,11],[7,11],
+          [8,9],[8,12],[9,13],[10,11],[10,13],[10,14],[10,15],[11,15],
+          [12,13],[14,15]
+        ]),
+        // 3-9
+        makeGridPuzzle(4, 4, [
+          [0,1],[1,2],[1,4],[1,5],[1,6],[2,3],[2,6],[3,7],
+          [4,5],[4,8],[5,9],[6,7],[6,9],[6,10],[7,11],
+          [8,9],[8,12],[8,13],[9,10],[9,13],[10,11],[10,14],[11,14],[11,15],
+          [12,13],[14,15]
+        ]),
+        // 3-10
+        makeGridPuzzle(4, 4, [
+          [0,4],[0,5],[1,2],[1,5],[2,3],[2,5],[2,6],[3,6],[3,7],
+          [4,5],[4,8],[5,8],[5,9],[6,7],[6,10],[6,11],[7,11],
+          [8,12],[9,10],[9,12],[9,13],[9,14],[10,14],[11,15],
+          [12,13],[14,15]
+        ]),
+        // 3-11
+        makeGridPuzzle(4, 4, [
+          [0,1],[0,4],[1,5],[1,6],[2,3],[2,6],[3,7],
+          [4,5],[4,8],[4,9],[5,6],[5,9],[5,10],[6,7],[6,10],[7,11],
+          [8,9],[8,12],[9,13],[10,11],[10,13],[10,14],[11,14],[11,15],
+          [12,13],[13,14],[14,15]
+        ]),
+        // 3-12 (4x4 고밀도 마스터)
+        makeGridPuzzle(4, 4, [
+          [0,1],[0,4],[0,5],[1,2],[1,5],[2,3],[2,5],[2,6],[3,6],[3,7],
+          [4,5],[4,8],[5,6],[5,8],[5,9],[6,7],[6,9],[6,10],[7,10],[7,11],
+          [8,9],[8,12],[9,10],[9,12],[9,13],[10,11],[10,13],[10,14],[11,14],[11,15],
+          [12,13],[13,14],[14,15]
+        ])
+      ];
+
+      // 4단계 (6학년 수준: 5x5 대형 격자 25개 별 종합 심화 추리 12문항)
+      // 인덱스: idx = r * 5 + c (0 ~ 24)
+      const stage4 = [
+        // 4-1
+        makeGridPuzzle(5, 5, [
+          [0,1],[1,2],[2,3],[3,4],
+          [0,5],[1,6],[2,7],[3,8],[4,9],
+          [5,6],[6,11],[7,12],[8,13],[9,14],
+          [10,11],[11,12],[12,13],[13,14],
+          [10,15],[12,17],[14,19],
+          [15,16],[16,17],[17,18],[18,19],
+          [15,20],[16,21],[17,22],[18,23],[19,24],
+          [20,21],[21,22],[22,23],[23,24]
+        ]),
+        // 4-2
+        makeGridPuzzle(5, 5, [
+          [0,1],[0,6],[1,2],[2,7],[2,8],[3,4],[4,8],[4,9],
+          [5,6],[5,10],[6,7],[6,11],[7,12],[8,13],[9,14],
+          [10,11],[10,15],[11,16],[11,17],[12,13],[12,17],[13,14],[13,18],[14,19],
+          [15,16],[15,20],[16,21],[17,18],[17,22],[18,23],[19,24],
+          [20,21],[21,22],[22,23],[23,24]
+        ]),
+        // 4-3
+        makeGridPuzzle(5, 5, [
+          [0,5],[1,5],[1,6],[1,2],[2,3],[3,8],[3,4],[4,9],
+          [5,10],[6,7],[6,11],[6,12],[7,8],[8,9],[8,13],[9,14],
+          [10,11],[10,15],[11,16],[12,13],[12,17],[13,18],[13,19],[14,19],
+          [15,20],[16,17],[16,20],[16,21],[17,22],[18,22],[18,23],[19,24],
+          [20,21],[22,23],[23,24]
+        ]),
+        // 4-4
+        makeGridPuzzle(5, 5, [
+          [0,1],[1,6],[2,6],[2,7],[2,8],[3,4],[3,8],[4,9],
+          [5,6],[5,10],[6,11],[7,11],[7,12],[7,13],[8,13],[9,14],
+          [10,15],[11,12],[11,16],[12,13],[12,17],[13,18],[14,18],[14,19],
+          [15,16],[15,20],[16,21],[17,21],[17,22],[17,23],[18,23],[19,24],
+          [20,21],[22,23]
+        ]),
+        // 4-5
+        makeGridPuzzle(5, 5, [
+          [0,1],[0,5],[1,2],[1,6],[2,3],[3,4],[3,8],[4,9],
+          [5,10],[6,7],[6,10],[6,11],[7,8],[7,12],[8,9],[8,13],[9,14],
+          [10,11],[11,12],[11,16],[12,13],[12,17],[13,14],[13,18],[14,19],
+          [15,16],[15,20],[16,17],[16,21],[17,22],[18,19],[18,23],[19,24],
+          [20,21],[21,22],[22,23],[23,24]
+        ]),
+        // 4-6
+        makeGridPuzzle(5, 5, [
+          [0,6],[1,2],[1,6],[2,7],[2,8],[3,8],[3,4],[4,9],
+          [5,6],[5,10],[5,11],[6,11],[7,12],[8,12],[8,13],[9,13],[9,14],
+          [10,15],[11,12],[11,16],[12,17],[13,18],[14,19],
+          [15,16],[15,20],[16,20],[16,21],[17,18],[17,22],[18,22],[18,23],[19,23],[19,24],
+          [21,22],[23,24]
+        ]),
+        // 4-7
+        makeGridPuzzle(5, 5, [
+          [0,1],[1,2],[1,5],[1,6],[2,7],[3,7],[3,8],[3,4],[4,9],
+          [5,10],[6,7],[6,11],[6,12],[7,8],[8,13],[8,14],[9,14],
+          [10,11],[10,15],[11,16],[12,13],[12,16],[12,17],[13,18],[14,19],
+          [15,20],[16,17],[16,21],[17,21],[17,22],[18,19],[18,22],[18,23],[19,24],
+          [20,21],[22,23],[23,24]
+        ]),
+        // 4-8
+        makeGridPuzzle(5, 5, [
+          [0,1],[0,5],[1,6],[2,3],[2,6],[2,7],[3,8],[4,8],[4,9],
+          [5,6],[5,10],[6,11],[7,8],[7,11],[7,12],[8,13],[9,14],
+          [10,11],[10,15],[11,12],[11,16],[12,13],[12,17],[13,14],[13,18],[14,19],
+          [15,16],[16,20],[16,21],[17,18],[17,21],[17,22],[18,23],[19,23],[19,24],
+          [20,21],[22,23]
+        ]),
+        // 4-9
+        makeGridPuzzle(5, 5, [
+          [0,5],[0,6],[1,2],[1,6],[2,7],[2,3],[3,4],[3,8],[4,9],
+          [5,10],[6,7],[6,10],[6,11],[7,12],[8,9],[8,12],[8,13],[9,14],
+          [10,15],[11,12],[11,15],[11,16],[12,13],[12,17],[13,18],[14,18],[14,19],
+          [15,16],[15,20],[16,21],[17,18],[17,21],[17,22],[18,23],[19,24],
+          [20,21],[21,22],[22,23],[23,24]
+        ]),
+        // 4-10
+        makeGridPuzzle(5, 5, [
+          [0,1],[1,2],[1,6],[2,3],[2,7],[2,8],[3,4],[4,9],
+          [5,6],[5,10],[6,7],[6,11],[7,11],[7,12],[8,9],[8,13],[9,14],
+          [10,11],[10,15],[11,16],[12,13],[12,16],[12,17],[13,18],[14,18],[14,19],
+          [15,16],[15,20],[16,17],[16,21],[17,22],[18,19],[18,22],[18,23],[19,24],
+          [20,21],[21,22],[23,24]
+        ]),
+        // 4-11
+        makeGridPuzzle(5, 5, [
+          [0,1],[0,5],[0,6],[1,2],[2,6],[2,7],[3,4],[3,7],[3,8],[4,9],
+          [5,10],[6,10],[6,11],[7,12],[8,9],[8,12],[8,13],[9,14],
+          [10,11],[10,15],[11,12],[11,16],[12,17],[13,14],[13,17],[13,18],[14,19],
+          [15,16],[15,20],[16,20],[16,21],[17,18],[17,21],[17,22],[18,23],[19,23],[19,24],
+          [21,22],[22,23]
+        ]),
+        // 4-12 (고밀도 마스터 5x5)
+        makeGridPuzzle(5, 5, [
+          [0,1],[0,5],[0,6],[1,2],[1,6],[2,3],[2,7],[2,8],[3,4],[3,8],[4,9],
+          [5,6],[5,10],[6,7],[6,11],[7,11],[7,12],[8,9],[8,13],[9,13],[9,14],
+          [10,11],[10,15],[11,12],[11,16],[12,13],[12,16],[12,17],[13,14],[13,18],[14,19],
+          [15,16],[15,20],[16,17],[16,20],[16,21],[17,18],[17,22],[18,19],[18,22],[18,23],[19,24],
+          [20,21],[21,22],[22,23],[23,24]
+        ])
+      ];
+
+      return [stage1, stage2, stage3, stage4];
+    })();
+
+    const completedSetList = [new Set(), new Set(), new Set(), new Set()];
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          for (let i = 0; i < 4; i++) {
+            completedSetList[i] = new Set(parsed[i] || []);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(completedSetList.map(s => Array.from(s)))
+        );
+      } catch (e) {}
+    }
+
+    function updateHeaderCounts() {
+      const totalQ = starTopic.stages.reduce((acc, st) => acc + st.count, 0);
+      const totalDone = completedSetList.reduce((acc, s) => acc + s.size, 0);
+      document.getElementById("totalQuestions").textContent = totalQ;
+      document.getElementById("totalCompleted").textContent = totalDone;
+    }
+
+    function markCurrentSolved() {
+      completedSetList[activeStageIdx].add(currentProblemIdx + 1);
+      saveProgress();
+      updateHeaderCounts();
+    }
+
+    function backToDashboard() {
+      window.location.href = "home.html";
+    }
+
+    function selectStage(stageIdx) {
+      activeStageIdx = stageIdx;
+      currentProblemIdx = 0;
+      renderWorkspace();
+    }
+
+    function selectProblem(problemIdx) {
+      currentProblemIdx = problemIdx;
+      renderWorkspace();
+    }
+
+    function prevProblem() {
+      if (currentProblemIdx > 0) {
+        currentProblemIdx--;
+        renderWorkspace();
+      }
+    }
+
+    function nextProblem() {
+      const maxCount = starTopic.stages[activeStageIdx].count;
+      if (currentProblemIdx < maxCount - 1) {
+        currentProblemIdx++;
+        renderWorkspace();
+      }
+    }
+
+    // ==========================================
+    // 기하학 검증: 이웃 여부 & 대각선 교차 여부
+    // ==========================================
+    function isNeighborStars(a, b) {
+      const dr = Math.abs(a.r - b.r);
+      const dc = Math.abs(a.c - b.c);
+      return (dr <= 1 && dc <= 1) && (dr + dc > 0);
+    }
+
+    function canConnectStars(puzzle, rawU, rawV, edgesList = starEdgesState) {
+      if (rawU === rawV) return { ok: false, reason: "" };
+      const u = Math.min(rawU, rawV);
+      const v = Math.max(rawU, rawV);
+      const a = puzzle.stars[u];
+      const b = puzzle.stars[v];
+
+      if (!isNeighborStars(a, b)) {
+        return { ok: false, reason: "바로 이웃해 있는 별(가로·세로·인접 대각선)끼리만 연결할 수 있습니다." };
+      }
+
+      // 같은 칸 내부의 대각선 교차(X자) 검사
+      if (Math.abs(a.r - b.r) === 1 && Math.abs(a.c - b.c) === 1) {
+        const minR = Math.min(a.r, b.r);
+        const minC = Math.min(a.c, b.c);
+        const tlIdx = minR * puzzle.cols + minC;
+        const trIdx = minR * puzzle.cols + (minC + 1);
+        const blIdx = (minR + 1) * puzzle.cols + minC;
+        const brIdx = (minR + 1) * puzzle.cols + (minC + 1);
+
+        const isDiag1 = (u === tlIdx && v === brIdx) || (u === brIdx && v === tlIdx);
+        const oppU = isDiag1 ? trIdx : tlIdx;
+        const oppV = isDiag1 ? blIdx : brIdx;
+        const minOpp = Math.min(oppU, oppV);
+        const maxOpp = Math.max(oppU, oppV);
+
+        const hasCross = edgesList.some(e => e.u === minOpp && e.v === maxOpp);
+        if (hasCross) {
+          return { ok: false, reason: "선과 선이 서로 교차하여 만날 수 없습니다." };
+        }
+      }
+
+      return { ok: true };
+    }
+
+    // 전체 48문항 데이터 무결성 자동 검증
+    function validateAllStarPuzzles() {
+      const errors = [];
+      starPuzzles.forEach((stage, sIdx) => {
+        stage.forEach((pz, pIdx) => {
+          const builtEdges = [];
+          pz.solEdges.forEach(([su, sv]) => {
+            const u = Math.min(su, sv);
+            const v = Math.max(su, sv);
+            const res = canConnectStars(pz, u, v, builtEdges);
+            if (!res.ok) {
+              errors.push(`${sIdx + 1}단계 ${pIdx + 1}번 (${u}-${v}): ${res.reason}`);
+            }
+            builtEdges.push({ u, v });
+          });
+        });
+      });
+      if (errors.length > 0) {
+        console.error("별 연결하기 데이터 오류:", errors);
+      }
+    }
+
+    // ==========================================
+    // 워크스페이스 및 보드 렌더링
+    // ==========================================
+    function renderWorkspace() {
+      const stage = starTopic.stages[activeStageIdx];
+      const completedSet = completedSetList[activeStageIdx];
+
+      document.getElementById("wsTopicBadge").textContent = `주제 ${starTopic.id}`;
+      document.getElementById("wsTopicTitle").textContent = starTopic.title;
+      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
+      document.getElementById("wsStageRuleBox").textContent = stage.rule;
+      document.getElementById("wsQuestionListLabel").textContent = `${stage.name}:`;
+      document.getElementById("wsTopicTip").textContent = starTopic.tip;
+
+      document.getElementById("wsStageButtons").innerHTML = starTopic.stages.map((st, idx) => {
+        const isSelected = idx === activeStageIdx;
+        return `
+          <button onclick="selectStage(${idx})" class="py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+            isSelected
+              ? "bg-[#0D9488] text-white shadow-xs"
+              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
+          }">
+            ${st.name}
+          </button>
+        `;
+      }).join("");
+
+      let qHtml = "";
+      for (let i = 0; i < stage.count; i++) {
+        const num = i + 1;
+        const isCurrent = i === currentProblemIdx;
+        const isDone = completedSet.has(num);
+
+        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
+        if (isCurrent) {
+          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
+        } else if (isDone) {
+          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
+        }
+
+        qHtml += `
+          <button onclick="selectProblem(${i})" class="h-10 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
+            ${num}
+          </button>
+        `;
+      }
+      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
+
+      document.getElementById("wsProblemHeading").textContent = `${starTopic.title} · ${stage.name} 문제 ${currentProblemIdx + 1}`;
+      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
+      document.getElementById("wsNextBtn").disabled = currentProblemIdx === stage.count - 1;
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+
+      const puzzle = starPuzzles[activeStageIdx][currentProblemIdx];
+      const toolGuide = document.getElementById("wsToolGuide");
+      if (puzzle.mode === "count") {
+        toolGuide.innerHTML = `<span>⭐ 빈 별 클릭</span><span class="text-slate-300">·</span><span>연결된 선 개수 입력 (0~8)</span>`;
+      } else {
+        toolGuide.innerHTML = `<span>⭐ 이웃한 두 별 클릭하여 연결</span><span class="text-slate-300">·</span><span>선 클릭 시 삭제</span>`;
+      }
+
+      initStarBoardState();
+      renderStarBoard();
+    }
+
+    function initStarBoardState() {
+      const puzzle = starPuzzles[activeStageIdx][currentProblemIdx];
+      starSelectedIdx = null;
+      if (puzzle.mode === "count") {
+        starEdgesState = puzzle.solEdges.map(([su, sv]) => ({
+          u: Math.min(su, sv),
+          v: Math.max(su, sv)
+        }));
+        countInputState = puzzle.stars.map((s, idx) =>
+          puzzle.prefilled.includes(idx) ? s.target : null
+        );
+      } else {
+        starEdgesState = [];
+        countInputState = [];
+      }
+    }
+
+    function getStarDegree(starIdx) {
+      let deg = 0;
+      starEdgesState.forEach(e => {
+        if (e.u === starIdx || e.v === starIdx) deg += 1;
+      });
+      return deg;
+    }
+
+    function removeStarEdge(u, v) {
+      const puzzle = starPuzzles[activeStageIdx][currentProblemIdx];
+      if (puzzle.mode === "count") return;
+      const idx = starEdgesState.findIndex(e => e.u === u && e.v === v);
+      if (idx !== -1) {
+        starEdgesState.splice(idx, 1);
+        starSelectedIdx = null;
+        document.getElementById("wsFeedbackBox").classList.add("hidden");
+        renderStarBoard();
+      }
+    }
+
+    function handleStarClick(idx) {
+      const puzzle = starPuzzles[activeStageIdx][currentProblemIdx];
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+
+      // 선 개수 세기 모드 (1단계 1번)
+      if (puzzle.mode === "count") {
+        if (puzzle.prefilled.includes(idx)) return;
+        const cur = countInputState[idx];
+        countInputState[idx] = cur === null ? 0 : (cur >= 8 ? null : cur + 1);
+        renderStarBoard();
+        return;
+      }
+
+      // 별 연결하기 모드
+      if (starSelectedIdx === null) {
+        starSelectedIdx = idx;
+        renderStarBoard();
+        return;
+      }
+
+      if (starSelectedIdx === idx) {
+        starSelectedIdx = null;
+        renderStarBoard();
+        return;
+      }
+
+      const u = Math.min(starSelectedIdx, idx);
+      const v = Math.max(starSelectedIdx, idx);
+      const existingIdx = starEdgesState.findIndex(e => e.u === u && e.v === v);
+
+      if (existingIdx !== -1) {
+        starEdgesState.splice(existingIdx, 1);
+        starSelectedIdx = null;
+        renderStarBoard();
+        return;
+      }
+
+      const checkRes = canConnectStars(puzzle, u, v);
+      if (!checkRes.ok) {
+        starSelectedIdx = null;
+        renderStarBoard();
+        if (checkRes.reason) {
+          showWsFeedback(`⚠️ ${checkRes.reason}`, "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+        }
+        return;
+      }
+
+      starEdgesState.push({ u, v });
+      starSelectedIdx = null;
+      renderStarBoard();
+    }
+
+    // 팔각별(8각별) SVG 생성 (두 정사각형을 45도 회전해 겹친 형태)
+    function createOctagramSvg(sizePx, fillColor, strokeColor, strokeWidth, labelText, textColor) {
+      return `
+        <svg width="${sizePx}" height="${sizePx}" viewBox="0 0 64 64" class="overflow-visible">
+          <g transform="translate(32,32)">
+            <rect x="-19" y="-19" width="38" height="38" rx="1.5" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />
+            <rect x="-19" y="-19" width="38" height="38" rx="1.5" transform="rotate(45)" fill="${fillColor}" stroke="${strokeColor}" stroke-width="${strokeWidth}" />
+            <rect x="-18" y="-18" width="36" height="36" rx="1" fill="${fillColor}" />
+            <rect x="-18" y="-18" width="36" height="36" rx="1" transform="rotate(45)" fill="${fillColor}" />
+          </g>
+          <text x="32" y="34" text-anchor="middle" dominant-baseline="middle" fill="${textColor}" font-size="20" font-weight="900" font-family="Pretendard, sans-serif">
+            ${labelText}
+          </text>
+        </svg>
+      `;
+    }
+
+    function renderStarBoard() {
+      const puzzle = starPuzzles[activeStageIdx][currentProblemIdx];
+      const area = document.getElementById("wsBoardArea");
+
+      if (puzzle.mode === "count") {
+        const filled = countInputState.filter(v => v !== null).length;
+        document.getElementById("wsStatusPill").textContent = `채운 별: ${filled} / ${puzzle.stars.length}개`;
+      } else {
+        const totalTarget = puzzle.stars.reduce((acc, s) => acc + s.target, 0) / 2;
+        document.getElementById("wsStatusPill").textContent = `연결한 선: ${starEdgesState.length} / ${totalTarget}개`;
+      }
+
+      // 격자 크기별 간격 및 별 크기 최적화 (3x3, 4x4, 5x5)
+      const stepPx = puzzle.rows === 5 ? 74 : puzzle.rows === 4 ? 86 : 98;
+      const starSize = puzzle.rows === 5 ? 48 : puzzle.rows === 4 ? 54 : 60;
+      const pad = puzzle.rows === 5 ? 36 : puzzle.rows === 4 ? 40 : 46;
+
+      const boardW = (puzzle.cols - 1) * stepPx + pad * 2;
+      const boardH = (puzzle.rows - 1) * stepPx + pad * 2;
+
+      const getCoord = (idx) => {
+        const s = puzzle.stars[idx];
+        return {
+          x: pad + s.c * stepPx,
+          y: pad + s.r * stepPx
+        };
+      };
+
+      let html = `<div class="inline-flex flex-col items-center select-none bg-white p-4 sm:p-6 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
+
+      if (puzzle.mode === "count") {
+        html += `<div class="mb-2.5 px-3 py-1 rounded-full bg-[#FEF9E7] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309]">각 별에 연결된 선의 개수를 세어 빈 별을 클릭해 입력하세요</div>`;
+      } else {
+        html += `<div class="mb-2.5 px-3 py-1 rounded-full bg-[#F4F9F7] border border-[#DCECE6] text-[11px] font-extrabold text-[#0F766E]">이웃한 별끼리만 연결 · 선끼리 교차 금지 (${puzzle.rows}×${puzzle.cols})</div>`;
+      }
+
+      html += `<div style="width:${boardW}px;height:${boardH}px;" class="relative bg-[#FDFBF7] rounded-2xl border border-[#EFECE4]">`;
+
+      // 1) 이웃 연결 가능 가이드라인 레이어 (교차로 차단된 대각선은 자동 숨김 처리)
+      html += `<svg width="${boardW}" height="${boardH}" class="absolute inset-0 z-0 pointer-events-none">`;
+      for (let u = 0; u < puzzle.stars.length; u++) {
+        for (let v = u + 1; v < puzzle.stars.length; v++) {
+          if (canConnectStars(puzzle, u, v).ok) {
+            const p1 = getCoord(u);
+            const p2 = getCoord(v);
+            html += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#E5DEC9" stroke-width="1.3" stroke-dasharray="3 3" />`;
+          }
+        }
+      }
+      html += `</svg>`;
+
+      // 2) 연결된 선분 레이어 (SVG - 별 버튼(z-30)보다 아래 z-10, 히트영역 8px로 축소)
+      html += `<svg width="${boardW}" height="${boardH}" class="absolute inset-0 z-10 pointer-events-none">`;
+      starEdgesState.forEach(edge => {
+        const p1 = getCoord(edge.u);
+        const p2 = getCoord(edge.v);
+
+        if (puzzle.mode === "count") {
+          html += `
+            <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#475569" stroke-width="4" stroke-linecap="round" />
+          `;
+        } else {
+          html += `
+            <g onclick="removeStarEdge(${edge.u}, ${edge.v})" style="pointer-events:auto;" class="group">
+              <title>클릭하여 선 지우기</title>
+              <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="transparent" stroke-width="8" stroke-linecap="round" class="edge-hit-area" />
+              <line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#334155" stroke-width="4" stroke-linecap="round" class="edge-visible transition-all pointer-events-none" />
+            </g>
+          `;
+        }
+      });
+      html += `</svg>`;
+
+      // 팔각별 노드 레이어
+      puzzle.stars.forEach((star, idx) => {
+        const { x, y } = getCoord(idx);
+
+        let fillColor = "#FFFFFF";
+        let strokeColor = "#7C8594";
+        let strokeWidth = "2.6";
+        let textColor = "#1E293B";
+        let labelText = String(star.target);
+        let extraRing = "";
+
+        if (puzzle.mode === "count") {
+          const isFixed = puzzle.prefilled.includes(idx);
+          const val = countInputState[idx];
+          if (isFixed) {
+            fillColor = "#FEF3C7";
+            strokeColor = "#D97706";
+            textColor = "#92400E";
+            labelText = String(star.target);
+          } else if (val !== null) {
+            fillColor = "#E6F7F2";
+            strokeColor = "#0D9488";
+            textColor = "#0F766E";
+            labelText = String(val);
+          } else {
+            fillColor = "#FFFFFF";
+            strokeColor = "#94A3B8";
+            textColor = "#94A3B8";
+            labelText = "?";
+          }
+        } else {
+          const curDeg = getStarDegree(idx);
+          const isSelected = starSelectedIdx === idx;
+          const isDone = curDeg === star.target;
+          const isOver = curDeg > star.target;
+          const canLinkFromSelected = starSelectedIdx !== null && starSelectedIdx !== idx && canConnectStars(puzzle, starSelectedIdx, idx).ok;
+
+          if (isSelected) {
+            fillColor = "#F59E0B";
+            strokeColor = "#B45309";
+            strokeWidth = "3.2";
+            textColor = "#FFFFFF";
+            extraRing = "scale-110 drop-shadow-md";
+          } else if (isDone) {
+            fillColor = "#E6F7F2";
+            strokeColor = "#0D9488";
+            strokeWidth = "2.8";
+            textColor = "#0F766E";
+          } else if (isOver) {
+            fillColor = "#FEE2E2";
+            strokeColor = "#EF4444";
+            strokeWidth = "2.8";
+            textColor = "#DC2626";
+          } else if (canLinkFromSelected) {
+            fillColor = "#FEF9E7";
+            strokeColor = "#F59E0B";
+            strokeWidth = "2.8";
+            textColor = "#B45309";
+          }
+        }
+
+        html += `
+          <button
+            type="button"
+            onclick="handleStarClick(${idx})"
+            style="left:${x - starSize / 2}px;top:${y - starSize / 2}px;width:${starSize}px;height:${starSize}px;"
+            class="absolute z-30 flex items-center justify-center transition-transform cursor-pointer active:scale-95 hover:scale-105 ${extraRing}"
+          >
+            ${createOctagramSvg(starSize, fillColor, strokeColor, strokeWidth, labelText, textColor)}
+          </button>
+        `;
+      });
+
+      html += `</div>`;
+      html += `<div class="mt-2.5 text-[11px] font-bold text-[#7C7265]">${
+        puzzle.mode === "count"
+          ? "물음표(?)가 있는 별을 클릭해 연결된 선의 개수를 맞추세요"
+          : starSelectedIdx !== null
+          ? "연결할 이웃 별을 클릭하세요 (이미 연결된 선을 클릭하면 지워집니다)"
+          : "별을 클릭한 뒤 이웃한 별을 클릭해 연결하고, 선을 클릭해 지우세요"
+      }</div>`;
+      html += `</div>`;
+
+      area.innerHTML = html;
+    }
+
+    // ==========================================
+    // 공통 액션 (힌트 / 다시하기 / 정답 확인)
+    // ==========================================
+    function showHintStep() {
+      const puzzle = starPuzzles[activeStageIdx][currentProblemIdx];
+
+      if (puzzle.mode === "count") {
+        for (let i = 0; i < puzzle.stars.length; i++) {
+          if (countInputState[i] !== puzzle.stars[i].target) {
+            countInputState[i] = puzzle.stars[i].target;
+            renderStarBoard();
+            showWsFeedback(`🔍 별에 연결된 선의 개수(${puzzle.stars[i].target})를 하나 채워 주었습니다!`, "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+            return;
+          }
+        }
+        showWsFeedback("✨ 모든 별의 개수가 정확하게 입력되었습니다!", "bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]");
+        return;
+      }
+
+      const solSet = new Set(
+        puzzle.solEdges.map(([su, sv]) => `${Math.min(su, sv)}-${Math.max(su, sv)}`)
+      );
+
+      for (let i = 0; i < starEdgesState.length; i++) {
+        const key = `${starEdgesState[i].u}-${starEdgesState[i].v}`;
+        if (!solSet.has(key)) {
+          starEdgesState.splice(i, 1);
+          starSelectedIdx = null;
+          renderStarBoard();
+          showWsFeedback("🔍 조건과 맞지 않는 선 하나를 지워 주었습니다!", "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+          return;
+        }
+      }
+
+      for (const [su, sv] of puzzle.solEdges) {
+        const u = Math.min(su, sv);
+        const v = Math.max(su, sv);
+        const exists = starEdgesState.some(e => e.u === u && e.v === v);
+        if (!exists) {
+          starEdgesState.push({ u, v });
+          starSelectedIdx = null;
+          renderStarBoard();
+          showWsFeedback("🔍 올바른 이웃 별 선분 하나를 연결했습니다!", "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+          return;
+        }
+      }
+
+      showWsFeedback("✨ 모든 별이 조건에 맞게 연결되었습니다!", "bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]");
+    }
+
+    function resetCurrentProblem() {
+      initStarBoardState();
+      renderStarBoard();
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+    }
+
+    function checkCurrentAnswer() {
+      const puzzle = starPuzzles[activeStageIdx][currentProblemIdx];
+
+      if (puzzle.mode === "count") {
+        for (let i = 0; i < puzzle.stars.length; i++) {
+          if (countInputState[i] === null) {
+            showWsFeedback("❌ 아직 입력하지 않은 빈 별이 있습니다. 모든 별에 연결된 선의 개수를 입력해 주세요.", "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+            return;
+          }
+          if (countInputState[i] !== puzzle.stars[i].target) {
+            showWsFeedback(`❌ 연결된 선의 개수가 다르게 입력된 별이 있습니다. (입력: ${countInputState[i]}, 실제: ${puzzle.stars[i].target})`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+            return;
+          }
+        }
+        markCurrentSolved();
+        renderWorkspace();
+        openSuccessModal();
+        return;
+      }
+
+      for (let i = 0; i < puzzle.stars.length; i++) {
+        const deg = getStarDegree(i);
+        const target = puzzle.stars[i].target;
+        if (deg !== target) {
+          showWsFeedback(`❌ '${target}'이 적힌 별에 선 ${target}개가 연결되어야 합니다. (현재 ${deg}개)`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+          return;
+        }
+      }
+
+      markCurrentSolved();
+      renderWorkspace();
+      openSuccessModal();
+    }
+
+    function openSuccessModal() {
+      const stage = starTopic.stages[activeStageIdx];
+      document.getElementById("successModalDesc").textContent = `${starTopic.title} ${stage.name} ${currentProblemIdx + 1}번 문제를 해결했어요!`;
+
+      const nextBtn = document.getElementById("successNextBtn");
+      if (currentProblemIdx >= stage.count - 1 && activeStageIdx >= starTopic.stages.length - 1) {
+        nextBtn.textContent = "목록으로 ✓";
+      } else {
+        nextBtn.textContent = "다음 문제 →";
+      }
+
+      const modal = document.getElementById("successModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSuccessModal() {
+      const modal = document.getElementById("successModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function goNextFromModal() {
+      closeSuccessModal();
+      const stage = starTopic.stages[activeStageIdx];
+
+      if (currentProblemIdx < stage.count - 1) {
+        currentProblemIdx++;
+        renderWorkspace();
+      } else if (activeStageIdx < starTopic.stages.length - 1) {
+        activeStageIdx++;
+        currentProblemIdx = 0;
+        renderWorkspace();
+      } else {
+        backToDashboard();
+      }
+    }
+
+    function showWsFeedback(msg, styleClasses) {
+      const box = document.getElementById("wsFeedbackBox");
+      box.textContent = msg;
+      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
+      box.classList.remove("hidden");
+    }
+
+    function openTeacherNotice() {
+      const toast = document.getElementById("toast");
+      toast.classList.remove("opacity-0");
+      setTimeout(() => {
+        toast.classList.add("opacity-0");
+      }, 2600);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      validateAllStarPuzzles();
+      loadProgress();
+      updateHeaderCounts();
+      renderWorkspace();
+    });
+  </script>
+</body>
+</html>

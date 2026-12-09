@@ -22,8 +22,8 @@
     </script>
     <style>
         body {
-            background-color: #FFFDF9;
-            background-image: radial-gradient(#E8DEC8 1.2px, transparent 1.2px);
+            background-color: #FDFBF7;
+            background-image: radial-gradient(#E6DEC8 1.2px, transparent 1.2px);
             background-size: 22px 22px;
             color: #3D352E;
         }
@@ -38,16 +38,16 @@
 <body class="min-h-screen flex flex-col font-sans antialiased">
 
     <!-- 상단 공통 헤더 -->
-    <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#EFE5D5] px-4 sm:px-6 py-3">
+    <header class="sticky top-0 z-40 bg-[#FDFBF7]/95 backdrop-blur-md border-b border-[#EAE3D5] px-4 sm:px-6 py-3">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-purple-600 flex items-center justify-center shadow-sm text-white text-xl">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#C86D3B] via-[#8E6BB8] to-[#3B8778] flex items-center justify-center shadow-sm text-white text-xl">
                     ✨
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-jua text-xl sm:text-2xl text-[#3D352E] tracking-tight">생각을 키워요</h1>
-                        <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                        <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#F5ECE0] text-[#7A5638] border border-[#E2D2BC]">
                             통합 탐구 시리즈
                         </span>
                     </div>
@@ -56,13 +56,13 @@
 
             <div class="flex items-center gap-2 sm:gap-2.5">
                 <button type="button" onclick="openHubTeacherGate('assign')"
-                    class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition active:scale-95 cursor-pointer">
+                    class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#D48A3B] to-[#C2722E] hover:from-[#C27B30] hover:to-[#B06324] text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition active:scale-95 cursor-pointer">
                     <span>🏫</span> <span>교무실</span>
                 </button>
-                <div class="flex items-center gap-2 bg-[#FAF4E8] border border-[#EADBC8] px-3.5 py-1.5 rounded-full">
+                <div class="flex items-center gap-2 bg-[#F7F3EA] border border-[#E5DEC9] px-3.5 py-1.5 rounded-full">
                     <span class="text-sm">🏆</span>
                     <span class="text-xs sm:text-sm font-bold text-[#6E5D4F]">
-                        전체 누적 완료 <span id="global-total-solved" class="text-orange-600 font-extrabold">0</span> / <span id="global-total-count">911</span>
+                        전체 누적 완료 <span id="global-total-solved" class="text-[#C86D3B] font-extrabold">0</span> / <span id="global-total-count">911</span>
                     </span>
                 </div>
             </div>
@@ -73,7 +73,7 @@
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10 flex flex-col gap-8">
 
         <!-- 히어로 배너 -->
-        <section class="relative overflow-hidden bg-gradient-to-r from-[#FFF6E5] via-[#F7F2FF] to-[#EBF8F5] border-2 border-[#E6DAC8] rounded-3xl px-6 py-6 sm:px-9 sm:py-8 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <section class="relative overflow-hidden bg-gradient-to-r from-[#FBF2E6] via-[#F5F0FC] to-[#EAF5F2] border-2 border-[#E4D9C8] rounded-3xl px-6 py-6 sm:px-9 sm:py-8 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div class="space-y-2 max-w-2xl">
                 <span class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-white/90 text-[#6E5D4F] border border-[#E2D4C0]">
                     초등 수학·사고력 인터랙티브 플랫폼
@@ -86,32 +86,32 @@
                 </p>
             </div>
 
-            <!-- 장식 일러스트 배지 그룹 -->
+            <!-- 장식 일러스트 배지 그룹 (톤다운 컬러) -->
             <div class="shrink-0 flex items-center gap-2.5 self-end md:self-center">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500 text-white flex items-center justify-center text-3xl shadow-md -rotate-6">🧩</div>
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center text-3xl shadow-md rotate-3">🔬</div>
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-3xl shadow-md -rotate-3">🕵️</div>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#D17B49] to-[#B86132] text-white flex items-center justify-center text-3xl shadow-sm -rotate-6">🧩</div>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8B68D6] to-[#6E4EB2] text-white flex items-center justify-center text-3xl shadow-sm rotate-3">🔬</div>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#459687] to-[#2E7A6C] text-white flex items-center justify-center text-3xl shadow-sm -rotate-3">🕵️</div>
             </div>
         </section>
 
         <!-- 3개 시리즈 선택 카드 그리드 -->
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-            <!-- 1. 도형 탐험대 -->
+            <!-- 1. 도형 탐험대 (톤다운 오렌지 · 베이지) -->
             <div onclick="location.href='shape/home.html'"
-                 class="series-card bg-white rounded-3xl border-2 border-[#EADBC8] hover:border-orange-400 hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
+                 class="series-card bg-white rounded-3xl border-2 border-[#EADBC8] hover:border-[#D48A5E] hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
                 <div class="space-y-4">
                     <div class="flex items-center justify-between">
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500 text-white flex items-center justify-center text-3xl shadow-sm">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#D17B49] to-[#B86132] text-white flex items-center justify-center text-3xl shadow-xs">
                             🧩
                         </div>
-                        <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-orange-100 text-orange-800 border border-orange-200">
+                        <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#FBECE2] text-[#9E4E24] border border-[#EED3C1]">
                             9개 주제 · 371문항
                         </span>
                     </div>
 
                     <div>
-                        <p class="text-xs font-bold text-orange-600 mb-0.5">공간지각 · 기하 탐구</p>
+                        <p class="text-xs font-bold text-[#B86132] mb-0.5">공간지각 · 기하 탐구</p>
                         <h3 class="font-jua text-2xl sm:text-3xl text-[#3D352E]">도형 탐험대</h3>
                         <p class="text-xs sm:text-sm text-[#7A6B5D] mt-2 leading-relaxed">
                             블릭, 수타일, 테트로미노·펜토미노, 거울 대칭, 도형 돌리기, 둘레·넓이, 쌓기나무까지 손으로 움직이며 익히는 도형 퍼즐!
@@ -119,43 +119,43 @@
                     </div>
 
                     <div class="flex flex-wrap gap-1.5">
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#FAF4E8] text-[#6E5D4F]">창의력 블릭</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#FAF4E8] text-[#6E5D4F]">거울 대칭</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#FAF4E8] text-[#6E5D4F]">쌓기나무</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#FAF4E8] text-[#6E5D4F]">+6개 주제</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">창의력 블릭</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">거울 대칭</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">쌓기나무</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">+6개 주제</span>
                     </div>
                 </div>
 
                 <div class="pt-4 border-t border-[#F2E8D9] space-y-2.5">
                     <div class="flex items-center justify-between text-xs font-bold">
                         <span class="text-[#7A6B5D]">나의 탐험 진도</span>
-                        <span id="shape-progress-text" class="text-orange-600 font-extrabold">0 / 371 (0%)</span>
+                        <span id="shape-progress-text" class="text-[#B86132] font-extrabold">0 / 371 (0%)</span>
                     </div>
-                    <div class="w-full h-2.5 rounded-full bg-[#FAF4E8] overflow-hidden">
-                        <div id="shape-progress-bar" class="h-full rounded-full bg-gradient-to-r from-orange-400 to-amber-500 transition-all duration-300" style="width: 0%"></div>
+                    <div class="w-full h-2.5 rounded-full bg-[#F7F1E7] overflow-hidden">
+                        <div id="shape-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#D17B49] to-[#B86132] transition-all duration-300" style="width: 0%"></div>
                     </div>
-                    <div class="pt-1 flex items-center justify-between text-sm font-extrabold text-orange-600">
+                    <div class="pt-1 flex items-center justify-between text-sm font-extrabold text-[#B86132]">
                         <span>도형 탐험대 입장하기</span>
                         <span>→</span>
                     </div>
                 </div>
             </div>
 
-            <!-- 2. 수리 연구소 -->
+            <!-- 2. 수리 연구소 (톤다운 라벤더 · 베이지) -->
             <div onclick="location.href='math/home.html'"
-                 class="series-card bg-white rounded-3xl border-2 border-[#E2D4F7] hover:border-purple-500 hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
+                 class="series-card bg-white rounded-3xl border-2 border-[#E2D6F3] hover:border-[#A484DC] hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
                 <div class="space-y-4">
                     <div class="flex items-center justify-between">
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex items-center justify-center text-3xl shadow-sm">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8B68D6] to-[#6E4EB2] text-white flex items-center justify-center text-3xl shadow-xs">
                             🔬
                         </div>
-                        <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200">
+                        <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#F1EAFB] text-[#5E3B9C] border border-[#DFD0F5]">
                             12개 주제 · 540문항
                         </span>
                     </div>
 
                     <div>
-                        <p class="text-xs font-bold text-purple-600 mb-0.5">창의 연산 · 대수 추리</p>
+                        <p class="text-xs font-bold text-[#6E4EB2] mb-0.5">창의 연산 · 대수 추리</p>
                         <h3 class="font-jua text-2xl sm:text-3xl text-[#3D352E]">수리 연구소</h3>
                         <p class="text-xs sm:text-sm text-[#7A6B5D] mt-2 leading-relaxed">
                             고장 난 계산기, 연산 징검다리, 피자 분수, 덧셈 피라미드, 비밀 계산 기계, 블록 저울과 마법삼각형까지!
@@ -163,65 +163,65 @@
                     </div>
 
                     <div class="flex flex-wrap gap-1.5">
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F6FE] text-purple-800">고장 난 계산기</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F6FE] text-purple-800">블록 저울</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F6FE] text-purple-800">마법삼각형</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F6FE] text-purple-800">+9개 주제</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F6F1FC] text-[#5E3B9C]">고장 난 계산기</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F6F1FC] text-[#5E3B9C]">블록 저울</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F6F1FC] text-[#5E3B9C]">마법삼각형</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F6F1FC] text-[#5E3B9C]">+9개 주제</span>
                     </div>
                 </div>
 
                 <div class="pt-4 border-t border-[#EFE8FA] space-y-2.5">
                     <div class="flex items-center justify-between text-xs font-bold">
                         <span class="text-[#7A6B5D]">나의 연구 진도</span>
-                        <span id="math-progress-text" class="text-purple-600 font-extrabold">0 / 540 (0%)</span>
+                        <span id="math-progress-text" class="text-[#6E4EB2] font-extrabold">0 / 540 (0%)</span>
                     </div>
-                    <div class="w-full h-2.5 rounded-full bg-[#F9F6FE] overflow-hidden">
-                        <div id="math-progress-bar" class="h-full rounded-full bg-gradient-to-r from-purple-500 to-indigo-600 transition-all duration-300" style="width: 0%"></div>
+                    <div class="w-full h-2.5 rounded-full bg-[#F6F1FC] overflow-hidden">
+                        <div id="math-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#8B68D6] to-[#6E4EB2] transition-all duration-300" style="width: 0%"></div>
                     </div>
-                    <div class="pt-1 flex items-center justify-between text-sm font-extrabold text-purple-600">
+                    <div class="pt-1 flex items-center justify-between text-sm font-extrabold text-[#6E4EB2]">
                         <span>수리 연구소 입장하기</span>
                         <span>→</span>
                     </div>
                 </div>
             </div>
 
-            <!-- 3. 논리 탐정단 -->
+            <!-- 3. 논리 탐정단 (톤다운 세이지 민트 · 베이지) -->
             <div onclick="openLogicSeries()"
-                 class="series-card bg-white rounded-3xl border-2 border-[#CDE7E1] hover:border-emerald-500 hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
+                 class="series-card bg-white rounded-3xl border-2 border-[#D2E6E1] hover:border-[#6FB3A5] hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
                 <div class="space-y-4">
                     <div class="flex items-center justify-between">
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-3xl shadow-sm">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#459687] to-[#2E7A6C] text-white flex items-center justify-center text-3xl shadow-xs">
                             🕵️
                         </div>
-                        <span id="logic-status-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        <span id="logic-status-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#E6F4F0] text-[#286B5E] border border-[#C5E3DC]">
                             연결 준비
                         </span>
                     </div>
 
                     <div>
-                        <p class="text-xs font-bold text-emerald-600 mb-0.5">조건 추리 · 논리 퍼즐</p>
+                        <p class="text-xs font-bold text-[#2E7A6C] mb-0.5">조건 추리 · 논리 퍼즐</p>
                         <h3 class="font-jua text-2xl sm:text-3xl text-[#3D352E]">논리 탐정단</h3>
                         <p class="text-xs sm:text-sm text-[#7A6B5D] mt-2 leading-relaxed">
-                            단서와 조건표를 분석해 숨겨진 진실과 규칙을 찾아내는 탐정 추리 미션! (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">logic/home.html</code> 연결)
+                            단서와 조건표를 분석해 숨겨진 진실과 규칙을 찾아내는 탐정 추리 미션!
                         </p>
                     </div>
 
                     <div class="flex flex-wrap gap-1.5">
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#ECFDF5] text-emerald-800">조건 표 추리</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#ECFDF5] text-emerald-800">참·거짓 판별</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#ECFDF5] text-emerald-800">순서·위치 추론</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EDF7F4] text-[#286B5E]">조건 표 추리</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EDF7F4] text-[#286B5E]">참·거짓 판별</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EDF7F4] text-[#286B5E]">순서·위치 추론</span>
                     </div>
                 </div>
 
-                <div class="pt-4 border-t border-[#E6F4F0] space-y-2.5">
+                <div class="pt-4 border-t border-[#E6F2EE] space-y-2.5">
                     <div class="flex items-center justify-between text-xs font-bold">
                         <span class="text-[#7A6B5D]">나의 수사 진도</span>
-                        <span id="logic-progress-text" class="text-emerald-600 font-extrabold">폴더 연결 대기</span>
+                        <span id="logic-progress-text" class="text-[#2E7A6C] font-extrabold">폴더 연결 대기</span>
                     </div>
-                    <div class="w-full h-2.5 rounded-full bg-[#ECFDF5] overflow-hidden">
-                        <div id="logic-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all duration-300" style="width: 0%"></div>
+                    <div class="w-full h-2.5 rounded-full bg-[#EDF7F4] overflow-hidden">
+                        <div id="logic-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#459687] to-[#2E7A6C] transition-all duration-300" style="width: 0%"></div>
                     </div>
-                    <div class="pt-1 flex items-center justify-between text-sm font-extrabold text-emerald-600">
+                    <div class="pt-1 flex items-center justify-between text-sm font-extrabold text-[#2E7A6C]">
                         <span>논리 탐정단 입장하기</span>
                         <span>→</span>
                     </div>
@@ -230,22 +230,21 @@
 
         </section>
 
-        <!-- 하단 폴더 구조 안내 카드 (접기/펼치기 가능) -->
-        <footer class="bg-white/80 border border-[#EADBC8] rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#7A6B5D]">
-            <span>📁 GitHub 배치 경로: <strong class="text-[#3D352E]">index.html</strong> (현재 화면) · <strong class="text-orange-700">shape/home.html</strong> · <strong class="text-purple-700">math/home.html</strong> · <strong class="text-emerald-700">logic/home.html</strong></span>
-            <span class="font-bold text-[#6E5D4F]">생각을 키워요 시리즈</span>
+        <!-- 하단 푸터 -->
+        <footer class="bg-white/80 border border-[#EADBC8] rounded-2xl px-5 py-3.5 flex items-center justify-end text-xs text-[#7A6B5D]">
+            <span class="font-bold text-[#6E5D4F]">통합탐구 시리즈 생각을 키워요</span>
         </footer>
     </main>
 
     <!-- ==================== 교무실 비밀번호 인증 모달 ==================== -->
     <div id="hub-pwd-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white border-2 border-amber-300 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+        <div class="bg-white border-2 border-[#E2C298] rounded-3xl max-w-sm w-full p-6 shadow-2xl">
             <div class="flex items-center gap-3 mb-3">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-xl shadow-xs">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#D48A3B] to-[#C2722E] text-white flex items-center justify-center text-xl shadow-xs">
                     🏫
                 </div>
                 <div>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#F7ECE0] text-[#8A5624] border border-[#E6D1B8]">
                         교무실 출입 인증
                     </span>
                     <h3 class="font-jua text-xl text-[#3D352E] mt-0.5">교사 관리 비밀번호</h3>
@@ -257,14 +256,14 @@
             </p>
             <input id="hub-pwd-input" type="password" placeholder="비밀번호 입력"
                 onkeydown="if(event.key==='Enter') submitHubTeacherPwd()"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border-2 border-[#EADBC8] focus:border-amber-500 focus:outline-none text-sm font-extrabold text-[#3D352E] mb-4" />
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#FDFBF7] border-2 border-[#EADBC8] focus:border-[#C86D3B] focus:outline-none text-sm font-extrabold text-[#3D352E] mb-4" />
             <div class="flex gap-2">
                 <button type="button" onclick="closeHubPwdModal()"
                     class="flex-1 py-2.5 rounded-xl bg-[#FAF4E8] hover:bg-[#EFE4D2] text-[#6E5D4F] font-bold text-xs sm:text-sm transition cursor-pointer">
                     취소
                 </button>
                 <button type="button" onclick="submitHubTeacherPwd()"
-                    class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                    class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#D48A3B] to-[#C2722E] hover:from-[#C27B30] hover:to-[#B06324] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
                     입장하기 →
                 </button>
             </div>
@@ -275,7 +274,7 @@
     <div id="hub-teacher-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
         <div class="bg-white border-2 border-[#EADBC8] rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
             <!-- 헤더 -->
-            <div class="bg-gradient-to-r from-[#FFF6E5] via-[#F7F2FF] to-[#FCEFD9] border-b border-[#EADBC8] px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+            <div class="bg-gradient-to-r from-[#FBF2E6] via-[#F5F0FC] to-[#F7EFE2] border-b border-[#EADBC8] px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">🏫</span>
                     <div>
@@ -292,7 +291,7 @@
             <!-- 탭 -->
             <div class="bg-[#FAF4E8] border-b border-[#EADBC8] px-5 pt-2.5 flex items-center gap-2 shrink-0">
                 <button type="button" id="hub-tab-assign" onclick="switchHubTeacherTab('assign')"
-                    class="px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-white text-orange-600 border-[#EADBC8] cursor-pointer">
+                    class="px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-white text-[#C86D3B] border-[#EADBC8] cursor-pointer">
                     🔗 ① 수업 배정 및 학생 링크 생성
                 </button>
                 <button type="button" id="hub-tab-monitor" onclick="switchHubTeacherTab('monitor')"
@@ -304,19 +303,19 @@
             <!-- 탭 1: 수업 배정 -->
             <div id="hub-panel-assign" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-[#FFFDF9] border border-[#EADBC8] rounded-2xl p-4 flex flex-col gap-3">
+                    <div class="bg-[#FDFBF7] border border-[#EADBC8] rounded-2xl p-4 flex flex-col gap-3">
                         <h4 class="font-jua text-lg text-[#3D352E]">1️⃣ 탐구 시리즈 · 주제 · 단계 지정</h4>
                         <div>
                             <label class="block text-xs font-bold text-[#6E5D4F] mb-1">학급 / 수업명</label>
                             <input id="hub-class-input" type="text" value="3학년 2반 1교시" oninput="updateHubStudentUrl()"
                                 placeholder="예: 3학년 2반 1교시"
-                                class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-orange-500 focus:outline-none text-sm font-bold text-[#3D352E]" />
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-[#C86D3B] focus:outline-none text-sm font-bold text-[#3D352E]" />
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-xs font-bold text-[#6E5D4F] mb-1">시리즈 선택</label>
                                 <select id="hub-series-select" onchange="onHubSeriesChange()"
-                                    class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-orange-500 focus:outline-none text-sm font-bold text-[#3D352E]">
+                                    class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-[#C86D3B] focus:outline-none text-sm font-bold text-[#3D352E]">
                                     <option value="shape">🧩 도형 탐험대</option>
                                     <option value="math">🔬 수리 연구소</option>
                                 </select>
@@ -324,7 +323,7 @@
                             <div>
                                 <label class="block text-xs font-bold text-[#6E5D4F] mb-1">주제 선택</label>
                                 <select id="hub-topic-select" onchange="onHubTopicChange()"
-                                    class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-orange-500 focus:outline-none text-sm font-bold text-[#3D352E]">
+                                    class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-[#C86D3B] focus:outline-none text-sm font-bold text-[#3D352E]">
                                 </select>
                             </div>
                         </div>
@@ -332,7 +331,7 @@
                             <div class="flex items-center justify-between mb-1.5">
                                 <label class="text-xs font-bold text-[#6E5D4F]">허용할 단계 선택 (체크된 단계만 학생에게 노출)</label>
                                 <div class="flex items-center gap-1.5 text-[11px] font-bold">
-                                    <button type="button" onclick="toggleAllHubLevels(true)" class="text-orange-600 hover:underline cursor-pointer">전체 선택</button>
+                                    <button type="button" onclick="toggleAllHubLevels(true)" class="text-[#C86D3B] hover:underline cursor-pointer">전체 선택</button>
                                     <span class="text-slate-300">|</span>
                                     <button type="button" onclick="toggleAllHubLevels(false)" class="text-slate-500 hover:underline cursor-pointer">전체 해제</button>
                                 </div>
@@ -341,22 +340,22 @@
                         </div>
                     </div>
 
-                    <div class="bg-[#F6F4FF] border border-[#DCD6F7] rounded-2xl p-4 flex flex-col justify-between gap-3">
+                    <div class="bg-[#F6F4FB] border border-[#DDD7EE] rounded-2xl p-4 flex flex-col justify-between gap-3">
                         <div class="flex flex-col gap-3">
                             <div class="flex items-center justify-between">
                                 <h4 class="font-jua text-lg text-[#3D352E]">2️⃣ 구글 시트 연동 & 학생 링크</h4>
-                                <span id="hub-code-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-600 text-white">
+                                <span id="hub-code-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#68649C] text-white">
                                     수업코드 #SHP-1
                                 </span>
                             </div>
-                            <div class="bg-white border border-[#CFC7F0] rounded-xl p-2.5">
+                            <div class="bg-white border border-[#D5CFE8] rounded-xl p-2.5">
                                 <div class="flex items-center justify-between mb-1">
-                                    <label class="text-[11px] font-bold text-indigo-800">🌐 Google Apps Script 웹앱 URL (전체 시리즈 공통 적용)</label>
+                                    <label class="text-[11px] font-bold text-[#524E82]">🌐 Google Apps Script 웹앱 URL (전체 시리즈 공통 적용)</label>
                                     <span id="hub-gas-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">미연결 (로컬 저장)</span>
                                 </div>
                                 <input id="hub-gas-url" type="url" oninput="onHubGasUrlInput(this.value)"
                                     placeholder="https://script.google.com/macros/s/.../exec"
-                                    class="w-full px-2.5 py-1.5 rounded-lg bg-[#FFFDF9] border border-[#DECDB6] focus:border-indigo-500 focus:outline-none text-xs font-mono text-slate-700" />
+                                    class="w-full px-2.5 py-1.5 rounded-lg bg-[#FDFBF7] border border-[#DECDB6] focus:border-[#68649C] focus:outline-none text-xs font-mono text-slate-700" />
                                 <p class="text-[10px] text-[#7A6B5D] mt-1 leading-snug">
                                     여기에 구글 시트 URL을 한 번 입력하면 <strong>도형 탐험대와 수리 연구소 전체에 자동 저장·적용</strong>됩니다.
                                 </p>
@@ -364,17 +363,17 @@
                             <div>
                                 <label class="block text-[11px] font-bold text-[#5C5470] mb-1">생성된 학생 전용 접속 URL</label>
                                 <textarea id="hub-student-url" rows="2" readonly
-                                    class="w-full p-2.5 rounded-xl bg-white border border-[#CFC7F0] text-xs font-mono text-slate-700 focus:outline-none resize-none"></textarea>
+                                    class="w-full p-2.5 rounded-xl bg-white border border-[#D5CFE8] text-xs font-mono text-slate-700 focus:outline-none resize-none"></textarea>
                             </div>
                         </div>
 
                         <div class="flex flex-col sm:flex-row gap-2 pt-1">
                             <button type="button" onclick="copyHubStudentUrl()"
-                                class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-jua text-base shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-[#68649C] hover:bg-[#565287] text-white font-jua text-base shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
                                 <span>📋</span> <span>학생 링크 복사</span>
                             </button>
                             <button type="button" onclick="previewHubStudentMode()"
-                                class="flex-1 py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-jua text-base shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-[#C86D3B] hover:bg-[#B55F30] text-white font-jua text-base shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
                                 <span>🎒</span> <span>학생 화면 미리보기</span>
                             </button>
                         </div>
@@ -403,21 +402,21 @@
                         <div class="text-xs font-bold text-[#7A6B5D]">참여 학생 수</div>
                         <div id="hub-mon-students" class="font-jua text-2xl text-[#3D352E] mt-0.5">0명</div>
                     </div>
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
-                        <div class="text-xs font-bold text-emerald-700">완료된 문항 기록</div>
-                        <div id="hub-mon-completed" class="font-jua text-2xl text-emerald-700 mt-0.5">0건 (0%)</div>
+                    <div class="bg-[#EDF7F4] border border-[#C5E3DC] rounded-2xl p-3">
+                        <div class="text-xs font-bold text-[#286B5E]">완료된 문항 기록</div>
+                        <div id="hub-mon-completed" class="font-jua text-2xl text-[#286B5E] mt-0.5">0건 (0%)</div>
                     </div>
-                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
-                        <div class="text-xs font-bold text-amber-700">현재 풀이 중</div>
-                        <div id="hub-mon-solving" class="font-jua text-2xl text-amber-700 mt-0.5">0건</div>
+                    <div class="bg-[#FDF4E7] border border-[#EDD7B8] rounded-2xl p-3">
+                        <div class="text-xs font-bold text-[#9E6524]">현재 풀이 중</div>
+                        <div id="hub-mon-solving" class="font-jua text-2xl text-[#9E6524] mt-0.5">0건</div>
                     </div>
-                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
-                        <div class="text-xs font-bold text-rose-700">🔴 도움 필요 (시도5+ / 힌트2+)</div>
-                        <div id="hub-mon-help" class="font-jua text-2xl text-rose-600 mt-0.5">0건</div>
+                    <div class="bg-[#FDF0F0] border border-[#ECCACA] rounded-2xl p-3">
+                        <div class="text-xs font-bold text-[#A8383B]">🔴 도움 필요 (시도5+ / 힌트2+)</div>
+                        <div id="hub-mon-help" class="font-jua text-2xl text-[#A8383B] mt-0.5">0건</div>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FFFDF9] border border-[#EADBC8] rounded-2xl p-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FDFBF7] border border-[#EADBC8] rounded-2xl p-3">
                     <div class="flex flex-wrap items-center gap-2">
                         <select id="hub-mon-filter-series" onchange="renderHubMonitorDashboard()"
                             class="px-2.5 py-1.5 rounded-xl bg-white border border-[#DECDB6] text-xs font-bold text-[#3D352E]">
@@ -435,15 +434,15 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
                         <button type="button" id="hub-btn-sync-gas" onclick="syncHubLogsFromGas(true)"
-                            class="hidden px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition active:scale-95 cursor-pointer">
+                            class="hidden px-3 py-1.5 rounded-xl bg-[#68649C] hover:bg-[#565287] text-white font-bold text-xs transition active:scale-95 cursor-pointer">
                             🔄 구글 시트 새로고침
                         </button>
                         <button type="button" onclick="exportHubLogsCsv()"
-                            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition active:scale-95 cursor-pointer">
+                            class="px-3 py-1.5 rounded-xl bg-[#3B8778] hover:bg-[#2F7063] text-white font-bold text-xs transition active:scale-95 cursor-pointer">
                             📥 통합 CSV 다운로드
                         </button>
                         <button type="button" onclick="clearHubLogs()"
-                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition active:scale-95 cursor-pointer">
+                            class="px-3 py-1.5 rounded-xl bg-[#FDF0F0] hover:bg-[#F9E0E0] border border-[#ECCACA] text-[#A8383B] font-bold text-xs transition active:scale-95 cursor-pointer">
                             🗑️ 기록 초기화
                         </button>
                     </div>
@@ -572,10 +571,8 @@
                     return;
                 }
             } catch (e) {}
-            // 로컬 file:// 환경이거나 아직 logic/ 폴더 업로드 전인 경우 안내 후 이동 시도
             window.location.href = 'logic/home.html';
         }
-
 
         const SHAPE_LOGS_KEY = 'shape_explorer_logs_v1';
         const MATH_LOGS_KEY = 'math_lab_logs_v1';
@@ -696,7 +693,7 @@
             const valid = url && url.startsWith('https://script.google.com/');
             badge.textContent = valid ? '🟢 전체 시리즈 시트 연동됨' : '미연결 (로컬 저장)';
             badge.className = valid
-                ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+                ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E6F4F0] text-[#286B5E]'
                 : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
             if (valid) syncBtn.classList.remove('hidden');
             else syncBtn.classList.add('hidden');
@@ -726,13 +723,13 @@
             if (hubPollTimer) { clearInterval(hubPollTimer); hubPollTimer = null; }
 
             if (tabName === 'assign') {
-                btnA.className = 'px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-white text-orange-600 border-[#EADBC8] cursor-pointer';
+                btnA.className = 'px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-white text-[#C86D3B] border-[#EADBC8] cursor-pointer';
                 btnM.className = 'px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-[#F3E9D8] text-[#6E5D4F] border-transparent hover:bg-white/60 cursor-pointer';
                 panA.classList.remove('hidden');
                 panM.classList.add('hidden');
                 updateHubStudentUrl();
             } else {
-                btnM.className = 'px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-white text-orange-600 border-[#EADBC8] cursor-pointer';
+                btnM.className = 'px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-white text-[#C86D3B] border-[#EADBC8] cursor-pointer';
                 btnA.className = 'px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-[#F3E9D8] text-[#6E5D4F] border-transparent hover:bg-white/60 cursor-pointer';
                 panM.classList.remove('hidden');
                 panA.classList.add('hidden');
@@ -760,9 +757,9 @@
             box.innerHTML = topicObj.levels.map((lvlTitle, idx) => {
                 const val = seriesKey === 'math' ? idx + 1 : idx;
                 return `
-                    <label class="flex items-center gap-2 p-2 rounded-lg border border-[#EFE5D5] hover:bg-orange-50/60 cursor-pointer select-none">
+                    <label class="flex items-center gap-2 p-2 rounded-lg border border-[#EFE5D5] hover:bg-[#FBF2E6]/60 cursor-pointer select-none">
                         <input type="checkbox" value="${val}" checked onchange="updateHubStudentUrl()"
-                            class="hub-level-chk w-4 h-4 accent-orange-500 rounded cursor-pointer" />
+                            class="hub-level-chk w-4 h-4 accent-[#C86D3B] rounded cursor-pointer" />
                         <span class="text-xs font-bold text-[#3D352E]">${lvlTitle}</span>
                     </label>
                 `;
@@ -892,23 +889,23 @@
             }
 
             tbody.innerHTML = filtered.map(item => {
-                let badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 풀이중</span>`;
-                if (item.status === 'done') badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🟢 완료</span>`;
-                else if (item.status === 'help') badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold animate-pulse">🔴 도움필요</span>`;
+                let badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FDF4E7] text-[#9E6524] font-bold">🟡 풀이중</span>`;
+                if (item.status === 'done') badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#E6F4F0] text-[#286B5E] font-bold">🟢 완료</span>`;
+                else if (item.status === 'help') badge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FDF0F0] text-[#A8383B] font-bold animate-pulse">🔴 도움필요</span>`;
 
                 const min = Math.floor((item.elapsedSec || 0) / 60);
                 const sec = (item.elapsedSec || 0) % 60;
                 const timeText = min > 0 ? `${min}분 ${sec}초` : `${sec}초`;
                 const sTag = String(item.topicId).startsWith('math_') ? '🔬 수리' : '🧩 도형';
 
-                return `<tr class="hover:bg-[#FFFDF9] ${item.status === 'help' ? 'bg-rose-50/35' : ''}">
+                return `<tr class="hover:bg-[#FDFBF7] ${item.status === 'help' ? 'bg-[#FDF0F0]/40' : ''}">
                     <td class="py-2.5 px-3 whitespace-nowrap">${badge}</td>
                     <td class="py-2.5 px-3 font-bold text-[#3D352E] whitespace-nowrap">${item.studentId} ${item.studentName}</td>
                     <td class="py-2.5 px-3 text-[#6E5D4F] whitespace-nowrap">${item.className}</td>
                     <td class="py-2.5 px-3 font-bold text-[#3D352E] whitespace-nowrap">${sTag} · ${item.topicTitle} · ${item.levelTitle} · ${item.problemNum}번</td>
-                    <td class="py-2.5 px-3 text-center font-bold ${item.attempts >= 5 ? 'text-rose-600' : 'text-[#3D352E]'}">${item.attempts}회</td>
+                    <td class="py-2.5 px-3 text-center font-bold ${item.attempts >= 5 ? 'text-[#A8383B]' : 'text-[#3D352E]'}">${item.attempts}회</td>
                     <td class="py-2.5 px-3 text-center text-[#6E5D4F]">${item.resets}회</td>
-                    <td class="py-2.5 px-3 text-center font-bold ${item.hints >= 2 ? 'text-amber-700' : 'text-[#6E5D4F]'}">${item.hints}회</td>
+                    <td class="py-2.5 px-3 text-center font-bold ${item.hints >= 2 ? 'text-[#9E6524]' : 'text-[#6E5D4F]'}">${item.hints}회</td>
                     <td class="py-2.5 px-3 text-center text-[#6E5D4F] whitespace-nowrap">${timeText}</td>
                     <td class="py-2.5 px-3 text-[#8C7B6B] whitespace-nowrap">${item.updatedAt || '-'}</td>
                 </tr>`;

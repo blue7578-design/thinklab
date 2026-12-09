@@ -95,7 +95,7 @@
           </div>
 
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold text-[#475569]">단계 선택 (초 3~6)</span>
+            <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
             <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
           </div>
 
@@ -214,7 +214,7 @@
     let hintHighlight = null; // { boardIdx, col, row }
 
     // ==========================================
-    // 초 3~6 수준 1~4단계(단계별 12문항, 총 48문항) 구슬 실 자르기 데이터
+    // 1~4단계(단계별 12문항, 총 48문항) 구슬 실 자르기 데이터
     // twinPartner: 쌍둥이 문항일 경우 짝꿍 문항의 0-based index (두 문제를 한 화면에 동시 제시)
     // ==========================================
     const cutPuzzles = (() => {
@@ -229,7 +229,7 @@
         };
       }
 
-      // [1단계] 초3 기초: 5줄 × 3단, 4번 자르기 (12문항 전체가 6쌍의 쌍둥이 문제 -> 한 화면에 2문제 동시 제시)
+      // [1단계] 5줄 × 3단, 4번 자르기 (12문항 전체가 6쌍의 쌍둥이 문제 -> 한 화면에 2문제 동시 제시)
       const stage1 = [
         makeBeadCut([[1,1,4,5,3],[3,4,1,4,2],[5,3,2,2,5]], 4, "같은 구슬 배열을 서로 다른 두 가지 방법(방법 ①, 방법 ②)으로 각각 4번씩 자르세요.", 1),
         makeBeadCut([[1,1,4,5,3],[3,4,1,4,2],[5,3,2,2,5]], 4, "같은 구슬 배열을 서로 다른 두 가지 방법(방법 ①, 방법 ②)으로 각각 4번씩 자르세요.", 0),
@@ -245,7 +245,7 @@
         makeBeadCut([[2,5,4,4,1],[1,1,1,5,3],[3,3,2,2,5]], 4, "같은 구슬 배열을 서로 다른 두 가지 방법(방법 ①, 방법 ②)으로 각각 4번씩 자르세요.", 10)
       ];
 
-      // [2단계] 초4 응용: 1~4번은 쌍둥이 문제(2문제 동시 제시), 5~12번은 단독 심화 문제
+      // [2단계] 1~4번은 쌍둥이 문제(2문제 동시 제시), 5~12번은 단독 문제
       const stage2 = [
         makeBeadCut([[1,3,3,2,5],[5,1,5,1,3],[2,4,4,4,2]], 4, "3단에 몰린 4를 피해 서로 다른 두 가지 방법으로 각각 4번씩 자르세요.", 1),
         makeBeadCut([[1,3,3,2,5],[5,1,5,1,3],[2,4,4,4,2]], 4, "3단에 몰린 4를 피해 서로 다른 두 가지 방법으로 각각 4번씩 자르세요.", 0),
@@ -261,7 +261,7 @@
         makeBeadCut([[4,1,1,5,2],[2,3,4,3,5],[5,2,3,1,4]], 4, "2단계 종합 추론! 4번의 가위질로 1~5를 완성하세요.")
       ];
 
-      // [3단계] 초5 심화: 6줄 × 3단 (1~9 혼합), 5번 자르기
+      // [3단계] 6줄 × 3단 (1~9 혼합), 5번 자르기
       const stage3 = [
         makeBeadCut([[1,4,5,8,7,7],[3,2,1,6,8,4],[2,5,6,3,9,9]], 5, "6~9 구슬은 모두 잘라내고, 1~5만 각 1개씩 남기세요. (5회)"),
         makeBeadCut([[5,4,9,3,8,7],[1,2,2,6,6,4],[3,7,8,2,9,1]], 5, "상단의 9, 8, 7을 먼저 잘라내고 1~5만 남기세요. (5회)"),
@@ -277,7 +277,7 @@
         makeBeadCut([[8,1,4,2,9,5],[3,6,2,7,1,4],[5,4,3,3,2,6]], 5, "3단계 종합 추론! 5번 잘라 6~9를 없애고 1~5만 남기세요.")
       ];
 
-      // [4단계] 초6 최고난도: Part A 6줄×4단(4~5번 쌍둥이 동시 제시) / Part B 7줄×3단(10~11번 쌍둥이 동시 제시)
+      // [4단계] Part A 6줄×4단(4~5번 쌍둥이 동시 제시) / Part B 7줄×3단(10~11번 쌍둥이 동시 제시)
       const stage4 = [
         makeBeadCut([[1,2,6,7,3,4],[3,4,8,9,5,1],[5,1,2,3,6,8],[2,3,4,5,7,9]], 5, "[6줄×4단] 4단 깊이를 조절해 6~9는 없애고 1~5만 남기세요. (5회)"),
         makeBeadCut([[1,6,7,8,5,3],[2,1,9,6,7,5],[3,4,5,7,8,9],[4,5,1,2,3,6]], 5, "[6줄×4단] 한 줄에서 구슬 3개를 살리는 전략을 찾아보세요! (5회)"),
@@ -291,7 +291,7 @@
         makeBeadCut([[1,2,3,4,5,6,7],[2,3,4,5,1,8,9],[9,8,7,2,9,1,2]], 6, "[7줄×3단] 3단 함정을 피해 6번의 가위질로 1~5를 완성하세요. (6회)"),
         makeBeadCut([[3,7,1,4,8,2,5],[1,2,5,6,3,4,9],[4,8,2,1,5,7,3]], 6, "[7줄×3단 쌍둥이] 같은 배열을 서로 다른 두 가지 방법으로 각각 6번씩 자르세요.", 10),
         makeBeadCut([[3,7,1,4,8,2,5],[1,2,5,6,3,4,9],[4,8,2,1,5,7,3]], 6, "[7줄×3단 쌍둥이] 같은 배열을 서로 다른 두 가지 방법으로 각각 6번씩 자르세요.", 9),
-        makeBeadCut([[9,2,6,1,7,3,8],[4,5,1,4,2,6,4],[1,3,5,8,4,9,5]], 6, "[7줄×3단 파이널] 최고난도 배열! 6번 잘라 1~5만 남기세요.")
+        makeBeadCut([[9,2,6,1,7,3,8],[4,5,1,4,2,6,4],[1,3,5,8,4,9,5]], 6, "[7줄×3단 파이널] 6번 잘라 1~5만 남기세요.")
       ];
 
       return [stage1, stage2, stage3, stage4];
@@ -365,9 +365,9 @@
         playerType: "bead",
         tip: "숫자가 칸 수와 같으면 그 줄은 모두 구슬, 0이면 모두 빈칸이에요!",
         stages: [
-          { name: "1단계", count: 12, rule: "3×3 격자 기초 추리 (힌트 구슬 제공)" },
-          { name: "2단계", count: 14, rule: "4×4 격자 응용 추리 (힌트 구슬 제공)" },
-          { name: "3단계", count: 14, rule: "4×4 격자 심화 추리 (힌트 없이 숫자만)" }
+          { name: "1단계", count: 12, rule: "3×3 격자 추리 (힌트 구슬 제공)" },
+          { name: "2단계", count: 14, rule: "4×4 격자 추리 (힌트 구슬 제공)" },
+          { name: "3단계", count: 14, rule: "4×4 격자 추리 (힌트 없이 숫자만)" }
         ]
       },
       {
@@ -380,7 +380,7 @@
         stages: [
           { name: "1단계", count: 12, rule: "3×3~4×4 격자 (1~2번: 선 수 세기, 3~12번: 울타리 완성)" },
           { name: "2단계", count: 12, rule: "4×4 격자 일부 숫자 단서로 울타리 추리" },
-          { name: "3단계", count: 12, rule: "5×5 격자 심화 단일 폐곡선 울타리" }
+          { name: "3단계", count: 12, rule: "5×5 격자 단일 폐곡선 울타리" }
         ]
       },
       {
@@ -391,10 +391,10 @@
         playerType: "cut",
         tip: "쌍둥이 문제는 왼쪽(방법 ①)과 오른쪽(방법 ②) 보드를 서로 다른 위치에서 잘라 두 가지 해법을 한 번에 완성해요!",
         stages: [
-          { name: "1단계", count: 12, rule: "초3 기초 · 5줄×3단 · 4번 잘라 1~5 각 1개씩 남기기 (쌍둥이 동시 풀이)" },
-          { name: "2단계", count: 12, rule: "초4 응용 · 5줄×3단 · 4번 잘라 상단 중복·연쇄 함정 돌파하기" },
-          { name: "3단계", count: 12, rule: "초5 심화 · 6줄×3단 · 5번 잘라 6~9는 모두 없애고 1~5만 남기기" },
-          { name: "4단계", count: 12, rule: "초6 최고난도 · 6줄×4단(5회) & 7줄×3단(6회) 확장 추리" }
+          { name: "1단계", count: 12, rule: "5줄×3단 · 4번 잘라 1~5 각 1개씩 남기기 (쌍둥이 동시 풀이)" },
+          { name: "2단계", count: 12, rule: "5줄×3단 · 4번 잘라 상단 중복·연쇄 함정 돌파하기" },
+          { name: "3단계", count: 12, rule: "6줄×3단 · 5번 잘라 6~9는 모두 없애고 1~5만 남기기" },
+          { name: "4단계", count: 12, rule: "6줄×4단(5회) & 7줄×3단(6회) 확장 추리" }
         ]
       },
       {
@@ -405,9 +405,9 @@
         playerType: "nonogram",
         tip: "숫자가 여러 개면 각 묶음 사이에 반드시 최소 1칸 이상의 빈칸이 들어가야 합니다.",
         stages: [
-          { name: "1단계", count: 12, rule: "5×5 격자 기초 네모로직" },
-          { name: "2단계", count: 12, rule: "5×5~6×6 격자 응용 픽셀 아트" },
-          { name: "3단계", count: 12, rule: "6×6~7×7 격자 심화 도안 완성" }
+          { name: "1단계", count: 12, rule: "5×5 격자 네모로직" },
+          { name: "2단계", count: 12, rule: "5×5~6×6 격자 픽셀 아트" },
+          { name: "3단계", count: 12, rule: "6×6~7×7 격자 도안 완성" }
         ]
       },
       {
@@ -420,7 +420,7 @@
         stages: [
           { name: "1단계", count: 12, rule: "4×4~5×5 소형 격자 네모 나누기" },
           { name: "2단계", count: 14, rule: "6×6 중형 격자 네모 나누기" },
-          { name: "3단계", count: 14, rule: "7×7~8×8 대형 격자 심화 분할" }
+          { name: "3단계", count: 14, rule: "7×7~8×8 대형 격자 분할" }
         ]
       },
       {
@@ -433,7 +433,7 @@
         stages: [
           { name: "1단계", count: 12, rule: "4개 클립 일렬 위치·이웃 추리" },
           { name: "2단계", count: 12, rule: "5개 클립 중복·이웃 금지·대칭 추리" },
-          { name: "3단계", count: 12, rule: "6~8개 클립 2줄 평행 쌍·대칭 심화 추리" }
+          { name: "3단계", count: 12, rule: "6~8개 클립 2줄 평행 쌍·대칭 추리" }
         ]
       },
       {
@@ -457,9 +457,9 @@
         playerType: "star",
         tip: "연결 수가 '1'인 외곽 별부터 잇고, 두 덩어리로 갈라지거나 선분이 교차하지 않게 주의하세요!",
         stages: [
-          { name: "1단계", count: 12, rule: "4×4 격자 · 4~5개 별 기본 연결 추리" },
+          { name: "1단계", count: 12, rule: "4×4 격자 · 4~5개 별 연결 추리" },
           { name: "2단계", count: 12, rule: "5×5 격자 · 교차 금지 별자리 네트워크" },
-          { name: "3단계", count: 12, rule: "5×5~6×6 격자 · 최대 2줄(이중선) 심화 연결" }
+          { name: "3단계", count: 12, rule: "5×5~6×6 격자 · 최대 2줄(이중선) 연결" }
         ]
       },
       {
@@ -495,7 +495,7 @@
         stages: [
           { name: "1단계", count: 12, rule: "4장 카드 순서 및 위치 단서 추리" },
           { name: "2단계", count: 14, rule: "5장 카드 부등호·거리 조건 배열" },
-          { name: "3단계", count: 14, rule: "2차원 격자 카드 배치 심화 추리" }
+          { name: "3단계", count: 14, rule: "2차원 격자 카드 배치 추리" }
         ]
       },
       {
@@ -507,7 +507,7 @@
         stages: [
           { name: "1단계", count: 12, rule: "4×4 라틴 방진 및 미니 스도쿠" },
           { name: "2단계", count: 14, rule: "5×5 영역별 중복 금지 빈칸 채우기" },
-          { name: "3단계", count: 14, rule: "6×6 영역 + 합계 조건 심화 스도쿠" }
+          { name: "3단계", count: 14, rule: "6×6 영역 + 합계 조건 스도쿠" }
         ]
       }
     ];
@@ -583,12 +583,10 @@
       if (currentProblemIdx <= 0) return;
       const curPuzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
       if (curPuzzle.twinPartner !== null && curPuzzle.twinPartner > currentProblemIdx) {
-        // 현재가 쌍둥이 첫 번째(예: 0번, 1~2번 묶음)면 이전 문제로 1칸 이동
         currentProblemIdx--;
       } else {
         currentProblemIdx--;
       }
-      // 이동한 위치가 쌍둥이 두 번째 번호라면 쌍둥이 첫 번째 번호로 보정
       const targetPuzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
       if (targetPuzzle.twinPartner !== null && targetPuzzle.twinPartner < currentProblemIdx) {
         currentProblemIdx = targetPuzzle.twinPartner;
@@ -601,7 +599,6 @@
       const maxCount = topic.stages[activeStageIdx].count;
       const curPuzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
 
-      // 현재 쌍둥이 묶음(예: 1~2번) 중이라면 3번으로 바로 점프
       let nextIdx = currentProblemIdx + 1;
       if (curPuzzle.twinPartner !== null && curPuzzle.twinPartner === nextIdx) {
         nextIdx = curPuzzle.twinPartner + 1;
@@ -629,7 +626,7 @@
       document.getElementById("wsTopicTitle").textContent = topic.title;
       document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
       document.getElementById("wsStageRuleBox").textContent = stage.rule;
-      document.getElementById("wsQuestionListLabel").textContent = `${stage.name} 문항 선택:`;
+      document.getElementById("wsQuestionListLabel").textContent = `${stage.name}:`;
       document.getElementById("wsTopicTip").textContent = topic.tip;
 
       document.getElementById("wsStageButtons").innerHTML = topic.stages.map((st, idx) => {
@@ -645,7 +642,6 @@
         `;
       }).join("");
 
-      // 좌측 문항 번호 버튼: 쌍둥이 문항은 두 번호 모두 현재 활성 표시 및 쌍둥이 뱃지 표기
       let qHtml = "";
       for (let i = 0; i < stage.count; i++) {
         const num = i + 1;
@@ -670,7 +666,6 @@
       }
       document.getElementById("wsQuestionGrid").innerHTML = qHtml;
 
-      // 상단 문제 제목: 쌍둥이일 경우 "문제 1 · 2 (쌍둥이 2가지 방법)" 형태로 표기
       if (isTwin) {
         const firstNum = Math.min(currentProblemIdx, puzzle.twinPartner) + 1;
         const secondNum = Math.max(currentProblemIdx, puzzle.twinPartner) + 1;
@@ -698,7 +693,7 @@
     }
 
     // ==========================================
-    // 3번 주제 '구슬 실 자르기' 플레이어 로직 (단일 보드 & 쌍둥이 2보드 동시 지원)
+    // 3번 주제 '구슬 실 자르기' 플레이어 로직
     // ==========================================
     function initCutBoardState() {
       const puzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
@@ -767,7 +762,6 @@
       return total;
     }
 
-    // 개별 퍼즐 보드 HTML 생성 (단일 모드 및 쌍둥이 좌/우 카드 공용)
     function buildSingleBoardHtml(puzzle, stateGrid, boardIdx, cardTitle = null) {
       const totalCuts = countCutsInState(puzzle, stateGrid);
       const remBeads = getRemainingBeadsFromState(puzzle, stateGrid);
@@ -778,7 +772,6 @@
       const is4Row = puzzle.rows >= 4;
       const is7Col = puzzle.strings >= 7;
 
-      // 쌍둥이 2판 동시 표시일 때는 가로 폭에 맞게 구슬·간격 컴팩트 조정
       let beadSizeClass = "w-12 h-12 sm:w-13 sm:h-13 text-lg";
       let colGap = "gap-5 sm:gap-9";
       if (isTwin) {
@@ -799,7 +792,6 @@
         colGap = is7Col ? "gap-3 sm:gap-5" : puzzle.strings === 6 ? "gap-4 sm:gap-7" : "gap-5 sm:gap-9";
       }
 
-      // 보드 자체 정답 충족 여부 체크 (배지 색상 피드백)
       const sortedRem = [...remBeads].sort((a, b) => a - b);
       const isBoardComplete =
         totalCuts === puzzle.maxCuts &&
@@ -814,7 +806,6 @@
 
       let html = `<div class="inline-flex flex-col items-center select-none bg-white ${isTwin ? "px-3.5 py-3.5 xl:px-5 xl:py-4" : "px-5 py-4 sm:px-8 sm:py-6"} rounded-3xl border-2 ${borderHighlight} shadow-2xs max-w-full transition-all">`;
 
-      // 쌍둥이 카드 상단 헤더 (문제 번호 + 방법 ①/② + 개별 자른 횟수 배지)
       if (cardTitle) {
         html += `
           <div class="w-full flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#F3EFE6]">
@@ -834,7 +825,6 @@
         `;
       }
 
-      // 실시간 남은 구슬 1~5 현황 배지
       html += `<div class="mb-3 flex flex-wrap items-center justify-center gap-1.5 text-xs font-extrabold">`;
       if (!isTwin) {
         html += `
@@ -863,10 +853,8 @@
       html += `</div>`;
       html += `</div>`;
 
-      // 위쪽 가로 막대
       html += `<div class="w-full px-4 py-1.5 rounded-full bg-gradient-to-b from-[#94A3B8] to-[#64748B] text-white text-center text-[11px] font-extrabold shadow-xs tracking-wider">위쪽 가로 막대</div>`;
 
-      // 세로 실 + 구슬 그리드
       html += `<div class="flex items-start justify-center ${colGap} px-2 sm:px-4 pt-0 pb-1">`;
       for (let col = 0; col < puzzle.strings; col++) {
         let firstCutRow = puzzle.rows;
@@ -968,7 +956,6 @@
       const targetBoardIdx = isTwin ? activeTwinBoard : 0;
       const targetState = isTwin ? twinCutStates[targetBoardIdx] : cutState;
 
-      // 쌍둥이 모드일 경우 반대쪽 보드와 다른 해법을 우선 선택
       let targetSol = solutions[0];
       if (isTwin && solutions.length > 1) {
         const otherBoardIdx = 1 - targetBoardIdx;
