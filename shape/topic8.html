@@ -548,7 +548,7 @@
         /* =========================================================================
            1. 공통 상태 & 대시보드 9주제 정의
            ========================================================================= */
-        let activeTopic = 'brick';
+        let activeTopic = 'area';
         const STORAGE_KEY = 'shape_explorer_progress_v1';
         const LOGS_STORAGE_KEY = 'shape_explorer_logs_v1';
         const GAS_URL_STORAGE_KEY = 'shape_explorer_gas_url_v1';
@@ -652,18 +652,6 @@
                 if (Array.isArray(data.area)) areaState.solvedSet = new Set(data.area);
                 if (Array.isArray(data.cube)) cubeState.solvedSet = new Set(data.cube);
             } catch (e) {}
-        }
-
-        function getTopicLevelsData(topicId) {
-            if (topicId === 'brick') return VERIFIED_BRICK_LEVELS;
-            if (topicId === 'sutile') return VERIFIED_SUTILE_LEVELS;
-            if (topicId === 'tetromino') return VERIFIED_TETRO_LEVELS;
-            if (topicId === 'pentomino') return VERIFIED_PENTO_LEVELS;
-            if (topicId === 'mirror') return VERIFIED_MIRROR_LEVELS;
-            if (topicId === 'rotate') return VERIFIED_ROTATE_LEVELS;
-            if (topicId === 'perimeter') return PERIMETER_LEVELS;
-            if (topicId === 'area') return AREA_LEVELS;
-            return CUBE_LEVELS;
         }
 
         function loadMonitorLogs() {
@@ -2123,7 +2111,7 @@
 
             document.getElementById('btn-teacher-center').classList.add('hidden');
             document.getElementById('btn-go-home').classList.add('hidden');
-            document.getElementById('dashboard-view').classList.add('hidden');
+            const dashEl = document.getElementById('dashboard-view'); if (dashEl) dashEl.classList.add('hidden');
 
             if (isPreview) {
                 document.getElementById('btn-exit-preview').classList.remove('hidden');
