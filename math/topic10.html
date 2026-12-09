@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>생각을 키워요 시리즈 - 수리 연구소 플랫폼 (주제 10)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        beige: {
+                            50: '#FDFBF7',
+                            100: '#FAF6EE',
+                            200: '#F2EBD9',
+                            300: '#E5DAC3',
+                            400: '#D4C3A3',
+                            500: '#B8A27E',
+                            600: '#96805E',
+                            700: '#756245',
+                            800: '#544630',
+                        },
+                        lavender: {
+                            50: '#F9F6FE',
+                            100: '#F1EAFB',
+                            200: '#E2D4F7',
+                            300: '#CCB4F0',
+                            400: '#B08CE6',
+                            500: '#9468DA',
+                            600: '#7C4EC6',
+                            700: '#643AA8',
+                            800: '#4E2C85',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF6EE;
+            background-image: radial-gradient(#DFD5C3 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
+            color: #2D2A32;
+        }
+        .platform-outer-frame {
+            background: rgba(255, 253, 249, 0.92);
+            border: 1.5px solid #E8DEC8;
+            border-radius: 28px;
+            box-shadow: 0 10px 35px rgba(84, 70, 48, 0.05);
+        }
+        .top-control-strip {
+            background: linear-gradient(90deg, #F3EEFC 0%, #ECE4FA 50%, #F3EEFC 100%);
+            border: 1.5px solid #DFD2F5;
+        }
+        .main-canvas-dashed {
+            border: 2px dashed #DFD4BF;
+            border-radius: 22px;
+            background-color: #FFFDFB;
+        }
+        @keyframes panelFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes popScale {
+            0% { opacity: 0; transform: scale(0.92); }
+            70% { transform: scale(1.02); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-panel {
+            animation: panelFadeIn 0.24s ease-out forwards;
+        }
+        .animate-pop, .modal-animate {
+            animation: popScale 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        input[type="text"]::-webkit-inner-spin-button,
+        input[type="text"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+<link rel="stylesheet" href="common-tablet.css">
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-lavender-200 selection:text-lavender-800">
+
+    <!-- 상단 공통 헤더 바 -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-beige-200/90">
+        <div class="max-w-[1400px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <!-- 좌측: 브랜드 로고 + 시리즈명 + 세계관 배지 -->
+            <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer group" onclick="goMainHub()" title="통합 메인 화면으로 이동">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-lavender-500 to-lavender-700 text-white flex items-center justify-center shadow-sm shadow-lavender-500/25 shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7"/>
+                        <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+                        <path d="M8.5 11h5M11 8.5v5"/>
+                    </svg>
+                </div>
+                <h1 class="text-base sm:text-lg font-extrabold text-gray-800 tracking-tight">
+                    생각을 키워요
+                </h1>
+                <span class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs font-extrabold bg-lavender-100 text-lavender-700 border border-lavender-200">
+                    수리 연구소
+                </span>
+            </div>
+
+            <!-- 우측: 교사 관리 버튼 + 완료 X / 540 배지 -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <span id="student-profile-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-lavender-50 text-lavender-800 border border-lavender-200">🎒 학생</span>
+                <button id="btn-teacher-center" onclick="openTeacherModal('assign')" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#F59E0B] to-[#E08E1B] hover:from-[#E0921E] hover:to-[#CE7E12] shadow-sm shadow-amber-500/20 transition-all cursor-pointer active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20 6h-3V4c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM9 4h6v2H9V4zm11 15H4V8h16v11z"/>
+                    </svg>
+                    <span>교사 관리</span>
+                </button>
+
+                <div class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold bg-beige-100 border border-beige-300 text-beige-800">
+                    <span class="text-[#F59E0B] text-sm">★</span>
+                    <span class="text-beige-700 font-semibold">완료</span>
+                    <span id="totalCompletedCount" class="text-lavender-600 font-extrabold">0</span>
+                    <span class="text-beige-500 font-medium">/</span>
+                    <span id="totalQuestionsCount" class="text-beige-800 font-bold">540</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 주제 10: 네모 창문 숫자 암호 메인 화면 -->
+    <!-- ===================================================================== -->
+    <section id="topic10View" class="flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 animate-panel">
+        <div class="platform-outer-frame p-3 sm:p-4 flex flex-col lg:flex-row gap-4 items-stretch min-h-[calc(100vh-105px)]">
+            
+            <!-- 좌측 사이드바 패널 -->
+            <aside class="w-full lg:w-[272px] shrink-0 bg-white rounded-2xl p-4 sm:p-5 border border-beige-200 shadow-[0_2px_10px_rgba(80,65,46,0.03)] flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div>
+                        <button onclick="navigateToHome()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold bg-beige-100 hover:bg-beige-200/80 text-beige-800 border border-beige-300/70 transition-colors cursor-pointer">
+                            <span>←</span>
+                            <span>메인으로</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-0.5">
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-lavender-100 text-lavender-700 border border-lavender-200">
+                            주제 10
+                        </span>
+                        <h2 class="text-lg font-extrabold text-gray-800 tracking-tight">
+                            네모 창문 숫자 암호
+                        </h2>
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-gray-700">단계 선택</span>
+                            <span id="t10SidebarStageCount" class="text-xs font-extrabold text-lavender-600">0 / 15 완료</span>
+                        </div>
+                        <div id="t10StageTabs" class="p-1.5 rounded-2xl bg-beige-100/90 border border-beige-200/80 grid grid-cols-3 gap-1"></div>
+                    </div>
+
+                    <div class="px-3.5 py-2 rounded-xl bg-lavender-50/90 border border-lavender-200 text-xs font-extrabold text-lavender-700 text-center">
+                        한 창문 = 네 줄 공통 1가지 연산 규칙!
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span id="t10SidebarStageLabel" class="text-xs font-extrabold text-gray-700">1단계:</span>
+                            <span class="text-[11px] font-semibold text-beige-600">★ 창의 미션 달성</span>
+                        </div>
+                        <div id="t10ProblemGrid" class="grid grid-cols-5 lg:grid-cols-4 gap-2 sm:gap-2.5"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-3.5 border-t border-beige-100 flex items-center justify-between text-[11px] font-bold text-beige-700">
+                    <span>주제 10 누적 완료</span>
+                    <span id="t10TopicTotalBadge" class="px-2 py-0.5 rounded-full bg-lavender-100 text-lavender-700 font-extrabold">0 / 45</span>
+                </div>
+            </aside>
+
+            <!-- 우측 메인 작업 영역 -->
+            <div class="flex-1 flex flex-col gap-3.5 min-w-0">
+                
+                <!-- 1. 상단 연보라 액션 컨트롤 바 -->
+                <div class="top-control-strip rounded-2xl px-4 py-3 sm:px-6 sm:py-3.5 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 shadow-[0_2px_10px_rgba(139,104,214,0.05)]">
+                    <button type="button" onclick="toggleT10NotebookDrawer()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-lavender-100 hover:bg-lavender-200/80 text-lavender-700 border border-lavender-300 transition-colors cursor-pointer">
+                        <span>🪟</span>
+                        <span>창문 규칙 노트</span>
+                        <span id="t10SavedCountBadge" class="px-1.5 py-0.2 rounded-full bg-white text-lavender-700 text-[11px] font-black">0</span>
+                    </button>
+
+                    <button type="button" onclick="toggleT10Hint()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FFFDF9] hover:bg-beige-100 text-gray-800 border border-[#DFD4BF] shadow-2xs transition-colors cursor-pointer">
+                        <span>💡</span>
+                        <span>힌트</span>
+                    </button>
+
+                    <button type="button" onclick="resetT10Inputs()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] shadow-2xs transition-colors cursor-pointer">
+                        <span>🔄</span>
+                        <span>선택 초기화</span>
+                    </button>
+                </div>
+
+                <!-- 2. 하단 메인 화이트 캔버스 카드 -->
+                <div class="flex-1 bg-white rounded-2xl p-3 sm:p-4 border border-beige-200 shadow-[0_2px_12px_rgba(80,65,46,0.03)] flex flex-col">
+                    <div class="main-canvas-dashed flex-1 p-4 sm:p-6 flex flex-col justify-between relative">
+                        
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
+                            <h3 id="t10CanvasHeaderTitle" class="text-base sm:text-lg font-extrabold text-gray-800 tracking-tight">
+                                네모 창문 숫자 암호 · 1단계 문제 1
+                            </h3>
+                            <span id="t10CanvasStatusPill" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-beige-100 text-beige-800 border border-beige-200">
+                                바깥 원 추리
+                            </span>
+                        </div>
+
+                        <div id="t10HintBox" class="hidden mb-4 mx-auto max-w-2xl w-full rounded-2xl bg-[#FFFDF8] border border-beige-300 px-4 py-3 text-xs text-beige-800 shadow-xs animate-panel">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-extrabold flex items-center gap-1 text-gray-800"><span>💭</span> <span>창문 추리 방향 &amp; 힌트</span></span>
+                                <button onclick="toggleT10Hint()" class="text-beige-700 hover:text-gray-900 font-bold cursor-pointer">닫기 ✕</button>
+                            </div>
+                            <p id="t10HintText" class="leading-relaxed font-medium text-gray-700"></p>
+                        </div>
+
+                        <div class="my-auto py-2 flex flex-col items-center justify-center w-full">
+                            <div class="w-full max-w-[980px] flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8">
+                                
+                                <!-- 좌측: 베이지 문제 박스 (창문 & 동그라미 짙은 회색 얇은 테두리 통일) -->
+                                <div class="w-full max-w-[470px] shrink-0 bg-[#F7F2E7] rounded-3xl p-4 sm:p-5 border-2 border-[#E2D6BE] shadow-[0_8px_24px_rgba(84,70,48,0.06)] flex flex-col items-center gap-3">
+                                    <div class="w-full flex items-center justify-between px-1">
+                                        <span id="t10BoardSizeBadge" class="px-2.5 py-0.5 rounded-full bg-white text-[11px] font-extrabold text-beige-800 border border-beige-300">
+                                            🪟 2×2 네모 창문
+                                        </span>
+                                        <span id="t10BoardTaskTag" class="px-2.5 py-0.5 rounded-full bg-white text-[11px] font-bold text-lavender-700 border border-lavender-200">
+                                            바깥 원 추리
+                                        </span>
+                                    </div>
+
+                                    <!-- 네모 창문 + 바깥 원 4개 직접 입력 보드 -->
+                                    <div id="t10WindowBoard" class="w-full max-w-[360px] aspect-square flex items-center justify-center my-1 relative">
+                                        <!-- JS 동적 렌더링 -->
+                                    </div>
+                                </div>
+
+                                <!-- 우측: 네 방향에 맞는 규칙 선택 + 정답 확인 / 힌트 버튼 -->
+                                <div class="flex-1 w-full max-w-[450px] flex flex-col gap-4 pt-1">
+                                    <div class="rounded-3xl bg-[#F7F2E7] border-2 border-[#E2D6BE] p-4 sm:p-5 space-y-4 shadow-2xs">
+                                        <div id="t10RightMissionPanel" class="space-y-3"></div>
+
+                                        <div class="flex items-center gap-2.5 pt-1">
+                                            <button type="button" onclick="submitT10Answer()"
+                                                class="px-6 py-3 rounded-2xl text-sm sm:text-base font-extrabold text-white bg-[#5B3E96] hover:bg-[#4B3180] shadow-sm transition-all active:scale-[0.98] cursor-pointer">
+                                                <span id="t10SubmitBtnLabel">정답 확인</span>
+                                            </button>
+                                            <button type="button" onclick="toggleT10Hint()"
+                                                class="px-5 py-3 rounded-2xl text-sm sm:text-base font-extrabold text-gray-800 bg-[#FFFDF9] hover:bg-beige-100 border border-[#DFD4BF] shadow-2xs transition-all active:scale-[0.98] cursor-pointer">
+                                                힌트
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- 해결 후 공개되는 공식 배지 -->
+                                    <div id="t10RevealedRuleBox" class="hidden rounded-2xl bg-emerald-50 border border-emerald-300 px-4 py-3 text-xs sm:text-sm font-extrabold text-emerald-800 text-center"></div>
+
+                                    <!-- 3단계 설계형 캡슐 -->
+                                    <div id="t10InlineChipsBar" class="flex flex-col items-center justify-center gap-2 min-h-[24px]"></div>
+
+                                    <!-- 창문 규칙 노트 드로어 -->
+                                    <div id="t10NotebookDrawer" class="hidden rounded-2xl bg-lavender-50/70 border border-lavender-200 px-4 py-3.5 shadow-2xs animate-panel">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-xs font-extrabold text-gray-800">🪟 이 단계에서 해독한 창문 규칙</span>
+                                            <button type="button" onclick="toggleT10NotebookDrawer()" class="text-xs text-lavender-600 font-bold cursor-pointer">닫기 ✕</button>
+                                        </div>
+                                        <div id="t10SavedRulesList" class="space-y-1.5 max-h-40 overflow-y-auto text-xs font-bold text-gray-700"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="t10FeedbackBanner" class="hidden mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold leading-relaxed text-center shadow-xs animate-pop"></div>
+                        </div>
+
+                        <div class="pt-3 mt-2 border-t border-beige-100 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-beige-700">
+                            <span>네 방향에 맞는 규칙을 선택하고, 물음표(?) 칸에 알맞은 숫자를 직접 입력하세요!</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="goToPrevT10Problem()" class="px-3 py-1.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 transition-colors cursor-pointer">
+                                    ← 이전
+                                </button>
+                                <button type="button" onclick="goToNextT10Problem()" class="px-4 py-1.5 rounded-xl text-white bg-lavender-600 hover:bg-lavender-700 shadow-xs transition-colors cursor-pointer">
+                                    다음 문제 →
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 해결 완료 축하 모달 ==================== -->
+    <div id="t1SuccessModal" class="hidden fixed inset-0 z-50 bg-gray-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-lavender-300 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl modal-animate">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-white flex items-center justify-center text-3xl shadow-md">
+                🎉
+            </div>
+            <h3 class="text-xl font-black text-gray-800 mb-1.5">정답입니다! 참 잘했어요!</h3>
+            <p id="t1SuccessModalDesc" class="text-sm font-bold text-gray-600 mb-2 leading-relaxed"></p>
+            <p id="t1SuccessModalSub" class="hidden text-xs font-extrabold text-lavender-700 bg-lavender-50 border border-lavender-200 rounded-xl px-3 py-2 mb-4"></p>
+            <div class="flex gap-2.5 mt-4">
+                <button type="button" onclick="closeT1SuccessModal()"
+                    class="flex-1 py-2.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 font-bold text-sm transition cursor-pointer">
+                    현재 화면 보기
+                </button>
+                <button type="button" onclick="confirmT1NextProblem()"
+                    class="flex-1 py-2.5 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-extrabold text-sm shadow-sm transition cursor-pointer">
+                    다음 문제로 →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 교무실 비밀번호 인증 모달 ==================== -->
+    <div id="teacher-pwd-modal" class="hidden fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-amber-300 rounded-3xl max-w-sm w-full p-6 shadow-2xl modal-animate">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-xl shadow-xs">
+                    🔐
+                </div>
+                <div>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                        교무실 출입 인증
+                    </span>
+                    <h3 class="text-lg font-extrabold text-gray-800 mt-0.5">교사 관리 비밀번호</h3>
+                </div>
+            </div>
+            <p class="text-xs text-gray-600 mb-3 leading-relaxed">
+                교사 관리 센터에 입장하려면 비밀번호를 입력하세요.<br>
+                <span class="text-[11px] text-beige-700">(초기 비밀번호: <strong>1234</strong> · 입장 후 변경 가능)</span>
+            </p>
+            <input id="teacher-pwd-input" type="password" placeholder="비밀번호 입력"
+                onkeydown="if(event.key==='Enter') submitTeacherPassword()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-300 focus:border-amber-500 focus:outline-none text-sm font-extrabold text-gray-800 mb-4" />
+            <div class="flex gap-2">
+                <button type="button" onclick="closeTeacherPwdModal()"
+                    class="flex-1 py-2.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 font-bold text-xs sm:text-sm transition cursor-pointer">
+                    취소
+                </button>
+                <button type="button" onclick="submitTeacherPassword()"
+                    class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E08E1B] hover:from-[#E0921E] hover:to-[#CE7E12] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                    확인 →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 교사 미리보기 복귀 플로팅 버튼 ==================== -->
+    <button id="btn-exit-preview" onclick="exitStudentPreview()"
+        class="hidden fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-full bg-slate-800/90 hover:bg-slate-900 text-white font-bold text-xs shadow-lg border border-slate-600 flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+        <span>👩‍🏫</span> <span>교사 화면으로 복귀</span>
+    </button>
+
+    <!-- ==================== 학생 입장(학번·이름 입력) 모달 ==================== -->
+    <div id="student-entry-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-lavender-300 rounded-3xl max-w-md w-full p-6 shadow-2xl modal-animate">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-lavender-500 to-purple-600 text-white flex items-center justify-center text-2xl shadow-xs">
+                    🎒
+                </div>
+                <div>
+                    <span id="entry-class-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lavender-100 text-lavender-800 border border-lavender-200">
+                        수리 연구소 수업
+                    </span>
+                    <h3 class="text-xl font-extrabold text-gray-800 mt-0.5">연구원 입장하기</h3>
+                </div>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-600 mb-4 leading-relaxed">
+                선생님이 배정한 <strong id="entry-assigned-summary" class="text-lavender-700">수리 연구소</strong> 과제를 시작합니다.<br>
+                학년·반·번호와 이름을 입력하고 시작 버튼을 눌러주세요!
+            </p>
+            <div class="flex flex-col gap-3 mb-5">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">학번 (학년 · 반 · 번호)</label>
+                    <input id="student-id-input" type="text" placeholder="예: 3학년 2반 5번"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-200 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">이름</label>
+                    <input id="student-name-input" type="text" placeholder="예: 김민준"
+                        onkeydown="if(event.key==='Enter') submitStudentEntry()"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-200 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
+                </div>
+            </div>
+            <button type="button" onclick="submitStudentEntry()"
+                class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-500 to-purple-600 hover:from-lavender-600 hover:to-purple-700 text-white font-extrabold text-base shadow-md transition active:scale-95 cursor-pointer">
+                🚀 연구 시작하기
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 교사 수업 관리 & 모니터링 센터 모달 ==================== -->
+    <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white border-2 border-beige-200 rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden modal-animate">
+            <div class="bg-gradient-to-r from-amber-50 to-beige-100 border-b border-beige-200 px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">👩‍🏫</span>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-gray-800 leading-tight">수리 연구소 교사 수업 관리 센터</h3>
+                        <p class="text-xs text-beige-700">학년별 주제·단계 잠금 링크를 생성하고 학생 해결 과정을 실시간 모니터링합니다</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTeacherModal()"
+                    class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-beige-200 text-gray-600 hover:text-rose-600 font-bold text-base flex items-center justify-center transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="bg-beige-100 border-b border-beige-200 px-5 pt-2.5 flex items-center gap-2 shrink-0">
+                <button type="button" id="tab-btn-assign" onclick="switchTeacherTab('assign')"
+                    class="px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer">
+                    🔗 ① 수업 배정 및 학생 링크 생성
+                </button>
+                <button type="button" id="tab-btn-monitor" onclick="switchTeacherTab('monitor')"
+                    class="px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer">
+                    📊 ② 학생 해결과정 모니터링
+                </button>
+            </div>
+
+            <div id="teacher-panel-assign" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-beige-50 border border-beige-200 rounded-2xl p-4 flex flex-col gap-3">
+                        <h4 class="text-base font-extrabold text-gray-800 flex items-center gap-1.5">
+                            <span>1️⃣ 수업 범위 지정</span>
+                        </h4>
+                        <div>
+                            <label class="block text-xs font-bold text-beige-800 mb-1">학급 / 수업명</label>
+                            <input id="assign-class-input" type="text" value="3학년 2반 1교시" oninput="updateGeneratedStudentUrl()"
+                                placeholder="예: 3학년 2반 1교시"
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-beige-300 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-beige-800 mb-1">수리 연구소 주제 선택</label>
+                            <select id="assign-topic-select" onchange="onAssignTopicChange()"
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-beige-300 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800">
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-bold text-beige-800">허용할 단계 선택 (체크된 단계만 학생에게 노출)</label>
+                                <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                                    <button type="button" onclick="toggleAllAssignLevels(true)" class="text-lavender-700 hover:underline cursor-pointer">전체 선택</button>
+                                    <span class="text-slate-300">|</span>
+                                    <button type="button" onclick="toggleAllAssignLevels(false)" class="text-slate-500 hover:underline cursor-pointer">전체 해제</button>
+                                </div>
+                            </div>
+                            <div id="assign-levels-box" class="grid grid-cols-1 gap-2 bg-white border border-beige-200 rounded-xl p-3"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-lavender-50/70 border border-lavender-200 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-base font-extrabold text-gray-800">2️⃣ 구글 시트 연동 & 학생 링크</h4>
+                                <span id="assign-code-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-lavender-600 text-white">
+                                    수업코드 #MTH10-123
+                                </span>
+                            </div>
+                            <div class="bg-white border border-lavender-200 rounded-xl p-2.5">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-bold text-lavender-800">🌐 Google Apps Script 웹앱 URL (전체 시리즈 공통 적용)</label>
+                                    <span id="gas-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">미연결 (로컬 저장)</span>
+                                </div>
+                                <input id="assign-gas-url" type="url" oninput="onGasUrlInput(this.value)"
+                                    placeholder="https://script.google.com/macros/s/.../exec"
+                                    class="w-full px-2.5 py-1.5 rounded-lg bg-beige-50 border border-beige-300 focus:border-lavender-500 focus:outline-none text-xs font-mono text-slate-700" />
+                                <p class="text-[10px] text-beige-700 mt-1 leading-snug">
+                                    도형 탐험대·교무실과 동일한 Google Apps Script 웹앱 URL을 사용하면 전체 시리즈에 자동 반영됩니다.
+                                </p>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-lavender-800 mb-1">생성된 학생 전용 접속 URL</label>
+                                <textarea id="generated-student-url" rows="2" readonly
+                                    class="w-full p-2.5 rounded-xl bg-white border border-lavender-200 text-xs font-mono text-slate-700 focus:outline-none resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                            <button type="button" onclick="copyGeneratedStudentUrl()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                                <span>📋</span> <span>학생 링크 복사</span>
+                            </button>
+                            <button type="button" onclick="previewStudentMode()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                                <span>🎒</span> <span>학생 화면 미리보기</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 하단 교사 보안(비밀번호 변경) 및 로컬 진도 관리 바 -->
+                <div class="bg-beige-50 border border-beige-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-extrabold text-gray-700">🔐 교사 비밀번호 변경 (전체 공통):</span>
+                        <input id="new-teacher-pwd-input" type="password" placeholder="새 비밀번호 (4자리 이상)"
+                            class="px-2.5 py-1.5 rounded-lg bg-white border border-beige-300 text-xs font-bold text-gray-800 w-40" />
+                        <button type="button" onclick="changeTeacherPassword()"
+                            class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-900 text-white font-bold text-xs cursor-pointer">
+                            비밀번호 저장
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="applyDemoProgress()"
+                            class="px-3 py-1.5 rounded-lg bg-lavender-100 hover:bg-lavender-200 text-lavender-800 font-bold text-xs cursor-pointer">
+                            ✨ 샘플 진도 채우기
+                        </button>
+                        <button type="button" onclick="resetAllProgress()"
+                            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs cursor-pointer">
+                            🔄 전체 진도 초기화
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 탭 2: 학생 해결과정 모니터링 -->
+            <div id="teacher-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-beige-100 border border-beige-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-beige-700">참여 학생 수</div>
+                        <div id="mon-stat-students" class="text-2xl font-extrabold text-gray-800 mt-0.5">0명</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-emerald-700">완료된 문항 기록</div>
+                        <div id="mon-stat-completed" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0건 (0%)</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-amber-700">현재 풀이 중</div>
+                        <div id="mon-stat-inprogress" class="text-2xl font-extrabold text-amber-700 mt-0.5">0건</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-rose-700">🔴 도움 필요 (시도5+ / 힌트2+)</div>
+                        <div id="mon-stat-help" class="text-2xl font-extrabold text-rose-600 mt-0.5">0건</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-beige-50 border border-beige-200 rounded-2xl p-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="mon-filter-topic" onchange="renderMonitorDashboard()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white border border-beige-300 text-xs font-bold text-gray-800">
+                            <option value="all">전체 주제</option>
+                        </select>
+                        <select id="mon-filter-status" onchange="renderMonitorDashboard()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white border border-beige-300 text-xs font-bold text-gray-800">
+                            <option value="all">전체 상태</option>
+                            <option value="help">🔴 도움필요만</option>
+                            <option value="solving">🟡 풀이중만</option>
+                            <option value="done">🟢 완료만</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" id="btn-sync-gas" onclick="syncMonitorLogsFromGas(true)"
+                            class="hidden px-3 py-1.5 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-bold text-xs transition active:scale-95 cursor-pointer">
+                            🔄 구글 시트 새로고침
+                        </button>
+                        <button type="button" onclick="generateSampleMonitorLogs()"
+                            class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold text-xs transition active:scale-95 cursor-pointer">
+                            🧪 샘플 학생 데이터 생성
+                        </button>
+                        <button type="button" onclick="exportMonitorLogsCsv()"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition active:scale-95 cursor-pointer">
+                            📥 CSV 엑셀 다운로드
+                        </button>
+                        <button type="button" onclick="clearMonitorLogs()"
+                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition active:scale-95 cursor-pointer">
+                            🗑️ 기록 초기화
+                        </button>
+                    </div>
+                </div>
+
+                <div class="border border-beige-200 rounded-2xl overflow-x-auto bg-white">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-beige-100 border-b border-beige-200 text-beige-800 font-bold">
+                                <th class="py-2.5 px-3">상태</th>
+                                <th class="py-2.5 px-3">학번 · 이름</th>
+                                <th class="py-2.5 px-3">수업명</th>
+                                <th class="py-2.5 px-3">주제 · 단계 · 문항</th>
+                                <th class="py-2.5 px-3 text-center">시도/배치</th>
+                                <th class="py-2.5 px-3 text-center">다시하기</th>
+                                <th class="py-2.5 px-3 text-center">힌트</th>
+                                <th class="py-2.5 px-3 text-center">소요시간</th>
+                                <th class="py-2.5 px-3">최근 활동</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mon-logs-tbody" class="divide-y divide-beige-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 토스트 알림 -->
+    <div id="toastNotification" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-gray-800/95 text-white text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-xs">
+        알림 메시지
+    </div>
+
+    <script>
+        /* =========================================================================
+         * 1. 12가지 수리 탐구 주제 메타데이터 (topicsData)
+         * ========================================================================= */
+        const topicsData = [
+            { id: 1, categoryName: "창의 연산", title: "고장 난 계산기", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 2, categoryName: "창의 연산", title: "연산 징검다리", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 3, categoryName: "창의 연산", title: "반쪽 피자 조각 가게", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 4, categoryName: "논리 수 추리", title: "덧셈 피라미드", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 5, categoryName: "탐구 기계", title: "비밀 계산 기계", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 6, categoryName: "논리 수 추리", title: "수수께끼 블록 저울", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 7, categoryName: "논리 수 추리", title: "황금비율 마법삼각형", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 8, categoryName: "논리 수 추리", title: "세 꼭짓점의 비밀", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 9, categoryName: "탐구 기계", title: "가나다 판별기", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 10, categoryName: "탐구 기계", title: "네모 창문 숫자 암호", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 11, categoryName: "논리 수 추리", title: "기호 방정식 & 조건 표 추리", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 12, categoryName: "창의 연산", title: "수 배열 마방진 탐구", stages: [15, 15, 15], completed: [0, 0, 0], locked: false }
+        ];
+
+        /* =========================================================================
+         * 2. 주제 10 「네모 창문 숫자 암호」 45문항 데이터 (초3~6 · 단일 규칙형)
+         * 튜플 구조: [ruleId, size(2|3), taskType, grid, circles({left,bottom,right,top}), ruleLabel, distractorRule, explanation]
+         * ========================================================================= */
+        const TOPIC10_BANK = {
+            title: "네모 창문 숫자 암호",
+            stages: {
+                1: [
+                    ["ADD", 2, "바깥 원 추리", [26, 38, 47, 19], { left: 64, bottom: 73, right: "?", top: 57 }, "출발 + 도착", "출발 × 도착", "윗줄(38+26=64), 왼쪽 줄(26+47=73), 오른쪽 줄(19+38=57) 모두 [출발 + 도착] 규칙입니다. 따라서 오른쪽 원 = 47 + 19 = 66입니다."],
+                    ["ADD", 2, "빈 창문 추리", [34, "?", 29, 45], { left: 82, bottom: 63, right: 74, top: 93 }, "출발 + 도착", "두 수의 차 (큰 수 - 작은 수)", "왼쪽 줄(34+29=63), 아랫줄(29+45=74)에서 규칙은 [출발 + 도착]입니다. 윗줄(? + 34 = 82)과 오른쪽 줄(45 + ? = 93)을 만족하는 우상 칸은 48입니다."],
+                    ["DIFF", 2, "바깥 원 추리", [42, 75, 18, 63], { left: 33, bottom: 24, right: 45, top: "?" }, "두 수의 차 (큰 수 - 작은 수)", "출발 + 도착", "윗줄(75-42=33), 왼쪽 줄(42-18=24), 아랫줄(63-18=45) 모두 [두 수의 차] 규칙입니다. 따라서 위쪽 원 = 75 - 63 = 12입니다."],
+                    ["DIFF", 2, "빈 창문 추리", [54, 81, "?", 62], { left: 27, bottom: 29, right: 37, top: 19 }, "두 수의 차 (큰 수 - 작은 수)", "두 수의 몫 (큰 수 ÷ 작은 수)", "윗줄(81-54=27), 오른쪽 줄(81-62=19)에서 규칙은 [두 수의 차]입니다. 왼쪽 줄(54 - ? = 29)과 아랫줄(62 - ? = 37)을 만족하는 좌하 칸은 25입니다."],
+                    ["MUL", 2, "바깥 원 추리", [14, 6, 8, 15], { left: 84, bottom: 112, right: "?", top: 90 }, "출발 × 도착", "출발 + 도착", "윗줄(6×14=84), 왼쪽 줄(14×8=112), 오른쪽 줄(15×6=90) 모두 [출발 × 도착] 규칙입니다. 따라서 오른쪽 원 = 8 × 15 = 120입니다."],
+                    ["MUL", 2, "빈 창문 추리", ["?", 9, 12, 7], { left: 144, bottom: 192, right: 84, top: 63 }, "출발 × 도착", "출발 + 도착 + 15", "아랫줄(12×7=84), 오른쪽 줄(7×9=63)에서 규칙은 [출발 × 도착]입니다. 9 × ? = 144, ? × 12 = 192이므로 좌상 칸은 16입니다."],
+                    ["QUOT", 2, "바깥 원 추리", [6, 72, 2, 18], { left: 12, bottom: 3, right: 9, top: "?" }, "두 수의 몫 (큰 수 ÷ 작은 수)", "두 수의 차 (큰 수 - 작은 수)", "윗줄(72÷6=12), 왼쪽 줄(6÷2=3), 아랫줄(18÷2=9) 모두 [두 수의 몫] 규칙입니다. 따라서 위쪽 원 = 72 ÷ 18 = 4입니다."],
+                    ["QUOT", 2, "빈 창문 추리", [15, 90, 3, "?"], { left: 6, bottom: 5, right: 6, top: 5 }, "두 수의 몫 (큰 수 ÷ 작은 수)", "출발 × 도착", "윗줄(90÷15=6), 왼쪽 줄(15÷3=5)에서 규칙은 [두 수의 몫]입니다. 아랫줄(? ÷ 3 = 6)과 오른쪽 줄(90 ÷ ? = 5)을 만족하는 우하 칸은 18입니다."],
+                    ["S1_9", 2, "바깥 원 추리", [11, 15, 18, 10], { left: 41, bottom: 40, right: 46, top: "?" }, "출발 + 도착 + 출발", "출발 + 도착 + 도착", "반시계 방향에 주의! 윗줄(15+11+15=41), 왼쪽 줄(11+18+11=40), 아랫줄(18+10+18=46)이므로 규칙은 [출발 + 도착 + 출발]입니다. 위쪽 원 = 10 + 15 + 10 = 35입니다."],
+                    ["S1_10", 2, "빈 창문 추리", [14, 20, "?", 16], { left: 48, bottom: 50, right: 50, top: 56 }, "출발 + 도착 + 도착", "출발 + 도착 + 출발", "윗줄(20+14+14=48), 오른쪽 줄(16+20+20=56)에서 규칙은 [출발 + 도착 + 도착]입니다. 왼쪽 줄(14 + ? + ? = 50)을 풀면 좌하 칸은 18입니다."],
+                    ["S1_11", 2, "바깥 원 추리", [23, 19, 31, 27], { left: 57, bottom: 69, right: "?", top: 61 }, "출발 + 도착 + 15", "출발 + 도착 + 10", "윗줄(19+23+15=57), 왼쪽 줄(23+31+15=69), 오른쪽 줄(27+19+15=61) 모두 [출발 + 도착 + 15] 규칙입니다. 따라서 오른쪽 원 = 31 + 27 + 15 = 73입니다."],
+                    ["S1_12", 2, "빈 창문 추리", [28, "?", 35, 24], { left: 33, bottom: 37, right: 41, top: 37 }, "100 - 출발 - 도착", "출발 + 도착", "왼쪽 줄(100-28-35=37), 아랫줄(100-35-24=41)에서 규칙은 [100 - 출발 - 도착]입니다. 윗줄(100 - ? - 28 = 33)을 풀면 우상 칸은 39입니다."],
+                    ["S1_13", 2, "바깥 원 추리", [5, 7, 6, 4], { left: 70, bottom: 60, right: 48, top: "?" }, "출발 × 도착 × 2", "출발 × 도착", "윗줄(7×5×2=70), 왼쪽 줄(5×6×2=60), 아랫줄(6×4×2=48) 모두 [출발 × 도착 × 2] 규칙입니다. 따라서 위쪽 원 = 4 × 7 × 2 = 56입니다."],
+                    ["S1_14", 2, "빈 창문 추리", [3, 4, 5, "?"], { left: 48, bottom: 45, right: 50, top: 16 }, "출발 × 출발 × 도착", "출발 × 도착 × 도착", "윗줄(4×4×3=48), 왼쪽 줄(3×3×5=45)에서 규칙은 [출발 × 출발 × 도착]입니다. 아랫줄(5 × 5 × ? = 50)과 오른쪽 줄(? × ? × 4 = 16)을 만족하는 우하 칸은 2입니다."],
+                    ["S1_15", 2, "빈 창문 추리", [25, 18, "?", 22], { left: 59, bottom: 40, right: 38, top: 58 }, "120 - 출발 - 출발 - 도착", "120 - 출발 - 도착", "윗줄(120-18-18-25=59), 오른쪽 줄(120-22-22-18=58)에서 규칙은 [120 - 출발 - 출발 - 도착]입니다. 왼쪽 줄(120 - 25 - 25 - ? = 40)을 풀면 좌하 칸은 30입니다."]
+                ],
+                2: [
+                    ["S2_1", 2, "바깥 원 추리", [6, 8, 5, 9], { left: 56, bottom: 36, right: "?", top: 81 }, "출발 × 도착 + 출발", "출발 × 도착 + 도착", "윗줄(8×6+8=56), 왼쪽 줄(6×5+6=36), 오른쪽 줄(9×8+9=81) 모두 [출발 × 도착 + 출발] 규칙입니다. 따라서 오른쪽 원 = 5 × 9 + 5 = 50입니다."],
+                    ["S2_2", 2, "빈 창문 추리", ["?", 7, 6, 4], { left: 64, bottom: 54, right: 28, top: 35 }, "출발 × 도착 + 도착", "출발 × 도착 + 출발", "아랫줄(6×4+4=28), 오른쪽 줄(4×7+7=35)에서 규칙은 [출발 × 도착 + 도착]입니다. 윗줄(7 × ? + ? = 64 → 8 × ? = 64)이므로 좌상 칸은 8입니다."],
+                    ["S2_3", 2, "바깥 원 추리", [7, 5, 9, 6], { left: 30, bottom: 56, right: 45, top: "?" }, "출발 × 도착 - 출발", "출발 × 도착 - 도착", "윗줄(5×7-5=30), 왼쪽 줄(7×9-7=56), 아랫줄(9×6-9=45) 모두 [출발 × 도착 - 출발] 규칙입니다. 따라서 위쪽 원 = 6 × 5 - 6 = 24입니다."],
+                    ["S2_4", 2, "빈 창문 추리", [8, 5, "?", 7], { left: 32, bottom: 63, right: 56, top: 30 }, "출발 × 도착 - 도착", "출발 × 도착 - 출발", "윗줄(5×8-8=32), 오른쪽 줄(7×5-5=30)에서 규칙은 [출발 × 도착 - 도착]입니다. 왼쪽 줄(8 × ? - ? = 63 → 7 × ? = 63)이므로 좌하 칸은 9입니다."],
+                    ["S2_5", 2, "바깥 원 추리", [14, 11, 19, 16], { left: 75, bottom: 99, right: "?", top: 81 }, "(출발 + 도착) × 3", "(출발 + 도착) × 2", "윗줄((11+14)×3=75), 왼쪽 줄((14+19)×3=99), 오른쪽 줄((16+11)×3=81) 모두 [(출발 + 도착) × 3] 규칙입니다. 오른쪽 원 = (19 + 16) × 3 = 105입니다."],
+                    ["S2_6", 2, "빈 창문 추리", [24, 28, 21, "?"], { left: 32, bottom: 27, right: 17, top: 22 }, "출발 × 2 - 도착", "도착 × 2 - 출발", "윗줄(28×2-24=32), 왼쪽 줄(24×2-21=27)에서 규칙은 [출발 × 2 - 도착]입니다. 아랫줄(21 × 2 - ? = 17)을 풀면 우하 칸은 25입니다."],
+                    ["S2_7", 2, "바깥 원 추리", [38, 54, 26, 42], { left: 46, bottom: 32, right: 34, top: "?" }, "(출발 + 도착) ÷ 2", "출발 + 도착", "윗줄((54+38)÷2=46), 왼쪽 줄((38+26)÷2=32), 아랫줄((26+42)÷2=34) 모두 [(출발 + 도착) ÷ 2] 규칙입니다. 위쪽 원 = (42 + 54) ÷ 2 = 48입니다."],
+                    ["S2_8", 2, "복합 (창문 + 원)", [12, "?", 15, 9], { left: "?", bottom: 51, right: 54, top: 41 }, "출발 × 3 + 도착", "출발 + 도착 × 3", "왼쪽 줄(12×3+15=51), 아랫줄(15×3+9=54)에서 규칙은 [출발 × 3 + 도착]입니다. 오른쪽 줄(9×3 + ? = 41)에서 우상 = 14, 이어서 윗줄(14×3 + 12)에서 좌원 = 54입니다."],
+                    ["S2_9", 3, "바깥 원 추리", [18, 25, 14, 32, "■", 33, 16, 27, 21], { left: 57, bottom: 66, right: "?", top: 68 }, "출발 + 중간 + 도착", "출발 + 중간 + 중간 + 도착", "윗줄(14+25+18=57), 왼쪽 줄(18+32+16=66), 오른쪽 줄(21+33+14=68) 모두 [출발 + 중간 + 도착] 규칙입니다. 오른쪽 원 = 16 + 27 + 21 = 64입니다."],
+                    ["S2_10", 3, "빈 창문 추리", ["?", 19, 24, 28, "■", 17, 22, 31, 15], { left: 69, bottom: 76, right: 68, top: 56 }, "출발 + 중간 + 도착", "출발 × 중간 + 도착", "아랫줄(22+31+15=68), 오른쪽 줄(15+17+24=56)에서 규칙은 [출발 + 중간 + 도착]입니다. 윗줄(24 + 19 + ? = 69)을 풀면 좌상 칸은 26입니다."],
+                    ["S2_11", 3, "바깥 원 추리", [12, 15, 10, 14, "■", 18, 11, 20, 13], { left: 52, bottom: 51, right: 64, top: "?" }, "출발 + 중간 + 중간 + 도착", "출발 + 중간 + 도착", "윗줄(10+15+15+12=52), 왼쪽 줄(12+14+14+11=51), 아랫줄(11+20+20+13=64) 모두 [출발 + 중간 + 중간 + 도착] 규칙입니다. 위쪽 원 = 13 + 18 + 18 + 10 = 59입니다."],
+                    ["S2_12", 3, "빈 창문 추리", [16, 65, 21, 58, "■", "?", 19, 74, 25], { left: 28, bottom: 23, right: 30, top: 34 }, "중간 - 출발 - 도착", "출발 + 중간 - 도착", "윗줄(65-21-16=28), 왼쪽 줄(58-16-19=23)에서 규칙은 [중간 - 출발 - 도착]입니다. 오른쪽 줄(? - 25 - 21 = 34)을 풀면 우중 칸은 80입니다."],
+                    ["S2_13", 3, "바깥 원 추리", [3, 5, 4, 6, "■", 2, 5, 3, 7], { left: 60, bottom: 90, right: "?", top: 56 }, "출발 × 중간 × 도착", "출발 + 중간 + 도착", "윗줄(4×5×3=60), 왼쪽 줄(3×6×5=90), 오른쪽 줄(7×2×4=56) 모두 [출발 × 중간 × 도착] 규칙입니다. 오른쪽 원 = 5 × 3 × 7 = 105입니다."],
+                    ["S2_14", 3, "빈 창문 추리", [4, 3, "?", 5, "■", 3, 3, 4, 7], { left: 72, bottom: 60, right: 84, top: 126 }, "출발 × 중간 × 도착", "출발 × 중간 + 도착", "왼쪽 줄(4×5×3=60), 아랫줄(3×4×7=84)에서 규칙은 [출발 × 중간 × 도착]입니다. 윗줄(? × 3 × 4 = 72)을 풀면 우상 칸은 6입니다."],
+                    ["S2_15", 3, "복합 (창문 + 원)", [2, 36, 3, 56, "■", 120, 4, "?", 5], { left: 6, bottom: 7, right: 9, top: "?" }, "중간 ÷ 출발 ÷ 도착", "중간 ÷ (출발 + 도착)", "윗줄(36÷3÷2=6), 왼쪽 줄(56÷2÷4=7)에서 규칙은 [중간 ÷ 출발 ÷ 도착]입니다. 아랫줄(? ÷ 4 ÷ 5 = 9)에서 하중 = 180, 오른쪽 줄(120 ÷ 5 ÷ 3)에서 상원 = 8입니다."]
+                ],
+                3: [
+                    ["S3_1", 3, "바깥 원 추리", [8, 6, 5, 7, "■", 9, 4, 8, 9], { left: 38, bottom: 60, right: "?", top: 86 }, "출발 × 중간 + 도착", "출발 + 중간 × 도착", "윗줄(5×6+8=38), 왼쪽 줄(8×7+4=60), 오른쪽 줄(9×9+5=86) 모두 [출발 × 중간 + 도착] 규칙입니다. 오른쪽 원 = 4 × 8 + 9 = 41입니다."],
+                    ["S3_2", 3, "빈 창문 추리", [7, "?", 6, 5, "■", 8, 9, 4, 3], { left: 55, bottom: 44, right: 39, top: 30 }, "출발 × 중간 + 도착", "출발 × 도착 + 중간", "왼쪽 줄(7×5+9=44), 아랫줄(9×4+3=39)에서 규칙은 [출발 × 중간 + 도착]입니다. 윗줄(6 × ? + 7 = 55)을 풀면 상중 칸은 8입니다."],
+                    ["S3_3", 3, "바깥 원 추리", [9, 7, 6, 5, "■", 4, 8, 7, 11], { left: 33, bottom: 37, right: 45, top: "?" }, "출발 × 중간 - 도착", "출발 × 중간 + 도착", "윗줄(6×7-9=33), 왼쪽 줄(9×5-8=37), 아랫줄(8×7-11=45) 모두 [출발 × 중간 - 도착] 규칙입니다. 위쪽 원 = 11 × 4 - 6 = 38입니다."],
+                    ["S3_4", 3, "빈 창문 추리", [4, 7, 5, 6, "■", 3, "?", 8, 6], { left: 48, bottom: 70, right: 90, top: 45 }, "(출발 + 중간) × 도착", "(출발 + 도착) × 중간", "윗줄((5+7)×4=48), 오른쪽 줄((6+3)×5=45)에서 규칙은 [(출발 + 중간) × 도착]입니다. 왼쪽 줄((4 + 6) × ? = 70)을 풀면 좌하 칸은 7입니다."],
+                    ["S3_5", 3, "바깥 원 추리", [6, 8, 11, 5, "■", 7, 9, 4, 12], { left: 59, bottom: 51, right: "?", top: 89 }, "출발 + 중간 × 도착", "출발 × 중간 + 도착", "윗줄(11+8×6=59), 왼쪽 줄(6+5×9=51), 오른쪽 줄(12+7×11=89) 모두 [출발 + 중간 × 도착] 규칙입니다. 오른쪽 원 = 9 + 4 × 12 = 57입니다."],
+                    ["S3_6", 3, "빈 창문 추리", [12, 4, "?", 5, "■", 6, 8, 7, 11], { left: 108, bottom: 100, right: 133, top: 156 }, "(출발 + 도착) × 중간", "(출발 + 중간) × 도착", "왼쪽 줄((12+8)×5=100), 아랫줄((8+11)×7=133)에서 규칙은 [(출발 + 도착) × 중간]입니다. 윗줄((? + 12) × 4 = 108)을 풀면 우상 칸은 15입니다."],
+                    ["S3_7", 3, "바깥 원 추리", [6, 26, 16, 24, "■", 38, 5, 35, 10], { left: 7, bottom: 6, right: 4, top: "?" }, "(출발 + 중간) ÷ 도착", "(중간 - 출발) ÷ 도착", "윗줄((16+26)÷6=7), 왼쪽 줄((6+24)÷5=6), 아랫줄((5+35)÷10=4) 모두 [(출발 + 중간) ÷ 도착] 규칙입니다. 위쪽 원 = (10 + 38) ÷ 16 = 3입니다."],
+                    ["S3_8", 3, "복합 (창문 + 원)", [7, 15, 8, 19, "■", null, 6, 14, 9], { left: 41, bottom: 23, right: null, top: 47 }, "출발 × 도착 - 중간", "출발 × 중간 - 도착", "윗줄(8×7-15=41), 왼쪽 줄(7×6-19=23)에서 규칙은 [출발 × 도착 - 중간]입니다. 아랫줄(6×9-14)에서 우원 = 40, 오른쪽 줄(9×8 - ? = 47)에서 우중 = 25입니다."],
+                    ["S3_9", 3, "중앙 열쇠(★) 연동 ①", [4, 7, 5, 8, "★", 6, 3, 9, 2], { left: 48, bottom: 45, right: 42, top: "?" }, "(출발 + 중간 + 도착) × ★", "(출발 + 도착) × ★", "세 수의 합에 중앙 열쇠 수(★)를 곱하는 규칙입니다! 윗줄 (5+7+4)×★ = 16×★ = 48이므로 ★ = 3입니다. 따라서 위쪽 원 = (2 + 6 + 5) × 3 = 39입니다."],
+                    ["S3_10", 3, "중앙 열쇠(★) 연동 ②", [5, 4, 6, 7, "★", 3, 4, "?", 9], { left: 37, bottom: 47, right: 49, top: 41 }, "출발 × 중간 + 도착 + ★", "출발 × 도착 + 중간 + ★", "윗줄(6×4+5+★=37)과 왼쪽 줄(5×7+4+★=47)에서 중앙 열쇠 수 ★ = 8입니다. 아랫줄(4 × ? + 9 + 8 = 49)을 풀면 하중 칸은 8입니다."],
+                    ["S3_11", 3, "모서리 연쇄 역추리 ①", [4, 9, 7, 6, "■", 8, 5, 11, "?"], { left: 46, bottom: 32, right: 52, top: "?" }, "출발 × 도착 + 중간 × 2", "출발 × 중간 + 도착 × 2", "윗줄(7×4+9×2=46), 왼쪽 줄(4×5+6×2=32)에서 규칙은 [출발 × 도착 + 중간 × 2]입니다. 아랫줄(5 × ? + 22 = 52)에서 우하 = 6, 이어서 오른쪽 줄(6×7 + 16)에서 상원 = 58입니다."],
+                    ["S3_12", 3, "대칭칸 연쇄 역추리 ②", [5, 8, 6, 9, "■", "?", 7, 10, 4], { left: 38, bottom: 31, right: "?", top: 32 }, "출발 × 중간 - 도착 × 2", "출발 × 도착 - 중간 × 2", "윗줄(6×8-5×2=38), 왼쪽 줄(5×9-7×2=31)에서 규칙은 [출발 × 중간 - 도착 × 2]입니다. 아랫줄(7×10-4×2)에서 우원 = 62, 오른쪽 줄(4 × ? - 12 = 32)에서 우중 = 11입니다."],
+                    ["S3_13", 3, "동일 암호 마법 창문", [24, 7, 6, 2, "■", "?", 18, "?", 12], { left: 66, bottom: 66, right: 66, top: 66 }, "출발 × 중간 + 도착 = 66", "출발 × 도착 + 중간 = 66", "윗줄(6×7+24=66), 왼쪽 줄(24×2+18=66)에서 규칙은 [출발 × 중간 + 도착 = 66]입니다. 아랫줄(18 × ? + 12 = 66)에서 하중 = 3, 오른쪽 줄(12 × ? + 6 = 66)에서 우중 = 5입니다."],
+                    ["S3_14", 2, "2×2 다중 해답 설계", ["?", "?", "?", "?"], { left: 24, bottom: 36, right: 72, top: 48 }, "출발 × 도착", "출발 + 도착", "규칙 [출발 × 도착]으로 바깥 원 (좌:24, 하:36, 우:72, 상:48)을 만족하는 창문은 여러 가지입니다! 예: 1안 [4, 6 / 9, 8], 2안 [3, 8 / 12, 6], 또는 [12, 2 / 3, 24] 등."],
+                    ["S3_15", 3, "3×3 마스터 창의 설계", ["?", "?", "?", "?", "■", "?", "?", "?", "?"], { left: 40, bottom: 48, right: 60, top: 48 }, "(출발 + 도착) × 중간", "(출발 + 중간) × 도착", "규칙 [(출발 + 도착) × 중간]으로 바깥 원 (좌:40, 하:48, 우:60, 상:48)을 만족하는 3×3 창문을 2가지 설계합니다! 예: 1안 [4, 4, 6 / 4, ■, 6 / 8, 6, 2], 2안 [3, 5, 5 / 6, ■, 4 / 5, 5, 7]."]
+                ]
+            }
+        };
+
+        function deepFreezeTopicModule(obj) {
+            if (!obj || typeof obj !== "object") return obj;
+            Object.keys(obj).forEach(key => deepFreezeTopicModule(obj[key]));
+            return Object.freeze(obj);
+        }
+        deepFreezeTopicModule(TOPIC10_BANK);
+
+        /* =========================================================================
+         * 3. 전역 상태 및 로컬스토리지 관리 (주제9 플랫폼과 동일 스토리지 키 연동)
+         * ========================================================================= */
+        const STORAGE_KEY = "math_lab_platform_v5_225_grade3";
+        const STAGE_NAMES = ["1단계: 기초 탐색", "2단계: 구조 확장", "3단계: 창의 심화"];
+
+        const state = {
+            currentTopicId: 10,
+            t10: {
+                stage: 1,
+                index: 0,
+                selectedRuleIdx: null,
+                showArrowHint: false,
+                gridInputs: {},
+                circleInputs: {},
+                savedDesigns: {},
+                solvedMap: {}
+            }
+        };
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed.completedByTopic) {
+                    topicsData.forEach(t => {
+                        if (Array.isArray(parsed.completedByTopic[t.id])) {
+                            t.completed = parsed.completedByTopic[t.id].slice(0, 3);
+                        }
+                        if (parsed.lockedByTopic && typeof parsed.lockedByTopic[t.id] === "boolean") {
+                            t.locked = parsed.lockedByTopic[t.id];
+                        }
+                    });
+                }
+                if (parsed.t10) {
+                    state.t10.savedDesigns = parsed.t10.savedDesigns || {};
+                    state.t10.solvedMap = parsed.t10.solvedMap || {};
+                }
+            } catch (e) {
+                console.warn("Storage load skipped:", e);
+            }
+        }
+
+        function saveStateToStorage() {
+            try {
+                const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+                const completedByTopic = existing.completedByTopic || {};
+                const lockedByTopic = existing.lockedByTopic || {};
+                topicsData.forEach(t => {
+                    completedByTopic[t.id] = t.completed;
+                    lockedByTopic[t.id] = t.locked;
+                });
+                existing.completedByTopic = completedByTopic;
+                existing.lockedByTopic = lockedByTopic;
+                existing.t10 = {
+                    savedDesigns: state.t10.savedDesigns,
+                    solvedMap: state.t10.solvedMap
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+            } catch (e) {
+                console.warn("Storage save skipped:", e);
+            }
+        }
+
+        function syncTopicStageCompletedCount(topicId, stageIdx, solvedMap) {
+            const topic = topicsData.find(t => t.id === topicId);
+            if (!topic) return;
+            let count = 0;
+            for (let i = 0; i < 15; i++) {
+                if (solvedMap[`${stageIdx + 1}-${i}`]) count++;
+            }
+            topic.completed[stageIdx] = count;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById("toastNotification");
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove("hidden");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+        }
+
+        function updateGlobalHeaderCounters() {
+            let totalDone = 0;
+            topicsData.forEach(t => {
+                totalDone += t.completed.reduce((a, b) => a + b, 0);
+            });
+            const el = document.getElementById("totalCompletedCount");
+            if (el) el.textContent = totalDone;
+        }
+
+        function renderTopicsGrid() {
+            updateGlobalHeaderCounters();
+        }
+
+        function goMainHub() {
+            if (sessionConfig && sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 통합 메인으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = '../index.html';
+        }
+
+        function navigateToHome() {
+            window.location.href = "home.html";
+        }
+
+        /* =========================================================================
+         * 4. 주제 10 「네모 창문 숫자 암호」 플레이 엔진 (4지선다 규칙 선택 + 창문 직접 입력)
+         * ========================================================================= */
+        const T10_DISTRACTOR_POOLS = {
+            2: [
+                "출발 + 도착",
+                "두 수의 차 (큰 수 - 작은 수)",
+                "출발 × 도착",
+                "두 수의 몫 (큰 수 ÷ 작은 수)",
+                "출발 + 도착 + 출발",
+                "출발 + 도착 + 도착",
+                "출발 + 도착 + 15",
+                "100 - 출발 - 도착",
+                "출발 × 도착 × 2",
+                "출발 × 출발 × 도착",
+                "출발 × 도착 + 출발",
+                "출발 × 도착 + 도착",
+                "출발 × 도착 - 출발",
+                "출발 × 도착 - 도착",
+                "(출발 + 도착) × 3",
+                "출발 × 2 - 도착",
+                "(출발 + 도착) ÷ 2",
+                "출발 × 3 + 도착"
+            ],
+            3: [
+                "출발 + 중간 + 도착",
+                "출발 + 중간 + 중간 + 도착",
+                "중간 - 출발 - 도착",
+                "출발 × 중간 × 도착",
+                "중간 ÷ 출발 ÷ 도착",
+                "출발 × 중간 + 도착",
+                "출발 × 중간 - 도착",
+                "(출발 + 중간) × 도착",
+                "출발 + 중간 × 도착",
+                "(출발 + 도착) × 중간",
+                "(출발 + 중간) ÷ 도착",
+                "출발 × 도착 - 중간",
+                "(출발 + 중간 + 도착) × ★",
+                "출발 × 중간 + 도착 + ★",
+                "출발 × 도착 + 중간 × 2",
+                "출발 × 중간 - 도착 × 2",
+                "출발 × 중간 + 도착 = 66"
+            ]
+        };
+
+        function decodeTopic10Tuple(tuple) {
+            const [ruleId, size, taskType, grid, circles, ruleLabel, distractorRule, explanation] = tuple;
+            const isCreative = (ruleId === "S3_14" || ruleId === "S3_15");
+
+            const candidates = [ruleLabel];
+            if (distractorRule && distractorRule !== ruleLabel) {
+                candidates.push(distractorRule);
+            }
+            const pool = T10_DISTRACTOR_POOLS[size] || T10_DISTRACTOR_POOLS[2];
+            const seed = ruleId.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0) + size * 7;
+            for (let step = 0; step < pool.length && candidates.length < 4; step++) {
+                const cand = pool[(seed + step * 3) % pool.length];
+                if (!candidates.includes(cand)) {
+                    candidates.push(cand);
+                }
+            }
+
+            const shift = seed % 4;
+            const ruleOptions = candidates.map((_, idx) => candidates[(idx + shift) % candidates.length]);
+            const correctOptionIdx = ruleOptions.indexOf(ruleLabel);
+
+            return { ruleId, size, taskType, grid, circles, ruleLabel, distractorRule, ruleOptions, correctOptionIdx, explanation, isCreative };
+        }
+
+        function getCurrentT10Problem() {
+            const tuple = TOPIC10_BANK.stages[state.t10.stage][state.t10.index];
+            return decodeTopic10Tuple(tuple);
+        }
+
+        function selectT10Stage(stage) {
+            state.t10.stage = stage;
+            state.t10.index = 0;
+            selectT10Problem(stage, 0);
+        }
+
+        function selectT10Problem(stage, index) {
+            state.t10.stage = stage;
+            state.t10.index = index;
+            startAttemptTracking(10, stage, index);
+            const prob = getCurrentT10Problem();
+            state.t10.selectedRuleIdx = prob.isCreative ? prob.correctOptionIdx : null;
+            state.t10.showArrowHint = false;
+            state.t10.gridInputs = {};
+            state.t10.circleInputs = {};
+            document.getElementById("t10HintBox").classList.add("hidden");
+            document.getElementById("t10FeedbackBanner").classList.add("hidden");
+            renderTopic10View();
+        }
+
+        function resetT10Inputs() {
+            recordTelemetryEvent("reset");
+            selectT10Problem(state.t10.stage, state.t10.index);
+        }
+
+        function selectT10RuleOption(optIdx) {
+            state.t10.selectedRuleIdx = optIdx;
+            document.getElementById("t10FeedbackBanner").classList.add("hidden");
+            renderTopic10View();
+        }
+
+        function updateT10GridInput(idx, rawVal) {
+            const cleaned = rawVal.replace(/[^0-9]/g, "");
+            if (cleaned === "") {
+                delete state.t10.gridInputs[idx];
+            } else {
+                state.t10.gridInputs[idx] = parseInt(cleaned, 10);
+            }
+            document.getElementById("t10FeedbackBanner").classList.add("hidden");
+        }
+
+        function updateT10CircleInput(dirKey, rawVal) {
+            const cleaned = rawVal.replace(/[^0-9]/g, "");
+            if (cleaned === "") {
+                delete state.t10.circleInputs[dirKey];
+            } else {
+                state.t10.circleInputs[dirKey] = parseInt(cleaned, 10);
+            }
+            document.getElementById("t10FeedbackBanner").classList.add("hidden");
+        }
+
+        function evalTopic10Rule(ruleId, lineNums, starVal = 0) {
+            const [a, b, c] = lineNums;
+            switch (ruleId) {
+                case "ADD": return a + b;
+                case "DIFF": return Math.abs(a - b);
+                case "MUL": return a * b;
+                case "QUOT":
+                    if (a === 0 || b === 0) return NaN;
+                    return a >= b ? (a % b === 0 ? a / b : NaN) : (b % a === 0 ? b / a : NaN);
+                case "S1_9": return a + b + a;
+                case "S1_10": return a + b + b;
+                case "S1_11": return a + b + 15;
+                case "S1_12": return 100 - a - b;
+                case "S1_13": return a * b * 2;
+                case "S1_14": return a * a * b;
+                case "S1_15": return 120 - a - a - b;
+                case "S2_1": return a * b + a;
+                case "S2_2": return a * b + b;
+                case "S2_3": return a * b - a;
+                case "S2_4": return a * b - b;
+                case "S2_5": return (a + b) * 3;
+                case "S2_6": return a * 2 - b;
+                case "S2_7": return (a + b) % 2 === 0 ? (a + b) / 2 : NaN;
+                case "S2_8": return a * 3 + b;
+                case "S2_9": return a + b + c;
+                case "S2_10": return a + b + c;
+                case "S2_11": return a + b + b + c;
+                case "S2_12": return b - a - c;
+                case "S2_13": return a * b * c;
+                case "S2_14": return a * b * c;
+                case "S2_15":
+                    if (a === 0 || c === 0) return NaN;
+                    return (b % a === 0 && (b / a) % c === 0) ? (b / a) / c : NaN;
+                case "S3_1": return a * b + c;
+                case "S3_2": return a * b + c;
+                case "S3_3": return a * b - c;
+                case "S3_4": return (a + b) * c;
+                case "S3_5": return a + b * c;
+                case "S3_6": return (a + c) * b;
+                case "S3_7":
+                    if (c === 0) return NaN;
+                    return (a + b) % c === 0 ? (a + b) / c : NaN;
+                case "S3_8": return a * c - b;
+                case "S3_9": return (a + b + c) * starVal;
+                case "S3_10": return a * b + c + starVal;
+                case "S3_11": return a * c + b * 2;
+                case "S3_12": return a * b - c * 2;
+                case "S3_13": return a * b + c;
+                case "S3_14": return a * b;
+                case "S3_15": return (a + c) * b;
+                default: return NaN;
+            }
+        }
+
+        function renderT10WindowBoard(prob) {
+            const boardEl = document.getElementById("t10WindowBoard");
+            if (!boardEl) return;
+            const is3x3 = prob.size === 3;
+
+            const renderCircleCell = (dirKey) => {
+                const val = prob.circles[dirKey];
+                if (val !== "?") {
+                    return `
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-gray-700 flex items-center justify-center shadow-2xs">
+                            <span class="font-mono text-base sm:text-xl font-black text-gray-900 leading-none">${val}</span>
+                        </div>
+                    `;
+                }
+                const savedVal = state.t10.circleInputs[dirKey] !== undefined ? state.t10.circleInputs[dirKey] : "";
+                return `
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-50 border-2 border-gray-700 flex items-center justify-center shadow-2xs">
+                        <input type="text" inputmode="numeric" maxlength="4"
+                            value="${savedVal}"
+                            oninput="updateT10CircleInput('${dirKey}', this.value)"
+                            placeholder="?"
+                            class="w-12 text-center bg-transparent font-mono text-base sm:text-xl font-black text-amber-900 placeholder-amber-500 focus:outline-none" />
+                    </div>
+                `;
+            };
+
+            const gridCellsHtml = prob.grid.map((cellVal, idx) => {
+                if (cellVal === "■") {
+                    return `
+                        <div class="bg-[#E5DEC9] flex items-center justify-center text-gray-500 text-xs font-extrabold select-none">
+                            ■
+                        </div>
+                    `;
+                }
+                if (cellVal === "★") {
+                    const savedVal = state.t10.gridInputs[idx] !== undefined ? state.t10.gridInputs[idx] : "";
+                    return `
+                        <div class="bg-lavender-50 flex flex-col items-center justify-center p-0.5">
+                            <span class="text-[9px] font-black text-lavender-700 leading-none">★</span>
+                            <input type="text" inputmode="numeric" maxlength="3"
+                                value="${savedVal}"
+                                oninput="updateT10GridInput(${idx}, this.value)"
+                                placeholder="?"
+                                class="w-full text-center bg-transparent font-mono text-base sm:text-lg font-black text-lavender-950 placeholder-lavender-400 focus:outline-none" />
+                        </div>
+                    `;
+                }
+                if (cellVal === "?") {
+                    const savedVal = state.t10.gridInputs[idx] !== undefined ? state.t10.gridInputs[idx] : "";
+                    const cellBg = prob.isCreative ? "bg-lavender-50" : "bg-amber-50";
+                    const textClr = prob.isCreative ? "text-lavender-950 placeholder-lavender-400" : "text-amber-950 placeholder-amber-500";
+                    return `
+                        <div class="${cellBg} flex items-center justify-center p-0.5">
+                            <input type="text" inputmode="numeric" maxlength="3"
+                                value="${savedVal}"
+                                oninput="updateT10GridInput(${idx}, this.value)"
+                                placeholder="?"
+                                class="w-full h-full text-center bg-transparent font-mono text-base sm:text-xl font-black ${textClr} focus:outline-none" />
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="bg-white flex items-center justify-center font-mono text-base sm:text-xl font-black text-gray-900">
+                        ${cellVal}
+                    </div>
+                `;
+            }).join("");
+
+            const gridColsClass = is3x3 ? "grid-cols-3 grid-rows-3" : "grid-cols-2 grid-rows-2";
+
+            const hintArrowSvg = state.t10.showArrowHint ? `
+                <svg viewBox="0 0 400 400" class="absolute inset-0 w-full h-full pointer-events-none z-20 animate-panel">
+                    <defs>
+                        <marker id="hintArrowHead" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
+                            <path d="M1,1 L6.5,3.5 L1,6 Z" fill="#643AA8" />
+                        </marker>
+                    </defs>
+                    ${is3x3 ? `
+                        <line x1="274" y1="126" x2="86" y2="126" stroke="#643AA8" stroke-width="2.6" stroke-linecap="round" marker-end="url(#hintArrowHead)" />
+                        <line x1="126" y1="126" x2="126" y2="314" stroke="#643AA8" stroke-width="2.6" stroke-linecap="round" marker-end="url(#hintArrowHead)" />
+                        <line x1="126" y1="274" x2="314" y2="274" stroke="#643AA8" stroke-width="2.6" stroke-linecap="round" marker-end="url(#hintArrowHead)" />
+                        <line x1="274" y1="274" x2="274" y2="86" stroke="#643AA8" stroke-width="2.6" stroke-linecap="round" marker-end="url(#hintArrowHead)" />
+                    ` : `
+                        <line x1="256" y1="144" x2="86" y2="144" stroke="#643AA8" stroke-width="2.6" stroke-linecap="round" marker-end="url(#hintArrowHead)" />
+                        <line x1="144" y1="144" x2="144" y2="314" stroke="#643AA8" stroke-width="2.6" stroke-linecap="round" marker-end="url(#hintArrowHead)" />
+                        <line x1="144" y1="256" x2="314" y2="256" stroke="#643AA8" stroke-width="2.6" stroke-linecap="round" marker-end="url(#hintArrowHead)" />
+                        <line x1="256" y1="256" x2="256" y2="86" stroke="#643AA8" stroke-width="2.6" stroke-linecap="round" marker-end="url(#hintArrowHead)" />
+                    `}
+                </svg>
+            ` : "";
+
+            const topAlignClass = is3x3 ? "grid-cols-3" : "grid-cols-2";
+            const sideAlignClass = is3x3 ? "grid-rows-3" : "grid-rows-2";
+
+            boardEl.innerHTML = `
+                ${hintArrowSvg}
+                <div class="grid grid-cols-[64px_1fr_64px] grid-rows-[64px_1fr_64px] items-center justify-items-center w-full h-full gap-1.5 relative z-10">
+                    <div></div>
+                    <div class="w-full h-full grid ${topAlignClass} items-center justify-items-center">
+                        ${is3x3 ? '<div></div><div></div>' : '<div></div>'}
+                        ${renderCircleCell("top")}
+                    </div>
+                    <div></div>
+
+                    <div class="w-full h-full grid ${sideAlignClass} items-center justify-items-center">
+                        ${renderCircleCell("left")}
+                        ${is3x3 ? '<div></div><div></div>' : '<div></div>'}
+                    </div>
+
+                    <div class="w-full h-full bg-gray-700 grid ${gridColsClass} gap-[2px] border-2 border-gray-700 rounded-xl overflow-hidden shadow-xs">
+                        ${gridCellsHtml}
+                    </div>
+
+                    <div class="w-full h-full grid ${sideAlignClass} items-center justify-items-center">
+                        ${is3x3 ? '<div></div><div></div>' : '<div></div>'}
+                        ${renderCircleCell("right")}
+                    </div>
+
+                    <div></div>
+                    <div class="w-full h-full grid ${topAlignClass} items-center justify-items-center">
+                        ${renderCircleCell("bottom")}
+                        ${is3x3 ? '<div></div><div></div>' : '<div></div>'}
+                    </div>
+                    <div></div>
+                </div>
+            `;
+        }
+
+        function renderTopic10View() {
+            const s = state.t10.stage;
+            const idx = state.t10.index;
+            const prob = getCurrentT10Problem();
+            const key = `${s}-${idx}`;
+            const isSolved = !!state.t10.solvedMap[key];
+            const savedDesigns = state.t10.savedDesigns[key] || [];
+            const t10Topic = topicsData[9];
+
+            document.getElementById("t10SidebarStageCount").textContent = `${t10Topic.completed[s - 1]} / 15 완료`;
+            document.getElementById("t10SidebarStageLabel").textContent = STAGE_NAMES[s - 1];
+            document.getElementById("t10TopicTotalBadge").textContent = `${t10Topic.completed.reduce((a, b) => a + b, 0)} / 45`;
+
+            const allowedStList = (sessionConfig.isStudentMode && Array.isArray(sessionConfig.allowedStages)) ? sessionConfig.allowedStages : [1, 2, 3];
+            document.getElementById("t10StageTabs").innerHTML = allowedStList.map(st => `
+                <button type="button" onclick="selectT10Stage(${st})"
+                    class="py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${st === s ? 'bg-white text-lavender-700 shadow-xs' : 'text-beige-700 hover:text-gray-900'}">
+                    ${st}단계
+                </button>
+            `).join("");
+
+            document.getElementById("t10ProblemGrid").innerHTML = Array.from({ length: 15 }, (_, i) => {
+                const pKey = `${s}-${i}`;
+                const solved = !!state.t10.solvedMap[pKey];
+                const isCurrent = i === idx;
+                return `
+                    <button type="button" onclick="selectT10Problem(${s}, ${i})"
+                        class="h-9 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-0.5
+                        ${isCurrent ? 'bg-lavender-600 text-white ring-2 ring-lavender-300' : solved ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' : 'bg-beige-50 hover:bg-beige-100 text-gray-700 border border-beige-200'}">
+                        <span>${i + 1}</span>${solved ? '<span class="text-[10px] text-amber-500">★</span>' : ''}
+                    </button>
+                `;
+            }).join("");
+
+            document.getElementById("t10CanvasHeaderTitle").textContent = `네모 창문 숫자 암호 · ${s}단계 문제 ${idx + 1}`;
+            document.getElementById("t10CanvasStatusPill").textContent = prob.taskType;
+            document.getElementById("t10BoardSizeBadge").textContent = `🪟 ${prob.size}×${prob.size} 네모 창문`;
+            document.getElementById("t10BoardTaskTag").textContent = prob.taskType;
+            document.getElementById("t10HintText").textContent =
+                `화살표는 오른쪽 위에서 출발해 반시계 방향(←, ↓, →, ↑)으로 회전하며 바깥 원의 수를 만듭니다. ${prob.explanation}`;
+
+            renderT10WindowBoard(prob);
+
+            const rightPanel = document.getElementById("t10RightMissionPanel");
+            if (prob.isCreative) {
+                document.getElementById("t10SubmitBtnLabel").textContent =
+                    savedDesigns.length === 0 ? "1안 창문 검증하기" : "2안 창문 검증하기";
+                rightPanel.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm sm:text-base font-black text-gray-800">🎨 창의 설계 미션 (서로 다른 2안)</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-extrabold">
+                                ${savedDesigns.length} / 2 완성
+                            </span>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white border-2 border-[#5B3E96] text-sm sm:text-base font-extrabold text-[#4E2C85]">
+                            규칙: ${prob.ruleLabel}
+                        </div>
+                        <div class="px-3 py-2 rounded-xl bg-white/80 border border-beige-300 text-xs font-bold text-beige-800">
+                            제시된 규칙과 바깥 동그라미 숫자를 모두 만족하도록 왼쪽 창문의 빈칸에 자연수를 입력하세요!
+                        </div>
+                    </div>
+                `;
+            } else {
+                document.getElementById("t10SubmitBtnLabel").textContent = "정답 확인";
+                rightPanel.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div class="text-base sm:text-lg font-black text-gray-800">네 방향에 맞는 규칙</div>
+                        <div class="space-y-2">
+                            ${prob.ruleOptions.map((optText, oIdx) => {
+                                const isSelected = state.t10.selectedRuleIdx === oIdx;
+                                return `
+                                    <button type="button" onclick="selectT10RuleOption(${oIdx})"
+                                        class="w-full px-4 py-3 rounded-2xl text-left text-sm sm:text-base font-extrabold transition-all cursor-pointer
+                                        ${isSelected
+                                            ? 'bg-white text-[#4E2C85] border-2 border-[#5B3E96] shadow-xs'
+                                            : 'bg-[#FFFDF9] hover:bg-beige-50 text-gray-800 border border-[#DFD4BF]'}">
+                                        ${optText}
+                                    </button>
+                                `;
+                            }).join("")}
+                        </div>
+                    </div>
+                    <div class="px-3 py-2 rounded-xl bg-white/80 border border-beige-300 text-xs font-bold text-beige-800 text-center">
+                        규칙 4개 중 알맞은 하나를 선택한 뒤, 왼쪽 보드의 <span class="underline text-amber-800">물음표(?) 칸</span>에 숫자를 입력하세요!
+                    </div>
+                `;
+            }
+
+            const ruleBox = document.getElementById("t10RevealedRuleBox");
+            if (isSolved) {
+                ruleBox.textContent = `🔓 해독된 공통 규칙: [ ${prob.ruleLabel} ] — ${prob.explanation}`;
+                ruleBox.classList.remove("hidden");
+            } else {
+                ruleBox.classList.add("hidden");
+            }
+
+            document.getElementById("t10InlineChipsBar").innerHTML = savedDesigns.length > 0
+                ? `<div class="flex flex-wrap items-center justify-center gap-2">${savedDesigns.map((d, i) => `
+                    <span class="px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-300 text-xs font-mono font-extrabold text-emerald-800">
+                        ✅ 설계 ${i + 1}안: [${d.join(", ")}]
+                    </span>`).join("")}</div>`
+                : "";
+
+            const stageSolvedRules = [];
+            for (let i = 0; i < 15; i++) {
+                if (state.t10.solvedMap[`${s}-${i}`]) {
+                    const p = decodeTopic10Tuple(TOPIC10_BANK.stages[s][i]);
+                    stageSolvedRules.push(`문제 ${i + 1}: ${p.ruleLabel}`);
+                }
+            }
+            document.getElementById("t10SavedCountBadge").textContent = stageSolvedRules.length;
+            document.getElementById("t10SavedRulesList").innerHTML = stageSolvedRules.length > 0
+                ? stageSolvedRules.map(r => `<div class="px-3 py-1.5 rounded-xl bg-white border border-lavender-200">✅ ${r}</div>`).join("")
+                : `<div class="text-xs text-gray-500">아직 해독한 창문 규칙이 없습니다.</div>`;
+        }
+
+        function submitT10Answer() {
+            recordTelemetryEvent("attempt");
+            const prob = getCurrentT10Problem();
+            const banner = document.getElementById("t10FeedbackBanner");
+            const key = `${state.t10.stage}-${state.t10.index}`;
+
+            if (!prob.isCreative) {
+                if (state.t10.selectedRuleIdx === null) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                    banner.textContent = "오른쪽에서 '네 방향에 맞는 규칙'을 먼저 선택해 주세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+                if (state.t10.selectedRuleIdx !== prob.correctOptionIdx) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                    banner.textContent = "선택한 규칙이 창문의 다른 줄과 맞지 않아요! 숫자가 채워진 줄을 다시 확인해 보세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            }
+
+            for (let i = 0; i < prob.grid.length; i++) {
+                if ((prob.grid[i] === "?" || prob.grid[i] === "★") && (state.t10.gridInputs[i] === undefined || isNaN(state.t10.gridInputs[i]))) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                    banner.textContent = "창문 안쪽의 빈칸(?)에 숫자를 모두 입력해 주세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            }
+            for (const dirKey of ["left", "bottom", "right", "top"]) {
+                if (prob.circles[dirKey] === "?" && (state.t10.circleInputs[dirKey] === undefined || isNaN(state.t10.circleInputs[dirKey]))) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                    banner.textContent = "비어 있는 바깥 동그라미(?)에 숫자를 모두 입력해 주세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            }
+
+            const filledGrid = prob.grid.map((v, i) => (v === "?" || v === "★") ? Number(state.t10.gridInputs[i]) : v);
+            const filledCircles = {
+                left: prob.circles.left === "?" ? Number(state.t10.circleInputs.left) : prob.circles.left,
+                bottom: prob.circles.bottom === "?" ? Number(state.t10.circleInputs.bottom) : prob.circles.bottom,
+                right: prob.circles.right === "?" ? Number(state.t10.circleInputs.right) : prob.circles.right,
+                top: prob.circles.top === "?" ? Number(state.t10.circleInputs.top) : prob.circles.top
+            };
+
+            if (prob.isCreative && filledGrid.some(v => v !== "■" && (!Number.isInteger(v) || v < 1))) {
+                banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                banner.textContent = "창의 설계 미션에서는 1 이상의 자연수만 입력할 수 있어요!";
+                banner.classList.remove("hidden");
+                return;
+            }
+
+            const lines = prob.size === 2
+                ? {
+                    top: [filledGrid[1], filledGrid[0]],
+                    left: [filledGrid[0], filledGrid[2]],
+                    bottom: [filledGrid[2], filledGrid[3]],
+                    right: [filledGrid[3], filledGrid[1]]
+                }
+                : {
+                    top: [filledGrid[2], filledGrid[1], filledGrid[0]],
+                    left: [filledGrid[0], filledGrid[3], filledGrid[6]],
+                    bottom: [filledGrid[6], filledGrid[7], filledGrid[8]],
+                    right: [filledGrid[8], filledGrid[5], filledGrid[2]]
+                };
+
+            const starVal = (prob.ruleId === "S3_9" || prob.ruleId === "S3_10") ? filledGrid[4] : 0;
+            const resTop = evalTopic10Rule(prob.ruleId, lines.top, starVal);
+            const resLeft = evalTopic10Rule(prob.ruleId, lines.left, starVal);
+            const resBottom = evalTopic10Rule(prob.ruleId, lines.bottom, starVal);
+            const resRight = evalTopic10Rule(prob.ruleId, lines.right, starVal);
+
+            const isAllMatch =
+                resTop === filledCircles.left &&
+                resLeft === filledCircles.bottom &&
+                resBottom === filledCircles.right &&
+                resRight === filledCircles.top;
+
+            if (!isAllMatch) {
+                banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                banner.textContent = "빈칸에 입력한 숫자가 규칙과 맞지 않아요! 화살표 방향대로 다시 계산해 보세요!";
+                banner.classList.remove("hidden");
+                return;
+            }
+
+            if (prob.isCreative) {
+                if (!state.t10.savedDesigns[key]) state.t10.savedDesigns[key] = [];
+                const sig = filledGrid.join(",");
+                if (state.t10.savedDesigns[key].some(arr => arr.join(",") === sig)) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                    banner.textContent = "이미 완성한 창문이에요! 숫자 배치를 다르게 바꾸어 두 번째 창문을 설계해 보세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+                state.t10.savedDesigns[key].push(filledGrid);
+                state.t10.gridInputs = {};
+                if (state.t10.savedDesigns[key].length < 2) {
+                    saveStateToStorage();
+                    renderTopic10View();
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-emerald-50 text-emerald-800 border border-emerald-300";
+                    banner.textContent = "첫 번째 창문 설계 성공! 이제 서로 다른 두 번째 창문을 만들어 보세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            }
+
+            state.t10.solvedMap[key] = true;
+            syncTopicStageCompletedCount(10, state.t10.stage - 1, state.t10.solvedMap);
+            saveStateToStorage();
+            renderTopic10View();
+            updateGlobalHeaderCounters();
+            openSuccessModal(
+                `네모 창문 숫자 암호 ${state.t10.stage}단계 ${state.t10.index + 1}번 문제를 완벽히 해결했어요!`,
+                `창문 공통 규칙: ${prob.ruleLabel}`
+            );
+        }
+
+        function toggleT10Hint() {
+            recordTelemetryEvent("hint");
+            const hintBox = document.getElementById("t10HintBox");
+            const isOpening = hintBox.classList.contains("hidden");
+            hintBox.classList.toggle("hidden");
+            state.t10.showArrowHint = isOpening;
+            renderT10WindowBoard(getCurrentT10Problem());
+        }
+        function toggleT10NotebookDrawer() {
+            document.getElementById("t10NotebookDrawer").classList.toggle("hidden");
+        }
+        function goToPrevT10Problem() {
+            if (state.t10.index > 0) selectT10Problem(state.t10.stage, state.t10.index - 1);
+            else if (state.t10.stage > 1) selectT10Problem(state.t10.stage - 1, 14);
+        }
+        function goToNextT10Problem() {
+            if (state.t10.index < 14) selectT10Problem(state.t10.stage, state.t10.index + 1);
+            else if (state.t10.stage < 3) selectT10Problem(state.t10.stage + 1, 0);
+        }
+
+        function openSuccessModal(desc, subText) {
+            recordTelemetryEvent("solved");
+            document.getElementById("t1SuccessModalDesc").textContent = desc;
+            const subEl = document.getElementById("t1SuccessModalSub");
+            if (subText) {
+                subEl.textContent = subText;
+                subEl.classList.remove("hidden");
+            } else {
+                subEl.classList.add("hidden");
+            }
+            document.getElementById("t1SuccessModal").classList.remove("hidden");
+        }
+
+        function closeT1SuccessModal() {
+            document.getElementById("t1SuccessModal").classList.add("hidden");
+        }
+
+        function confirmT1NextProblem() {
+            closeT1SuccessModal();
+            goToNextT10Problem();
+        }
+
+        /* =========================================================================
+         * 5. 교무실 비밀번호 인증 · 수업 배정 & 학생 링크 생성 · 모니터링 센터
+         * ========================================================================= */
+        const MATH_LOGS_STORAGE_KEY = 'math_lab_logs_v1';
+        const MATH_GAS_URL_STORAGE_KEY = 'math_lab_gas_url_v1';
+        const SHAPE_GAS_URL_STORAGE_KEY = 'shape_explorer_gas_url_v1';
+        const UNIFIED_TEACHER_PWD_KEY = 'thinking_series_teacher_pwd_v1';
+        const DEFAULT_TEACHER_PWD = '1234';
+
+        let pendingTeacherTab = 'assign';
+        let sessionConfig = {
+            isStudentMode: false,
+            isPreview: false,
+            className: '자유 탐구',
+            assignedTopicId: null,
+            allowedStages: null,
+            studentId: '',
+            studentName: '',
+            gasUrl: ''
+        };
+
+        let activeAttemptTracker = null;
+        let monitorPollTimer = null;
+        let monitorChannel = null;
+        try {
+            if (typeof BroadcastChannel !== 'undefined') {
+                monitorChannel = new BroadcastChannel('math_lab_monitor');
+                monitorChannel.onmessage = () => {
+                    const modal = document.getElementById('teacherModal');
+                    if (modal && !modal.classList.contains('hidden')) {
+                        renderMonitorDashboard();
+                    }
+                };
+            }
+        } catch (e) {}
+
+        function getTeacherPassword() {
+            try {
+                return localStorage.getItem(UNIFIED_TEACHER_PWD_KEY) || localStorage.getItem('math_lab_teacher_pwd_v1') || DEFAULT_TEACHER_PWD;
+            } catch (e) {
+                return DEFAULT_TEACHER_PWD;
+            }
+        }
+
+        function openTeacherModal(tabName = 'assign') {
+            pendingTeacherTab = tabName || 'assign';
+            const pwdModal = document.getElementById('teacher-pwd-modal');
+            const pwdInput = document.getElementById('teacher-pwd-input');
+            if (pwdModal && pwdInput) {
+                pwdInput.value = '';
+                pwdModal.classList.remove('hidden');
+                setTimeout(() => pwdInput.focus(), 50);
+            } else {
+                openTeacherModalDirectly(pendingTeacherTab);
+            }
+        }
+
+        function closeTeacherPwdModal() {
+            const pwdModal = document.getElementById('teacher-pwd-modal');
+            if (pwdModal) pwdModal.classList.add('hidden');
+        }
+
+        function submitTeacherPassword() {
+            const pwdInput = document.getElementById('teacher-pwd-input');
+            const entered = pwdInput ? pwdInput.value.trim() : '';
+            if (entered !== getTeacherPassword()) {
+                showToast('⚠️ 비밀번호가 일치하지 않습니다! (초기 비밀번호: 1234)');
+                if (pwdInput) { pwdInput.value = ''; pwdInput.focus(); }
+                return;
+            }
+            closeTeacherPwdModal();
+            openTeacherModalDirectly(pendingTeacherTab);
+        }
+
+        function changeTeacherPassword() {
+            const inp = document.getElementById('new-teacher-pwd-input');
+            const nextPwd = inp ? inp.value.trim() : '';
+            if (!nextPwd || nextPwd.length < 4) {
+                showToast('⚠️ 새 비밀번호를 4자리 이상 입력해 주세요!');
+                return;
+            }
+            try {
+                localStorage.setItem(UNIFIED_TEACHER_PWD_KEY, nextPwd);
+                localStorage.setItem('math_lab_teacher_pwd_v1', nextPwd);
+                localStorage.setItem('shape_explorer_teacher_pwd_v1', nextPwd);
+            } catch (e) {}
+            if (inp) inp.value = '';
+            showToast('🔐 교사 관리 비밀번호가 전체 시리즈에 공통 저장되었습니다!');
+        }
+
+        function openTeacherModalDirectly(tabName = 'assign') {
+            initTeacherModalSelectors();
+            document.getElementById('teacherModal').classList.remove('hidden');
+            switchTeacherTab(tabName);
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacherModal').classList.add('hidden');
+            if (monitorPollTimer) {
+                clearInterval(monitorPollTimer);
+                monitorPollTimer = null;
+            }
+            renderTopicsGrid();
+        }
+
+        function loadMonitorLogs() {
+            try {
+                const raw = localStorage.getItem(MATH_LOGS_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveMonitorLogs(logs) {
+            try {
+                localStorage.setItem(MATH_LOGS_STORAGE_KEY, JSON.stringify(logs));
+                if (monitorChannel) monitorChannel.postMessage({ type: 'logs_updated' });
+            } catch (e) {}
+        }
+
+        function getActiveGasUrl() {
+            if (sessionConfig.gasUrl) return sessionConfig.gasUrl;
+            try {
+                return localStorage.getItem(MATH_GAS_URL_STORAGE_KEY) || localStorage.getItem(SHAPE_GAS_URL_STORAGE_KEY) || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function sendRecordToGas(record) {
+            const url = getActiveGasUrl();
+            if (!url || !url.startsWith('http')) return;
+            fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'upsert', record })
+            }).catch(() => {});
+        }
+
+        async function syncMonitorLogsFromGas(showFeedback = false) {
+            const url = getActiveGasUrl();
+            if (!url || !url.startsWith('http')) return;
+            try {
+                const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`);
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.logs)) {
+                    const mathOnly = data.logs.filter(l => String(l.topicId).startsWith('math_'));
+                    saveMonitorLogs(mathOnly.length > 0 ? mathOnly : data.logs);
+                    renderMonitorDashboard();
+                    if (showFeedback) showToast(`🔄 구글 시트에서 최신 기록을 불러왔습니다.`);
+                }
+            } catch (e) {
+                if (showFeedback) showToast('⚠️ 구글 시트 연결을 확인해 주세요 (배포 권한: 모든 사용자).');
+            }
+        }
+
+        function formatNowTime() {
+            const d = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss}`;
+        }
+
+        function startAttemptTracking(topicNum, stageNum, problemIdx) {
+            const topicObj = topicsData.find(t => t.id === topicNum);
+            if (!topicObj) return;
+            const sId = sessionConfig.studentId || '자유연구';
+            const sName = sessionConfig.studentName || '체험학생';
+            const topicKey = `math_${topicNum}`;
+            const key = `${sId}_${sName}|${sessionConfig.className}|${topicKey}|${stageNum - 1}|${problemIdx}`;
+
+            const logs = loadMonitorLogs();
+            const existing = logs.find(item => item.key === key);
+
+            activeAttemptTracker = {
+                key,
+                studentId: sId,
+                studentName: sName,
+                className: sessionConfig.className || '자유 탐구',
+                topicId: topicKey,
+                topicTitle: topicObj.title,
+                levelIdx: stageNum - 1,
+                levelTitle: `${stageNum}단계`,
+                problemIdx: problemIdx,
+                problemNum: problemIdx + 1,
+                status: existing && existing.status === 'done' ? 'done' : 'solving',
+                attempts: existing ? existing.attempts : 0,
+                resets: existing ? existing.resets : 0,
+                hints: existing ? existing.hints : 0,
+                elapsedSec: existing ? existing.elapsedSec : 0,
+                startedAt: Date.now(),
+                updatedAt: formatNowTime()
+            };
+            persistCurrentAttempt();
+        }
+
+        function persistCurrentAttempt() {
+            if (!activeAttemptTracker) return;
+            const now = Date.now();
+            const deltaSec = Math.floor((now - activeAttemptTracker.startedAt) / 1000);
+            if (deltaSec > 0) {
+                activeAttemptTracker.elapsedSec += deltaSec;
+                activeAttemptTracker.startedAt = now;
+            }
+            activeAttemptTracker.updatedAt = formatNowTime();
+
+            if (activeAttemptTracker.status !== 'done') {
+                if (activeAttemptTracker.attempts >= 5 || activeAttemptTracker.hints >= 2) {
+                    activeAttemptTracker.status = 'help';
+                } else {
+                    activeAttemptTracker.status = 'solving';
+                }
+            }
+
+            const logs = loadMonitorLogs();
+            const idx = logs.findIndex(item => item.key === activeAttemptTracker.key);
+            const record = { ...activeAttemptTracker };
+            delete record.startedAt;
+
+            if (idx !== -1) logs[idx] = record;
+            else logs.unshift(record);
+            saveMonitorLogs(logs);
+            sendRecordToGas(record);
+        }
+
+        function recordTelemetryEvent(eventType) {
+            if (!activeAttemptTracker) return;
+            if (eventType === 'attempt') activeAttemptTracker.attempts += 1;
+            else if (eventType === 'reset') activeAttemptTracker.resets += 1;
+            else if (eventType === 'hint') activeAttemptTracker.hints += 1;
+            else if (eventType === 'solved') {
+                activeAttemptTracker.attempts = Math.max(1, activeAttemptTracker.attempts + 1);
+                activeAttemptTracker.status = 'done';
+            }
+            persistCurrentAttempt();
+        }
+
+        setInterval(() => {
+            if (activeAttemptTracker && activeAttemptTracker.status !== 'done') {
+                persistCurrentAttempt();
+            }
+        }, 5000);
+
+        function initTeacherModalSelectors() {
+            const topicSel = document.getElementById('assign-topic-select');
+            const filterSel = document.getElementById('mon-filter-topic');
+            const gasInput = document.getElementById('assign-gas-url');
+            const playableTopics = topicsData.filter(t => t.id >= 1 && t.id <= 10);
+            if (topicSel && topicSel.options.length === 0) {
+                topicSel.innerHTML = playableTopics.map(t => `<option value="${t.id}" ${t.id === 10 ? 'selected' : ''}>주제 ${t.id}. ${t.title}</option>`).join('');
+            }
+            if (filterSel && filterSel.options.length <= 1) {
+                filterSel.innerHTML = `<option value="all">전체 주제</option>` + playableTopics.map(t => `<option value="math_${t.id}">주제 ${t.id}. ${t.title}</option>`).join('');
+            }
+            if (gasInput) {
+                const savedUrl = getActiveGasUrl();
+                gasInput.value = savedUrl;
+                updateGasBadgeUI(savedUrl);
+            }
+            onAssignTopicChange();
+        }
+
+        function updateGasBadgeUI(url) {
+            const badge = document.getElementById('gas-status-badge');
+            const syncBtn = document.getElementById('btn-sync-gas');
+            const valid = url && url.startsWith('https://script.google.com/');
+            if (badge) {
+                badge.textContent = valid ? '🟢 시트 연동됨' : '미연결 (로컬 저장)';
+                badge.className = valid
+                    ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+                    : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+            }
+            if (syncBtn) {
+                if (valid) syncBtn.classList.remove('hidden');
+                else syncBtn.classList.add('hidden');
+            }
+        }
+
+        function onGasUrlInput(val) {
+            const trimmed = val.trim();
+            sessionConfig.gasUrl = trimmed;
+            try {
+                localStorage.setItem(MATH_GAS_URL_STORAGE_KEY, trimmed);
+                localStorage.setItem(SHAPE_GAS_URL_STORAGE_KEY, trimmed);
+            } catch (e) {}
+            updateGasBadgeUI(trimmed);
+            updateGeneratedStudentUrl();
+        }
+
+        function switchTeacherTab(tabName) {
+            const btnAssign = document.getElementById('tab-btn-assign');
+            const btnMonitor = document.getElementById('tab-btn-monitor');
+            const panelAssign = document.getElementById('teacher-panel-assign');
+            const panelMonitor = document.getElementById('teacher-panel-monitor');
+
+            if (monitorPollTimer) {
+                clearInterval(monitorPollTimer);
+                monitorPollTimer = null;
+            }
+
+            if (tabName === 'assign') {
+                btnAssign.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer';
+                btnMonitor.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer';
+                panelAssign.classList.remove('hidden');
+                panelMonitor.classList.add('hidden');
+                updateGeneratedStudentUrl();
+            } else {
+                btnMonitor.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer';
+                btnAssign.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer';
+                panelMonitor.classList.remove('hidden');
+                panelAssign.classList.add('hidden');
+                renderMonitorDashboard();
+                if (getActiveGasUrl()) {
+                    syncMonitorLogsFromGas(false);
+                    monitorPollTimer = setInterval(() => syncMonitorLogsFromGas(false), 6000);
+                }
+            }
+        }
+
+        function onAssignTopicChange() {
+            const box = document.getElementById('assign-levels-box');
+            if (!box) return;
+            box.innerHTML = STAGE_NAMES.map((name, idx) => `
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-beige-200 hover:bg-lavender-50/70 cursor-pointer select-none">
+                    <input type="checkbox" value="${idx + 1}" checked onchange="updateGeneratedStudentUrl()"
+                        class="assign-level-chk w-4 h-4 accent-purple-600 rounded cursor-pointer" />
+                    <div class="text-xs">
+                        <div class="font-bold text-gray-800">${name}</div>
+                        <div class="text-[10px] text-beige-700">15문항 · 단계별 사고력 확장</div>
+                    </div>
+                </label>
+            `).join('');
+            updateGeneratedStudentUrl();
+        }
+
+        function toggleAllAssignLevels(checked) {
+            document.querySelectorAll('.assign-level-chk').forEach(chk => { chk.checked = checked; });
+            updateGeneratedStudentUrl();
+        }
+
+        function getSelectedAssignConfig() {
+            const className = document.getElementById('assign-class-input').value.trim() || '수리 연구소 수업';
+            const topicId = Number(document.getElementById('assign-topic-select').value) || 10;
+            const stages = Array.from(document.querySelectorAll('.assign-level-chk:checked')).map(el => Number(el.value));
+            return { className, topicId, stages };
+        }
+
+        function updateGeneratedStudentUrl() {
+            const { className, topicId, stages } = getSelectedAssignConfig();
+            const curUrl = window.location.href.split('?')[0].split('#')[0];
+            const baseUrl = curUrl.replace(/[^/]*$/, `topic${topicId}.html`);
+            const params = new URLSearchParams();
+            params.set('mode', 'student');
+            params.set('class', className);
+            params.set('topic', String(topicId));
+            params.set('levels', stages.length > 0 ? stages.join(',') : '1');
+
+            const gasUrl = getActiveGasUrl();
+            if (gasUrl && gasUrl.startsWith('http')) {
+                params.set('gas', gasUrl);
+            }
+
+            const fullUrl = `${baseUrl}?${params.toString()}`;
+            document.getElementById('generated-student-url').value = fullUrl;
+
+            const codeSteps = (stages.length > 0 ? stages.join('') : '1');
+            document.getElementById('assign-code-badge').textContent = `수업코드 #MTH${topicId}-${codeSteps}`;
+        }
+
+        function copyGeneratedStudentUrl() {
+            const { stages } = getSelectedAssignConfig();
+            if (stages.length === 0) {
+                showToast('⚠️ 최소 1개 이상의 단계를 선택해 주세요!');
+                return;
+            }
+            const textarea = document.getElementById('generated-student-url');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('📋 학생 전용 잠금 링크가 복사되었습니다! 학급 게시판에 붙여넣어 주세요.');
+            } catch (e) {
+                showToast('링크 창을 선택해 Ctrl+C로 복사해 주세요.');
+            }
+        }
+
+        function previewStudentMode() {
+            const { className, topicId, stages } = getSelectedAssignConfig();
+            if (stages.length === 0) {
+                showToast('⚠️ 미리보기할 단계를 최소 1개 선택해 주세요!');
+                return;
+            }
+            closeTeacherModal();
+            activateStudentMode({
+                className,
+                topicId,
+                allowedStages: stages,
+                isPreview: true
+            });
+        }
+
+        function exitStudentPreview() {
+            const savedGasUrl = getActiveGasUrl();
+            sessionConfig = {
+                isStudentMode: false,
+                isPreview: false,
+                className: '자유 탐구',
+                assignedTopicId: null,
+                allowedStages: null,
+                studentId: '',
+                studentName: '',
+                gasUrl: savedGasUrl
+            };
+            window.location.href = 'home.html';
+        }
+
+        function activateStudentMode({ className, topicId, allowedStages, isPreview, gasUrl }) {
+            const tNum = Number(topicId) || 10;
+            const topicObj = topicsData.find(t => t.id === tNum) || topicsData[9];
+            const validStages = Array.isArray(allowedStages) && allowedStages.length > 0 ? allowedStages : [1];
+
+            sessionConfig = {
+                isStudentMode: true,
+                isPreview: !!isPreview,
+                className: className || '수리 연구소 수업',
+                assignedTopicId: topicObj.id,
+                allowedStages: validStages,
+                studentId: '',
+                studentName: '',
+                gasUrl: gasUrl || getActiveGasUrl()
+            };
+
+            const btnTeacher = document.getElementById('btn-teacher-center');
+            if (btnTeacher) btnTeacher.classList.add('hidden');
+            document.querySelectorAll('button[onclick="navigateToHome()"]').forEach(b => b.classList.add('hidden'));
+
+            const exitBtn = document.getElementById('btn-exit-preview');
+            if (exitBtn) {
+                if (isPreview) exitBtn.classList.remove('hidden');
+                else exitBtn.classList.add('hidden');
+            }
+
+            const levelNames = validStages.map(st => `${st}단계`).join(', ');
+            document.getElementById('entry-class-badge').textContent = sessionConfig.className;
+            document.getElementById('entry-assigned-summary').textContent = `${topicObj.title} (${levelNames})`;
+
+            if (isPreview) {
+                document.getElementById('student-id-input').value = '미리보기';
+                document.getElementById('student-name-input').value = '테스트학생';
+            }
+            document.getElementById('student-entry-modal').classList.remove('hidden');
+            updateGlobalHeaderCounters();
+        }
+
+        function submitStudentEntry() {
+            const sId = document.getElementById('student-id-input').value.trim();
+            const sName = document.getElementById('student-name-input').value.trim();
+            if (!sId || !sName) {
+                showToast('학번과 이름을 모두 입력해 주세요!');
+                return;
+            }
+            sessionConfig.studentId = sId;
+            sessionConfig.studentName = sName;
+
+            const badge = document.getElementById('student-profile-badge');
+            if (badge) {
+                badge.textContent = `🎒 ${sId} ${sName}`;
+                badge.classList.remove('hidden');
+            }
+
+            document.getElementById('student-entry-modal').classList.add('hidden');
+
+            const targetFile = `topic${sessionConfig.assignedTopicId}.html`;
+            const curFile = window.location.pathname.split('/').pop();
+            if (curFile !== targetFile) {
+                const params = new URLSearchParams();
+                params.set('mode', 'student');
+                params.set('class', sessionConfig.className);
+                params.set('topic', String(sessionConfig.assignedTopicId));
+                params.set('levels', sessionConfig.allowedStages.join(','));
+                params.set('sid', sessionConfig.studentId);
+                params.set('sname', sessionConfig.studentName);
+                if (sessionConfig.isPreview) params.set('preview', '1');
+                if (sessionConfig.gasUrl) params.set('gas', sessionConfig.gasUrl);
+                window.location.href = `${targetFile}?${params.toString()}`;
+            } else {
+                const firstStage = sessionConfig.allowedStages[0] || 1;
+                selectT10Problem(firstStage, 0);
+            }
+        }
+
+        function renderMonitorDashboard() {
+            const logs = loadMonitorLogs();
+            const filterTopic = document.getElementById('mon-filter-topic').value;
+            const filterStatus = document.getElementById('mon-filter-status').value;
+
+            const uniqueStudents = new Set(logs.map(l => `${l.studentId}_${l.studentName}`));
+            const totalDone = logs.filter(l => l.status === 'done').length;
+            const totalSolving = logs.filter(l => l.status === 'solving').length;
+            const totalHelp = logs.filter(l => l.status === 'help').length;
+            const rate = logs.length > 0 ? Math.round((totalDone / logs.length) * 100) : 0;
+
+            document.getElementById('mon-stat-students').textContent = `${uniqueStudents.size}명`;
+            document.getElementById('mon-stat-completed').textContent = `${totalDone}건 (${rate}%)`;
+            document.getElementById('mon-stat-inprogress').textContent = `${totalSolving}건`;
+            document.getElementById('mon-stat-help').textContent = `${totalHelp}건`;
+
+            const filtered = logs.filter(item => {
+                if (filterTopic !== 'all' && item.topicId !== filterTopic) return false;
+                if (filterStatus !== 'all' && item.status !== filterStatus) return false;
+                return true;
+            });
+
+            const tbody = document.getElementById('mon-logs-tbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-beige-700 font-medium">
+                    아직 기록된 학생 풀이 데이터가 없습니다. 학생 화면에서 문제를 풀거나 상단의 <strong>[🧪 샘플 학생 데이터 생성]</strong> 버튼을 눌러보세요!
+                </td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                let statusBadge = '';
+                if (item.status === 'done') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🟢 완료</span>`;
+                } else if (item.status === 'help') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold animate-pulse">🔴 도움필요</span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 풀이중</span>`;
+                }
+
+                const min = Math.floor((item.elapsedSec || 0) / 60);
+                const sec = (item.elapsedSec || 0) % 60;
+                const timeText = min > 0 ? `${min}분 ${sec}초` : `${sec}초`;
+
+                return `<tr class="hover:bg-beige-50/70 ${item.status === 'help' ? 'bg-rose-50/35' : ''}">
+                    <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
+                    <td class="py-2.5 px-3 font-bold text-gray-800 whitespace-nowrap">${item.studentId} ${item.studentName}</td>
+                    <td class="py-2.5 px-3 text-beige-800 whitespace-nowrap">${item.className}</td>
+                    <td class="py-2.5 px-3 font-bold text-gray-800 whitespace-nowrap">${item.topicTitle} · ${item.levelTitle} · ${item.problemNum}번</td>
+                    <td class="py-2.5 px-3 text-center font-bold ${item.attempts >= 5 ? 'text-rose-600' : 'text-gray-800'}">${item.attempts}회</td>
+                    <td class="py-2.5 px-3 text-center text-beige-700">${item.resets}회</td>
+                    <td class="py-2.5 px-3 text-center font-bold ${item.hints >= 2 ? 'text-amber-700' : 'text-beige-700'}">${item.hints}회</td>
+                    <td class="py-2.5 px-3 text-center text-beige-700 whitespace-nowrap">${timeText}</td>
+                    <td class="py-2.5 px-3 text-beige-600 whitespace-nowrap">${item.updatedAt || '-'}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function generateSampleMonitorLogs() {
+            const samples = [
+                { key: '3학년 2반 1번_강서준|3학년 2반 1교시|math_10|0|0', studentId: '3학년 2반 1번', studentName: '강서준', className: '3학년 2반 1교시', topicId: 'math_10', topicTitle: '네모 창문 숫자 암호', levelIdx: 0, levelTitle: '1단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 1, resets: 0, hints: 0, elapsedSec: 32, updatedAt: formatNowTime() },
+                { key: '3학년 2반 4번_김지아|3학년 2반 1교시|math_10|0|8', studentId: '3학년 2반 4번', studentName: '김지아', className: '3학년 2반 1교시', topicId: 'math_10', topicTitle: '네모 창문 숫자 암호', levelIdx: 0, levelTitle: '1단계', problemIdx: 8, problemNum: 9, status: 'help', attempts: 6, resets: 1, hints: 2, elapsedSec: 128, updatedAt: formatNowTime() },
+                { key: '3학년 2반 15번_최하은|3학년 2반 1교시|math_10|1|0', studentId: '3학년 2반 15번', studentName: '최하은', className: '3학년 2반 1교시', topicId: 'math_10', topicTitle: '네모 창문 숫자 암호', levelIdx: 1, levelTitle: '2단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 2, resets: 0, hints: 0, elapsedSec: 44, updatedAt: formatNowTime() }
+            ];
+            const existing = loadMonitorLogs();
+            const map = new Map(existing.map(item => [item.key, item]));
+            samples.forEach(s => map.set(s.key, s));
+            saveMonitorLogs(Array.from(map.values()));
+            renderMonitorDashboard();
+            showToast('🧪 샘플 학생 해결 과정 데이터가 추가되었습니다.');
+        }
+
+        function exportMonitorLogsCsv() {
+            const logs = loadMonitorLogs();
+            if (logs.length === 0) {
+                showToast('다운로드할 풀이 기록이 없습니다.');
+                return;
+            }
+            const header = ['상태', '학번', '이름', '수업명', '주제', '단계', '문항번호', '시도횟수', '다시하기횟수', '힌트사용횟수', '소요시간(초)', '최근활동시각'];
+            const statusMap = { done: '완료', solving: '풀이중', help: '도움필요' };
+            const rows = logs.map(l => [
+                statusMap[l.status] || l.status,
+                `"${l.studentId}"`,
+                `"${l.studentName}"`,
+                `"${l.className}"`,
+                `"${l.topicTitle}"`,
+                `"${l.levelTitle}"`,
+                l.problemNum,
+                l.attempts,
+                l.resets,
+                l.hints,
+                l.elapsedSec,
+                `"${l.updatedAt}"`
+            ].join(','));
+
+            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `수리연구소_해결과정_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('📥 CSV 파일 다운로드가 시작되었습니다.');
+        }
+
+        function clearMonitorLogs() {
+            saveMonitorLogs([]);
+            const url = getActiveGasUrl();
+            if (url && url.startsWith('http')) {
+                fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'clear' })
+                }).catch(() => {});
+            }
+            renderMonitorDashboard();
+            showToast('🗑️ 모니터링 기록이 초기화되었습니다.');
+        }
+
+        function applyDemoProgress() {
+            topicsData[9].completed = [6, 3, 1];
+            saveStateToStorage();
+            renderTopic10View();
+            updateGlobalHeaderCounters();
+            showToast("시연용 샘플 진행도를 채웠습니다!");
+        }
+
+        function resetAllProgress() {
+            topicsData.forEach(t => (t.completed = [0, 0, 0]));
+            state.t10.savedDesigns = {};
+            state.t10.solvedMap = {};
+            saveStateToStorage();
+            renderTopic10View();
+            updateGlobalHeaderCounters();
+            showToast("전체 진행 기록을 0 / 540으로 초기화했습니다.");
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadStateFromStorage();
+            state.currentTopicId = 10;
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("mode") === "student") {
+                const className = params.get("class") || "수리 연구소 수업";
+                const gasParam = params.get("gas") || "";
+                const levelsRaw = params.get("levels");
+                const allowedStages = levelsRaw
+                    ? levelsRaw.split(",").map(v => Number(v)).filter(n => n >= 1 && n <= 3)
+                    : [1];
+                const isPreview = params.get("preview") === "1";
+                const sid = params.get("sid") || "";
+                const sname = params.get("sname") || "";
+
+                if (sid && sname) {
+                    sessionConfig = {
+                        isStudentMode: true,
+                        isPreview,
+                        className,
+                        assignedTopicId: 10,
+                        allowedStages: allowedStages.length > 0 ? allowedStages : [1],
+                        studentId: sid,
+                        studentName: sname,
+                        gasUrl: gasParam || getActiveGasUrl()
+                    };
+                    const btnT = document.getElementById("btn-teacher-center");
+                    if (btnT) btnT.classList.add("hidden");
+                    document.querySelectorAll('button[onclick="navigateToHome()"]').forEach(b => b.classList.add("hidden"));
+                    if (isPreview) document.getElementById("btn-exit-preview").classList.remove("hidden");
+                    const badge = document.getElementById("student-profile-badge");
+                    if (badge) {
+                        badge.textContent = `🎒 ${sid} ${sname}`;
+                        badge.classList.remove("hidden");
+                    }
+                    updateGlobalHeaderCounters();
+                    selectT10Problem(sessionConfig.allowedStages[0], 0);
+                } else {
+                    activateStudentMode({
+                        className,
+                        topicId: 10,
+                        allowedStages: allowedStages.length > 0 ? allowedStages : [1],
+                        isPreview,
+                        gasUrl: gasParam
+                    });
+                }
+                return;
+            }
+            const topic = topicsData.find(t => t.id === 10);
+            if (topic && topic.locked) {
+                showToast("선생님이 현재 잠금 설정한 주제입니다. 홈으로 이동합니다.");
+                setTimeout(() => { window.location.href = "home.html"; }, 1200);
+                return;
+            }
+            updateGlobalHeaderCounters();
+            selectT10Problem(state.t10.stage, state.t10.index);
+        });
+    </script>
+</body>
+</html>

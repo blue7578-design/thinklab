@@ -665,9 +665,9 @@
             {
                 id: 10,
                 categoryName: "탐구 기계",
-                title: "숫자 격자 규칙 찾기",
-                description: "2×2 격자 안의 네 수와 바깥 테두리 숫자 사이의 연산 규칙을 발견해 빈칸 채우기",
-                creativePoint: "가로줄과 세로줄에 동시에 적용되는 이중 규칙을 찾아내며 다각도로 숫자를 연결하는 힘을 길러요.",
+                title: "네모 창문 숫자 암호",
+                description: "2×2·3×3 창문 안의 수와 바깥 원 숫자 사이의 공통 연산 규칙을 발견해 빈칸 채우기",
+                creativePoint: "네 줄에 동시에 적용되는 공통 규칙을 찾아내고, 목표 수를 만족하는 나만의 창문 배열을 설계해요.",
                 iconBg: "#8D7B68",
                 stages: [15, 15, 15],
                 completed: [0, 0, 0],
@@ -677,26 +677,26 @@
             {
                 id: 11,
                 categoryName: "논리 수 추리",
-                title: "기호 방정식 & 조건 표 추리",
-                description: "★, △ 도형으로 이루어진 합·차·곱·몫의 두 가지 조건을 만족하는 수 대응표 완성하기",
-                creativePoint: "무작정 대입하지 않고 대응표를 통해 경우의 수를 체계적으로 좁혀 나가는 전략적 사고를 길러요.",
-                iconBg: "#8B68D6",
-                stages: [15, 15, 15],
-                completed: [0, 0, 0],
-                locked: false,
-                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="8 4 9.5 7 12.8 7.5 10.4 9.8 11 13 8 11.4 5 13 5.6 9.8 3.2 7.5 6.5 7 8 4"/><polygon points="16.5 12 21 20 12 20 16.5 12"/></svg>`
-            },
-            {
-                id: 12,
-                categoryName: "창의 연산",
-                title: "수 배열 마방진 탐구",
-                description: "가로·세로·대각선 세 수의 합이 모두 같아지도록 숫자 타일을 배치하는 마방진 추리",
-                creativePoint: "가운데 칸에 들어가는 중심수의 역할을 파악하고 대칭 쌍을 짝지어 마방진을 완성해요.",
+                title: "수배열 마방진",
+                description: "가로·세로·대각선 줄의 합 또는 곱이 모두 같아지도록 빈칸에 알맞은 수를 배열하는 추리",
+                creativePoint: "가운데 칸(중앙수)과 대칭 쌍의 성질을 파악해 빈칸을 연쇄적으로 추론하고 나만의 마방진을 설계해요.",
                 iconBg: "#6B9E78",
                 stages: [15, 15, 15],
                 completed: [0, 0, 0],
                 locked: false,
                 svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2.5"/><line x1="9.3" y1="4" x2="9.3" y2="20"/><line x1="14.7" y1="4" x2="14.7" y2="20"/><line x1="4" y1="9.3" x2="20" y2="9.3"/><line x1="4" y1="14.7" x2="20" y2="14.7"/></svg>`
+            },
+            {
+                id: 12,
+                categoryName: "논리 수 추리",
+                title: "비밀 금고의 자물쇠",
+                description: "단서 카드의 [자리 일치]와 [숫자만 일치] 힌트를 교차 검증해 금고 비밀번호를 해독하기",
+                creativePoint: "불일치 단서로 없는 숫자를 먼저 소거하고, 자릿수 합·곱·배수·거짓 단서 조건까지 결합해 암호를 풀어요.",
+                iconBg: "#7C4EC6",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></svg>`
             }
         ];
 
@@ -717,6 +717,9 @@
             t7: { stage: 1, index: 0, board: [], selectedTileVal: null, savedSolutions: {}, solvedMap: {} },
             t8: { stage: 1, index: 0, inputs: ["", "", ""], savedSolutions: {}, solvedMap: {} },
             t9: { stage: 1, index: 0, judgeChoices: [], fillInput: "", designInputs: ["", "", ""], formulaOps: ["?", "?"], savedDesigns: {}, solvedMap: {} },
+            t10: { stage: 1, index: 0, savedDesigns: {}, solvedMap: {} },
+            t11: { stage: 1, index: 0, savedDesigns: {}, solvedMap: {} },
+            t12: { stage: 1, index: 0, savedDesigns: {}, solvedMap: {} },
             previewTopicId: 10,
             previewStage: 0,
             miniLabState: {}
@@ -746,6 +749,9 @@
                 if (parsed.t7) { state.t7.savedSolutions = parsed.t7.savedSolutions || {}; state.t7.solvedMap = parsed.t7.solvedMap || {}; }
                 if (parsed.t8) { state.t8.savedSolutions = parsed.t8.savedSolutions || {}; state.t8.solvedMap = parsed.t8.solvedMap || {}; }
                 if (parsed.t9) { state.t9.savedDesigns = parsed.t9.savedDesigns || {}; state.t9.solvedMap = parsed.t9.solvedMap || {}; }
+                if (parsed.t10) { state.t10.savedDesigns = parsed.t10.savedDesigns || {}; state.t10.solvedMap = parsed.t10.solvedMap || {}; }
+                if (parsed.t11) { state.t11.savedDesigns = parsed.t11.savedDesigns || {}; state.t11.solvedMap = parsed.t11.solvedMap || {}; }
+                if (parsed.t12) { state.t12.savedDesigns = parsed.t12.savedDesigns || {}; state.t12.solvedMap = parsed.t12.solvedMap || {}; }
             } catch (e) {
                 console.warn("Storage load skipped:", e);
             }
@@ -770,7 +776,10 @@
                     t6: { savedCombos: state.t6.savedCombos, solvedMap: state.t6.solvedMap },
                     t7: { savedSolutions: state.t7.savedSolutions, solvedMap: state.t7.solvedMap },
                     t8: { savedSolutions: state.t8.savedSolutions, solvedMap: state.t8.solvedMap },
-                    t9: { savedDesigns: state.t9.savedDesigns, solvedMap: state.t9.solvedMap }
+                    t9: { savedDesigns: state.t9.savedDesigns, solvedMap: state.t9.solvedMap },
+                    t10: { savedDesigns: state.t10.savedDesigns, solvedMap: state.t10.solvedMap },
+                    t11: { savedDesigns: state.t11.savedDesigns, solvedMap: state.t11.solvedMap },
+                    t12: { savedDesigns: state.t12.savedDesigns, solvedMap: state.t12.solvedMap }
                 }));
             } catch (e) {
                 console.warn("Storage save skipped:", e);
@@ -813,7 +822,7 @@
                 const done = topic.completed.reduce((a, b) => a + b, 0);
                 const total = topic.stages.reduce((a, b) => a + b, 0);
                 const pct = Math.round((done / total) * 100);
-                const isInteractiveReady = [1, 2, 3, 4, 5, 6, 7, 8, 9].includes(topic.id);
+                const isInteractiveReady = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(topic.id);
 
                 return `
                     <div onclick="openTopic(${topic.id})"
@@ -827,7 +836,7 @@
                                     <div class="flex flex-wrap items-center gap-1.5">
                                         <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-lavender-100 text-lavender-700">주제 ${topic.id}</span>
                                         <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-beige-100 text-beige-700">${topic.categoryName}</span>
-                                        ${[1, 2, 3, 4, 5, 6, 7, 8].includes(topic.id)
+                                        ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(topic.id)
                                             ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">🔒 확정 45문항</span>`
                                             : isInteractiveReady
                                                 ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-50 text-sky-700 border border-sky-200">45문항 풀버전</span>`
@@ -878,7 +887,7 @@
                 showToast("선생님이 현재 잠금 설정한 주제입니다.");
                 return;
             }
-            if ([1, 2, 3, 4, 5, 6, 7, 8, 9].includes(topicId)) {
+            if ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].includes(topicId)) {
                 window.location.href = `topic${topicId}.html`;
             } else {
                 openTopicPreviewModal(topicId);
@@ -1228,7 +1237,7 @@
             const topicSel = document.getElementById('assign-topic-select');
             const filterSel = document.getElementById('mon-filter-topic');
             const gasInput = document.getElementById('assign-gas-url');
-            const playableTopics = topicsData.filter(t => t.id >= 1 && t.id <= 9);
+            const playableTopics = topicsData.filter(t => t.id >= 1 && t.id <= 12);
             if (topicSel && topicSel.options.length === 0) {
                 topicSel.innerHTML = playableTopics.map(t => `<option value="${t.id}">주제 ${t.id}. ${t.title}</option>`).join('');
             }
@@ -1625,6 +1634,9 @@
             state.t7.savedSolutions = {}; state.t7.solvedMap = {};
             state.t8.savedSolutions = {}; state.t8.solvedMap = {};
             state.t9.savedDesigns = {}; state.t9.solvedMap = {};
+            state.t10.savedDesigns = {}; state.t10.solvedMap = {};
+            state.t11.savedDesigns = {}; state.t11.solvedMap = {};
+            state.t12.savedDesigns = {}; state.t12.solvedMap = {};
             saveStateToStorage();
             renderTeacherModal();
             renderTopicsGrid();

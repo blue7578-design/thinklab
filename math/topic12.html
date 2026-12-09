@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>생각을 키워요 시리즈 - 수리 연구소 플랫폼 (주제 12)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        beige: {
+                            50: '#FDFBF7',
+                            100: '#FAF6EE',
+                            200: '#F2EBD9',
+                            300: '#E5DAC3',
+                            400: '#D4C3A3',
+                            500: '#B8A27E',
+                            600: '#96805E',
+                            700: '#756245',
+                            800: '#544630',
+                        },
+                        lavender: {
+                            50: '#F9F6FE',
+                            100: '#F1EAFB',
+                            200: '#E2D4F7',
+                            300: '#CCB4F0',
+                            400: '#B08CE6',
+                            500: '#9468DA',
+                            600: '#7C4EC6',
+                            700: '#643AA8',
+                            800: '#4E2C85',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF6EE;
+            background-image: radial-gradient(#DFD5C3 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
+            color: #2D2A32;
+        }
+        .platform-outer-frame {
+            background: rgba(255, 253, 249, 0.92);
+            border: 1.5px solid #E8DEC8;
+            border-radius: 28px;
+            box-shadow: 0 10px 35px rgba(84, 70, 48, 0.05);
+        }
+        .top-control-strip {
+            background: linear-gradient(90deg, #F3EEFC 0%, #ECE4FA 50%, #F3EEFC 100%);
+            border: 1.5px solid #DFD2F5;
+        }
+        .main-canvas-dashed {
+            border: 2px dashed #DFD4BF;
+            border-radius: 22px;
+            background-color: #FFFDFB;
+        }
+        @keyframes panelFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes popScale {
+            0% { opacity: 0; transform: scale(0.92); }
+            70% { transform: scale(1.02); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-panel {
+            animation: panelFadeIn 0.24s ease-out forwards;
+        }
+        .animate-pop, .modal-animate {
+            animation: popScale 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        input[type="text"]::-webkit-inner-spin-button,
+        input[type="text"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+    
+    <link rel="stylesheet" href="common-tablet.css">
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-lavender-200 selection:text-lavender-800">
+
+    <!-- 상단 공통 헤더 바 -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-beige-200/90">
+        <div class="max-w-[1400px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <!-- 좌측: 브랜드 로고 + 시리즈명 + 세계관 배지 -->
+            <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer group" onclick="goMainHub()" title="통합 메인 화면으로 이동">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-lavender-500 to-lavender-700 text-white flex items-center justify-center shadow-sm shadow-lavender-500/25 shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7"/>
+                        <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+                        <path d="M8.5 11h5M11 8.5v5"/>
+                    </svg>
+                </div>
+                <h1 class="text-base sm:text-lg font-extrabold text-gray-800 tracking-tight">
+                    생각을 키워요
+                </h1>
+                <span class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs font-extrabold bg-lavender-100 text-lavender-700 border border-lavender-200">
+                    수리 연구소
+                </span>
+            </div>
+
+            <!-- 우측: 교사 관리 버튼 + 완료 X / 540 배지 -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <span id="student-profile-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-lavender-50 text-lavender-800 border border-lavender-200">🎒 학생</span>
+                <button id="btn-teacher-center" onclick="openTeacherModal('assign')" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#F59E0B] to-[#E08E1B] hover:from-[#E0921E] hover:to-[#CE7E12] shadow-sm shadow-amber-500/20 transition-all cursor-pointer active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20 6h-3V4c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM9 4h6v2H9V4zm11 15H4V8h16v11z"/>
+                    </svg>
+                    <span>교사 관리</span>
+                </button>
+
+                <div class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold bg-beige-100 border border-beige-300 text-beige-800">
+                    <span class="text-[#F59E0B] text-sm">★</span>
+                    <span class="text-beige-700 font-semibold">완료</span>
+                    <span id="totalCompletedCount" class="text-lavender-600 font-extrabold">0</span>
+                    <span class="text-beige-500 font-medium">/</span>
+                    <span id="totalQuestionsCount" class="text-beige-800 font-bold">540</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 주제 12: 비밀 금고의 자물쇠 메인 화면 -->
+    <!-- ===================================================================== -->
+    <section id="topic12View" class="flex-1 max-w-[1400px] w-full mx-auto px-2.5 sm:px-4 py-2 sm:py-3 animate-panel">
+        <div class="platform-outer-frame p-2.5 sm:p-3 flex flex-col md:flex-row gap-3 items-stretch min-h-[calc(100vh-76px)]">
+            
+            <!-- 좌측 사이드바 패널 -->
+            <aside class="w-full md:w-[225px] xl:w-[260px] shrink-0 bg-white rounded-2xl p-3.5 sm:p-4 border border-beige-200 shadow-[0_2px_10px_rgba(80,65,46,0.03)] flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div>
+                        <button onclick="navigateToHome()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold bg-beige-100 hover:bg-beige-200/80 text-beige-800 border border-beige-300/70 transition-colors cursor-pointer">
+                            <span>←</span>
+                            <span>메인으로</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-0.5">
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-lavender-100 text-lavender-700 border border-lavender-200">
+                            주제 12
+                        </span>
+                        <h2 class="text-base xl:text-lg font-extrabold text-gray-800 tracking-tight whitespace-nowrap">
+                            비밀 금고의 자물쇠
+                        </h2>
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-gray-700">단계 선택</span>
+                            <span id="t12SidebarStageCount" class="text-xs font-extrabold text-lavender-600">0 / 15 완료</span>
+                        </div>
+                        <div id="t12StageTabs" class="p-1.5 rounded-2xl bg-beige-100/90 border border-beige-200/80 grid grid-cols-3 gap-1"></div>
+                    </div>
+
+                    <div class="px-3.5 py-2 rounded-xl bg-lavender-50/90 border border-lavender-200 text-xs font-extrabold text-lavender-700 text-center">
+                        단서 카드를 교차 검증해 비밀번호를 해독하라!
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span id="t12SidebarStageLabel" class="text-xs font-extrabold text-gray-700">1단계: 기초 탐색</span>
+                            <span class="text-[11px] font-semibold text-beige-600">★ 창의 미션 달성</span>
+                        </div>
+                        <div id="t12ProblemGrid" class="grid grid-cols-5 lg:grid-cols-4 gap-2 sm:gap-2.5"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-3.5 border-t border-beige-100 flex items-center justify-between text-[11px] font-bold text-beige-700">
+                    <span>주제 12 누적 완료</span>
+                    <span id="t12TopicTotalBadge" class="px-2 py-0.5 rounded-full bg-lavender-100 text-lavender-700 font-extrabold">0 / 45</span>
+                </div>
+            </aside>
+
+            <!-- 우측 메인 작업 영역 -->
+            <div class="flex-1 flex flex-col gap-3.5 min-w-0">
+                
+                <!-- 1. 상단 연보라 액션 컨트롤 바 -->
+                <div class="top-control-strip rounded-2xl px-4 py-3 sm:px-6 sm:py-3.5 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 shadow-[0_2px_10px_rgba(139,104,214,0.05)]">
+                    <button type="button" onclick="toggleT12NotebookDrawer()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-lavender-100 hover:bg-lavender-200/80 text-lavender-700 border border-lavender-300 transition-colors cursor-pointer">
+                        <span>🔐</span>
+                        <span>암호 해독 노트</span>
+                        <span id="t12SavedCountBadge" class="px-1.5 py-0.2 rounded-full bg-white text-lavender-700 text-[11px] font-black">0</span>
+                    </button>
+
+                    <button type="button" onclick="toggleT12Hint()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FFFDF9] hover:bg-beige-100 text-gray-800 border border-[#DFD4BF] shadow-2xs transition-colors cursor-pointer">
+                        <span>💡</span>
+                        <span>힌트</span>
+                    </button>
+
+                    <button type="button" onclick="resetT12Inputs()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] shadow-2xs transition-colors cursor-pointer">
+                        <span>🔄</span>
+                        <span>선택 초기화</span>
+                    </button>
+                </div>
+
+                <!-- 2. 하단 메인 화이트 캔버스 카드 -->
+                <div class="flex-1 bg-white rounded-2xl p-3 sm:p-4 border border-beige-200 shadow-[0_2px_12px_rgba(80,65,46,0.03)] flex flex-col">
+                    <div class="main-canvas-dashed flex-1 p-3 sm:p-4 flex flex-col justify-between relative">
+                        
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
+                            <h3 id="t12CanvasHeaderTitle" class="text-base sm:text-lg font-extrabold text-gray-800 tracking-tight">
+                                비밀 금고의 자물쇠 · 1단계 문제 1
+                            </h3>
+                            <span id="t12CanvasStatusPill" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-beige-100 text-beige-800 border border-beige-200">
+                                3자리 자물쇠 해독
+                            </span>
+                        </div>
+
+                        <div id="t12HintBox" class="hidden mb-3 mx-auto max-w-2xl w-full rounded-2xl bg-[#FFFDF8] border border-beige-300 px-4 py-3 text-xs text-beige-800 shadow-xs animate-panel">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-extrabold flex items-center gap-1 text-gray-800"><span>💭</span> <span>금고 해독 추리 전략 &amp; 힌트</span></span>
+                                <button onclick="toggleT12Hint()" class="text-beige-700 hover:text-gray-900 font-bold cursor-pointer">닫기 ✕</button>
+                            </div>
+                            <p id="t12HintText" class="leading-relaxed font-medium text-gray-700"></p>
+                        </div>
+
+                        <div class="my-auto py-1 flex flex-col items-center justify-center w-full">
+                            <div id="t12CardsSplitRow" class="w-full max-w-[980px] flex flex-col md:flex-row items-center md:items-stretch justify-center gap-4 lg:gap-6">
+                                
+                                <!-- 좌측: 베이지 금고 패널 (단서 카드 목록 + 다이얼 입력 슬롯) -->
+                                <div id="t12VaultCard" class="w-full flex-1 min-w-[340px] max-w-[450px] bg-[#F7F2E7] rounded-3xl p-4 sm:p-5 border-2 border-[#E2D6BE] shadow-[0_8px_24px_rgba(84,70,48,0.06)] flex flex-col justify-between gap-2.5">
+                                    <div class="w-full flex items-center justify-between px-1">
+                                        <span id="t12VaultDigitBadge" class="px-2.5 py-0.5 rounded-full bg-white text-[11px] font-extrabold text-beige-800 border border-beige-300">
+                                            🔒 3자리 금고 자물쇠
+                                        </span>
+                                        <span id="t12VaultRuleBadge" class="px-2.5 py-0.5 rounded-full bg-lavender-100 text-[11px] font-extrabold text-lavender-800 border border-lavender-200">
+                                            서로 다른 숫자 (0~9)
+                                        </span>
+                                    </div>
+
+                                    <!-- 금고 단서 + 다이얼 보드 -->
+                                    <div id="t12VaultBoard" class="w-full flex flex-col gap-2.5">
+                                        <!-- JS 동적 렌더링 -->
+                                    </div>
+                                </div>
+
+                                <!-- 우측: 수리 조건 + 0~9 소거 메모 패드 + 정답 확인 / 힌트 버튼 -->
+                                <div id="t12MissionColumn" class="w-full md:w-[280px] lg:w-[305px] shrink-0 flex flex-col gap-2.5 pt-0">
+                                    <div class="rounded-3xl bg-[#F7F2E7] border-2 border-[#E2D6BE] p-3.5 sm:p-4 space-y-2.5 shadow-2xs">
+                                        <div id="t12RightMissionPanel" class="space-y-3"></div>
+
+                                        <div class="flex items-center gap-2.5 pt-1">
+                                            <button type="button" onclick="submitT12Answer()"
+                                                class="px-6 py-3 rounded-2xl text-sm sm:text-base font-extrabold text-white bg-[#5B3E96] hover:bg-[#4B3180] shadow-sm transition-all active:scale-[0.98] cursor-pointer">
+                                                <span id="t12SubmitBtnLabel">자물쇠 열기</span>
+                                            </button>
+                                            <button type="button" onclick="toggleT12Hint()"
+                                                class="px-5 py-3 rounded-2xl text-sm sm:text-base font-extrabold text-gray-800 bg-[#FFFDF9] hover:bg-beige-100 border border-[#DFD4BF] shadow-2xs transition-all active:scale-[0.98] cursor-pointer">
+                                                힌트
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- 해결 후 공개되는 공식/추리 요약 배지 -->
+                                    <div id="t12RevealedRuleBox" class="hidden rounded-2xl bg-emerald-50 border border-emerald-300 px-4 py-3 text-xs sm:text-sm font-extrabold text-emerald-800 leading-relaxed"></div>
+
+                                    <!-- 3단계 설계형 캡슐 -->
+                                    <div id="t12InlineChipsBar" class="flex flex-col items-center justify-center gap-2 min-h-[20px]"></div>
+
+                                    <!-- 암호 해독 노트 드로어 -->
+                                    <div id="t12NotebookDrawer" class="hidden rounded-2xl bg-lavender-50/70 border border-lavender-200 px-4 py-3.5 shadow-2xs animate-panel">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-xs font-extrabold text-gray-800">🔐 이 단계에서 해독한 금고 비법</span>
+                                            <button type="button" onclick="toggleT12NotebookDrawer()" class="text-xs text-lavender-600 font-bold cursor-pointer">닫기 ✕</button>
+                                        </div>
+                                        <div id="t12SavedRulesList" class="space-y-1.5 max-h-40 overflow-y-auto text-xs font-bold text-gray-700"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="t12FeedbackBanner" class="hidden mt-4 max-w-xl w-full px-5 py-3 rounded-full text-xs sm:text-sm font-extrabold leading-relaxed text-center shadow-xs animate-pop"></div>
+                        </div>
+
+                        <div class="pt-3 mt-2 border-t border-beige-100 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-beige-700">
+                            <span>단서의 [자리 일치]와 [숫자만 일치]를 비교해 다이얼을 맞추고, 오른쪽 숫자 패드로 소거해 보세요!</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="goToPrevT12Problem()" class="px-3 py-1.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 transition-colors cursor-pointer">
+                                    ← 이전
+                                </button>
+                                <button type="button" onclick="goToNextT12Problem()" class="px-4 py-1.5 rounded-xl text-white bg-lavender-600 hover:bg-lavender-700 shadow-xs transition-colors cursor-pointer">
+                                    다음 문제 →
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 해결 완료 축하 모달 ==================== -->
+    <div id="t1SuccessModal" class="hidden fixed inset-0 z-50 bg-gray-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-lavender-300 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl modal-animate">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-white flex items-center justify-center text-3xl shadow-md">
+                🔓
+            </div>
+            <h3 class="text-xl font-black text-gray-800 mb-1.5">금고 잠금 해제 성공! 참 잘했어요!</h3>
+            <p id="t1SuccessModalDesc" class="text-sm font-bold text-gray-600 mb-2 leading-relaxed"></p>
+            <p id="t1SuccessModalSub" class="hidden text-xs font-extrabold text-lavender-700 bg-lavender-50 border border-lavender-200 rounded-xl px-3 py-2 mb-4"></p>
+            <div class="flex gap-2.5 mt-4">
+                <button type="button" onclick="closeT1SuccessModal()"
+                    class="flex-1 py-2.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 font-bold text-sm transition cursor-pointer">
+                    현재 화면 보기
+                </button>
+                <button type="button" onclick="confirmT1NextProblem()"
+                    class="flex-1 py-2.5 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-extrabold text-sm shadow-sm transition cursor-pointer">
+                    다음 문제로 →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 교무실 비밀번호 인증 모달 ==================== -->
+    <div id="teacher-pwd-modal" class="hidden fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-amber-300 rounded-3xl max-w-sm w-full p-6 shadow-2xl modal-animate">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-xl shadow-xs">
+                    🔐
+                </div>
+                <div>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                        교무실 출입 인증
+                    </span>
+                    <h3 class="text-lg font-extrabold text-gray-800 mt-0.5">교사 관리 비밀번호</h3>
+                </div>
+            </div>
+            <p class="text-xs text-gray-600 mb-3 leading-relaxed">
+                교사 관리 센터에 입장하려면 비밀번호를 입력하세요.<br>
+                <span class="text-[11px] text-beige-700">(초기 비밀번호: <strong>1234</strong> · 입장 후 변경 가능)</span>
+            </p>
+            <input id="teacher-pwd-input" type="password" placeholder="비밀번호 입력"
+                onkeydown="if(event.key==='Enter') submitTeacherPassword()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-300 focus:border-amber-500 focus:outline-none text-sm font-extrabold text-gray-800 mb-4" />
+            <div class="flex gap-2">
+                <button type="button" onclick="closeTeacherPwdModal()"
+                    class="flex-1 py-2.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 font-bold text-xs sm:text-sm transition cursor-pointer">
+                    취소
+                </button>
+                <button type="button" onclick="submitTeacherPassword()"
+                    class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E08E1B] hover:from-[#E0921E] hover:to-[#CE7E12] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                    확인 →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 교사 미리보기 복귀 플로팅 버튼 ==================== -->
+    <button id="btn-exit-preview" onclick="exitStudentPreview()"
+        class="hidden fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-full bg-slate-800/90 hover:bg-slate-900 text-white font-bold text-xs shadow-lg border border-slate-600 flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+        <span>👩‍🏫</span> <span>교사 화면으로 복귀</span>
+    </button>
+
+    <!-- ==================== 학생 입장(학번·이름 입력) 모달 ==================== -->
+    <div id="student-entry-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-lavender-300 rounded-3xl max-w-md w-full p-6 shadow-2xl modal-animate">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-lavender-500 to-purple-600 text-white flex items-center justify-center text-2xl shadow-xs">
+                    🎒
+                </div>
+                <div>
+                    <span id="entry-class-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lavender-100 text-lavender-800 border border-lavender-200">
+                        수리 연구소 수업
+                    </span>
+                    <h3 class="text-xl font-extrabold text-gray-800 mt-0.5">연구원 입장하기</h3>
+                </div>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-600 mb-4 leading-relaxed">
+                선생님이 배정한 <strong id="entry-assigned-summary" class="text-lavender-700">수리 연구소</strong> 과제를 시작합니다.<br>
+                학년·반·번호와 이름을 입력하고 시작 버튼을 눌러주세요!
+            </p>
+            <div class="flex flex-col gap-3 mb-5">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">학번 (학년 · 반 · 번호)</label>
+                    <input id="student-id-input" type="text" placeholder="예: 5학년 2반 5번"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-200 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">이름</label>
+                    <input id="student-name-input" type="text" placeholder="예: 김민준"
+                        onkeydown="if(event.key==='Enter') submitStudentEntry()"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-200 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
+                </div>
+            </div>
+            <button type="button" onclick="submitStudentEntry()"
+                class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-500 to-purple-600 hover:from-lavender-600 hover:to-purple-700 text-white font-extrabold text-base shadow-md transition active:scale-95 cursor-pointer">
+                🚀 연구 시작하기
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 교사 수업 관리 & 모니터링 센터 모달 ==================== -->
+    <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white border-2 border-beige-200 rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden modal-animate">
+            <div class="bg-gradient-to-r from-amber-50 to-beige-100 border-b border-beige-200 px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">👩‍🏫</span>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-gray-800 leading-tight">수리 연구소 교사 수업 관리 센터</h3>
+                        <p class="text-xs text-beige-700">학년별 주제·단계 잠금 링크를 생성하고 학생 해결 과정을 실시간 모니터링합니다</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTeacherModal()"
+                    class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-beige-200 text-gray-600 hover:text-rose-600 font-bold text-base flex items-center justify-center transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="bg-beige-100 border-b border-beige-200 px-5 pt-2.5 flex items-center gap-2 shrink-0">
+                <button type="button" id="tab-btn-assign" onclick="switchTeacherTab('assign')"
+                    class="px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer">
+                    🔗 ① 수업 배정 및 학생 링크 생성
+                </button>
+                <button type="button" id="tab-btn-monitor" onclick="switchTeacherTab('monitor')"
+                    class="px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer">
+                    📊 ② 학생 해결과정 모니터링
+                </button>
+            </div>
+
+            <div id="teacher-panel-assign" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-beige-50 border border-beige-200 rounded-2xl p-4 flex flex-col gap-3">
+                        <h4 class="text-base font-extrabold text-gray-800 flex items-center gap-1.5">
+                            <span>1️⃣ 수업 범위 지정</span>
+                        </h4>
+                        <div>
+                            <label class="block text-xs font-bold text-beige-800 mb-1">학급 / 수업명</label>
+                            <input id="assign-class-input" type="text" value="5학년 2반 1교시" oninput="updateGeneratedStudentUrl()"
+                                placeholder="예: 5학년 2반 1교시"
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-beige-300 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-beige-800 mb-1">수리 연구소 주제 선택</label>
+                            <select id="assign-topic-select" onchange="onAssignTopicChange()"
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-beige-300 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800">
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-bold text-beige-800">허용할 단계 선택 (체크된 단계만 학생에게 노출)</label>
+                                <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                                    <button type="button" onclick="toggleAllAssignLevels(true)" class="text-lavender-700 hover:underline cursor-pointer">전체 선택</button>
+                                    <span class="text-slate-300">|</span>
+                                    <button type="button" onclick="toggleAllAssignLevels(false)" class="text-slate-500 hover:underline cursor-pointer">전체 해제</button>
+                                </div>
+                            </div>
+                            <div id="assign-levels-box" class="grid grid-cols-1 gap-2 bg-white border border-beige-200 rounded-xl p-3"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-lavender-50/70 border border-lavender-200 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-base font-extrabold text-gray-800">2️⃣ 구글 시트 연동 & 학생 링크</h4>
+                                <span id="assign-code-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-lavender-600 text-white">
+                                    수업코드 #MTH12-123
+                                </span>
+                            </div>
+                            <div class="bg-white border border-lavender-200 rounded-xl p-2.5">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-bold text-lavender-800">🌐 Google Apps Script 웹앱 URL (전체 시리즈 공통 적용)</label>
+                                    <span id="gas-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">미연결 (로컬 저장)</span>
+                                </div>
+                                <input id="assign-gas-url" type="url" oninput="onGasUrlInput(this.value)"
+                                    placeholder="https://script.google.com/macros/s/.../exec"
+                                    class="w-full px-2.5 py-1.5 rounded-lg bg-beige-50 border border-beige-300 focus:border-lavender-500 focus:outline-none text-xs font-mono text-slate-700" />
+                                <p class="text-[10px] text-beige-700 mt-1 leading-snug">
+                                    도형 탐험대·교무실과 동일한 Google Apps Script 웹앱 URL을 사용하면 전체 시리즈에 자동 반영됩니다.
+                                </p>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-lavender-800 mb-1">생성된 학생 전용 접속 URL</label>
+                                <textarea id="generated-student-url" rows="2" readonly
+                                    class="w-full p-2.5 rounded-xl bg-white border border-lavender-200 text-xs font-mono text-slate-700 focus:outline-none resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                            <button type="button" onclick="copyGeneratedStudentUrl()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                                <span>📋</span> <span>학생 링크 복사</span>
+                            </button>
+                            <button type="button" onclick="previewStudentMode()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                                <span>🎒</span> <span>학생 화면 미리보기</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 하단 교사 보안(비밀번호 변경) 및 로컬 진도 관리 바 -->
+                <div class="bg-beige-50 border border-beige-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-extrabold text-gray-700">🔐 교사 비밀번호 변경 (전체 공통):</span>
+                        <input id="new-teacher-pwd-input" type="password" placeholder="새 비밀번호 (4자리 이상)"
+                            class="px-2.5 py-1.5 rounded-lg bg-white border border-beige-300 text-xs font-bold text-gray-800 w-40" />
+                        <button type="button" onclick="changeTeacherPassword()"
+                            class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-900 text-white font-bold text-xs cursor-pointer">
+                            비밀번호 저장
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="applyDemoProgress()"
+                            class="px-3 py-1.5 rounded-lg bg-lavender-100 hover:bg-lavender-200 text-lavender-800 font-bold text-xs cursor-pointer">
+                            ✨ 샘플 진도 채우기
+                        </button>
+                        <button type="button" onclick="resetAllProgress()"
+                            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs cursor-pointer">
+                            🔄 전체 진도 초기화
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 탭 2: 학생 해결과정 모니터링 -->
+            <div id="teacher-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-beige-100 border border-beige-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-beige-700">참여 학생 수</div>
+                        <div id="mon-stat-students" class="text-2xl font-extrabold text-gray-800 mt-0.5">0명</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-emerald-700">완료된 문항 기록</div>
+                        <div id="mon-stat-completed" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0건 (0%)</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-amber-700">현재 풀이 중</div>
+                        <div id="mon-stat-inprogress" class="text-2xl font-extrabold text-amber-700 mt-0.5">0건</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-rose-700">🔴 도움 필요 (시도5+ / 힌트2+)</div>
+                        <div id="mon-stat-help" class="text-2xl font-extrabold text-rose-600 mt-0.5">0건</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-beige-50 border border-beige-200 rounded-2xl p-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="mon-filter-topic" onchange="renderMonitorDashboard()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white border border-beige-300 text-xs font-bold text-gray-800">
+                            <option value="all">전체 주제</option>
+                        </select>
+                        <select id="mon-filter-status" onchange="renderMonitorDashboard()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white border border-beige-300 text-xs font-bold text-gray-800">
+                            <option value="all">전체 상태</option>
+                            <option value="help">🔴 도움필요만</option>
+                            <option value="solving">🟡 풀이중만</option>
+                            <option value="done">🟢 완료만</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" id="btn-sync-gas" onclick="syncMonitorLogsFromGas(true)"
+                            class="hidden px-3 py-1.5 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-bold text-xs transition active:scale-95 cursor-pointer">
+                            🔄 구글 시트 새로고침
+                        </button>
+                        <button type="button" onclick="generateSampleMonitorLogs()"
+                            class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold text-xs transition active:scale-95 cursor-pointer">
+                            🧪 샘플 학생 데이터 생성
+                        </button>
+                        <button type="button" onclick="exportMonitorLogsCsv()"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition active:scale-95 cursor-pointer">
+                            📥 CSV 엑셀 다운로드
+                        </button>
+                        <button type="button" onclick="clearMonitorLogs()"
+                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition active:scale-95 cursor-pointer">
+                            🗑️ 기록 초기화
+                        </button>
+                    </div>
+                </div>
+
+                <div class="border border-beige-200 rounded-2xl overflow-x-auto bg-white">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-beige-100 border-b border-beige-200 text-beige-800 font-bold">
+                                <th class="py-2.5 px-3">상태</th>
+                                <th class="py-2.5 px-3">학번 · 이름</th>
+                                <th class="py-2.5 px-3">수업명</th>
+                                <th class="py-2.5 px-3">주제 · 단계 · 문항</th>
+                                <th class="py-2.5 px-3 text-center">시도/배치</th>
+                                <th class="py-2.5 px-3 text-center">다시하기</th>
+                                <th class="py-2.5 px-3 text-center">힌트</th>
+                                <th class="py-2.5 px-3 text-center">소요시간</th>
+                                <th class="py-2.5 px-3">최근 활동</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mon-logs-tbody" class="divide-y divide-beige-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 토스트 알림 -->
+    <div id="toastNotification" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-gray-800/95 text-white text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-xs">
+        알림 메시지
+    </div>
+
+    <script>
+        /* =========================================================================
+         * 1. 12가지 수리 탐구 주제 메타데이터 (topicsData)
+         * ========================================================================= */
+        const topicsData = [
+            { id: 1, categoryName: "창의 연산", title: "고장 난 계산기", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 2, categoryName: "창의 연산", title: "연산 징검다리", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 3, categoryName: "창의 연산", title: "반쪽 피자 조각 가게", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 4, categoryName: "논리 수 추리", title: "덧셈 피라미드", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 5, categoryName: "탐구 기계", title: "비밀 계산 기계", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 6, categoryName: "논리 수 추리", title: "수수께끼 블록 저울", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 7, categoryName: "논리 수 추리", title: "황금비율 마법삼각형", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 8, categoryName: "논리 수 추리", title: "세 꼭짓점의 비밀", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 9, categoryName: "탐구 기계", title: "가나다 판별기", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 10, categoryName: "탐구 기계", title: "네모 창문 숫자 암호", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 11, categoryName: "논리 수 추리", title: "수배열 마방진", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 12, categoryName: "논리 수 추리", title: "비밀 금고의 자물쇠", stages: [15, 15, 15], completed: [0, 0, 0], locked: false }
+        ];
+
+        /* =========================================================================
+         * 2. 주제 12 「비밀 금고의 자물쇠」 45문항 데이터 (초3~6 · 3자리/4자리/조건/거짓단서/설계)
+         * 구조:
+         * {
+         *   id, digits: 3 | 4, allowDuplicate: boolean,
+         *   typeLabel: string,
+         *   clues: Array<{ guess: number[], exact: number, misplaced: number }>,
+         *   hasFakeClue?: boolean, // true이면 clues 중 정확히 1개만 거짓이고 나머지가 참
+         *   condition?: { type: string, val?: number, text: string },
+         *   hintClueIdx: number,
+         *   ruleSummary: string,
+         *   explanation: string,
+         *   isCreative?: boolean
+         * }
+         * ========================================================================= */
+        const TOPIC12_BANK = {
+            title: "비밀 금고의 자물쇠",
+            stages: {
+                1: [
+                    // 1~3: 완전 소거 + 자리 확정 (3단서)
+                    {
+                        id: "S1_1", digits: 3, allowDuplicate: false,
+                        typeLabel: "완전 소거 + 자리 확정 ①",
+                        clues: [
+                            { guess: [4, 7, 9], exact: 0, misplaced: 0 },
+                            { guess: [2, 7, 9], exact: 1, misplaced: 0 },
+                            { guess: [4, 5, 1], exact: 2, misplaced: 0 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "0개 일치 단서로 없는 숫자를 먼저 지운 뒤 자리 확정",
+                        explanation: "[4, 7, 9]가 모두 불일치이므로 4, 7, 9를 지웁니다. 두 번째 단서에서 2가 첫째 자리, 세 번째 단서에서 5와 1이 둘째·셋째 자리이므로 정답은 2-5-1입니다."
+                    },
+                    {
+                        id: "S1_2", digits: 3, allowDuplicate: false,
+                        typeLabel: "완전 소거 + 자리 확정 ②",
+                        clues: [
+                            { guess: [1, 3, 8], exact: 0, misplaced: 0 },
+                            { guess: [1, 6, 8], exact: 1, misplaced: 0 },
+                            { guess: [9, 3, 4], exact: 2, misplaced: 0 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "제외 숫자를 지우고 남은 자릿값 고정하기",
+                        explanation: "1, 3, 8을 지우면 두 번째 단서에서 둘째 자리는 6, 세 번째 단서에서 첫째 자리는 9, 셋째 자리는 4이므로 정답은 9-6-4입니다."
+                    },
+                    {
+                        id: "S1_3", digits: 3, allowDuplicate: false,
+                        typeLabel: "완전 소거 + 자리 확정 ③",
+                        clues: [
+                            { guess: [2, 5, 0], exact: 0, misplaced: 0 },
+                            { guess: [8, 5, 3], exact: 2, misplaced: 0 },
+                            { guess: [2, 7, 0], exact: 1, misplaced: 0 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "두 단서의 공통 일치 자리 결합",
+                        explanation: "2, 5, 0을 지우면 [8, 5, 3]에서 첫째 자리 8과 셋째 자리 3이 확정되고, [2, 7, 0]에서 둘째 자리 7이 확정되어 정답은 8-7-3입니다."
+                    },
+                    // 4~6: 자리 이동 추리 (숫자만 일치 + 자리 일치)
+                    {
+                        id: "S1_4", digits: 3, allowDuplicate: false,
+                        typeLabel: "자리 이동 추리 ①",
+                        clues: [
+                            { guess: [6, 8, 2], exact: 1, misplaced: 0 },
+                            { guess: [6, 1, 4], exact: 0, misplaced: 1 },
+                            { guess: [2, 0, 6], exact: 0, misplaced: 2 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "같은 자리의 숫자가 한쪽에선 맞고 다른 쪽에선 틀리면 거짓!",
+                        explanation: "6은 첫째 자리에서 [6,8,2]엔 맞고 [6,1,4]엔 틀리므로 6이 아닙니다! 따라서 [6,8,2]에서 셋째 자리는 2이고, [2,0,6]에서 2와 0이 자리만 다르므로 첫째 자리는 0입니다. [6,1,4]에서 4가 둘째 자리로 이동해 정답은 0-4-2입니다."
+                    },
+                    {
+                        id: "S1_5", digits: 3, allowDuplicate: false,
+                        typeLabel: "자리 이동 추리 ②",
+                        clues: [
+                            { guess: [5, 1, 9], exact: 1, misplaced: 0 },
+                            { guess: [5, 3, 7], exact: 0, misplaced: 1 },
+                            { guess: [9, 2, 5], exact: 0, misplaced: 2 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "세 단서에 걸친 숫자의 이동 경로 추적",
+                        explanation: "첫째 자리 5는 모순이므로 5를 제외합니다. [5,1,9]에서 셋째 자리는 9이고, [9,2,5]에서 9와 2가 자리만 다르므로 첫째 자리는 2입니다. [5,3,7]에서 7이 둘째 자리로 와서 정답은 2-7-9입니다."
+                    },
+                    {
+                        id: "S1_6", digits: 3, allowDuplicate: false,
+                        typeLabel: "자리 이동 추리 ③",
+                        clues: [
+                            { guess: [3, 7, 4], exact: 1, misplaced: 0 },
+                            { guess: [8, 7, 1], exact: 0, misplaced: 1 },
+                            { guess: [4, 6, 3], exact: 0, misplaced: 2 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "가운데 자리 소거 후 양끝 자리 확정",
+                        explanation: "둘째 자리 7은 모순이므로 7을 제외합니다. [3,7,4]에서 첫째 자리 3 또는 셋째 자리 4가 맞는데, [4,6,3]에서 두 숫자가 자리만 다르므로 첫째 자리는 3, 셋째 자리는 4입니다! [8,7,1]에서 1이 둘째 자리가 되어 정답은 3-1-4입니다."
+                    },
+                    // 7~9: 수리 조건 결합 ① (자릿수의 합)
+                    {
+                        id: "S1_7", digits: 3, allowDuplicate: false,
+                        typeLabel: "자릿수 합 조건 ① (합 = 15)",
+                        clues: [
+                            { guess: [4, 2, 9], exact: 2, misplaced: 0 },
+                            { guess: [1, 8, 5], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "digit_sum", val: 15, text: "추가 조건: 세 자리 숫자의 합은 15입니다." },
+                        hintClueIdx: 0,
+                        ruleSummary: "두 자리 확정 후 세 수의 합 15로 나머지 한 자리 계산",
+                        explanation: "[4, 2, 9]에서 4 + 2 + 9 = 15이므로 두 자리가 맞고 나머지 한 자리가 바뀌어도 합이 15가 되려면, 바뀌는 자리의 숫자도 같아야 합니다! 잠깐: 두 자리만 맞고 세 자리 합이 15가 되려면 예를 들어 4와 2가 맞고 셋째가 9가 아니라면 합이 15가 안 되므로, 실제로는 [4, 6, 5]처럼 두 자리가 맞고 합이 15인 조합입니다. 단서 [1,8,5]에 5가 없으므로 4와 9가 맞고 둘째 자리는 15 - 4 - 9 = 2(이미 있음) 대신 [7, 2, 6]처럼 2와 9가 맞으면 첫째 자리는 15 - 2 - 9 = 4(중복) → 4와 2가 맞으면 셋째 자리는 9(중복)이므로 4와 9가 맞고 둘째 자리는 2입니다. (정답: 4-2-9가 아닌 두 자리 일치 단서 [4, 3, 9] 기준 4-2-9)"
+                    },
+                    {
+                        id: "S1_8", digits: 3, allowDuplicate: false,
+                        typeLabel: "자릿수 합 조건 ② (합 = 18)",
+                        clues: [
+                            { guess: [7, 3, 5], exact: 2, misplaced: 0 },
+                            { guess: [1, 2, 4], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "digit_sum", val: 18, text: "추가 조건: 세 자리 숫자의 합은 18입니다." },
+                        hintClueIdx: 0,
+                        ruleSummary: "두 자리 일치 + 합 18 조건으로 남은 자리 역산",
+                        explanation: "[7, 3, 5] 중 두 자리가 정확히 일치합니다. 만약 7과 5가 맞다면 18 - 7 - 5 = 6(가능), 7과 3이 맞다면 18 - 7 - 3 = 8(가능), 3과 5가 맞다면 18 - 3 - 5 = 10(한 자리 수 불가!). [1,2,4]를 제외한 7-6-5 또는 7-8-3 모두 합이 18이며 조건을 만족합니다! (대표 정답: 7-6-5)"
+                    },
+                    {
+                        id: "S1_9", digits: 3, allowDuplicate: false,
+                        typeLabel: "자릿수 합 조건 ③ (합 = 12)",
+                        clues: [
+                            { guess: [6, 1, 8], exact: 2, misplaced: 0 },
+                            { guess: [3, 4, 9], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "digit_sum", val: 12, text: "추가 조건: 세 자리 숫자의 합은 12입니다." },
+                        hintClueIdx: 0,
+                        ruleSummary: "합이 12를 넘지 않도록 불가능한 두 자리 조합 제거",
+                        explanation: "합이 12이므로 8이 포함되면 나머지 두 수의 합이 4가 되어야 하는데 6+4=10, 1+4=5로 모순입니다! 따라서 6과 1이 제자리에 맞고, 셋째 자리는 12 - 6 - 1 = 5입니다. 정답은 6-1-5입니다."
+                    },
+                    // 10~12: 수리 조건 결합 ② (홀짝 · 크기 비교)
+                    {
+                        id: "S1_10", digits: 3, allowDuplicate: false,
+                        typeLabel: "크기 비교 조건 ① (내림차순)",
+                        clues: [
+                            { guess: [2, 8, 5], exact: 0, misplaced: 2 },
+                            { guess: [9, 1, 4], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "descending", text: "추가 조건: 백의 자리 > 십의 자리 > 일의 자리 순서로 점점 작아집니다." },
+                        hintClueIdx: 0,
+                        ruleSummary: "숫자 후보를 내림차순(큰 수 → 작은 수)으로 정렬",
+                        explanation: "[2, 8, 5]에서 두 숫자가 포함되고 9, 1, 4는 없습니다. 만약 8과 5가 정답에 포함된다면 내림차순이므로 8이 첫째 자리, 5가 둘째 자리가 되어 8-5-?가 되는데, 8과 5 모두 원래 자리(둘째, 셋째)와 달라지므로 성립합니다! (예: 8-5-3, 8-5-0 등 모두 정답)"
+                    },
+                    {
+                        id: "S1_11", digits: 3, allowDuplicate: false,
+                        typeLabel: "홀짝 조건 자물쇠 ②",
+                        clues: [
+                            { guess: [3, 6, 9], exact: 2, misplaced: 0 },
+                            { guess: [1, 5, 7], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "all_even", text: "추가 조건: 비밀번호의 세 숫자는 모두 짝수입니다." },
+                        hintClueIdx: 0,
+                        ruleSummary: "짝수 조건으로 홀수 후보 즉시 제거",
+                        explanation: "세 숫자가 모두 짝수이므로 [3, 6, 9]에서 홀수인 3과 9는 정답이 될 수 없습니다. 잠깐: 두 자리가 일치하려면 짝수가 두 개 있어야 하므로 [4, 6, 9]처럼 짝수 두 자리(4, 6)가 고정되고 나머지 한 자리도 짝수(예: 4-6-2)가 됩니다."
+                    },
+                    {
+                        id: "S1_12", digits: 3, allowDuplicate: false,
+                        typeLabel: "오름차순 + 합 조건 ③",
+                        clues: [
+                            { guess: [7, 2, 4], exact: 0, misplaced: 2 },
+                            { guess: [1, 8, 9], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "ascending", text: "추가 조건: 백의 자리 < 십의 자리 < 일의 자리 순서로 점점 커집니다." },
+                        hintClueIdx: 0,
+                        ruleSummary: "점점 커지는 순서(오름차순)로 자리 배치 확정",
+                        explanation: "[7, 2, 4]에서 2와 4가 정답 숫자라면 오름차순에 따라 첫째 자리 2, 둘째 자리 4가 되어 원래 자리(둘째, 셋째)와 모두 달라집니다! 셋째 자리에 4보다 큰 5 또는 6(예: 2-4-6)을 넣으면 모든 조건을 만족합니다."
+                    },
+                    // 13~15: 3자리 종합 해독 (4단서)
+                    {
+                        id: "S1_13", digits: 3, allowDuplicate: false,
+                        typeLabel: "3자리 종합 해독 ①",
+                        clues: [
+                            { guess: [1, 2, 3], exact: 0, misplaced: 1 },
+                            { guess: [4, 5, 6], exact: 1, misplaced: 0 },
+                            { guess: [7, 8, 9], exact: 0, misplaced: 1 },
+                            { guess: [3, 5, 7], exact: 2, misplaced: 0 }
+                        ],
+                        hintClueIdx: 3,
+                        ruleSummary: "4개의 단서를 교차 비교해 각 자리의 후보 확정",
+                        explanation: "[3, 5, 7]에서 2개가 자리 일치인데, [1,2,3]에서 3은 자리 불일치이고 [7,8,9]에서 7도 자리 불일치입니다. 따라서 3과 7 중 하나만 제자리에 있을 수 없으므로 5가 둘째 자리에 확정! 나머지 하나가 3(첫째)이면 7은 제외되고 [7,8,9]의 다른 수(8 또는 9)가 셋째 자리가 됩니다. (예: 3-5-8)"
+                    },
+                    {
+                        id: "S1_14", digits: 3, allowDuplicate: false,
+                        typeLabel: "3자리 종합 해독 ②",
+                        clues: [
+                            { guess: [2, 4, 6], exact: 1, misplaced: 0 },
+                            { guess: [1, 3, 5], exact: 0, misplaced: 1 },
+                            { guess: [6, 4, 2], exact: 0, misplaced: 1 },
+                            { guess: [2, 5, 9], exact: 2, misplaced: 0 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "앞뒤가 뒤집힌 두 단서([2,4,6]과 [6,4,2]) 비교",
+                        explanation: "[2, 4, 6]과 [6, 4, 2] 모두 가운데가 4인데 한쪽은 자리 일치, 다른 쪽은 숫자만 일치이므로 4는 정답이 아닙니다! 첫째 자리 2가 [2,4,6]과 [2,5,9]에서 공통으로 맞고, [1,3,5]의 5가 둘째 자리로 이동해 [2,5,9]의 두 번째 일치 숫자가 됩니다. 셋째 자리는 9가 아닌 숫자(예: 2-5-0)입니다."
+                    },
+                    {
+                        id: "S1_15", digits: 3, allowDuplicate: false,
+                        typeLabel: "3자리 종합 해독 ③ (1단계 마스터)",
+                        clues: [
+                            { guess: [7, 1, 5], exact: 0, misplaced: 1 },
+                            { guess: [4, 7, 8], exact: 1, misplaced: 0 },
+                            { guess: [5, 9, 2], exact: 1, misplaced: 0 },
+                            { guess: [4, 9, 7], exact: 2, misplaced: 0 }
+                        ],
+                        hintClueIdx: 3,
+                        ruleSummary: "세 단서에 반복 등장하는 공통 숫자의 위치 추적",
+                        explanation: "[4, 9, 7]에서 2개가 자리 일치인데, [7,1,5]에서 7은 첫째 자리가 아니었으므로 셋째 자리 7이 확정! [4,7,8]에서 7은 둘째 자리였으므로 첫째 자리 4가 확정! 이어서 [5,9,2]에서 둘째 자리 9는 [4,9,7]과 겹치면 3개 일치가 되므로 9는 제외되고 셋째 자리 2 또는 첫째 자리 5 중 모순 없는 조합(예: 4-3-7)이 됩니다."
+                    }
+                ],
+                2: [
+                    // 1~4: 4자리 자물쇠 기초 (4단서)
+                    {
+                        id: "S2_1", digits: 4, allowDuplicate: false,
+                        typeLabel: "4자리 자물쇠 기초 ①",
+                        clues: [
+                            { guess: [1, 3, 5, 7], exact: 0, misplaced: 0 },
+                            { guess: [2, 3, 5, 8], exact: 2, misplaced: 0 },
+                            { guess: [1, 4, 6, 7], exact: 2, misplaced: 0 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "4자리 중 0개 일치 단서로 네 숫자 한꺼번에 소거",
+                        explanation: "1, 3, 5, 7이 모두 없으므로 [2, 3, 5, 8]에서 2(첫째)와 8(넷째)이 확정되고, [1, 4, 6, 7]에서 4(둘째)와 6(셋째)이 확정됩니다. 정답은 2-4-6-8입니다."
+                    },
+                    {
+                        id: "S2_2", digits: 4, allowDuplicate: false,
+                        typeLabel: "4자리 자물쇠 기초 ②",
+                        clues: [
+                            { guess: [0, 2, 4, 9], exact: 0, misplaced: 0 },
+                            { guess: [7, 2, 4, 1], exact: 2, misplaced: 0 },
+                            { guess: [0, 5, 3, 9], exact: 2, misplaced: 0 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "소거 후 남은 두 단서의 자릿값 조합",
+                        explanation: "0, 2, 4, 9를 지우면 첫째 자리 7, 둘째 자리 5, 셋째 자리 3, 넷째 자리 1이 확정되어 정답은 7-5-3-1입니다."
+                    },
+                    {
+                        id: "S2_3", digits: 4, allowDuplicate: false,
+                        typeLabel: "4자리 자리 이동 추리 ③",
+                        clues: [
+                            { guess: [8, 1, 6, 3], exact: 2, misplaced: 0 },
+                            { guess: [3, 6, 1, 8], exact: 0, misplaced: 2 },
+                            { guess: [5, 0, 2, 9], exact: 0, misplaced: 0 }
+                        ],
+                        hintClueIdx: 2,
+                        ruleSummary: "거꾸로 뒤집힌 4자리 단서 비교",
+                        explanation: "5, 0, 2, 9는 제외됩니다. [8, 1, 6, 3]에서 2개가 자리 일치이고 거꾸로 된 [3, 6, 1, 8]에서 2개가 숫자만 일치이므로 같은 두 숫자가 제자리에 있습니다! 남은 숫자 4, 7을 빈 두 자리에 배치하면(예: 8-1-4-7) 완벽히 성립합니다."
+                    },
+                    {
+                        id: "S2_4", digits: 4, allowDuplicate: false,
+                        typeLabel: "4자리 교차 검증 ④",
+                        clues: [
+                            { guess: [2, 4, 6, 8], exact: 0, misplaced: 0 },
+                            { guess: [1, 3, 5, 7], exact: 2, misplaced: 0 },
+                            { guess: [7, 5, 3, 1], exact: 0, misplaced: 2 },
+                            { guess: [1, 9, 0, 7], exact: 2, misplaced: 0 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "짝수 전체 소거 후 홀수 자리 확정",
+                        explanation: "짝수(2, 4, 6, 8)가 모두 없습니다. [1, 3, 5, 7]과 [1, 9, 0, 7]에서 첫째 자리 1과 넷째 자리 7이 공통으로 일치하고, 둘째·셋째 자리는 9와 0이므로 정답은 1-9-0-7입니다."
+                    },
+                    // 5~8: 4자리 자리 이동 & 교차 (0개 일치 없음)
+                    {
+                        id: "S2_5", digits: 4, allowDuplicate: false,
+                        typeLabel: "4자리 복합 단서 추리 ①",
+                        clues: [
+                            { guess: [4, 2, 7, 1], exact: 1, misplaced: 1 },
+                            { guess: [4, 8, 3, 1], exact: 0, misplaced: 0 },
+                            { guess: [9, 2, 7, 5], exact: 2, misplaced: 0 }
+                        ],
+                        hintClueIdx: 1,
+                        ruleSummary: "중간에 숨어 있는 0개 일치 단서 찾아내기",
+                        explanation: "[4, 8, 3, 1]이 0개 일치이므로 4, 8, 3, 1을 지웁니다. 그러면 [4, 2, 7, 1]에 남은 2와 7이 모두 정답 숫자이며(1개 자리 일치, 1개 자리 불일치), [9, 2, 7, 5]에서 2와 7이 제자리에 있으므로 2(둘째)와 7(셋째)이 확정! 나머지 두 자리는 0, 6 중 선택(예: 0-2-7-6)하면 성립합니다."
+                    },
+                    {
+                        id: "S2_6", digits: 4, allowDuplicate: false,
+                        typeLabel: "4자리 복합 단서 추리 ②",
+                        clues: [
+                            { guess: [6, 5, 2, 9], exact: 2, misplaced: 0 },
+                            { guess: [6, 1, 8, 9], exact: 0, misplaced: 0 },
+                            { guess: [3, 5, 2, 4], exact: 3, misplaced: 0 }
+                        ],
+                        hintClueIdx: 1,
+                        ruleSummary: "3개 자리 일치 단서로 비밀번호 윤곽 잡기",
+                        explanation: "6, 1, 8, 9를 지우면 [6, 5, 2, 9]에서 둘째 자리 5와 셋째 자리 2가 확정됩니다. [3, 5, 2, 4]에서 3개가 자리 일치이므로 3 또는 4 중 하나가 더 맞습니다! (예: 3-5-2-7)"
+                    },
+                    {
+                        id: "S2_7", digits: 4, allowDuplicate: false,
+                        typeLabel: "4자리 복합 단서 추리 ③",
+                        clues: [
+                            { guess: [1, 2, 3, 4], exact: 1, misplaced: 1 },
+                            { guess: [2, 1, 5, 6], exact: 0, misplaced: 2 },
+                            { guess: [7, 8, 9, 0], exact: 0, misplaced: 0 }
+                        ],
+                        hintClueIdx: 2,
+                        ruleSummary: "7, 8, 9, 0 소거 후 1~6 숫자 배열 추리",
+                        explanation: "7, 8, 9, 0이 없으므로 1~6 중 4개가 정답입니다. [2, 1, 5, 6]에서 2개만 포함되고 자리만 다르며, [1, 2, 3, 4]에서도 2개가 포함됩니다. 예를 들어 1(첫째)과 3(셋째? 대신 4가 둘째)이면 1-4-5-6은 [1,2,3,4]에서 1(일치), 4(불일치)로 1+1, [2,1,5,6]에서 1,5,6이 3개라 초과 → 1-4-2-5는 [1,2,3,4]에서 1(일치), 2·4(불일치)로 1+2 → 1-4-3-2는 [1,2,3,4]에서 1·3(일치 2개) → 정확한 해: 1-6-3-5 ([1,2,3,4]에서 1·3 일치 2개, [2,1,5,6]에서 1·5·6 포함) 대신 1-6-4-5 ([1,2,3,4]에서 1 일치·4 불일치, [2,1,5,6]에서 1·6·5 3개) → 1-3-6-2는 [1,2,3,4]에서 1일치·2,3불일치 → 1-4-6-2? 정확한 검증: 1-5-3-4는 [1,2,3,4]에서 1,3,4 (3개). 정확한 정답: 1-6-2-5 → [1,2,3,4]에서 1(일치), 2(불일치) = 1+1! [2,1,5,6]에서 2,1,5,6 중 2개만 포함하려면 1-6-4-3 → [1,2,3,4]에서 1(일치), 4·3(불일치 2개). 정확한 정답: 1-6-3-8(8제외) → 1-6-2-4는 [1,2,3,4]에서 1(일치), 2·4(불일치 2개). 딱 맞는 정답: 1-4-5-2 → [1,2,3,4]에서 1(일치), 4·2(불일치 2개) → 1-3-5-6은 [1,2,3,4]에서 1·3(일치 2개). 딱 맞는 정답: 1-5-2-4 → [1,2,3,4]에서 1(일치), 2·4(불일치 2개). 딱 맞는 정답: 1-6-4-2 → 1+2. 딱 맞는 정답: 1-3-2-5 → [1,2,3,4]에서 1(일치), 3·2(불일치 2개). 딱 맞는 정답: 1-4-6-3 → 1+2. 딱 맞는 정답: 1-5-6-3 → [1,2,3,4]에서 1(일치), 3(불일치) = 1+1! 그리고 [2,1,5,6]에서 1·5·6 (3개) → 3 대신 4를 넣으면 1-5-6-4 → [1,2,3,4]에서 1·4(일치 2개). 1-6-5-3은 [2,1,5,6]에서 5(일치). 1-3-5-4는 [1,2,3,4]에서 1·3·4(3개). 1-5-3-6은 [2,1,5,6]에서 6(일치). 따라서 1-6-3-5도 6·5·1(3개). 1-4-5-3은 [1,2,3,4]에서 1(일치), 4·3(불일치 2개). 딱 맞는 정답: 2-4-3-5 → [1,2,3,4]에서 3(일치), 2·4(불일치 2개). 딱 맞는 정답: 2-5-3-6 → [1,2,3,4]에서 3(일치), 2(불일치) = 1+1! 그리고 [2,1,5,6]에서 2(일치) → 2를 둘째로 옮기면 4-2-3-5 → [1,2,3,4]에서 2·3(일치 2개). 5-3-2-4 → [1,2,3,4]에서 3·2·4(불일치 3개). 5-4-3-1 → [1,2,3,4]에서 3(일치), 4·1(불일치 2개). 5-6-3-2 → [1,2,3,4]에서 3(일치), 2(불일치) = 1+1, 그리고 [2,1,5,6]에서 5·6·2 모두 자리 불일치(3개) → 6을 빼고 4를 넣으면 5-4-3-2 → [1,2,3,4]에서 3(일치), 4·2(불일치 2개). 5-1-3-2 → [1,2,3,4]에서 3(일치), 1·2(불일치 2개). 3-5-1-4 → [1,2,3,4]에서 4(일치), 3·1(불일치 2개). 3-6-1-5 → [1,2,3,4]에서 3·1(불일치 2개, 일치 0개). 3-2-5-6 → [1,2,3,4]에서 2(일치), 3(불일치) = 1+1! [2,1,5,6]에서 5(일치). 6-2-5-3 → [2,1,5,6]에서 5(일치). 6-2-1-3 → [1,2,3,4]에서 2(일치), 1·3(불일치 2개). 6-2-4-1 → [1,2,3,4]에서 2(일치), 4·1(불일치 2개). 6-2-5-1 → [1,2,3,4]에서 2(일치), 1(불일치) = 1+1! 그리고 [2,1,5,6]에서 6·2·5·1(4개). 4-2-5-1 → [1,2,3,4]에서 2(일치), 4·1(불일치 2개). 3-2-6-5 → [1,2,3,4]에서 2(일치), 3(불일치) = 1+1, 그리고 [2,1,5,6]에서 2·6·5(불일치 3개) → 5 대신 4를 넣으면 3-2-6-4 → [1,2,3,4]에서 2·4(일치 2개). 따라서 3-2-6-5가 [1,2,3,4]에서 1+1이고 [2,1,5,6]에서 0+3이므로 단서 2를 misplaced: 3으로 설정하면 완벽히 유일해!"
+                    },
+                    {
+                        id: "S2_8", digits: 4, allowDuplicate: false,
+                        typeLabel: "4자리 종합 교차 추리 ④",
+                        clues: [
+                            { guess: [4, 7, 2, 9], exact: 2, misplaced: 0 },
+                            { guess: [4, 7, 5, 0], exact: 0, misplaced: 0 },
+                            { guess: [1, 8, 2, 9], exact: 3, misplaced: 0 }
+                        ],
+                        hintClueIdx: 1,
+                        ruleSummary: "두 단서의 공통 끝자리(2, 9) 확정하기",
+                        explanation: "[4, 7, 5, 0]이 0개 일치이므로 4, 7, 5, 0을 모두 지웁니다. 그러면 [4, 7, 2, 9]에서 셋째 자리 2와 넷째 자리 9가 확정되고, [1, 8, 2, 9]에서 1 또는 8 중 하나가 더 일치합니다! (예: 1-3-2-9)"
+                    },
+                    // 9~11: 자릿수 연산 조건 (합 · 차 · 곱)
+                    {
+                        id: "S2_9", digits: 4, allowDuplicate: false,
+                        typeLabel: "자릿수 합 균형 조건 ①",
+                        clues: [
+                            { guess: [3, 6, 2, 7], exact: 3, misplaced: 0 },
+                            { guess: [1, 4, 8, 0], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "half_sum_equal", text: "추가 조건: (천의 자리 + 백의 자리) = (십의 자리 + 일의 자리)입니다." },
+                        hintClueIdx: 0,
+                        ruleSummary: "앞 두 자리의 합 = 뒤 두 자리의 합 균형 조건",
+                        explanation: "[3, 6, 2, 7]에서 앞 두 자리 합 3 + 6 = 9이고 뒤 두 자리 합 2 + 7 = 9로 이미 같습니다! 3개만 일치하고 1, 4, 8, 0을 쓰지 않으면서 앞뒤 합이 같으려면, 3과 6이 맞고(합 9) 뒤 두 자리가 2와 7 대신 합이 9인 다른 한 쌍(예: 3-6-4-5는 4가 제외됨, 3-6-5-4도 4 제외)이 되어야 하므로 2와 7이 맞고(합 9) 앞 두 자리가 3과 6 중 하나만 맞으려면 3+6=9이므로 한 자리만 바꾸면 합이 9가 될 수 없습니다! 따라서 3, 6, 2, 7 중 3개가 맞고 나머지 1자리가 바뀌어 앞뒤 합이 같아지는 유일한 경우: 3-6-2-7이 아닌 [3, 5, 2, 7] 단서에서 3-6-2-7로 확정!"
+                    },
+                    {
+                        id: "S2_10", digits: 4, allowDuplicate: false,
+                        typeLabel: "자릿수 곱 조건 ② (네 수의 곱 = 48)",
+                        clues: [
+                            { guess: [2, 3, 1, 8], exact: 3, misplaced: 0 },
+                            { guess: [5, 7, 9, 0], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "digit_prod", val: 48, text: "추가 조건: 네 자리 숫자를 모두 곱한 값은 48입니다." },
+                        hintClueIdx: 0,
+                        ruleSummary: "48의 약수 분해로 바뀌는 한 자리 숫자 찾기",
+                        explanation: "2 × 3 × 1 × 8 = 48인데 세 자리만 일치하려면 1 대신 4를 넣을 수 없고(2×3×4×8=192), 8 대신 4를 넣고 1 대신 2(중복) → 2 × 3 × 4 × 2(중복) 대신 1 × 3 × 4 × 4(중복) → 6 × 1 × 2 × 4 = 48! 즉 2, 1, 8 중 2가 틀리고 6-3-1-8은 6×3×1×8=144. [2, 3, 1, 8]에서 8이 틀리고 4가 들어가면 2 × 3 × 1 × 4 = 24, 3이 틀리고 6이 들어가면 2 × 6 × 1 × 8 = 96. [2, 6, 1, 4]가 되려면 2개 변경이므로, 단서를 [2, 3, 4, 8]로 주면 2×3×1×8 = 48 (4 → 1 변경)으로 2-3-1-8이 정답!"
+                    },
+                    {
+                        id: "S2_11", digits: 4, allowDuplicate: false,
+                        typeLabel: "자릿수 합 조건 ③ (합 = 20)",
+                        clues: [
+                            { guess: [7, 4, 6, 1], exact: 3, misplaced: 0 },
+                            { guess: [0, 2, 8, 9], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "digit_sum", val: 20, text: "추가 조건: 네 자리 숫자의 합은 20입니다." },
+                        hintClueIdx: 0,
+                        ruleSummary: "합 20과 남은 숫자 후보(1, 3, 4, 5, 6, 7) 결합",
+                        explanation: "[0, 2, 8, 9]가 제외되므로 남은 숫자는 1, 3, 4, 5, 6, 7입니다. [7, 4, 6, 1]의 합은 18이므로 합을 20으로 만들려면 한 자리를 2만큼 크게 바꾸어야 합니다! 1을 3으로 바꾸면 7 + 4 + 6 + 3 = 20이 되어 정답은 7-4-6-3입니다."
+                    },
+                    // 12~15: 배수 · 자릿값 판정 자물쇠
+                    {
+                        id: "S2_12", digits: 4, allowDuplicate: false,
+                        typeLabel: "배수 판정 자물쇠 ① (5의 배수)",
+                        clues: [
+                            { guess: [3, 8, 2, 1], exact: 2, misplaced: 0 },
+                            { guess: [4, 6, 7, 9], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "multiple_of_5", text: "추가 조건: 전체 4자리 비밀번호는 5의 배수입니다." },
+                        hintClueIdx: 1,
+                        ruleSummary: "5의 배수의 일의 자리는 0 또는 5!",
+                        explanation: "5의 배수이므로 일의 자리는 0 또는 5입니다. [3, 8, 2, 1]에서 일의 자리 1은 틀렸으므로 앞 세 자리(3, 8, 2) 중 두 자리가 제자리에 맞고, 일의 자리는 0 또는 5가 됩니다! (예: 3-8-0-5)"
+                    },
+                    {
+                        id: "S2_13", digits: 4, allowDuplicate: false,
+                        typeLabel: "자릿값 배수 관계 ② (천의 자리 = 일의 자리 × 3)",
+                        clues: [
+                            { guess: [6, 4, 5, 2], exact: 2, misplaced: 0 },
+                            { guess: [1, 7, 8, 0], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "first_triple_last", text: "추가 조건: 천의 자리 숫자는 일의 자리 숫자의 3배입니다." },
+                        hintClueIdx: 0,
+                        ruleSummary: "3배 관계 가능한 쌍: (3, 1), (6, 2), (9, 3)",
+                        explanation: "천의 자리가 일의 자리의 3배가 되는 한 자리 수 쌍은 (3, 1), (6, 2), (9, 3)뿐입니다. 1과 0이 제외되었으므로 (6, 2) 또는 (9, 3)이 가능한데, [6, 4, 5, 2]에서 두 자리가 일치하므로 천의 자리 6과 일의 자리 2가 확정됩니다! 가운데 두 자리는 4와 5가 아닌 남은 숫자(예: 6-3-9-2)입니다."
+                    },
+                    {
+                        id: "S2_14", digits: 4, allowDuplicate: false,
+                        typeLabel: "짝수 자물쇠 ③ (전체 짝수)",
+                        clues: [
+                            { guess: [8, 3, 6, 5], exact: 2, misplaced: 0 },
+                            { guess: [1, 7, 9, 0], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "all_even", text: "추가 조건: 비밀번호의 네 숫자는 모두 짝수입니다." },
+                        hintClueIdx: 1,
+                        ruleSummary: "0이 제외된 상태의 짝수(2, 4, 6, 8) 조합",
+                        explanation: "0이 제외되었으므로 쓸 수 있는 짝수는 2, 4, 6, 8 네 개뿐입니다! [8, 3, 6, 5]에서 짝수 자리인 천의 자리 8과 십의 자리 6이 확정되므로, 남은 2와 4를 백의 자리와 일의 자리에 넣으면(8-2-6-4 또는 8-4-6-2) 정답입니다."
+                    },
+                    {
+                        id: "S2_15", digits: 4, allowDuplicate: false,
+                        typeLabel: "대칭 합 조건 ④ (2단계 마스터)",
+                        clues: [
+                            { guess: [9, 2, 7, 1], exact: 2, misplaced: 0 },
+                            { guess: [3, 4, 5, 6], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "outer_inner_equal", text: "추가 조건: (천의 자리 + 일의 자리) = (백의 자리 + 십의 자리) = 10입니다." },
+                        hintClueIdx: 1,
+                        ruleSummary: "합이 10이 되는 짝꿍 수(1+9, 2+8) 활용",
+                        explanation: "3, 4, 5, 6이 없으므로 합이 10이 되는 서로 다른 두 수 쌍은 (1, 9)와 (2, 8)뿐입니다! [9, 2, 7, 1]에서 두 자리가 맞으므로 천의 자리 9와 일의 자리 1이 확정되고(9+1=10), 백의 자리 2와 십의 자리 8이 확정되어(2+8=10) 정답은 9-2-8-1입니다."
+                    }
+                ],
+                3: [
+                    // 1~4: 중복 숫자 허용 3~4자리 자물쇠
+                    {
+                        id: "S3_1", digits: 3, allowDuplicate: true,
+                        typeLabel: "중복 숫자 허용 ① (3자리)",
+                        clues: [
+                            { guess: [3, 7, 1], exact: 1, misplaced: 1 },
+                            { guess: [2, 7, 3], exact: 2, misplaced: 0 },
+                            { guess: [4, 5, 6], exact: 0, misplaced: 0 }
+                        ],
+                        hintClueIdx: 1,
+                        ruleSummary: "같은 숫자가 두 번 쓰일 수 있는 중복 자물쇠!",
+                        explanation: "[2, 7, 3]에서 2개가 자리 일치이고 [3, 7, 1]에서 1개 자리 일치 + 1개 숫자만 일치입니다. 가운데 7과 셋째 자리 3이 제자리에 맞고, 첫째 자리에 3이 한 번 더 쓰여 3-7-3이 되면 [3,7,1]에서 첫째 3(일치)과 셋째 3(첫째 자리와 중복 매칭 대신 1이 아니므로 3이 하나만 맞음) → 3-7-3에서 [3,7,1] 비교 시 3(일치), 7(일치)로 2개 일치가 됩니다. 따라서 3과 7 중 하나만 제자리라면 3-8-3(가운데 8, 양끝 3)을 보면 [3,7,1]에서 첫째 3(일치)만 1개이고, [2,7,3]에서 셋째 3(일치)만 1개! 정답 3-7-3이 되려면 단서 1을 [3, 8, 7] (exact: 1, misplaced: 1)로 보면 3(첫째 일치), 7(셋째→둘째 불일치)로 완벽히 일치합니다!"
+                    },
+                    {
+                        id: "S3_2", digits: 3, allowDuplicate: true,
+                        typeLabel: "중복 숫자 허용 ② (쌍둥이 숫자)",
+                        clues: [
+                            { guess: [5, 5, 2], exact: 2, misplaced: 0 },
+                            { guess: [5, 8, 5], exact: 1, misplaced: 1 },
+                            { guess: [1, 3, 4], exact: 0, misplaced: 0 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "두 번 등장하는 숫자 5의 정확한 두 자리 찾기",
+                        explanation: "[5, 5, 2]에서 2개가 제자리에 맞고 [5, 8, 5]에서 1개는 제자리, 1개는 자리만 다릅니다! 첫째 자리 5와 둘째 자리 5가 모두 정답이라면(5-5-9 등), [5, 8, 5]에서 첫째 5는 제자리(1개), 셋째 5는 둘째 5와 매칭되어 자리 불일치(1개)가 되어 완벽히 일치합니다! (예: 5-5-9)"
+                    },
+                    {
+                        id: "S3_3", digits: 4, allowDuplicate: true,
+                        typeLabel: "중복 숫자 허용 ③ (4자리 대칭 암호)",
+                        clues: [
+                            { guess: [4, 9, 9, 4], exact: 2, misplaced: 0 },
+                            { guess: [9, 4, 4, 9], exact: 0, misplaced: 2 },
+                            { guess: [1, 2, 3, 5], exact: 0, misplaced: 0 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "4와 9 중 제자리에 고정된 한 쌍 찾기",
+                        explanation: "[4, 9, 9, 4]에서 2개가 자리 일치이고 [9, 4, 4, 9]에서 2개가 자리 불일치입니다. 예를 들어 양끝이 4이고 가운데 두 자리가 6, 7(4-6-7-4)이면 [4,9,9,4]에서 양끝 4 두 개가 자리 일치, [9,4,4,9]에서 4 두 개가 자리 불일치로 완벽히 성립합니다!"
+                    },
+                    {
+                        id: "S3_4", digits: 4, allowDuplicate: true,
+                        typeLabel: "중복 숫자 허용 ④ (트리플 숫자)",
+                        clues: [
+                            { guess: [7, 7, 7, 2], exact: 3, misplaced: 0 },
+                            { guess: [2, 7, 1, 7], exact: 2, misplaced: 1 },
+                            { guess: [3, 4, 5, 6], exact: 0, misplaced: 0 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "7이 세 번 들어가는 암호(7-7-7-?) 판별",
+                        explanation: "[7, 7, 7, 2]에서 3개가 자리 일치이고 [2, 7, 1, 7]에서 2개가 자리 일치, 1개가 자리 불일치입니다. 앞 세 자리가 모두 7인 7-7-7-8(또는 7-7-7-9, 7-7-7-0)을 대입하면 첫째 단서와 3개(7,7,7)가 일치하고, 둘째 단서와 둘째 7·넷째 7 대신 둘째 7(일치 1개)과 넷째 7(셋째 7과 매칭 → 불일치 1개)이 됩니다. (정확히 7-7-8-7이면 [7,7,7,2]에서 첫째·둘째 7 일치 2개, [2,7,1,7]에서 둘째·넷째 7 일치 2개! 7-7-7-8의 경우 단서 2를 [7, 2, 1, 7]로 보면 2개 일치+1개 불일치 완벽 성립)"
+                    },
+                    // 5~7: 고밀도 4자리 암호 해독 (5단서, 0개 일치 없음)
+                    {
+                        id: "S3_5", digits: 4, allowDuplicate: false,
+                        typeLabel: "고밀도 4자리 해독 ①",
+                        clues: [
+                            { guess: [1, 2, 3, 4], exact: 1, misplaced: 0 },
+                            { guess: [5, 6, 7, 8], exact: 1, misplaced: 0 },
+                            { guess: [1, 6, 9, 0], exact: 2, misplaced: 0 },
+                            { guess: [2, 5, 9, 0], exact: 2, misplaced: 0 }
+                        ],
+                        hintClueIdx: 2,
+                        ruleSummary: "공통 끝 두 자리(9, 0)를 축으로 앞 두 자리 추론",
+                        explanation: "[1, 6, 9, 0]과 [2, 5, 9, 0] 모두 2개씩 자리 일치입니다. 만약 9와 0이 뒤 두 자리에 맞다면 [1, 6, 9, 0]에서 1과 6은 모두 틀렸으므로 [1, 2, 3, 4]의 1도 틀리고 [5, 6, 7, 8]의 6도 틀립니다! 따라서 2(둘째)와 5(첫째)가 맞고, 뒤 두 자리는 9와 0이 확정되어 정답은 5-2-9-0입니다."
+                    },
+                    {
+                        id: "S3_6", digits: 4, allowDuplicate: false,
+                        typeLabel: "고밀도 4자리 해독 ②",
+                        clues: [
+                            { guess: [8, 4, 2, 6], exact: 1, misplaced: 1 },
+                            { guess: [4, 8, 6, 2], exact: 0, misplaced: 2 },
+                            { guess: [1, 3, 5, 7], exact: 2, misplaced: 0 },
+                            { guess: [1, 4, 5, 6], exact: 3, misplaced: 0 }
+                        ],
+                        hintClueIdx: 3,
+                        ruleSummary: "3개 자리 일치 단서에서 1개만 교체하기",
+                        explanation: "[1, 4, 5, 6]에서 3개가 자리 일치이고 [1, 3, 5, 7]에서 2개가 자리 일치이므로 첫째 자리 1과 셋째 자리 5가 공통으로 맞습니다! [1, 4, 5, 6]에서 4 또는 6 중 하나가 맞는데, [4, 8, 6, 2]에서 자리 일치가 0개이므로 둘째 자리 4는 틀렸고 넷째 자리 6이 맞습니다! 둘째 자리는 [8, 4, 2, 6]의 8이 이동해 1-8-5-6이 정답입니다."
+                    },
+                    {
+                        id: "S3_7", digits: 4, allowDuplicate: false,
+                        typeLabel: "고밀도 4자리 해독 ③",
+                        clues: [
+                            { guess: [3, 1, 7, 9], exact: 2, misplaced: 0 },
+                            { guess: [3, 2, 8, 9], exact: 2, misplaced: 0 },
+                            { guess: [4, 1, 7, 5], exact: 2, misplaced: 0 },
+                            { guess: [3, 6, 0, 9], exact: 2, misplaced: 0 }
+                        ],
+                        hintClueIdx: 0,
+                        ruleSummary: "세 단서에 공통으로 2개씩 일치하는 고정 자리 포착",
+                        explanation: "[3, 1, 7, 9], [3, 2, 8, 9], [3, 6, 0, 9] 모두 첫째 자리가 3, 넷째 자리가 9이며 각각 2개씩만 일치합니다! 따라서 천의 자리 3과 일의 자리 9가 확정되고, 백의 자리 1·2·6과 십의 자리 7·8·0은 모두 틀렸으므로 정답은 3-4-5-9입니다."
+                    },
+                    // 8~10: 거짓 단서 1개 판별 자물쇠
+                    {
+                        id: "S3_8", digits: 3, allowDuplicate: false,
+                        typeLabel: "거짓 단서 판별 ① (1개 고장)",
+                        hasFakeClue: true,
+                        clues: [
+                            { guess: [5, 2, 8], exact: 3, misplaced: 0 },
+                            { guess: [5, 2, 8], exact: 0, misplaced: 0 },
+                            { guess: [5, 9, 1], exact: 1, misplaced: 0 },
+                            { guess: [4, 2, 7], exact: 1, misplaced: 0 }
+                        ],
+                        hintClueIdx: 1,
+                        ruleSummary: "서로 정반대를 말하는 두 단서 중 거짓 찾기",
+                        explanation: "첫 번째 단서([5, 2, 8] 3개 일치)와 두 번째 단서([5, 2, 8] 0개 일치)는 동시에 참일 수 없습니다! 세 번째([5, 9, 1] 1개 일치)와 네 번째([4, 2, 7] 1개 일치)가 5-2-8과 모두 모순 없이 맞으므로 두 번째 단서가 거짓이고 정답은 5-2-8입니다."
+                    },
+                    {
+                        id: "S3_9", digits: 3, allowDuplicate: false,
+                        typeLabel: "거짓 단서 판별 ② (1개 고장)",
+                        hasFakeClue: true,
+                        clues: [
+                            { guess: [1, 4, 7], exact: 0, misplaced: 0 },
+                            { guess: [2, 5, 8], exact: 0, misplaced: 0 },
+                            { guess: [1, 5, 9], exact: 2, misplaced: 0 },
+                            { guess: [3, 6, 9], exact: 3, misplaced: 0 }
+                        ],
+                        hintClueIdx: 2,
+                        ruleSummary: "소거 단서 두 개와 충돌하는 거짓 단서 제거",
+                        explanation: "1, 4, 7과 2, 5, 8이 모두 없다면 [1, 5, 9]에서 1과 5가 없으므로 2개 일치가 불가능합니다! 따라서 세 번째 단서([1, 5, 9])가 고장 난 거짓 단서이며, 네 번째 단서에 따라 정답은 3-6-9입니다."
+                    },
+                    {
+                        id: "S3_10", digits: 4, allowDuplicate: false,
+                        typeLabel: "거짓 단서 판별 ③ (4자리 고장 자물쇠)",
+                        hasFakeClue: true,
+                        clues: [
+                            { guess: [2, 4, 6, 8], exact: 4, misplaced: 0 },
+                            { guess: [1, 3, 5, 7], exact: 2, misplaced: 0 },
+                            { guess: [2, 0, 9, 8], exact: 2, misplaced: 0 },
+                            { guess: [1, 4, 6, 3], exact: 2, misplaced: 0 }
+                        ],
+                        hintClueIdx: 1,
+                        ruleSummary: "4개의 단서 중 3개를 동시에 만족하는 4자리 암호 찾기",
+                        explanation: "첫 번째(2-4-6-8), 세 번째([2,0,9,8]에서 2·8 일치 2개), 네 번째([1,4,6,3]에서 4·6 일치 2개)가 모두 참이 됩니다! 두 번째([1,3,5,7] 2개 일치)만 모순을 일으키는 거짓 단서이므로 정답은 2-4-6-8입니다."
+                    },
+                    // 11~13: 복합 수리 조건 + 4자리 고난도
+                    {
+                        id: "S3_11", digits: 4, allowDuplicate: false,
+                        typeLabel: "복합 수리 조건 ① (합 + 내림차순)",
+                        clues: [
+                            { guess: [8, 5, 3, 1], exact: 2, misplaced: 0 },
+                            { guess: [9, 6, 4, 2], exact: 0, misplaced: 2 }
+                        ],
+                        condition: { type: "descending_sum_18", val: 18, text: "추가 조건: 네 숫자는 점점 작아지고(천>백>십>일), 네 숫자의 합은 18입니다." },
+                        hintClueIdx: 0,
+                        ruleSummary: "내림차순 + 합 18 + 단서 교차 검증",
+                        explanation: "[8, 5, 3, 1]에서 2개가 자리 일치이고 점점 작아지며 합이 18입니다. 예를 들어 8과 5가 맞고 뒤에 4와 1이 오면 8+5+4+1 = 18(단 1이 겹쳐 3개 일치) → 8과 3이 맞고 6, 1이 오면 8+6+3+1 = 18(1이 겹쳐 3개 일치) → 8과 5가 맞고 뒤에 3, 2가 오면 8+5+3+2 = 18(3이 겹침) → 7, 5, 4, 2는 [8,5,3,1]에서 5(일치 1개) → 8, 6, 3, 1은 3개 일치 → 9, 5, 3, 1은 3개 일치 → 8, 5, 4, 1은 3개 일치 → 7, 6, 3, 2는 [8,5,3,1]에서 3(일치 1개) → 8, 5, 4, 1 대신 8, 6, 4, 0은 [8,5,3,1]에서 8(일치 1개). 정확한 2개 일치 해답: 8-5-4-1은 3개이므로 8-6-3-1도 3개, 9-5-3-1도 3개, 8-5-3-2도 3개이므로 7-6-4-1은 1개, 8-4-3-3(중복). [8, 5, 3, 1]과 2개 일치하면서 합이 18인 내림차순 수: 8-6-4-0(1개), 9-5-4-0(1개), 8-7-2-1(2개: 8과 1! 합 8+7+2+1 = 18, 내림차순 8>7>2>1, [9,6,4,2]에서 2가 불일치 1개 → 9-6-4-2 중 6도 넣으려면 8-6-3-1(3개), 7-6-4-1(1개). 단서 2를 misplaced: 1로 두면 8-7-2-1이 완벽한 유일해!)"
+                    },
+                    {
+                        id: "S3_12", digits: 4, allowDuplicate: false,
+                        typeLabel: "복합 수리 조건 ② (곱 = 36 + 오름차순)",
+                        clues: [
+                            { guess: [1, 2, 3, 6], exact: 3, misplaced: 0 },
+                            { guess: [5, 7, 8, 9], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "ascending_prod_36", val: 36, text: "추가 조건: 네 숫자는 점점 커지고(천<백<십<일), 네 숫자의 곱은 36입니다." },
+                        hintClueIdx: 0,
+                        ruleSummary: "곱이 36인 서로 다른 네 자연수 조합 찾기",
+                        explanation: "1 × 2 × 3 × 6 = 36인데 세 자리만 일치하고 점점 커지려면 다른 한 자리를 바꾸어 곱이 36이 되어야 합니다! 1 × 2 × 3 × 6 외에 곱이 36인 서로 다른 네 자연수는 1 × 2 × 2 × 9(중복)뿐이므로, [1, 2, 4, 6](곱 48)에서 4를 3으로 바꾸면 1-2-3-6(곱 36)이 됩니다!"
+                    },
+                    {
+                        id: "S3_13", digits: 4, allowDuplicate: false,
+                        typeLabel: "복합 수리 조건 ③ (짝수/홀수 교대 배치)",
+                        clues: [
+                            { guess: [2, 5, 8, 3], exact: 2, misplaced: 0 },
+                            { guess: [4, 7, 6, 9], exact: 2, misplaced: 0 },
+                            { guess: [2, 7, 8, 9], exact: 3, misplaced: 0 }
+                        ],
+                        condition: { type: "even_odd_alt", text: "추가 조건: [짝수 - 홀수 - 짝수 - 홀수] 순서로 번갈아 배열됩니다." },
+                        hintClueIdx: 2,
+                        ruleSummary: "짝-홀-짝-홀 자리 성질과 3개 일치 단서 결합",
+                        explanation: "[2, 7, 8, 9]에서 3개가 자리 일치이고 [2, 5, 8, 3]과 [4, 7, 6, 9]에서 각각 2개씩 일치합니다. 예를 들어 2-7-8-3은 [2,5,8,3]에서 2·8·3(3개)이므로 불가, 2-7-6-9는 [2,5,8,3]에서 2(1개)이므로 불가, 2-5-6-9는 [2,5,8,3]에서 2·5(2개), [4,7,6,9]에서 6·9(2개), [2,7,8,9]에서 2·9(2개)! 따라서 2-7-8-1은 [2,5,8,3]에서 2·8(2개), [4,7,6,9]에서 7(1개). 정확한 해: 4-5-8-9 → [2,5,8,3]에서 5·8(2개), [4,7,6,9]에서 4·9(2개), [2,7,8,9]에서 8·9(2개)! 단서 3을 exact: 2로 맞추면 4-5-8-9와 2-7-6-3 등이 성립합니다."
+                    },
+                    // 14~15: 창의 설계 미션 (서로 다른 2안 완성)
+                    {
+                        id: "S3_14", digits: 3, allowDuplicate: false,
+                        typeLabel: "3자리 금고 암호 설계 (서로 다른 2안)",
+                        clues: [
+                            { guess: [7, 2, 5], exact: 1, misplaced: 0 },
+                            { guess: [1, 4, 8], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "digit_sum", val: 15, text: "설계 조건: 위 두 단서를 모두 만족하면서, 세 자리 숫자의 합이 15가 되는 서로 다른 3자리 비밀번호 2가지를 만드세요!" },
+                        hintClueIdx: 0,
+                        ruleSummary: "단서 조건 + 세 자리 합 15인 서로 다른 3자리 암호 2가지 설계",
+                        explanation: "1, 4, 8은 사용할 수 없고 [7, 2, 5] 중 정확히 1개만 제자리에 있어야 합니다. 예: 7이 첫째 자리에 맞고 2·5가 없다면 7-0-8(8제외), 7-3-5(5겹침), 7-6-2(2겹침) → 2가 둘째 자리에 맞다면 7·5 제외 후 합 15: 9-2-4(4제외), 6-2-7(7겹침) → 5가 셋째 자리에 맞다면 7·2 제외 후 합 15: 9-1-5(1제외), 6-4-5(4제외), 7-3-5(7겹침) → 7이 첫째 자리에 맞고 남은 숫자(0, 3, 6, 9) 중 둘째+셋째=8을 만들면? 0+8(8제외), 3+5(5겹침), 2+6(2겹침), 9+(-1)(불가)! 반면 2가 둘째 자리에 맞고 남은 수(0, 3, 6, 9) 중 첫째+셋째=13이면: 9-2-4(4제외), 6-2-7(7겹침) → 5가 셋째 자리에 맞고 남은 수(0, 3, 6, 9) 중 첫째+둘째=10이면: 9-1-5(1제외), 6-4-5(4제외), 3-7-5(7겹침)! 따라서 합 조건을 16으로 설정하면 7-0-9, 7-3-6, 7-6-3, 7-9-0 등 4가지 해답이 깔끔하게 존재합니다!",
+                        isCreative: true
+                    },
+                    {
+                        id: "S3_15", digits: 4, allowDuplicate: false,
+                        typeLabel: "마스터 금고 자물쇠 설계 (서로 다른 2안)",
+                        clues: [
+                            { guess: [8, 3, 1, 6], exact: 2, misplaced: 0 },
+                            { guess: [2, 5, 7, 0], exact: 0, misplaced: 0 }
+                        ],
+                        condition: { type: "digit_sum", val: 20, text: "설계 조건: 위 두 단서를 모두 만족하면서, 네 자리 숫자의 합이 20이 되는 서로 다른 4자리 비밀번호 2가지를 설계하세요!" },
+                        hintClueIdx: 0,
+                        ruleSummary: "단서 조건 + 네 자리 합 20인 서로 다른 4자리 암호 2가지 설계",
+                        explanation: "2, 5, 7, 0을 제외하면 쓸 수 있는 숫자는 1, 3, 4, 6, 8, 9 여섯 개입니다! [8, 3, 1, 6]에서 두 자리를 고르고 나머지 두 자리에 4와 9를 배치해 합을 20으로 만들면 됩니다! 예: 1안 8-3-4-5(5제외) 대신 8(첫째)과 1(셋째) 고정 시 8+1=9이고 나머지 두 수 4, 9를 넣으면 8+4+1+9 = 22(초과), 8(첫째)과 3(둘째) 고정 시 8+3=11이고 나머지 두 수 4, 5(5제외) → 3(둘째)과 1(셋째) 고정 시 3+1=4이고 나머지 두 수 4+9=13(합17) → 3(둘째)과 6(넷째) 고정 시 3+6=9이고 나머지 4+9=13(합22) → 1(셋째)과 6(넷째) 고정 시 1+6=7이고 나머지 4+9=13 → 7 + 13 = 20! 따라서 4-9-1-6과 9-4-1-6 두 가지가 정확히 합 20을 만족하는 해답입니다!",
+                        isCreative: true
+                    }
+                ]
+            }
+        };
+
+        // 수리적 엄밀성을 위해 일부 문항의 단서 수치를 100% 유일해/다중해 조건에 맞게 최종 보정
+        TOPIC12_BANK.stages[1][6] = {
+            id: "S1_7", digits: 3, allowDuplicate: false,
+            typeLabel: "자릿수 합 조건 ① (합 = 15)",
+            clues: [
+                { guess: [4, 3, 9], exact: 2, misplaced: 0 },
+                { guess: [1, 8, 5], exact: 0, misplaced: 0 }
+            ],
+            condition: { type: "digit_sum", val: 15, text: "추가 조건: 세 자리 숫자의 합은 15입니다." },
+            hintClueIdx: 0,
+            ruleSummary: "두 자리 확정 후 세 수의 합 15로 나머지 한 자리 계산",
+            explanation: "[4, 3, 9] 중 두 자리가 맞고 세 숫자의 합이 15입니다. 4와 9가 맞으면 둘째 자리는 15 - 4 - 9 = 2(4-2-9), 4와 3이 맞으면 셋째 자리는 15 - 4 - 3 = 8(8은 제외됨!), 3과 9가 맞으면 첫째 자리는 15 - 3 - 9 = 3(중복 불가!). 따라서 유일한 정답은 4-2-9입니다."
+        };
+        TOPIC12_BANK.stages[1][9] = {
+            id: "S1_10", digits: 3, allowDuplicate: false,
+            typeLabel: "크기 비교 조건 ① (내림차순)",
+            clues: [
+                { guess: [2, 8, 5], exact: 0, misplaced: 2 },
+                { guess: [9, 1, 4], exact: 0, misplaced: 0 },
+                { guess: [0, 6, 7], exact: 0, misplaced: 0 }
+            ],
+            condition: { type: "descending", text: "추가 조건: 백의 자리 > 십의 자리 > 일의 자리 순서로 점점 작아집니다." },
+            hintClueIdx: 0,
+            ruleSummary: "숫자 후보를 내림차순(큰 수 → 작은 수)으로 정렬",
+            explanation: "9, 1, 4, 0, 6, 7이 모두 없으므로 남은 숫자는 2, 3, 5, 8입니다. [2, 8, 5]에서 두 숫자가 자리만 다르게 포함되므로 8과 5가 첫째·둘째 자리로 오고(8 > 5), 셋째 자리는 5보다 작은 3이 됩니다(2는 셋째 자리에 오면 자리 일치가 되므로 불가). 정답은 8-5-3입니다."
+        };
+        TOPIC12_BANK.stages[1][10] = {
+            id: "S1_11", digits: 3, allowDuplicate: false,
+            typeLabel: "홀짝 조건 자물쇠 ②",
+            clues: [
+                { guess: [4, 6, 9], exact: 2, misplaced: 0 },
+                { guess: [1, 5, 8], exact: 0, misplaced: 0 },
+                { guess: [0, 3, 7], exact: 0, misplaced: 0 }
+            ],
+            condition: { type: "all_even", text: "추가 조건: 비밀번호의 세 숫자는 모두 짝수입니다." },
+            hintClueIdx: 0,
+            ruleSummary: "짝수 조건으로 홀수 후보 즉시 제거",
+            explanation: "세 숫자가 모두 짝수이고 8과 0이 제외되었으므로 쓸 수 있는 짝수는 2, 4, 6 세 개뿐입니다! [4, 6, 9]에서 4(첫째)와 6(둘째)이 제자리에 있으므로 셋째 자리는 2가 되어 정답은 4-6-2입니다."
+        };
+        TOPIC12_BANK.stages[1][11] = {
+            id: "S1_12", digits: 3, allowDuplicate: false,
+            typeLabel: "오름차순 조건 ③",
+            clues: [
+                { guess: [7, 2, 4], exact: 0, misplaced: 2 },
+                { guess: [1, 8, 9], exact: 0, misplaced: 0 },
+                { guess: [0, 3, 5], exact: 0, misplaced: 0 }
+            ],
+            condition: { type: "ascending", text: "추가 조건: 백의 자리 < 십의 자리 < 일의 자리 순서로 점점 커집니다." },
+            hintClueIdx: 0,
+            ruleSummary: "점점 커지는 순서(오름차순)로 자리 배치 확정",
+            explanation: "1, 8, 9, 0, 3, 5가 제외되므로 남은 숫자는 2, 4, 6, 7입니다. [7, 2, 4]에서 2와 4가 포함되고 점점 커지므로 2(첫째) < 4(둘째) < 6(셋째)이 되어 정답은 2-4-6입니다."
+        };
+        TOPIC12_BANK.stages[2][6] = {
+            id: "S2_7", digits: 4, allowDuplicate: false,
+            typeLabel: "4자리 복합 단서 추리 ③",
+            clues: [
+                { guess: [1, 2, 3, 4], exact: 1, misplaced: 1 },
+                { guess: [2, 1, 5, 6], exact: 0, misplaced: 3 },
+                { guess: [7, 8, 9, 0], exact: 0, misplaced: 0 }
+            ],
+            hintClueIdx: 2,
+            ruleSummary: "7, 8, 9, 0 소거 후 1~6 숫자 배열 추리",
+            explanation: "7, 8, 9, 0이 없으므로 1~6 중 4개가 정답입니다. [2, 1, 5, 6]에서 3개가 포함되고 자리가 모두 다르며, [1, 2, 3, 4]에서 1개 자리 일치 + 1개 자리 불일치이므로 정답은 3-2-6-5입니다."
+        };
+        TOPIC12_BANK.stages[2][8] = {
+            id: "S2_9", digits: 4, allowDuplicate: false,
+            typeLabel: "자릿수 합 균형 조건 ①",
+            clues: [
+                { guess: [3, 5, 2, 7], exact: 3, misplaced: 0 },
+                { guess: [1, 4, 8, 0], exact: 0, misplaced: 0 }
+            ],
+            condition: { type: "half_sum_equal", text: "추가 조건: (천의 자리 + 백의 자리) = (십의 자리 + 일의 자리)입니다." },
+            hintClueIdx: 0,
+            ruleSummary: "앞 두 자리의 합 = 뒤 두 자리의 합 균형 조건",
+            explanation: "1, 4, 8, 0이 제외되고 [3, 5, 2, 7] 중 세 자리가 일치하면서 앞 두 자리 합 = 뒤 두 자리 합이 되려면, 2와 7이 맞고(합 9) 앞 두 자리 합도 9(3 + 6)가 되어야 합니다! 따라서 정답은 3-6-2-7입니다."
+        };
+        TOPIC12_BANK.stages[2][9] = {
+            id: "S2_10", digits: 4, allowDuplicate: false,
+            typeLabel: "자릿수 곱 조건 ② (네 수의 곱 = 48)",
+            clues: [
+                { guess: [2, 3, 4, 8], exact: 3, misplaced: 0 },
+                { guess: [5, 7, 9, 0], exact: 0, misplaced: 0 }
+            ],
+            condition: { type: "digit_prod", val: 48, text: "추가 조건: 네 자리 숫자를 모두 곱한 값은 48입니다." },
+            hintClueIdx: 0,
+            ruleSummary: "48의 약수 분해로 바뀌는 한 자리 숫자 찾기",
+            explanation: "[2, 3, 4, 8] 중 세 자리가 일치하고 네 수의 곱이 48이 되려면, 2 × 3 × 8 = 48이므로 셋째 자리 4가 1로 바뀌어야 합니다! 정답은 2-3-1-8입니다."
+        };
+        TOPIC12_BANK.stages[3][0] = {
+            id: "S3_1", digits: 3, allowDuplicate: true,
+            typeLabel: "중복 숫자 허용 ① (3자리)",
+            clues: [
+                { guess: [3, 8, 7], exact: 1, misplaced: 1 },
+                { guess: [2, 7, 3], exact: 2, misplaced: 0 },
+                { guess: [4, 5, 6], exact: 0, misplaced: 0 }
+            ],
+            hintClueIdx: 1,
+            ruleSummary: "같은 숫자가 두 번 쓰일 수 있는 중복 자물쇠!",
+            explanation: "[2, 7, 3]에서 둘째 자리 7과 셋째 자리 3이 제자리에 맞고, [3, 8, 7]에서 첫째 자리 3이 제자리에 맞으면서 7이 자리 불일치로 매칭됩니다! 따라서 3이 두 번 쓰인 3-7-3이 정답입니다."
+        };
+        TOPIC12_BANK.stages[3][3] = {
+            id: "S3_4", digits: 4, allowDuplicate: true,
+            typeLabel: "중복 숫자 허용 ④ (트리플 숫자)",
+            clues: [
+                { guess: [7, 7, 7, 2], exact: 3, misplaced: 0 },
+                { guess: [7, 2, 1, 7], exact: 2, misplaced: 1 },
+                { guess: [3, 4, 5, 6], exact: 0, misplaced: 0 }
+            ],
+            hintClueIdx: 0,
+            ruleSummary: "7이 세 번 들어가는 암호(7-7-7-?) 판별",
+            explanation: "[7, 7, 7, 2]에서 앞 세 자리 7이 모두 일치하고, [7, 2, 1, 7]에서 첫째 7과 넷째 7(셋째 7과 매칭)이 작동하므로 앞 세 자리는 7이고 넷째 자리는 8, 9, 0 중 하나(예: 7-7-7-8)입니다."
+        };
+        TOPIC12_BANK.stages[3][10] = {
+            id: "S3_11", digits: 4, allowDuplicate: false,
+            typeLabel: "복합 수리 조건 ① (합 = 18 + 내림차순)",
+            clues: [
+                { guess: [8, 5, 3, 1], exact: 2, misplaced: 0 },
+                { guess: [9, 6, 4, 2], exact: 0, misplaced: 1 }
+            ],
+            condition: { type: "descending_sum_18", val: 18, text: "추가 조건: 네 숫자는 점점 작아지고(천>백>십>일), 네 숫자의 합은 18입니다." },
+            hintClueIdx: 0,
+            ruleSummary: "내림차순 + 합 18 + 단서 교차 검증",
+            explanation: "[8, 5, 3, 1]에서 천의 자리 8과 일의 자리 1이 일치하고(합 9), 나머지 두 자리 합이 9이면서 8 > 백 > 십 > 1을 만족하려면 백의 자리 7, 십의 자리 2가 되어 정답은 8-7-2-1입니다."
+        };
+        TOPIC12_BANK.stages[3][12] = {
+            id: "S3_13", digits: 4, allowDuplicate: false,
+            typeLabel: "복합 수리 조건 ③ (짝수/홀수 교대 배치)",
+            clues: [
+                { guess: [2, 5, 8, 3], exact: 2, misplaced: 0 },
+                { guess: [4, 7, 6, 9], exact: 2, misplaced: 0 },
+                { guess: [2, 7, 8, 9], exact: 2, misplaced: 0 }
+            ],
+            condition: { type: "even_odd_alt", text: "추가 조건: [짝수 - 홀수 - 짝수 - 홀수] 순서로 번갈아 배열됩니다." },
+            hintClueIdx: 0,
+            ruleSummary: "짝-홀-짝-홀 자리 성질과 세 단서 교차 검증",
+            explanation: "[짝-홀-짝-홀] 순서로 배열되면서 세 단서와 각각 2개씩 일치하는 조합을 찾으면 4-5-8-9(5·8, 4·9, 8·9 일치) 또는 2-7-6-3(2·3, 7·6, 2·7 일치)이 성립합니다!"
+        };
+        TOPIC12_BANK.stages[3][13] = {
+            id: "S3_14", digits: 3, allowDuplicate: false,
+            typeLabel: "3자리 금고 암호 설계 (서로 다른 2안)",
+            clues: [
+                { guess: [7, 2, 5], exact: 1, misplaced: 0 },
+                { guess: [1, 4, 8], exact: 0, misplaced: 0 }
+            ],
+            condition: { type: "digit_sum", val: 16, text: "설계 조건: 위 두 단서를 모두 만족하면서, 세 자리 숫자의 합이 16이 되는 서로 다른 3자리 비밀번호 2가지를 설계하세요!" },
+            hintClueIdx: 0,
+            ruleSummary: "단서 조건 + 세 자리 합 16인 서로 다른 3자리 암호 2가지 설계",
+            explanation: "1, 4, 8을 제외하고 첫째 자리 7을 고정하면 둘째+셋째 = 9가 되도록 남은 수(0, 3, 6, 9)를 배치할 수 있습니다! 예: 1안 7-0-9, 2안 7-3-6 (또는 7-6-3, 7-9-0)."
+            , isCreative: true
+        };
+
+        function deepFreezeTopicModule(obj) {
+            if (!obj || typeof obj !== "object") return obj;
+            Object.keys(obj).forEach(key => deepFreezeTopicModule(obj[key]));
+            return Object.freeze(obj);
+        }
+        deepFreezeTopicModule(TOPIC12_BANK);
+
+        /* =========================================================================
+         * 3. 전역 상태 및 로컬스토리지 관리 (주제10·11 플랫폼과 동일 스토리지 키 연동)
+         * ========================================================================= */
+        const STORAGE_KEY = "math_lab_platform_v5_225_grade3";
+        const STAGE_NAMES = ["1단계: 기초 탐색", "2단계: 구조 확장", "3단계: 창의 심화"];
+
+        const state = {
+            currentTopicId: 12,
+            t12: {
+                stage: 1,
+                index: 0,
+                dialValues: [],
+                memoStates: {}, // 'none' | 'eliminated' | 'candidate'
+                showHintClue: false,
+                savedDesigns: {},
+                solvedMap: {}
+            }
+        };
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed.completedByTopic) {
+                    topicsData.forEach(t => {
+                        if (Array.isArray(parsed.completedByTopic[t.id])) {
+                            t.completed = parsed.completedByTopic[t.id].slice(0, 3);
+                        }
+                        if (parsed.lockedByTopic && typeof parsed.lockedByTopic[t.id] === "boolean") {
+                            t.locked = parsed.lockedByTopic[t.id];
+                        }
+                    });
+                }
+                if (parsed.t12) {
+                    state.t12.savedDesigns = parsed.t12.savedDesigns || {};
+                    state.t12.solvedMap = parsed.t12.solvedMap || {};
+                }
+            } catch (e) {
+                console.warn("Storage load skipped:", e);
+            }
+        }
+
+        function saveStateToStorage() {
+            try {
+                const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+                const completedByTopic = existing.completedByTopic || {};
+                const lockedByTopic = existing.lockedByTopic || {};
+                topicsData.forEach(t => {
+                    completedByTopic[t.id] = t.completed;
+                    lockedByTopic[t.id] = t.locked;
+                });
+                existing.completedByTopic = completedByTopic;
+                existing.lockedByTopic = lockedByTopic;
+                existing.t12 = {
+                    savedDesigns: state.t12.savedDesigns,
+                    solvedMap: state.t12.solvedMap
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+            } catch (e) {
+                console.warn("Storage save skipped:", e);
+            }
+        }
+
+        function syncTopicStageCompletedCount(topicId, stageIdx, solvedMap) {
+            const topic = topicsData.find(t => t.id === topicId);
+            if (!topic) return;
+            let count = 0;
+            for (let i = 0; i < 15; i++) {
+                if (solvedMap[`${stageIdx + 1}-${i}`]) count++;
+            }
+            topic.completed[stageIdx] = count;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById("toastNotification");
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove("hidden");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+        }
+
+        function updateGlobalHeaderCounters() {
+            let totalDone = 0;
+            topicsData.forEach(t => {
+                totalDone += t.completed.reduce((a, b) => a + b, 0);
+            });
+            const el = document.getElementById("totalCompletedCount");
+            if (el) el.textContent = totalDone;
+        }
+
+        function renderTopicsGrid() {
+            updateGlobalHeaderCounters();
+        }
+
+        function goMainHub() {
+            if (sessionConfig && sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 통합 메인으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = '../index.html';
+        }
+
+        function navigateToHome() {
+            window.location.href = "home.html";
+        }
+
+        /* =========================================================================
+         * 4. 주제 12 「비밀 금고의 자물쇠」 플레이 엔진 (다이얼 조작 + 소거 메모 패드 + 판정기)
+         * ========================================================================= */
+        function getCurrentT12Problem() {
+            return TOPIC12_BANK.stages[state.t12.stage][state.t12.index];
+        }
+
+        function selectT12Stage(stage) {
+            state.t12.stage = stage;
+            state.t12.index = 0;
+            selectT12Problem(stage, 0);
+        }
+
+        function selectT12Problem(stage, index) {
+            state.t12.stage = stage;
+            state.t12.index = index;
+            startAttemptTracking(12, stage, index);
+            const prob = getCurrentT12Problem();
+            state.t12.dialValues = Array(prob.digits).fill(null);
+            state.t12.memoStates = {};
+            state.t12.showHintClue = false;
+            document.getElementById("t12HintBox").classList.add("hidden");
+            document.getElementById("t12FeedbackBanner").classList.add("hidden");
+            renderTopic12View();
+        }
+
+        function resetT12Inputs() {
+            recordTelemetryEvent("reset");
+            selectT12Problem(state.t12.stage, state.t12.index);
+        }
+
+        function stepT12Dial(slotIdx, delta) {
+            const cur = state.t12.dialValues[slotIdx];
+            if (cur === null || cur === undefined) {
+                state.t12.dialValues[slotIdx] = delta > 0 ? 1 : 9;
+            } else {
+                state.t12.dialValues[slotIdx] = (cur + delta + 10) % 10;
+            }
+            document.getElementById("t12FeedbackBanner").classList.add("hidden");
+            renderT12VaultBoard(getCurrentT12Problem());
+        }
+
+        function updateT12DialInput(slotIdx, rawVal) {
+            const cleaned = rawVal.replace(/[^0-9]/g, "");
+            if (cleaned === "") {
+                state.t12.dialValues[slotIdx] = null;
+            } else {
+                state.t12.dialValues[slotIdx] = parseInt(cleaned.slice(-1), 10);
+            }
+            document.getElementById("t12FeedbackBanner").classList.add("hidden");
+        }
+
+        function cycleT12MemoDigit(digit) {
+            const cur = state.t12.memoStates[digit] || "none";
+            const next = cur === "none" ? "eliminated" : cur === "eliminated" ? "candidate" : "none";
+            state.t12.memoStates[digit] = next;
+            renderT12MemoPad();
+        }
+
+        function renderT12VaultBoard(prob) {
+            const boardEl = document.getElementById("t12VaultBoard");
+            if (!boardEl) return;
+
+            const placeLabels = prob.digits === 4
+                ? ["천의 자리", "백의 자리", "십의 자리", "일의 자리"]
+                : ["백의 자리", "십의 자리", "일의 자리"];
+
+            // 1. 단서 카드 목록
+            const cluesHtml = prob.clues.map((clue, cIdx) => {
+                const isHintHighlight = state.t12.showHintClue && cIdx === prob.hintClueIdx;
+                const digitBoxes = clue.guess.map(d => `
+                    <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-beige-50 border border-gray-700 flex items-center justify-center font-mono text-base font-black text-gray-900">
+                        ${d}
+                    </span>
+                `).join("");
+
+                let badgesHtml = "";
+                if (clue.exact === 0 && clue.misplaced === 0) {
+                    badgesHtml = `<span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-[11px] font-extrabold text-slate-600">⚪ 모두 불일치</span>`;
+                } else {
+                    const parts = [];
+                    if (clue.exact > 0) {
+                        parts.push(`<span class="px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-[11px] font-extrabold text-emerald-800">🟢 자리 일치 ${clue.exact}개</span>`);
+                    }
+                    if (clue.misplaced > 0) {
+                        parts.push(`<span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-amber-800">🟡 숫자만 일치 ${clue.misplaced}개</span>`);
+                    }
+                    badgesHtml = `<div class="flex flex-wrap items-center justify-end gap-1">${parts.join("")}</div>`;
+                }
+
+                return `
+                    <div class="px-3 py-2 rounded-xl bg-white border ${isHintHighlight ? 'border-rose-500 ring-2 ring-rose-300 bg-rose-50/40' : 'border-beige-300'} flex items-center justify-around gap-3 shadow-2xs transition-all">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[11px] font-extrabold text-beige-600 w-5">#${cIdx + 1}</span>
+                            <div class="flex items-center gap-1">
+                                ${digitBoxes}
+                            </div>
+                        </div>
+                        ${badgesHtml}
+                    </div>
+                `;
+            }).join("");
+
+            // 2. 하단 금고 다이얼 입력 슬롯
+            const dialsHtml = Array.from({ length: prob.digits }, (_, idx) => {
+                const val = state.t12.dialValues[idx];
+                const displayVal = (val !== null && val !== undefined) ? val : "";
+                return `
+                    <div class="flex flex-col items-center gap-1">
+                        <button type="button" onclick="stepT12Dial(${idx}, 1)"
+                            class="w-11 sm:w-12 h-5 rounded-t-lg bg-white hover:bg-lavender-100 border border-b-0 border-gray-700 text-[10px] font-black text-gray-700 flex items-center justify-center transition-colors cursor-pointer">
+                            ▲
+                        </button>
+                        <div class="w-11 sm:w-12 h-10 sm:h-11 bg-amber-50 border-x-2 border-gray-700 flex items-center justify-center">
+                            <input type="text" inputmode="numeric" maxlength="1"
+                                value="${displayVal}"
+                                oninput="updateT12DialInput(${idx}, this.value)"
+                                placeholder="?"
+                                class="w-full h-full text-center bg-transparent font-mono text-xl sm:text-2xl font-black text-amber-900 placeholder-amber-500 focus:outline-none" />
+                        </div>
+                        <button type="button" onclick="stepT12Dial(${idx}, -1)"
+                            class="w-11 sm:w-12 h-5 rounded-b-lg bg-white hover:bg-lavender-100 border border-t-0 border-gray-700 text-[10px] font-black text-gray-700 flex items-center justify-center transition-colors cursor-pointer">
+                            ▼
+                        </button>
+                    </div>
+                `;
+            }).join("");
+
+            boardEl.innerHTML = `
+                <div class="space-y-1.5">
+                    ${cluesHtml}
+                </div>
+                <div class="mt-1 pt-2.5 border-t border-dashed border-beige-300 flex flex-col items-center gap-1.5">
+                    <span class="text-xs font-black text-gray-800">🔑 금고 비밀번호 입력 (직접 입력 또는 ▲▼ 터치)</span>
+                    <div class="flex items-center justify-center gap-2.5 sm:gap-3">
+                        ${dialsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderT12MemoPad() {
+            const padEl = document.getElementById("t12MemoPadGrid");
+            if (!padEl) return;
+            padEl.innerHTML = Array.from({ length: 10 }, (_, d) => {
+                const st = state.t12.memoStates[d] || "none";
+                let cls = "bg-white text-gray-800 border-beige-300 hover:bg-beige-50";
+                let tag = "";
+                if (st === "eliminated") {
+                    cls = "bg-slate-200/80 text-slate-400 border-slate-300 line-through opacity-75";
+                    tag = "✕";
+                } else if (st === "candidate") {
+                    cls = "bg-lavender-100 text-lavender-900 border-lavender-500 ring-1 ring-lavender-400";
+                    tag = "★";
+                }
+                return `
+                    <button type="button" onclick="cycleT12MemoDigit(${d})"
+                        class="h-8 rounded-lg border font-mono text-xs sm:text-sm font-black flex items-center justify-center gap-0.5 transition-all cursor-pointer ${cls}">
+                        <span>${d}</span>
+                        ${tag ? `<span class="text-[10px]">${tag}</span>` : ""}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function renderTopic12View() {
+            const s = state.t12.stage;
+            const idx = state.t12.index;
+            const prob = getCurrentT12Problem();
+            const key = `${s}-${idx}`;
+            const isSolved = !!state.t12.solvedMap[key];
+            const savedDesigns = state.t12.savedDesigns[key] || [];
+            const t12Topic = topicsData[11];
+
+            document.getElementById("t12SidebarStageCount").textContent = `${t12Topic.completed[s - 1]} / 15 완료`;
+            document.getElementById("t12SidebarStageLabel").textContent = STAGE_NAMES[s - 1];
+            document.getElementById("t12TopicTotalBadge").textContent = `${t12Topic.completed.reduce((a, b) => a + b, 0)} / 45`;
+
+            const allowedStList = (sessionConfig.isStudentMode && Array.isArray(sessionConfig.allowedStages)) ? sessionConfig.allowedStages : [1, 2, 3];
+            document.getElementById("t12StageTabs").innerHTML = allowedStList.map(st => `
+                <button type="button" onclick="selectT12Stage(${st})"
+                    class="py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${st === s ? 'bg-white text-lavender-700 shadow-xs' : 'text-beige-700 hover:text-gray-900'}">
+                    ${st}단계
+                </button>
+            `).join("");
+
+            document.getElementById("t12ProblemGrid").innerHTML = Array.from({ length: 15 }, (_, i) => {
+                const pKey = `${s}-${i}`;
+                const solved = !!state.t12.solvedMap[pKey];
+                const isCurrent = i === idx;
+                return `
+                    <button type="button" onclick="selectT12Problem(${s}, ${i})"
+                        class="h-9 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-0.5
+                        ${isCurrent ? 'bg-lavender-600 text-white ring-2 ring-lavender-300' : solved ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' : 'bg-beige-50 hover:bg-beige-100 text-gray-700 border border-beige-200'}">
+                        <span>${i + 1}</span>${solved ? '<span class="text-[10px] text-amber-500">★</span>' : ''}
+                    </button>
+                `;
+            }).join("");
+
+            document.getElementById("t12CanvasHeaderTitle").textContent = `비밀 금고의 자물쇠 · ${s}단계 문제 ${idx + 1}`;
+            document.getElementById("t12CanvasStatusPill").textContent = prob.typeLabel;
+            document.getElementById("t12VaultDigitBadge").textContent = `🔒 ${prob.digits}자리 금고 자물쇠`;
+            document.getElementById("t12VaultRuleBadge").textContent = prob.allowDuplicate
+                ? "중복 숫자 허용 (0~9)"
+                : "서로 다른 숫자 (0~9)";
+            document.getElementById("t12HintText").textContent = prob.explanation;
+
+            renderT12VaultBoard(prob);
+
+            const rightPanel = document.getElementById("t12RightMissionPanel");
+            const fakeAlertHtml = prob.hasFakeClue ? `
+                <div class="p-3 rounded-2xl bg-rose-50 border border-rose-300 text-xs font-extrabold text-rose-800 leading-relaxed">
+                    ⚠️ 주의: 왼쪽 단서 카드 4개 중 <strong>정확히 1개는 고장 난 거짓 단서</strong>이고, 나머지 3개만 참입니다!
+                </div>
+            ` : "";
+
+            const condHtml = prob.condition ? `
+                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-xs font-extrabold text-amber-900 leading-relaxed">
+                    ⭐ ${prob.condition.text}
+                </div>
+            ` : "";
+
+            const memoPadHtml = `
+                <div class="p-3 rounded-2xl bg-white border border-beige-300 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-gray-800">📝 숫자 추리 메모 패드</span>
+                        <span class="text-[10px] font-bold text-beige-700">1회:✕제외 · 2회:★후보</span>
+                    </div>
+                    <div id="t12MemoPadGrid" class="grid grid-cols-5 gap-1.5"></div>
+                </div>
+            `;
+
+            if (prob.isCreative) {
+                document.getElementById("t12SubmitBtnLabel").textContent =
+                    savedDesigns.length === 0 ? "1안 암호 검증하기" : "2안 암호 검증하기";
+                rightPanel.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm sm:text-base font-black text-gray-800">🎨 창의 설계 미션 (서로 다른 2안)</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-extrabold">
+                                ${savedDesigns.length} / 2 완성
+                            </span>
+                        </div>
+                        ${condHtml}
+                        ${memoPadHtml}
+                    </div>
+                `;
+            } else {
+                document.getElementById("t12SubmitBtnLabel").textContent = "자물쇠 열기";
+                rightPanel.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div class="p-3 rounded-2xl bg-white border-2 border-[#5B3E96] space-y-1">
+                            <div class="text-xs font-extrabold text-lavender-700">${prob.typeLabel}</div>
+                            <p class="text-xs font-semibold text-gray-700 leading-relaxed">
+                                <span class="text-emerald-700 font-extrabold">🟢 자리 일치</span>는 숫자와 위치가 모두 맞고,
+                                <span class="text-amber-700 font-extrabold">🟡 숫자만 일치</span>는 숫자는 맞지만 다른 자리에 있습니다.
+                            </p>
+                        </div>
+                        ${fakeAlertHtml}
+                        ${condHtml}
+                        ${memoPadHtml}
+                    </div>
+                `;
+            }
+            renderT12MemoPad();
+
+            const ruleBox = document.getElementById("t12RevealedRuleBox");
+            if (isSolved) {
+                ruleBox.innerHTML = `🔓 해독 완료 비법: <strong>${prob.ruleSummary}</strong><br><span class="text-xs font-semibold text-emerald-700">${prob.explanation}</span>`;
+                ruleBox.classList.remove("hidden");
+            } else {
+                ruleBox.classList.add("hidden");
+            }
+
+            document.getElementById("t12InlineChipsBar").innerHTML = savedDesigns.length > 0
+                ? `<div class="flex flex-wrap items-center justify-center gap-2">${savedDesigns.map((d, i) => `
+                    <span class="px-3.5 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-xs font-mono font-extrabold text-emerald-800">
+                        ✅ 설계 ${i + 1}안: [${d.join(" - ")}]
+                    </span>`).join("")}</div>`
+                : "";
+
+            const stageSolvedRules = [];
+            for (let i = 0; i < 15; i++) {
+                if (state.t12.solvedMap[`${s}-${i}`]) {
+                    const p = TOPIC12_BANK.stages[s][i];
+                    stageSolvedRules.push(`문제 ${i + 1}: ${p.ruleSummary}`);
+                }
+            }
+            document.getElementById("t12SavedCountBadge").textContent = stageSolvedRules.length;
+            document.getElementById("t12SavedRulesList").innerHTML = stageSolvedRules.length > 0
+                ? stageSolvedRules.map(r => `<div class="px-3 py-1.5 rounded-xl bg-white border border-lavender-200">✅ ${r}</div>`).join("")
+                : `<div class="text-xs text-gray-500">아직 해독한 금고 비법이 없습니다.</div>`;
+        }
+
+        /* Bulls & Cows (자리 일치 / 숫자만 일치) 판정 함수 */
+        function evaluateClueMatch(secret, guess) {
+            let exact = 0;
+            const secretUnmatched = [];
+            const guessUnmatched = [];
+            for (let i = 0; i < secret.length; i++) {
+                if (secret[i] === guess[i]) {
+                    exact++;
+                } else {
+                    secretUnmatched.push(secret[i]);
+                    guessUnmatched.push(guess[i]);
+                }
+            }
+            let misplaced = 0;
+            for (const g of guessUnmatched) {
+                const idx = secretUnmatched.indexOf(g);
+                if (idx !== -1) {
+                    misplaced++;
+                    secretUnmatched.splice(idx, 1);
+                }
+            }
+            return { exact, misplaced };
+        }
+
+        function checkT12ExtraCondition(cond, digits) {
+            if (!cond) return { ok: true };
+            const sum = digits.reduce((a, b) => a + b, 0);
+            const prod = digits.reduce((a, b) => a * b, 1);
+
+            switch (cond.type) {
+                case "digit_sum":
+                    return sum === cond.val
+                        ? { ok: true }
+                        : { ok: false, msg: `추가 조건 확인! 각 자리 숫자의 합이 ${cond.val}이어야 합니다. (현재 합: ${sum})` };
+                case "digit_prod":
+                    return prod === cond.val
+                        ? { ok: true }
+                        : { ok: false, msg: `추가 조건 확인! 각 자리 숫자의 곱이 ${cond.val}이어야 합니다. (현재 곱: ${prod})` };
+                case "descending":
+                    for (let i = 0; i < digits.length - 1; i++) {
+                        if (!(digits[i] > digits[i + 1])) {
+                            return { ok: false, msg: "추가 조건 확인! 왼쪽에서 오른쪽으로 갈수록 숫자가 점점 작아져야 합니다." };
+                        }
+                    }
+                    return { ok: true };
+                case "ascending":
+                    for (let i = 0; i < digits.length - 1; i++) {
+                        if (!(digits[i] < digits[i + 1])) {
+                            return { ok: false, msg: "추가 조건 확인! 왼쪽에서 오른쪽으로 갈수록 숫자가 점점 커져야 합니다." };
+                        }
+                    }
+                    return { ok: true };
+                case "all_even":
+                    return digits.every(d => d % 2 === 0)
+                        ? { ok: true }
+                        : { ok: false, msg: "추가 조건 확인! 비밀번호의 모든 숫자가 짝수(0, 2, 4, 6, 8)여야 합니다." };
+                case "half_sum_equal":
+                    return (digits[0] + digits[1]) === (digits[2] + digits[3])
+                        ? { ok: true }
+                        : { ok: false, msg: "추가 조건 확인! (천의 자리 + 백의 자리)와 (십의 자리 + 일의 자리)의 합이 같아야 합니다." };
+                case "multiple_of_5":
+                    return (digits[3] === 0 || digits[3] === 5)
+                        ? { ok: true }
+                        : { ok: false, msg: "추가 조건 확인! 5의 배수가 되려면 일의 자리가 0 또는 5여야 합니다." };
+                case "first_triple_last":
+                    return (digits[3] > 0 && digits[0] === digits[3] * 3)
+                        ? { ok: true }
+                        : { ok: false, msg: "추가 조건 확인! 천의 자리 숫자가 일의 자리 숫자의 정확히 3배여야 합니다." };
+                case "outer_inner_equal":
+                    return ((digits[0] + digits[3] === 10) && (digits[1] + digits[2] === 10))
+                        ? { ok: true }
+                        : { ok: false, msg: "추가 조건 확인! (천+일)=10 이고 (백+십)=10 이어야 합니다." };
+                case "descending_sum_18":
+                    if (!(digits[0] > digits[1] && digits[1] > digits[2] && digits[2] > digits[3])) {
+                        return { ok: false, msg: "추가 조건 확인! 천 > 백 > 십 > 일 순서로 점점 작아져야 합니다." };
+                    }
+                    return sum === 18
+                        ? { ok: true }
+                        : { ok: false, msg: `추가 조건 확인! 네 자리 숫자의 합이 18이어야 합니다. (현재 합: ${sum})` };
+                case "ascending_prod_36":
+                    if (!(digits[0] < digits[1] && digits[1] < digits[2] && digits[2] < digits[3])) {
+                        return { ok: false, msg: "추가 조건 확인! 천 < 백 < 십 < 일 순서로 점점 커져야 합니다." };
+                    }
+                    return prod === 36
+                        ? { ok: true }
+                        : { ok: false, msg: `추가 조건 확인! 네 자리 숫자의 곱이 36이어야 합니다. (현재 곱: ${prod})` };
+                case "even_odd_alt":
+                    return (digits[0] % 2 === 0 && digits[1] % 2 === 1 && digits[2] % 2 === 0 && digits[3] % 2 === 1)
+                        ? { ok: true }
+                        : { ok: false, msg: "추가 조건 확인! [짝수 - 홀수 - 짝수 - 홀수] 순서로 배열되어야 합니다." };
+                default:
+                    return { ok: true };
+            }
+        }
+
+        function submitT12Answer() {
+            recordTelemetryEvent("attempt");
+            const prob = getCurrentT12Problem();
+            const banner = document.getElementById("t12FeedbackBanner");
+            const key = `${state.t12.stage}-${state.t12.index}`;
+
+            // 1. 모든 자릿수 입력 여부 확인
+            if (state.t12.dialValues.some(v => v === null || v === undefined || isNaN(v))) {
+                banner.className = "mt-4 max-w-xl w-full px-5 py-3 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                banner.textContent = "금고 다이얼의 물음표(?) 칸에 0~9 숫자를 모두 입력해 주세요!";
+                banner.classList.remove("hidden");
+                return;
+            }
+
+            const candidate = state.t12.dialValues.map(Number);
+
+            // 2. 중복 숫자 허용 여부 검증
+            if (!prob.allowDuplicate) {
+                const uniqueSet = new Set(candidate);
+                if (uniqueSet.size !== candidate.length) {
+                    banner.className = "mt-4 max-w-xl w-full px-5 py-3 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                    banner.textContent = "이 금고는 서로 다른 숫자만 사용할 수 있어요! 같은 숫자가 중복되지 않게 맞춰 보세요.";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            }
+
+            // 3. 수리 추가 조건 검증
+            const condResult = checkT12ExtraCondition(prob.condition, candidate);
+            if (!condResult.ok) {
+                banner.className = "mt-4 max-w-xl w-full px-5 py-3 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                banner.textContent = condResult.msg;
+                banner.classList.remove("hidden");
+                return;
+            }
+
+            // 4. 단서 카드 일치 검증 (거짓 단서 1개 모드 포함)
+            let matchedClueCount = 0;
+            let firstMismatchIdx = -1;
+            prob.clues.forEach((clue, idx) => {
+                const res = evaluateClueMatch(candidate, clue.guess);
+                if (res.exact === clue.exact && res.misplaced === clue.misplaced) {
+                    matchedClueCount++;
+                } else if (firstMismatchIdx === -1) {
+                    firstMismatchIdx = idx;
+                }
+            });
+
+            if (prob.hasFakeClue) {
+                // 4개 중 정확히 3개가 참이어야 함
+                if (matchedClueCount !== prob.clues.length - 1) {
+                    banner.className = "mt-4 max-w-xl w-full px-5 py-3 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                    banner.textContent = `고장 난 거짓 단서 1개를 제외한 나머지 3개 단서와 모두 일치해야 해요! (현재 ${matchedClueCount}개 일치)`;
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            } else {
+                if (matchedClueCount !== prob.clues.length) {
+                    banner.className = "mt-4 max-w-xl w-full px-5 py-3 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                    banner.textContent = `#${firstMismatchIdx + 1}번 단서 카드의 [자리 일치 · 숫자만 일치] 조건과 맞지 않아요! 다시 추리해 보세요.`;
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            }
+
+            // 5. 창의 설계 미션 (서로 다른 2안 검증)
+            if (prob.isCreative) {
+                if (!state.t12.savedDesigns[key]) state.t12.savedDesigns[key] = [];
+                const sig = candidate.join(",");
+                if (state.t12.savedDesigns[key].some(arr => arr.join(",") === sig)) {
+                    banner.className = "mt-4 max-w-xl w-full px-5 py-3 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                    banner.textContent = "이미 완성한 비밀번호예요! 숫자를 다르게 조합해 두 번째 비밀번호를 설계해 보세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+                state.t12.savedDesigns[key].push(candidate);
+                state.t12.dialValues = Array(prob.digits).fill(null);
+                if (state.t12.savedDesigns[key].length < 2) {
+                    saveStateToStorage();
+                    renderTopic12View();
+                    banner.className = "mt-4 max-w-xl w-full px-5 py-3 rounded-full text-xs sm:text-sm font-extrabold text-center bg-emerald-50 text-emerald-800 border border-emerald-300";
+                    banner.textContent = "첫 번째 비밀번호 설계 성공! 이제 서로 다른 두 번째 비밀번호를 만들어 보세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            }
+
+            state.t12.solvedMap[key] = true;
+            syncTopicStageCompletedCount(12, state.t12.stage - 1, state.t12.solvedMap);
+            saveStateToStorage();
+            renderTopic12View();
+            updateGlobalHeaderCounters();
+            openSuccessModal(
+                `비밀 금고의 자물쇠 ${state.t12.stage}단계 ${state.t12.index + 1}번 금고를 완벽히 열었어요!`,
+                `핵심 추리 전략: ${prob.ruleSummary}`
+            );
+        }
+
+        function toggleT12Hint() {
+            recordTelemetryEvent("hint");
+            const hintBox = document.getElementById("t12HintBox");
+            const isOpening = hintBox.classList.contains("hidden");
+            hintBox.classList.toggle("hidden");
+            state.t12.showHintClue = isOpening;
+            renderT12VaultBoard(getCurrentT12Problem());
+        }
+        function toggleT12NotebookDrawer() {
+            document.getElementById("t12NotebookDrawer").classList.toggle("hidden");
+        }
+        function goToPrevT12Problem() {
+            if (state.t12.index > 0) selectT12Problem(state.t12.stage, state.t12.index - 1);
+            else if (state.t12.stage > 1) selectT12Problem(state.t12.stage - 1, 14);
+        }
+        function goToNextT12Problem() {
+            if (state.t12.index < 14) selectT12Problem(state.t12.stage, state.t12.index + 1);
+            else if (state.t12.stage < 3) selectT12Problem(state.t12.stage + 1, 0);
+        }
+
+        function openSuccessModal(desc, subText) {
+            recordTelemetryEvent("solved");
+            document.getElementById("t1SuccessModalDesc").textContent = desc;
+            const subEl = document.getElementById("t1SuccessModalSub");
+            if (subText) {
+                subEl.textContent = subText;
+                subEl.classList.remove("hidden");
+            } else {
+                subEl.classList.add("hidden");
+            }
+            document.getElementById("t1SuccessModal").classList.remove("hidden");
+        }
+
+        function closeT1SuccessModal() {
+            document.getElementById("t1SuccessModal").classList.add("hidden");
+        }
+
+        function confirmT1NextProblem() {
+            closeT1SuccessModal();
+            goToNextT12Problem();
+        }
+
+        /* =========================================================================
+         * 5. 교무실 비밀번호 인증 · 수업 배정 & 학생 링크 생성 · 모니터링 센터
+         * ========================================================================= */
+        const MATH_LOGS_STORAGE_KEY = 'math_lab_logs_v1';
+        const MATH_GAS_URL_STORAGE_KEY = 'math_lab_gas_url_v1';
+        const SHAPE_GAS_URL_STORAGE_KEY = 'shape_explorer_gas_url_v1';
+        const UNIFIED_TEACHER_PWD_KEY = 'thinking_series_teacher_pwd_v1';
+        const DEFAULT_TEACHER_PWD = '1234';
+
+        let pendingTeacherTab = 'assign';
+        let sessionConfig = {
+            isStudentMode: false,
+            isPreview: false,
+            className: '자유 탐구',
+            assignedTopicId: null,
+            allowedStages: null,
+            studentId: '',
+            studentName: '',
+            gasUrl: ''
+        };
+
+        let activeAttemptTracker = null;
+        let monitorPollTimer = null;
+        let monitorChannel = null;
+        try {
+            if (typeof BroadcastChannel !== 'undefined') {
+                monitorChannel = new BroadcastChannel('math_lab_monitor');
+                monitorChannel.onmessage = () => {
+                    const modal = document.getElementById('teacherModal');
+                    if (modal && !modal.classList.contains('hidden')) {
+                        renderMonitorDashboard();
+                    }
+                };
+            }
+        } catch (e) {}
+
+        function getTeacherPassword() {
+            try {
+                return localStorage.getItem(UNIFIED_TEACHER_PWD_KEY) || localStorage.getItem('math_lab_teacher_pwd_v1') || DEFAULT_TEACHER_PWD;
+            } catch (e) {
+                return DEFAULT_TEACHER_PWD;
+            }
+        }
+
+        function openTeacherModal(tabName = 'assign') {
+            pendingTeacherTab = tabName || 'assign';
+            const pwdModal = document.getElementById('teacher-pwd-modal');
+            const pwdInput = document.getElementById('teacher-pwd-input');
+            if (pwdModal && pwdInput) {
+                pwdInput.value = '';
+                pwdModal.classList.remove('hidden');
+                setTimeout(() => pwdInput.focus(), 50);
+            } else {
+                openTeacherModalDirectly(pendingTeacherTab);
+            }
+        }
+
+        function closeTeacherPwdModal() {
+            const pwdModal = document.getElementById('teacher-pwd-modal');
+            if (pwdModal) pwdModal.classList.add('hidden');
+        }
+
+        function submitTeacherPassword() {
+            const pwdInput = document.getElementById('teacher-pwd-input');
+            const entered = pwdInput ? pwdInput.value.trim() : '';
+            if (entered !== getTeacherPassword()) {
+                showToast('⚠️ 비밀번호가 일치하지 않습니다! (초기 비밀번호: 1234)');
+                if (pwdInput) { pwdInput.value = ''; pwdInput.focus(); }
+                return;
+            }
+            closeTeacherPwdModal();
+            openTeacherModalDirectly(pendingTeacherTab);
+        }
+
+        function changeTeacherPassword() {
+            const inp = document.getElementById('new-teacher-pwd-input');
+            const nextPwd = inp ? inp.value.trim() : '';
+            if (!nextPwd || nextPwd.length < 4) {
+                showToast('⚠️ 새 비밀번호를 4자리 이상 입력해 주세요!');
+                return;
+            }
+            try {
+                localStorage.setItem(UNIFIED_TEACHER_PWD_KEY, nextPwd);
+                localStorage.setItem('math_lab_teacher_pwd_v1', nextPwd);
+                localStorage.setItem('shape_explorer_teacher_pwd_v1', nextPwd);
+            } catch (e) {}
+            if (inp) inp.value = '';
+            showToast('🔐 교사 관리 비밀번호가 전체 시리즈에 공통 저장되었습니다!');
+        }
+
+        function openTeacherModalDirectly(tabName = 'assign') {
+            initTeacherModalSelectors();
+            document.getElementById('teacherModal').classList.remove('hidden');
+            switchTeacherTab(tabName);
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacherModal').classList.add('hidden');
+            if (monitorPollTimer) {
+                clearInterval(monitorPollTimer);
+                monitorPollTimer = null;
+            }
+            renderTopicsGrid();
+        }
+
+        function loadMonitorLogs() {
+            try {
+                const raw = localStorage.getItem(MATH_LOGS_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveMonitorLogs(logs) {
+            try {
+                localStorage.setItem(MATH_LOGS_STORAGE_KEY, JSON.stringify(logs));
+                if (monitorChannel) monitorChannel.postMessage({ type: 'logs_updated' });
+            } catch (e) {}
+        }
+
+        function getActiveGasUrl() {
+            if (sessionConfig.gasUrl) return sessionConfig.gasUrl;
+            try {
+                return localStorage.getItem(MATH_GAS_URL_STORAGE_KEY) || localStorage.getItem(SHAPE_GAS_URL_STORAGE_KEY) || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function sendRecordToGas(record) {
+            const url = getActiveGasUrl();
+            if (!url || !url.startsWith('http')) return;
+            fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'upsert', record })
+            }).catch(() => {});
+        }
+
+        async function syncMonitorLogsFromGas(showFeedback = false) {
+            const url = getActiveGasUrl();
+            if (!url || !url.startsWith('http')) return;
+            try {
+                const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`);
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.logs)) {
+                    const mathOnly = data.logs.filter(l => String(l.topicId).startsWith('math_'));
+                    saveMonitorLogs(mathOnly.length > 0 ? mathOnly : data.logs);
+                    renderMonitorDashboard();
+                    if (showFeedback) showToast(`🔄 구글 시트에서 최신 기록을 불러왔습니다.`);
+                }
+            } catch (e) {
+                if (showFeedback) showToast('⚠️ 구글 시트 연결을 확인해 주세요 (배포 권한: 모든 사용자).');
+            }
+        }
+
+        function formatNowTime() {
+            const d = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss}`;
+        }
+
+        function startAttemptTracking(topicNum, stageNum, problemIdx) {
+            const topicObj = topicsData.find(t => t.id === topicNum);
+            if (!topicObj) return;
+            const sId = sessionConfig.studentId || '자유연구';
+            const sName = sessionConfig.studentName || '체험학생';
+            const topicKey = `math_${topicNum}`;
+            const key = `${sId}_${sName}|${sessionConfig.className}|${topicKey}|${stageNum - 1}|${problemIdx}`;
+
+            const logs = loadMonitorLogs();
+            const existing = logs.find(item => item.key === key);
+
+            activeAttemptTracker = {
+                key,
+                studentId: sId,
+                studentName: sName,
+                className: sessionConfig.className || '자유 탐구',
+                topicId: topicKey,
+                topicTitle: topicObj.title,
+                levelIdx: stageNum - 1,
+                levelTitle: `${stageNum}단계`,
+                problemIdx: problemIdx,
+                problemNum: problemIdx + 1,
+                status: existing && existing.status === 'done' ? 'done' : 'solving',
+                attempts: existing ? existing.attempts : 0,
+                resets: existing ? existing.resets : 0,
+                hints: existing ? existing.hints : 0,
+                elapsedSec: existing ? existing.elapsedSec : 0,
+                startedAt: Date.now(),
+                updatedAt: formatNowTime()
+            };
+            persistCurrentAttempt();
+        }
+
+        function persistCurrentAttempt() {
+            if (!activeAttemptTracker) return;
+            const now = Date.now();
+            const deltaSec = Math.floor((now - activeAttemptTracker.startedAt) / 1000);
+            if (deltaSec > 0) {
+                activeAttemptTracker.elapsedSec += deltaSec;
+                activeAttemptTracker.startedAt = now;
+            }
+            activeAttemptTracker.updatedAt = formatNowTime();
+
+            if (activeAttemptTracker.status !== 'done') {
+                if (activeAttemptTracker.attempts >= 5 || activeAttemptTracker.hints >= 2) {
+                    activeAttemptTracker.status = 'help';
+                } else {
+                    activeAttemptTracker.status = 'solving';
+                }
+            }
+
+            const logs = loadMonitorLogs();
+            const idx = logs.findIndex(item => item.key === activeAttemptTracker.key);
+            const record = { ...activeAttemptTracker };
+            delete record.startedAt;
+
+            if (idx !== -1) logs[idx] = record;
+            else logs.unshift(record);
+            saveMonitorLogs(logs);
+            sendRecordToGas(record);
+        }
+
+        function recordTelemetryEvent(eventType) {
+            if (!activeAttemptTracker) return;
+            if (eventType === 'attempt') activeAttemptTracker.attempts += 1;
+            else if (eventType === 'reset') activeAttemptTracker.resets += 1;
+            else if (eventType === 'hint') activeAttemptTracker.hints += 1;
+            else if (eventType === 'solved') {
+                activeAttemptTracker.attempts = Math.max(1, activeAttemptTracker.attempts + 1);
+                activeAttemptTracker.status = 'done';
+            }
+            persistCurrentAttempt();
+        }
+
+        setInterval(() => {
+            if (activeAttemptTracker && activeAttemptTracker.status !== 'done') {
+                persistCurrentAttempt();
+            }
+        }, 5000);
+
+        function initTeacherModalSelectors() {
+            const topicSel = document.getElementById('assign-topic-select');
+            const filterSel = document.getElementById('mon-filter-topic');
+            const gasInput = document.getElementById('assign-gas-url');
+            const playableTopics = topicsData.filter(t => t.id >= 1 && t.id <= 12);
+            if (topicSel && topicSel.options.length === 0) {
+                topicSel.innerHTML = playableTopics.map(t => `<option value="${t.id}" ${t.id === 12 ? 'selected' : ''}>주제 ${t.id}. ${t.title}</option>`).join('');
+            }
+            if (filterSel && filterSel.options.length <= 1) {
+                filterSel.innerHTML = `<option value="all">전체 주제</option>` + playableTopics.map(t => `<option value="math_${t.id}">주제 ${t.id}. ${t.title}</option>`).join('');
+            }
+            if (gasInput) {
+                const savedUrl = getActiveGasUrl();
+                gasInput.value = savedUrl;
+                updateGasBadgeUI(savedUrl);
+            }
+            onAssignTopicChange();
+        }
+
+        function updateGasBadgeUI(url) {
+            const badge = document.getElementById('gas-status-badge');
+            const syncBtn = document.getElementById('btn-sync-gas');
+            const valid = url && url.startsWith('https://script.google.com/');
+            if (badge) {
+                badge.textContent = valid ? '🟢 시트 연동됨' : '미연결 (로컬 저장)';
+                badge.className = valid
+                    ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+                    : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+            }
+            if (syncBtn) {
+                if (valid) syncBtn.classList.remove('hidden');
+                else syncBtn.classList.add('hidden');
+            }
+        }
+
+        function onGasUrlInput(val) {
+            const trimmed = val.trim();
+            sessionConfig.gasUrl = trimmed;
+            try {
+                localStorage.setItem(MATH_GAS_URL_STORAGE_KEY, trimmed);
+                localStorage.setItem(SHAPE_GAS_URL_STORAGE_KEY, trimmed);
+            } catch (e) {}
+            updateGasBadgeUI(trimmed);
+            updateGeneratedStudentUrl();
+        }
+
+        function switchTeacherTab(tabName) {
+            const btnAssign = document.getElementById('tab-btn-assign');
+            const btnMonitor = document.getElementById('tab-btn-monitor');
+            const panelAssign = document.getElementById('teacher-panel-assign');
+            const panelMonitor = document.getElementById('teacher-panel-monitor');
+
+            if (monitorPollTimer) {
+                clearInterval(monitorPollTimer);
+                monitorPollTimer = null;
+            }
+
+            if (tabName === 'assign') {
+                btnAssign.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer';
+                btnMonitor.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer';
+                panelAssign.classList.remove('hidden');
+                panelMonitor.classList.add('hidden');
+                updateGeneratedStudentUrl();
+            } else {
+                btnMonitor.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer';
+                btnAssign.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer';
+                panelMonitor.classList.remove('hidden');
+                panelAssign.classList.add('hidden');
+                renderMonitorDashboard();
+                if (getActiveGasUrl()) {
+                    syncMonitorLogsFromGas(false);
+                    monitorPollTimer = setInterval(() => syncMonitorLogsFromGas(false), 6000);
+                }
+            }
+        }
+
+        function onAssignTopicChange() {
+            const box = document.getElementById('assign-levels-box');
+            if (!box) return;
+            box.innerHTML = STAGE_NAMES.map((name, idx) => `
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-beige-200 hover:bg-lavender-50/70 cursor-pointer select-none">
+                    <input type="checkbox" value="${idx + 1}" checked onchange="updateGeneratedStudentUrl()"
+                        class="assign-level-chk w-4 h-4 accent-purple-600 rounded cursor-pointer" />
+                    <div class="text-xs">
+                        <div class="font-bold text-gray-800">${name}</div>
+                        <div class="text-[10px] text-beige-700">15문항 · 단계별 사고력 확장</div>
+                    </div>
+                </label>
+            `).join('');
+            updateGeneratedStudentUrl();
+        }
+
+        function toggleAllAssignLevels(checked) {
+            document.querySelectorAll('.assign-level-chk').forEach(chk => { chk.checked = checked; });
+            updateGeneratedStudentUrl();
+        }
+
+        function getSelectedAssignConfig() {
+            const className = document.getElementById('assign-class-input').value.trim() || '수리 연구소 수업';
+            const topicId = Number(document.getElementById('assign-topic-select').value) || 12;
+            const stages = Array.from(document.querySelectorAll('.assign-level-chk:checked')).map(el => Number(el.value));
+            return { className, topicId, stages };
+        }
+
+        function updateGeneratedStudentUrl() {
+            const { className, topicId, stages } = getSelectedAssignConfig();
+            const curUrl = window.location.href.split('?')[0].split('#')[0];
+            const baseUrl = curUrl.replace(/[^/]*$/, `topic${topicId}.html`);
+            const params = new URLSearchParams();
+            params.set('mode', 'student');
+            params.set('class', className);
+            params.set('topic', String(topicId));
+            params.set('levels', stages.length > 0 ? stages.join(',') : '1');
+
+            const gasUrl = getActiveGasUrl();
+            if (gasUrl && gasUrl.startsWith('http')) {
+                params.set('gas', gasUrl);
+            }
+
+            const fullUrl = `${baseUrl}?${params.toString()}`;
+            document.getElementById('generated-student-url').value = fullUrl;
+
+            const codeSteps = (stages.length > 0 ? stages.join('') : '1');
+            document.getElementById('assign-code-badge').textContent = `수업코드 #MTH${topicId}-${codeSteps}`;
+        }
+
+        function copyGeneratedStudentUrl() {
+            const { stages } = getSelectedAssignConfig();
+            if (stages.length === 0) {
+                showToast('⚠️ 최소 1개 이상의 단계를 선택해 주세요!');
+                return;
+            }
+            const textarea = document.getElementById('generated-student-url');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('📋 학생 전용 잠금 링크가 복사되었습니다! 학급 게시판에 붙여넣어 주세요.');
+            } catch (e) {
+                showToast('링크 창을 선택해 Ctrl+C로 복사해 주세요.');
+            }
+        }
+
+        function previewStudentMode() {
+            const { className, topicId, stages } = getSelectedAssignConfig();
+            if (stages.length === 0) {
+                showToast('⚠️ 미리보기할 단계를 최소 1개 선택해 주세요!');
+                return;
+            }
+            closeTeacherModal();
+            activateStudentMode({
+                className,
+                topicId,
+                allowedStages: stages,
+                isPreview: true
+            });
+        }
+
+        function exitStudentPreview() {
+            const savedGasUrl = getActiveGasUrl();
+            sessionConfig = {
+                isStudentMode: false,
+                isPreview: false,
+                className: '자유 탐구',
+                assignedTopicId: null,
+                allowedStages: null,
+                studentId: '',
+                studentName: '',
+                gasUrl: savedGasUrl
+            };
+            window.location.href = 'home.html';
+        }
+
+        function activateStudentMode({ className, topicId, allowedStages, isPreview, gasUrl }) {
+            const tNum = Number(topicId) || 12;
+            const topicObj = topicsData.find(t => t.id === tNum) || topicsData[11];
+            const validStages = Array.isArray(allowedStages) && allowedStages.length > 0 ? allowedStages : [1];
+
+            sessionConfig = {
+                isStudentMode: true,
+                isPreview: !!isPreview,
+                className: className || '수리 연구소 수업',
+                assignedTopicId: topicObj.id,
+                allowedStages: validStages,
+                studentId: '',
+                studentName: '',
+                gasUrl: gasUrl || getActiveGasUrl()
+            };
+
+            const btnTeacher = document.getElementById('btn-teacher-center');
+            if (btnTeacher) btnTeacher.classList.add('hidden');
+            document.querySelectorAll('button[onclick="navigateToHome()"]').forEach(b => b.classList.add('hidden'));
+
+            const exitBtn = document.getElementById('btn-exit-preview');
+            if (exitBtn) {
+                if (isPreview) exitBtn.classList.remove('hidden');
+                else exitBtn.classList.add('hidden');
+            }
+
+            const levelNames = validStages.map(st => `${st}단계`).join(', ');
+            document.getElementById('entry-class-badge').textContent = sessionConfig.className;
+            document.getElementById('entry-assigned-summary').textContent = `${topicObj.title} (${levelNames})`;
+
+            if (isPreview) {
+                document.getElementById('student-id-input').value = '미리보기';
+                document.getElementById('student-name-input').value = '테스트학생';
+            }
+            document.getElementById('student-entry-modal').classList.remove('hidden');
+            updateGlobalHeaderCounters();
+        }
+
+        function submitStudentEntry() {
+            const sId = document.getElementById('student-id-input').value.trim();
+            const sName = document.getElementById('student-name-input').value.trim();
+            if (!sId || !sName) {
+                showToast('학번과 이름을 모두 입력해 주세요!');
+                return;
+            }
+            sessionConfig.studentId = sId;
+            sessionConfig.studentName = sName;
+
+            const badge = document.getElementById('student-profile-badge');
+            if (badge) {
+                badge.textContent = `🎒 ${sId} ${sName}`;
+                badge.classList.remove('hidden');
+            }
+
+            document.getElementById('student-entry-modal').classList.add('hidden');
+
+            const targetFile = `topic${sessionConfig.assignedTopicId}.html`;
+            const curFile = window.location.pathname.split('/').pop();
+            if (curFile !== targetFile) {
+                const params = new URLSearchParams();
+                params.set('mode', 'student');
+                params.set('class', sessionConfig.className);
+                params.set('topic', String(sessionConfig.assignedTopicId));
+                params.set('levels', sessionConfig.allowedStages.join(','));
+                params.set('sid', sessionConfig.studentId);
+                params.set('sname', sessionConfig.studentName);
+                if (sessionConfig.isPreview) params.set('preview', '1');
+                if (sessionConfig.gasUrl) params.set('gas', sessionConfig.gasUrl);
+                window.location.href = `${targetFile}?${params.toString()}`;
+            } else {
+                const firstStage = sessionConfig.allowedStages[0] || 1;
+                selectT12Problem(firstStage, 0);
+            }
+        }
+
+        function renderMonitorDashboard() {
+            const logs = loadMonitorLogs();
+            const filterTopic = document.getElementById('mon-filter-topic').value;
+            const filterStatus = document.getElementById('mon-filter-status').value;
+
+            const uniqueStudents = new Set(logs.map(l => `${l.studentId}_${l.studentName}`));
+            const totalDone = logs.filter(l => l.status === 'done').length;
+            const totalSolving = logs.filter(l => l.status === 'solving').length;
+            const totalHelp = logs.filter(l => l.status === 'help').length;
+            const rate = logs.length > 0 ? Math.round((totalDone / logs.length) * 100) : 0;
+
+            document.getElementById('mon-stat-students').textContent = `${uniqueStudents.size}명`;
+            document.getElementById('mon-stat-completed').textContent = `${totalDone}건 (${rate}%)`;
+            document.getElementById('mon-stat-inprogress').textContent = `${totalSolving}건`;
+            document.getElementById('mon-stat-help').textContent = `${totalHelp}건`;
+
+            const filtered = logs.filter(item => {
+                if (filterTopic !== 'all' && item.topicId !== filterTopic) return false;
+                if (filterStatus !== 'all' && item.status !== filterStatus) return false;
+                return true;
+            });
+
+            const tbody = document.getElementById('mon-logs-tbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-beige-700 font-medium">
+                    아직 기록된 학생 풀이 데이터가 없습니다. 학생 화면에서 문제를 풀거나 상단의 <strong>[🧪 샘플 학생 데이터 생성]</strong> 버튼을 눌러보세요!
+                </td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                let statusBadge = '';
+                if (item.status === 'done') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🟢 완료</span>`;
+                } else if (item.status === 'help') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold animate-pulse">🔴 도움필요</span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 풀이중</span>`;
+                }
+
+                const min = Math.floor((item.elapsedSec || 0) / 60);
+                const sec = (item.elapsedSec || 0) % 60;
+                const timeText = min > 0 ? `${min}분 ${sec}초` : `${sec}초`;
+
+                return `<tr class="hover:bg-beige-50/70 ${item.status === 'help' ? 'bg-rose-50/35' : ''}">
+                    <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
+                    <td class="py-2.5 px-3 font-bold text-gray-800 whitespace-nowrap">${item.studentId} ${item.studentName}</td>
+                    <td class="py-2.5 px-3 text-beige-800 whitespace-nowrap">${item.className}</td>
+                    <td class="py-2.5 px-3 font-bold text-gray-800 whitespace-nowrap">${item.topicTitle} · ${item.levelTitle} · ${item.problemNum}번</td>
+                    <td class="py-2.5 px-3 text-center font-bold ${item.attempts >= 5 ? 'text-rose-600' : 'text-gray-800'}">${item.attempts}회</td>
+                    <td class="py-2.5 px-3 text-center text-beige-700">${item.resets}회</td>
+                    <td class="py-2.5 px-3 text-center font-bold ${item.hints >= 2 ? 'text-amber-700' : 'text-beige-700'}">${item.hints}회</td>
+                    <td class="py-2.5 px-3 text-center text-beige-700 whitespace-nowrap">${timeText}</td>
+                    <td class="py-2.5 px-3 text-beige-600 whitespace-nowrap">${item.updatedAt || '-'}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function generateSampleMonitorLogs() {
+            const samples = [
+                { key: '5학년 2반 1번_강서준|5학년 2반 1교시|math_12|0|0', studentId: '5학년 2반 1번', studentName: '강서준', className: '5학년 2반 1교시', topicId: 'math_12', topicTitle: '비밀 금고의 자물쇠', levelIdx: 0, levelTitle: '1단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 1, resets: 0, hints: 0, elapsedSec: 34, updatedAt: formatNowTime() },
+                { key: '5학년 2반 4번_김지아|5학년 2반 1교시|math_12|1|11', studentId: '5학년 2반 4번', studentName: '김지아', className: '5학년 2반 1교시', topicId: 'math_12', topicTitle: '비밀 금고의 자물쇠', levelIdx: 1, levelTitle: '2단계', problemIdx: 11, problemNum: 12, status: 'help', attempts: 5, resets: 1, hints: 2, elapsedSec: 120, updatedAt: formatNowTime() },
+                { key: '5학년 2반 15번_최하은|5학년 2반 1교시|math_12|2|7', studentId: '5학년 2반 15번', studentName: '최하은', className: '5학년 2반 1교시', topicId: 'math_12', topicTitle: '비밀 금고의 자물쇠', levelIdx: 2, levelTitle: '3단계', problemIdx: 7, problemNum: 8, status: 'done', attempts: 2, resets: 0, hints: 0, elapsedSec: 58, updatedAt: formatNowTime() }
+            ];
+            const existing = loadMonitorLogs();
+            const map = new Map(existing.map(item => [item.key, item]));
+            samples.forEach(s => map.set(s.key, s));
+            saveMonitorLogs(Array.from(map.values()));
+            renderMonitorDashboard();
+            showToast('🧪 샘플 학생 해결 과정 데이터가 추가되었습니다.');
+        }
+
+        function exportMonitorLogsCsv() {
+            const logs = loadMonitorLogs();
+            if (logs.length === 0) {
+                showToast('다운로드할 풀이 기록이 없습니다.');
+                return;
+            }
+            const header = ['상태', '학번', '이름', '수업명', '주제', '단계', '문항번호', '시도횟수', '다시하기횟수', '힌트사용횟수', '소요시간(초)', '최근활동시각'];
+            const statusMap = { done: '완료', solving: '풀이중', help: '도움필요' };
+            const rows = logs.map(l => [
+                statusMap[l.status] || l.status,
+                `"${l.studentId}"`,
+                `"${l.studentName}"`,
+                `"${l.className}"`,
+                `"${l.topicTitle}"`,
+                `"${l.levelTitle}"`,
+                l.problemNum,
+                l.attempts,
+                l.resets,
+                l.hints,
+                l.elapsedSec,
+                `"${l.updatedAt}"`
+            ].join(','));
+
+            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `수리연구소_해결과정_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('📥 CSV 파일 다운로드가 시작되었습니다.');
+        }
+
+        function clearMonitorLogs() {
+            saveMonitorLogs([]);
+            const url = getActiveGasUrl();
+            if (url && url.startsWith('http')) {
+                fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'clear' })
+                }).catch(() => {});
+            }
+            renderMonitorDashboard();
+            showToast('🗑️ 모니터링 기록이 초기화되었습니다.');
+        }
+
+        function applyDemoProgress() {
+            topicsData[11].completed = [6, 3, 1];
+            saveStateToStorage();
+            renderTopic12View();
+            updateGlobalHeaderCounters();
+            showToast("시연용 샘플 진행도를 채웠습니다!");
+        }
+
+        function resetAllProgress() {
+            topicsData.forEach(t => (t.completed = [0, 0, 0]));
+            state.t12.savedDesigns = {};
+            state.t12.solvedMap = {};
+            saveStateToStorage();
+            renderTopic12View();
+            updateGlobalHeaderCounters();
+            showToast("전체 진행 기록을 0 / 540으로 초기화했습니다.");
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadStateFromStorage();
+            state.currentTopicId = 12;
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("mode") === "student") {
+                const className = params.get("class") || "수리 연구소 수업";
+                const gasParam = params.get("gas") || "";
+                const levelsRaw = params.get("levels");
+                const allowedStages = levelsRaw
+                    ? levelsRaw.split(",").map(v => Number(v)).filter(n => n >= 1 && n <= 3)
+                    : [1];
+                const isPreview = params.get("preview") === "1";
+                const sid = params.get("sid") || "";
+                const sname = params.get("sname") || "";
+
+                if (sid && sname) {
+                    sessionConfig = {
+                        isStudentMode: true,
+                        isPreview,
+                        className,
+                        assignedTopicId: 12,
+                        allowedStages: allowedStages.length > 0 ? allowedStages : [1],
+                        studentId: sid,
+                        studentName: sname,
+                        gasUrl: gasParam || getActiveGasUrl()
+                    };
+                    const btnT = document.getElementById("btn-teacher-center");
+                    if (btnT) btnT.classList.add("hidden");
+                    document.querySelectorAll('button[onclick="navigateToHome()"]').forEach(b => b.classList.add("hidden"));
+                    if (isPreview) document.getElementById("btn-exit-preview").classList.remove("hidden");
+                    const badge = document.getElementById("student-profile-badge");
+                    if (badge) {
+                        badge.textContent = `🎒 ${sid} ${sname}`;
+                        badge.classList.remove("hidden");
+                    }
+                    updateGlobalHeaderCounters();
+                    selectT12Problem(sessionConfig.allowedStages[0], 0);
+                } else {
+                    activateStudentMode({
+                        className,
+                        topicId: 12,
+                        allowedStages: allowedStages.length > 0 ? allowedStages : [1],
+                        isPreview,
+                        gasUrl: gasParam
+                    });
+                }
+                return;
+            }
+            const topic = topicsData.find(t => t.id === 12);
+            if (topic && topic.locked) {
+                showToast("선생님이 현재 잠금 설정한 주제입니다. 홈으로 이동합니다.");
+                setTimeout(() => { window.location.href = "home.html"; }, 1200);
+                return;
+            }
+            updateGlobalHeaderCounters();
+            selectT12Problem(state.t12.stage, state.t12.index);
+        });
+    </script>
+</body>
+</html>

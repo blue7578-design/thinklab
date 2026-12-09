@@ -1,0 +1,2508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>생각을 키워요 시리즈 - 수리 연구소 플랫폼 (주제 11)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        beige: {
+                            50: '#FDFBF7',
+                            100: '#FAF6EE',
+                            200: '#F2EBD9',
+                            300: '#E5DAC3',
+                            400: '#D4C3A3',
+                            500: '#B8A27E',
+                            600: '#96805E',
+                            700: '#756245',
+                            800: '#544630',
+                        },
+                        lavender: {
+                            50: '#F9F6FE',
+                            100: '#F1EAFB',
+                            200: '#E2D4F7',
+                            300: '#CCB4F0',
+                            400: '#B08CE6',
+                            500: '#9468DA',
+                            600: '#7C4EC6',
+                            700: '#643AA8',
+                            800: '#4E2C85',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF6EE;
+            background-image: radial-gradient(#DFD5C3 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
+            color: #2D2A32;
+        }
+        .platform-outer-frame {
+            background: rgba(255, 253, 249, 0.92);
+            border: 1.5px solid #E8DEC8;
+            border-radius: 28px;
+            box-shadow: 0 10px 35px rgba(84, 70, 48, 0.05);
+        }
+        .top-control-strip {
+            background: linear-gradient(90deg, #F3EEFC 0%, #ECE4FA 50%, #F3EEFC 100%);
+            border: 1.5px solid #DFD2F5;
+        }
+        .main-canvas-dashed {
+            border: 2px dashed #DFD4BF;
+            border-radius: 22px;
+            background-color: #FFFDFB;
+        }
+        @keyframes panelFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes popScale {
+            0% { opacity: 0; transform: scale(0.92); }
+            70% { transform: scale(1.02); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-panel {
+            animation: panelFadeIn 0.24s ease-out forwards;
+        }
+        .animate-pop, .modal-animate {
+            animation: popScale 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        input[type="text"]::-webkit-inner-spin-button,
+        input[type="text"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+<link rel="stylesheet" href="common-tablet.css">
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-lavender-200 selection:text-lavender-800">
+
+    <!-- 상단 공통 헤더 바 -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-beige-200/90">
+        <div class="max-w-[1400px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <!-- 좌측: 브랜드 로고 + 시리즈명 + 세계관 배지 -->
+            <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer group" onclick="goMainHub()" title="통합 메인 화면으로 이동">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-lavender-500 to-lavender-700 text-white flex items-center justify-center shadow-sm shadow-lavender-500/25 shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7"/>
+                        <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+                        <path d="M8.5 11h5M11 8.5v5"/>
+                    </svg>
+                </div>
+                <h1 class="text-base sm:text-lg font-extrabold text-gray-800 tracking-tight">
+                    생각을 키워요
+                </h1>
+                <span class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs font-extrabold bg-lavender-100 text-lavender-700 border border-lavender-200">
+                    수리 연구소
+                </span>
+            </div>
+
+            <!-- 우측: 교사 관리 버튼 + 완료 X / 540 배지 -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <span id="student-profile-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-lavender-50 text-lavender-800 border border-lavender-200">🎒 학생</span>
+                <button id="btn-teacher-center" onclick="openTeacherModal('assign')" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#F59E0B] to-[#E08E1B] hover:from-[#E0921E] hover:to-[#CE7E12] shadow-sm shadow-amber-500/20 transition-all cursor-pointer active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20 6h-3V4c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM9 4h6v2H9V4zm11 15H4V8h16v11z"/>
+                    </svg>
+                    <span>교사 관리</span>
+                </button>
+
+                <div class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold bg-beige-100 border border-beige-300 text-beige-800">
+                    <span class="text-[#F59E0B] text-sm">★</span>
+                    <span class="text-beige-700 font-semibold">완료</span>
+                    <span id="totalCompletedCount" class="text-lavender-600 font-extrabold">0</span>
+                    <span class="text-beige-500 font-medium">/</span>
+                    <span id="totalQuestionsCount" class="text-beige-800 font-bold">540</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 주제 11: 수배열 마방진 메인 화면 -->
+    <!-- ===================================================================== -->
+    <section id="topic11View" class="flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 animate-panel">
+        <div class="platform-outer-frame p-3 sm:p-4 flex flex-col lg:flex-row gap-4 items-stretch min-h-[calc(100vh-105px)]">
+            
+            <!-- 좌측 사이드바 패널 -->
+            <aside class="w-full lg:w-[272px] shrink-0 bg-white rounded-2xl p-4 sm:p-5 border border-beige-200 shadow-[0_2px_10px_rgba(80,65,46,0.03)] flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div>
+                        <button onclick="navigateToHome()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold bg-beige-100 hover:bg-beige-200/80 text-beige-800 border border-beige-300/70 transition-colors cursor-pointer">
+                            <span>←</span>
+                            <span>메인으로</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-0.5">
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-lavender-100 text-lavender-700 border border-lavender-200">
+                            주제 11
+                        </span>
+                        <h2 class="text-lg font-extrabold text-gray-800 tracking-tight">
+                            수배열 마방진
+                        </h2>
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-gray-700">단계 선택</span>
+                            <span id="t11SidebarStageCount" class="text-xs font-extrabold text-lavender-600">0 / 15 완료</span>
+                        </div>
+                        <div id="t11StageTabs" class="p-1.5 rounded-2xl bg-beige-100/90 border border-beige-200/80 grid grid-cols-3 gap-1"></div>
+                    </div>
+
+                    <div class="px-3.5 py-2 rounded-xl bg-lavender-50/90 border border-lavender-200 text-xs font-extrabold text-lavender-700 text-center">
+                        가로 · 세로 · 대각선의 합(곱)이 모두 같도록!
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span id="t11SidebarStageLabel" class="text-xs font-extrabold text-gray-700">1단계: 기초 탐색</span>
+                            <span class="text-[11px] font-semibold text-beige-600">★ 창의 미션 달성</span>
+                        </div>
+                        <div id="t11ProblemGrid" class="grid grid-cols-5 lg:grid-cols-4 gap-2 sm:gap-2.5"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-3.5 border-t border-beige-100 flex items-center justify-between text-[11px] font-bold text-beige-700">
+                    <span>주제 11 누적 완료</span>
+                    <span id="t11TopicTotalBadge" class="px-2 py-0.5 rounded-full bg-lavender-100 text-lavender-700 font-extrabold">0 / 45</span>
+                </div>
+            </aside>
+
+            <!-- 우측 메인 작업 영역 -->
+            <div class="flex-1 flex flex-col gap-3.5 min-w-0">
+                
+                <!-- 1. 상단 연보라 액션 컨트롤 바 -->
+                <div class="top-control-strip rounded-2xl px-4 py-3 sm:px-6 sm:py-3.5 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 shadow-[0_2px_10px_rgba(139,104,214,0.05)]">
+                    <button type="button" onclick="toggleT11NotebookDrawer()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-lavender-100 hover:bg-lavender-200/80 text-lavender-700 border border-lavender-300 transition-colors cursor-pointer">
+                        <span>📐</span>
+                        <span>마방진 비법 노트</span>
+                        <span id="t11SavedCountBadge" class="px-1.5 py-0.2 rounded-full bg-white text-lavender-700 text-[11px] font-black">0</span>
+                    </button>
+
+                    <button type="button" onclick="toggleT11Hint()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FFFDF9] hover:bg-beige-100 text-gray-800 border border-[#DFD4BF] shadow-2xs transition-colors cursor-pointer">
+                        <span>💡</span>
+                        <span>힌트</span>
+                    </button>
+
+                    <button type="button" onclick="resetT11Inputs()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] shadow-2xs transition-colors cursor-pointer">
+                        <span>🔄</span>
+                        <span>선택 초기화</span>
+                    </button>
+                </div>
+
+                <!-- 2. 하단 메인 화이트 캔버스 카드 -->
+                <div class="flex-1 bg-white rounded-2xl p-3 sm:p-4 border border-beige-200 shadow-[0_2px_12px_rgba(80,65,46,0.03)] flex flex-col">
+                    <div class="main-canvas-dashed flex-1 p-4 sm:p-6 flex flex-col justify-between relative">
+                        
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
+                            <h3 id="t11CanvasHeaderTitle" class="text-base sm:text-lg font-extrabold text-gray-800 tracking-tight">
+                                수배열 마방진 · 1단계 문제 1
+                            </h3>
+                            <span id="t11CanvasStatusPill" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-beige-100 text-beige-800 border border-beige-200">
+                                3×3 기본 마방진
+                            </span>
+                        </div>
+
+                        <div id="t11HintBox" class="hidden mb-4 mx-auto max-w-2xl w-full rounded-2xl bg-[#FFFDF8] border border-beige-300 px-4 py-3 text-xs text-beige-800 shadow-xs animate-panel">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-extrabold flex items-center gap-1 text-gray-800"><span>💭</span> <span>마방진 추리 전략 &amp; 힌트</span></span>
+                                <button onclick="toggleT11Hint()" class="text-beige-700 hover:text-gray-900 font-bold cursor-pointer">닫기 ✕</button>
+                            </div>
+                            <p id="t11HintText" class="leading-relaxed font-medium text-gray-700"></p>
+                        </div>
+
+                        <div class="my-auto py-2 flex flex-col items-center justify-center w-full">
+                            <div class="w-full max-w-[980px] flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8">
+                                
+                                <!-- 좌측: 베이지 문제 박스 (마방진 격자 + 줄 합계 표시 보드) -->
+                                <div class="w-full max-w-[470px] shrink-0 bg-[#F7F2E7] rounded-3xl p-4 sm:p-5 border-2 border-[#E2D6BE] shadow-[0_8px_24px_rgba(84,70,48,0.06)] flex flex-col items-center gap-3">
+                                    <div class="w-full flex items-center justify-between px-1">
+                                        <span id="t11BoardSizeBadge" class="px-2.5 py-0.5 rounded-full bg-white text-[11px] font-extrabold text-beige-800 border border-beige-300">
+                                            🔢 3×3 마방진
+                                        </span>
+                                        <span id="t11BoardTargetBadge" class="px-2.5 py-0.5 rounded-full bg-lavender-100 text-[11px] font-extrabold text-lavender-800 border border-lavender-200">
+                                            마법의 합 = 15
+                                        </span>
+                                    </div>
+
+                                    <!-- 마방진 보드 영역 -->
+                                    <div id="t11MagicBoard" class="w-full max-w-[375px] aspect-square flex items-center justify-center my-1 relative">
+                                        <!-- JS 동적 렌더링 -->
+                                    </div>
+
+                                    <div id="t11BoardLegend" class="w-full flex items-center justify-center gap-3 text-[11px] font-bold text-beige-700 pt-0.5">
+                                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-200 border border-amber-500"></span> 빈칸 입력</span>
+                                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-lavender-200 border border-lavender-500"></span> 같은 줄 하이라이트</span>
+                                    </div>
+                                </div>
+
+                                <!-- 우측: 규칙·조건 안내 + 남은 숫자 카드 + 정답 확인 / 힌트 버튼 -->
+                                <div class="flex-1 w-full max-w-[450px] flex flex-col gap-4 pt-1">
+                                    <div class="rounded-3xl bg-[#F7F2E7] border-2 border-[#E2D6BE] p-4 sm:p-5 space-y-4 shadow-2xs">
+                                        <div id="t11RightMissionPanel" class="space-y-3"></div>
+
+                                        <div class="flex items-center gap-2.5 pt-1">
+                                            <button type="button" onclick="submitT11Answer()"
+                                                class="px-6 py-3 rounded-2xl text-sm sm:text-base font-extrabold text-white bg-[#5B3E96] hover:bg-[#4B3180] shadow-sm transition-all active:scale-[0.98] cursor-pointer">
+                                                <span id="t11SubmitBtnLabel">정답 확인</span>
+                                            </button>
+                                            <button type="button" onclick="toggleT11Hint()"
+                                                class="px-5 py-3 rounded-2xl text-sm sm:text-base font-extrabold text-gray-800 bg-[#FFFDF9] hover:bg-beige-100 border border-[#DFD4BF] shadow-2xs transition-all active:scale-[0.98] cursor-pointer">
+                                                힌트
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- 해결 후 공개되는 공식/성질 배지 -->
+                                    <div id="t11RevealedRuleBox" class="hidden rounded-2xl bg-emerald-50 border border-emerald-300 px-4 py-3 text-xs sm:text-sm font-extrabold text-emerald-800 leading-relaxed"></div>
+
+                                    <!-- 3단계 설계형 캡슐 -->
+                                    <div id="t11InlineChipsBar" class="flex flex-col items-center justify-center gap-2 min-h-[24px]"></div>
+
+                                    <!-- 마방진 비법 노트 드로어 -->
+                                    <div id="t11NotebookDrawer" class="hidden rounded-2xl bg-lavender-50/70 border border-lavender-200 px-4 py-3.5 shadow-2xs animate-panel">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-xs font-extrabold text-gray-800">📐 이 단계에서 발견한 마방진 비법</span>
+                                            <button type="button" onclick="toggleT11NotebookDrawer()" class="text-xs text-lavender-600 font-bold cursor-pointer">닫기 ✕</button>
+                                        </div>
+                                        <div id="t11SavedRulesList" class="space-y-1.5 max-h-40 overflow-y-auto text-xs font-bold text-gray-700"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="t11FeedbackBanner" class="hidden mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold leading-relaxed text-center shadow-xs animate-pop"></div>
+                        </div>
+
+                        <div class="pt-3 mt-2 border-t border-beige-100 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-beige-700">
+                            <span>빈칸(?)을 클릭하면 같은 가로·세로·대각선 줄이 표시됩니다. 알맞은 숫자를 입력해 보세요!</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="goToPrevT11Problem()" class="px-3 py-1.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 transition-colors cursor-pointer">
+                                    ← 이전
+                                </button>
+                                <button type="button" onclick="goToNextT11Problem()" class="px-4 py-1.5 rounded-xl text-white bg-lavender-600 hover:bg-lavender-700 shadow-xs transition-colors cursor-pointer">
+                                    다음 문제 →
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 해결 완료 축하 모달 ==================== -->
+    <div id="t1SuccessModal" class="hidden fixed inset-0 z-50 bg-gray-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-lavender-300 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl modal-animate">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 text-white flex items-center justify-center text-3xl shadow-md">
+                🎉
+            </div>
+            <h3 class="text-xl font-black text-gray-800 mb-1.5">정답입니다! 참 잘했어요!</h3>
+            <p id="t1SuccessModalDesc" class="text-sm font-bold text-gray-600 mb-2 leading-relaxed"></p>
+            <p id="t1SuccessModalSub" class="hidden text-xs font-extrabold text-lavender-700 bg-lavender-50 border border-lavender-200 rounded-xl px-3 py-2 mb-4"></p>
+            <div class="flex gap-2.5 mt-4">
+                <button type="button" onclick="closeT1SuccessModal()"
+                    class="flex-1 py-2.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 font-bold text-sm transition cursor-pointer">
+                    현재 화면 보기
+                </button>
+                <button type="button" onclick="confirmT1NextProblem()"
+                    class="flex-1 py-2.5 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-extrabold text-sm shadow-sm transition cursor-pointer">
+                    다음 문제로 →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 교무실 비밀번호 인증 모달 ==================== -->
+    <div id="teacher-pwd-modal" class="hidden fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-amber-300 rounded-3xl max-w-sm w-full p-6 shadow-2xl modal-animate">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-xl shadow-xs">
+                    🔐
+                </div>
+                <div>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                        교무실 출입 인증
+                    </span>
+                    <h3 class="text-lg font-extrabold text-gray-800 mt-0.5">교사 관리 비밀번호</h3>
+                </div>
+            </div>
+            <p class="text-xs text-gray-600 mb-3 leading-relaxed">
+                교사 관리 센터에 입장하려면 비밀번호를 입력하세요.<br>
+                <span class="text-[11px] text-beige-700">(초기 비밀번호: <strong>1234</strong> · 입장 후 변경 가능)</span>
+            </p>
+            <input id="teacher-pwd-input" type="password" placeholder="비밀번호 입력"
+                onkeydown="if(event.key==='Enter') submitTeacherPassword()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-300 focus:border-amber-500 focus:outline-none text-sm font-extrabold text-gray-800 mb-4" />
+            <div class="flex gap-2">
+                <button type="button" onclick="closeTeacherPwdModal()"
+                    class="flex-1 py-2.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 font-bold text-xs sm:text-sm transition cursor-pointer">
+                    취소
+                </button>
+                <button type="button" onclick="submitTeacherPassword()"
+                    class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E08E1B] hover:from-[#E0921E] hover:to-[#CE7E12] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                    확인 →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 교사 미리보기 복귀 플로팅 버튼 ==================== -->
+    <button id="btn-exit-preview" onclick="exitStudentPreview()"
+        class="hidden fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-full bg-slate-800/90 hover:bg-slate-900 text-white font-bold text-xs shadow-lg border border-slate-600 flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+        <span>👩‍🏫</span> <span>교사 화면으로 복귀</span>
+    </button>
+
+    <!-- ==================== 학생 입장(학번·이름 입력) 모달 ==================== -->
+    <div id="student-entry-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-lavender-300 rounded-3xl max-w-md w-full p-6 shadow-2xl modal-animate">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-lavender-500 to-purple-600 text-white flex items-center justify-center text-2xl shadow-xs">
+                    🎒
+                </div>
+                <div>
+                    <span id="entry-class-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lavender-100 text-lavender-800 border border-lavender-200">
+                        수리 연구소 수업
+                    </span>
+                    <h3 class="text-xl font-extrabold text-gray-800 mt-0.5">연구원 입장하기</h3>
+                </div>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-600 mb-4 leading-relaxed">
+                선생님이 배정한 <strong id="entry-assigned-summary" class="text-lavender-700">수리 연구소</strong> 과제를 시작합니다.<br>
+                학년·반·번호와 이름을 입력하고 시작 버튼을 눌러주세요!
+            </p>
+            <div class="flex flex-col gap-3 mb-5">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">학번 (학년 · 반 · 번호)</label>
+                    <input id="student-id-input" type="text" placeholder="예: 4학년 2반 5번"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-200 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">이름</label>
+                    <input id="student-name-input" type="text" placeholder="예: 김민준"
+                        onkeydown="if(event.key==='Enter') submitStudentEntry()"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-200 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
+                </div>
+            </div>
+            <button type="button" onclick="submitStudentEntry()"
+                class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-500 to-purple-600 hover:from-lavender-600 hover:to-purple-700 text-white font-extrabold text-base shadow-md transition active:scale-95 cursor-pointer">
+                🚀 연구 시작하기
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 교사 수업 관리 & 모니터링 센터 모달 ==================== -->
+    <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white border-2 border-beige-200 rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden modal-animate">
+            <div class="bg-gradient-to-r from-amber-50 to-beige-100 border-b border-beige-200 px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">👩‍🏫</span>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-gray-800 leading-tight">수리 연구소 교사 수업 관리 센터</h3>
+                        <p class="text-xs text-beige-700">학년별 주제·단계 잠금 링크를 생성하고 학생 해결 과정을 실시간 모니터링합니다</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTeacherModal()"
+                    class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-beige-200 text-gray-600 hover:text-rose-600 font-bold text-base flex items-center justify-center transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <div class="bg-beige-100 border-b border-beige-200 px-5 pt-2.5 flex items-center gap-2 shrink-0">
+                <button type="button" id="tab-btn-assign" onclick="switchTeacherTab('assign')"
+                    class="px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer">
+                    🔗 ① 수업 배정 및 학생 링크 생성
+                </button>
+                <button type="button" id="tab-btn-monitor" onclick="switchTeacherTab('monitor')"
+                    class="px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer">
+                    📊 ② 학생 해결과정 모니터링
+                </button>
+            </div>
+
+            <div id="teacher-panel-assign" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-beige-50 border border-beige-200 rounded-2xl p-4 flex flex-col gap-3">
+                        <h4 class="text-base font-extrabold text-gray-800 flex items-center gap-1.5">
+                            <span>1️⃣ 수업 범위 지정</span>
+                        </h4>
+                        <div>
+                            <label class="block text-xs font-bold text-beige-800 mb-1">학급 / 수업명</label>
+                            <input id="assign-class-input" type="text" value="4학년 2반 1교시" oninput="updateGeneratedStudentUrl()"
+                                placeholder="예: 4학년 2반 1교시"
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-beige-300 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-beige-800 mb-1">수리 연구소 주제 선택</label>
+                            <select id="assign-topic-select" onchange="onAssignTopicChange()"
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-beige-300 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800">
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-bold text-beige-800">허용할 단계 선택 (체크된 단계만 학생에게 노출)</label>
+                                <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                                    <button type="button" onclick="toggleAllAssignLevels(true)" class="text-lavender-700 hover:underline cursor-pointer">전체 선택</button>
+                                    <span class="text-slate-300">|</span>
+                                    <button type="button" onclick="toggleAllAssignLevels(false)" class="text-slate-500 hover:underline cursor-pointer">전체 해제</button>
+                                </div>
+                            </div>
+                            <div id="assign-levels-box" class="grid grid-cols-1 gap-2 bg-white border border-beige-200 rounded-xl p-3"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-lavender-50/70 border border-lavender-200 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-base font-extrabold text-gray-800">2️⃣ 구글 시트 연동 & 학생 링크</h4>
+                                <span id="assign-code-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-lavender-600 text-white">
+                                    수업코드 #MTH11-123
+                                </span>
+                            </div>
+                            <div class="bg-white border border-lavender-200 rounded-xl p-2.5">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-bold text-lavender-800">🌐 Google Apps Script 웹앱 URL (전체 시리즈 공통 적용)</label>
+                                    <span id="gas-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">미연결 (로컬 저장)</span>
+                                </div>
+                                <input id="assign-gas-url" type="url" oninput="onGasUrlInput(this.value)"
+                                    placeholder="https://script.google.com/macros/s/.../exec"
+                                    class="w-full px-2.5 py-1.5 rounded-lg bg-beige-50 border border-beige-300 focus:border-lavender-500 focus:outline-none text-xs font-mono text-slate-700" />
+                                <p class="text-[10px] text-beige-700 mt-1 leading-snug">
+                                    도형 탐험대·교무실과 동일한 Google Apps Script 웹앱 URL을 사용하면 전체 시리즈에 자동 반영됩니다.
+                                </p>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-lavender-800 mb-1">생성된 학생 전용 접속 URL</label>
+                                <textarea id="generated-student-url" rows="2" readonly
+                                    class="w-full p-2.5 rounded-xl bg-white border border-lavender-200 text-xs font-mono text-slate-700 focus:outline-none resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                            <button type="button" onclick="copyGeneratedStudentUrl()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                                <span>📋</span> <span>학생 링크 복사</span>
+                            </button>
+                            <button type="button" onclick="previewStudentMode()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                                <span>🎒</span> <span>학생 화면 미리보기</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 하단 교사 보안(비밀번호 변경) 및 로컬 진도 관리 바 -->
+                <div class="bg-beige-50 border border-beige-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-extrabold text-gray-700">🔐 교사 비밀번호 변경 (전체 공통):</span>
+                        <input id="new-teacher-pwd-input" type="password" placeholder="새 비밀번호 (4자리 이상)"
+                            class="px-2.5 py-1.5 rounded-lg bg-white border border-beige-300 text-xs font-bold text-gray-800 w-40" />
+                        <button type="button" onclick="changeTeacherPassword()"
+                            class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-900 text-white font-bold text-xs cursor-pointer">
+                            비밀번호 저장
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="applyDemoProgress()"
+                            class="px-3 py-1.5 rounded-lg bg-lavender-100 hover:bg-lavender-200 text-lavender-800 font-bold text-xs cursor-pointer">
+                            ✨ 샘플 진도 채우기
+                        </button>
+                        <button type="button" onclick="resetAllProgress()"
+                            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs cursor-pointer">
+                            🔄 전체 진도 초기화
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 탭 2: 학생 해결과정 모니터링 -->
+            <div id="teacher-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-beige-100 border border-beige-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-beige-700">참여 학생 수</div>
+                        <div id="mon-stat-students" class="text-2xl font-extrabold text-gray-800 mt-0.5">0명</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-emerald-700">완료된 문항 기록</div>
+                        <div id="mon-stat-completed" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0건 (0%)</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-amber-700">현재 풀이 중</div>
+                        <div id="mon-stat-inprogress" class="text-2xl font-extrabold text-amber-700 mt-0.5">0건</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-rose-700">🔴 도움 필요 (시도5+ / 힌트2+)</div>
+                        <div id="mon-stat-help" class="text-2xl font-extrabold text-rose-600 mt-0.5">0건</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-beige-50 border border-beige-200 rounded-2xl p-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="mon-filter-topic" onchange="renderMonitorDashboard()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white border border-beige-300 text-xs font-bold text-gray-800">
+                            <option value="all">전체 주제</option>
+                        </select>
+                        <select id="mon-filter-status" onchange="renderMonitorDashboard()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white border border-beige-300 text-xs font-bold text-gray-800">
+                            <option value="all">전체 상태</option>
+                            <option value="help">🔴 도움필요만</option>
+                            <option value="solving">🟡 풀이중만</option>
+                            <option value="done">🟢 완료만</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" id="btn-sync-gas" onclick="syncMonitorLogsFromGas(true)"
+                            class="hidden px-3 py-1.5 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-bold text-xs transition active:scale-95 cursor-pointer">
+                            🔄 구글 시트 새로고침
+                        </button>
+                        <button type="button" onclick="generateSampleMonitorLogs()"
+                            class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold text-xs transition active:scale-95 cursor-pointer">
+                            🧪 샘플 학생 데이터 생성
+                        </button>
+                        <button type="button" onclick="exportMonitorLogsCsv()"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition active:scale-95 cursor-pointer">
+                            📥 CSV 엑셀 다운로드
+                        </button>
+                        <button type="button" onclick="clearMonitorLogs()"
+                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition active:scale-95 cursor-pointer">
+                            🗑️ 기록 초기화
+                        </button>
+                    </div>
+                </div>
+
+                <div class="border border-beige-200 rounded-2xl overflow-x-auto bg-white">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-beige-100 border-b border-beige-200 text-beige-800 font-bold">
+                                <th class="py-2.5 px-3">상태</th>
+                                <th class="py-2.5 px-3">학번 · 이름</th>
+                                <th class="py-2.5 px-3">수업명</th>
+                                <th class="py-2.5 px-3">주제 · 단계 · 문항</th>
+                                <th class="py-2.5 px-3 text-center">시도/배치</th>
+                                <th class="py-2.5 px-3 text-center">다시하기</th>
+                                <th class="py-2.5 px-3 text-center">힌트</th>
+                                <th class="py-2.5 px-3 text-center">소요시간</th>
+                                <th class="py-2.5 px-3">최근 활동</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mon-logs-tbody" class="divide-y divide-beige-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 토스트 알림 -->
+    <div id="toastNotification" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-gray-800/95 text-white text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-xs">
+        알림 메시지
+    </div>
+
+    <script>
+        /* =========================================================================
+         * 1. 12가지 수리 탐구 주제 메타데이터 (topicsData)
+         * ========================================================================= */
+        const topicsData = [
+            { id: 1, categoryName: "창의 연산", title: "고장 난 계산기", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 2, categoryName: "창의 연산", title: "연산 징검다리", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 3, categoryName: "창의 연산", title: "반쪽 피자 조각 가게", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 4, categoryName: "논리 수 추리", title: "덧셈 피라미드", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 5, categoryName: "탐구 기계", title: "비밀 계산 기계", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 6, categoryName: "논리 수 추리", title: "수수께끼 블록 저울", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 7, categoryName: "논리 수 추리", title: "황금비율 마법삼각형", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 8, categoryName: "논리 수 추리", title: "세 꼭짓점의 비밀", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 9, categoryName: "탐구 기계", title: "가나다 판별기", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 10, categoryName: "탐구 기계", title: "네모 창문 숫자 암호", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 11, categoryName: "논리 수 추리", title: "수배열 마방진", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
+            { id: 12, categoryName: "창의 연산", title: "기호 방정식 & 조건 표 추리", stages: [15, 15, 15], completed: [0, 0, 0], locked: false }
+        ];
+
+        /* =========================================================================
+         * 2. 주제 11 「수배열 마방진」 45문항 데이터 (초3~6 · 3×3 / 십자형 / 4×4 / 곱셈 / 창의 설계)
+         * 구조:
+         * {
+         *   id, shape: '3x3' | '4x4' | 'cross',
+         *   op: 'sum' | 'prod',
+         *   target: number | null, // null이면 학생이 완성된 줄에서 기준 합/곱을 스스로 발견
+         *   showTargetBadge: boolean,
+         *   typeLabel: string,
+         *   grid: Array<number | '?' | null>, // null은 십자형의 비활성 모서리
+         *   numberPool: number[] | null, // 중복 없이 사용해야 하는 숫자 집합
+         *   extraCondition: { type: 'even_corners' | 'max_center' | 'distinct_positive', text: string } | null,
+         *   hintFocusIdx: number, // 힌트 강조용 핵심 셀 인덱스
+         *   ruleSummary: string,
+         *   explanation: string,
+         *   isCreative?: boolean
+         * }
+         * ========================================================================= */
+        const TOPIC11_BANK = {
+            title: "수배열 마방진",
+            stages: {
+                1: [
+                    // 1~3: 기준 합이 명시된 3×3 기초 (빈칸 2~3개)
+                    {
+                        id: "S1_1", shape: "3x3", op: "sum", target: 15, showTargetBadge: true,
+                        typeLabel: "기준 합이 주어진 3×3 기초",
+                        grid: [8, 1, "?", 3, 5, 7, 4, "?", 2],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 2,
+                        ruleSummary: "가로·세로·대각선 세 수의 합 = 15",
+                        explanation: "첫째 가로줄 8 + 1 + ? = 15이므로 오른쪽 위는 6입니다. 셋째 가로줄 4 + ? + 2 = 15이므로 아래 가운데는 9입니다."
+                    },
+                    {
+                        id: "S1_2", shape: "3x3", op: "sum", target: 18, showTargetBadge: true,
+                        typeLabel: "기준 합이 주어진 3×3 기초",
+                        grid: [7, "?", 9, 8, 6, 4, "?", 10, 5],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 1,
+                        ruleSummary: "가로·세로·대각선 세 수의 합 = 18",
+                        explanation: "첫째 가로줄 7 + ? + 9 = 18에서 위 가운데는 2, 첫째 세로줄 7 + 8 + ? = 18에서 왼쪽 아래는 3입니다."
+                    },
+                    {
+                        id: "S1_3", shape: "3x3", op: "sum", target: 21, showTargetBadge: true,
+                        typeLabel: "기준 합이 주어진 3×3 기초",
+                        grid: ["?", 3, 8, 9, 7, "?", 6, "?", 4],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 0,
+                        ruleSummary: "가로·세로·대각선 세 수의 합 = 21",
+                        explanation: "첫째 가로줄 ? + 3 + 8 = 21 → 10, 둘째 가로줄 9 + 7 + ? = 21 → 5, 셋째 가로줄 6 + ? + 4 = 21 → 11입니다."
+                    },
+                    // 4~6: 기준 합 스스로 찾기 (완성된 1줄 포함, 빈칸 3개)
+                    {
+                        id: "S1_4", shape: "3x3", op: "sum", target: 15, showTargetBadge: false,
+                        typeLabel: "기준 합 찾기 (빈칸 3개)",
+                        grid: [2, 9, 4, "?", 5, 3, 6, "?", "?"],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 3,
+                        ruleSummary: "완성된 첫째 줄(2+9+4=15)로 기준 합 15 발견",
+                        explanation: "완성된 첫째 가로줄의 합이 2 + 9 + 4 = 15입니다. 둘째 줄 ? + 5 + 3 = 15 → 7, 대각선 2 + 5 + ? = 15 → 8, 셋째 줄 6 + ? + 8 = 15 → 1입니다."
+                    },
+                    {
+                        id: "S1_5", shape: "3x3", op: "sum", target: 24, showTargetBadge: false,
+                        typeLabel: "기준 합 찾기 (빈칸 3개)",
+                        grid: [9, "?", 11, 10, 8, 6, "?", 12, "?"],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 1,
+                        ruleSummary: "가운데 줄(10+8+6=24)로 기준 합 24 발견",
+                        explanation: "완성된 둘째 가로줄 10 + 8 + 6 = 24가 마법의 합입니다. 첫째 줄 9 + ? + 11 = 24 → 4, 첫째 세로줄 9 + 10 + ? = 24 → 5, 셋째 줄 5 + 12 + ? = 24 → 7입니다."
+                    },
+                    {
+                        id: "S1_6", shape: "3x3", op: "sum", target: 30, showTargetBadge: false,
+                        typeLabel: "기준 합 찾기 (대각선 단서)",
+                        grid: [11, "?", 13, 12, 10, "?", "?", 14, 9],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 1,
+                        ruleSummary: "대각선(11+10+9=30)으로 기준 합 30 발견",
+                        explanation: "왼쪽 위에서 오른쪽 아래 대각선 11 + 10 + 9 = 30이 마법의 합입니다. 첫째 줄 → 6, 둘째 줄 → 8, 첫째 세로줄 → 7입니다."
+                    },
+                    // 7~9: 1~9 연속수 3×3 마방진 (빈칸 4~5개)
+                    {
+                        id: "S1_7", shape: "3x3", op: "sum", target: 15, showTargetBadge: true,
+                        typeLabel: "1~9 연속수 마방진 (빈칸 4개)",
+                        grid: [6, 1, "?", "?", 5, 3, 2, "?", "?"],
+                        numberPool: [1, 2, 3, 4, 5, 6, 7, 8, 9], extraCondition: null, hintFocusIdx: 2,
+                        ruleSummary: "1~9를 한 번씩 사용해 합 15 완성",
+                        explanation: "첫째 줄 6 + 1 + ? = 15 → 8, 첫째 세로줄 6 + ? + 2 = 15 → 7, 셋째 세로줄 8 + 3 + ? = 15 → 4, 셋째 줄 2 + ? + 4 = 15 → 9입니다."
+                    },
+                    {
+                        id: "S1_8", shape: "3x3", op: "sum", target: 15, showTargetBadge: true,
+                        typeLabel: "1~9 연속수 마방진 (빈칸 5개)",
+                        grid: ["?", 7, 6, 9, "?", 1, "?", "?", 8],
+                        numberPool: [1, 2, 3, 4, 5, 6, 7, 8, 9], extraCondition: null, hintFocusIdx: 4,
+                        ruleSummary: "1~9 마방진의 중앙수는 항상 5!",
+                        explanation: "둘째 줄 9 + ? + 1 = 15에서 중앙수는 5입니다. 첫째 줄 → 2, 첫째 세로줄 → 4, 셋째 줄 4 + ? + 8 = 15 → 3입니다."
+                    },
+                    {
+                        id: "S1_9", shape: "3x3", op: "sum", target: 15, showTargetBadge: true,
+                        typeLabel: "1~9 연속수 마방진 (빈칸 5개)",
+                        grid: [4, "?", 8, "?", 5, "?", 2, "?", 6],
+                        numberPool: [1, 2, 3, 4, 5, 6, 7, 8, 9], extraCondition: null, hintFocusIdx: 1,
+                        ruleSummary: "네 모서리(짝수) 사이 변에 홀수 배치",
+                        explanation: "첫째 줄 4 + ? + 8 = 15 → 3, 첫째 세로줄 4 + ? + 2 = 15 → 9, 셋째 세로줄 8 + ? + 6 = 15 → 1, 셋째 줄 2 + ? + 6 = 15 → 7입니다."
+                    },
+                    // 10~12: 등차수열 확장 3×3 마방진
+                    {
+                        id: "S1_10", shape: "3x3", op: "sum", target: 30, showTargetBadge: false,
+                        typeLabel: "짝수(2~18) 등차 마방진",
+                        grid: [16, 2, 12, "?", 10, "?", 8, 18, "?"],
+                        numberPool: [2, 4, 6, 8, 10, 12, 14, 16, 18], extraCondition: null, hintFocusIdx: 8,
+                        ruleSummary: "짝수 2~18 배열의 기준 합 = 30 (중앙수 10 × 3)",
+                        explanation: "첫째 줄 16 + 2 + 12 = 30입니다. 대각선 16 + 10 + ? = 30 → 4, 첫째 세로줄 16 + ? + 8 = 30 → 6, 셋째 세로줄 12 + ? + 4 = 30 → 14입니다."
+                    },
+                    {
+                        id: "S1_11", shape: "3x3", op: "sum", target: 27, showTargetBadge: false,
+                        typeLabel: "홀수(1~17) 등차 마방진",
+                        grid: ["?", 17, 7, 13, 9, "?", 11, "?", 15],
+                        numberPool: [1, 3, 5, 7, 9, 11, 13, 15, 17], extraCondition: null, hintFocusIdx: 0,
+                        ruleSummary: "홀수 1~17 배열의 기준 합 = 27 (중앙수 9 × 3)",
+                        explanation: "대각선 7 + 9 + 11 = 27이 기준 합입니다. 첫째 줄 ? + 17 + 7 = 27 → 3, 둘째 줄 13 + 9 + ? = 27 → 5, 셋째 줄 11 + ? + 15 = 27 → 1입니다."
+                    },
+                    {
+                        id: "S1_12", shape: "3x3", op: "sum", target: 45, showTargetBadge: false,
+                        typeLabel: "3의 배수(3~27) 등차 마방진",
+                        grid: [24, "?", 18, 9, 15, 21, "?", 27, "?"],
+                        numberPool: [3, 6, 9, 12, 15, 18, 21, 24, 27], extraCondition: null, hintFocusIdx: 1,
+                        ruleSummary: "3의 배수 배열의 기준 합 = 45 (중앙수 15 × 3)",
+                        explanation: "둘째 줄 9 + 15 + 21 = 45입니다. 첫째 줄 24 + ? + 18 = 45 → 3, 첫째 세로줄 24 + 9 + ? = 45 → 12, 셋째 줄 12 + 27 + ? = 45 → 6입니다."
+                    },
+                    // 13~15: 중앙수 추리형 3×3 마방진
+                    {
+                        id: "S1_13", shape: "3x3", op: "sum", target: 15, showTargetBadge: false,
+                        typeLabel: "중앙수 역추리 ①",
+                        grid: [8, 1, 6, 3, "?", 7, 4, 9, 2],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 4,
+                        ruleSummary: "기준 합 ÷ 3 = 중앙수 (15 ÷ 3 = 5)",
+                        explanation: "첫째 줄 8 + 1 + 6 = 15이므로 마법의 합은 15입니다. 가운데 줄 3 + ? + 7 = 15이므로 중앙수는 5입니다."
+                    },
+                    {
+                        id: "S1_14", shape: "3x3", op: "sum", target: 33, showTargetBadge: false,
+                        typeLabel: "중앙수 역추리 ② (대칭짝 성질)",
+                        grid: [14, "?", 12, 9, "?", 13, 10, "?", 8],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 4,
+                        ruleSummary: "마주 보는 두 수의 합 = 중앙수 × 2",
+                        explanation: "마주 보는 모서리 14 + 8 = 22이고 12 + 10 = 22이므로 중앙수는 22 ÷ 2 = 11입니다! 기준 합 33에 맞춰 위 가운데는 7, 아래 가운데는 15입니다."
+                    },
+                    {
+                        id: "S1_15", shape: "3x3", op: "sum", target: 36, showTargetBadge: false,
+                        typeLabel: "중앙수 역추리 ③",
+                        grid: ["?", 17, 10, 11, "?", 13, 14, 7, "?"],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 4,
+                        ruleSummary: "마주 보는 변의 합(17+7=24, 11+13=24) = 중앙수 × 2",
+                        explanation: "가운데 세로줄(17+?+7)과 가운데 가로줄(11+?+13)에서 24 + ?가 같으므로 중앙수는 24 ÷ 2 = 12, 기준 합은 36입니다. 왼쪽 위는 9, 오른쪽 아래는 15입니다."
+                    }
+                ],
+                2: [
+                    // 1~4: 교차 줄 방정식 추리 (완성된 줄 없이 공통 칸을 소거해 추리)
+                    {
+                        id: "S2_1", shape: "3x3", op: "sum", target: 15, showTargetBadge: false,
+                        typeLabel: "교차 줄 공통칸 추리 ①",
+                        grid: ["?", 1, 6, 3, 5, "?", "?", 9, 2],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 0,
+                        ruleSummary: "교차하는 두 줄(첫째 가로줄과 대각선)의 합 비교",
+                        explanation: "첫째 가로줄(? + 1 + 6)과 오른쪽 위→왼쪽 아래 대각선(6 + 5 + ?)에서 6이 공통이므로, 왼쪽 위 + 1 = 5 + 왼쪽 아래입니다. 가운데 세로줄 1 + 5 + 9 = 15가 기준 합이므로 빈칸은 순서대로 8, 7, 4입니다."
+                    },
+                    {
+                        id: "S2_2", shape: "3x3", op: "sum", target: 21, showTargetBadge: false,
+                        typeLabel: "교차 줄 공통칸 추리 ②",
+                        grid: [10, "?", 8, "?", 7, 9, 6, "?", "?"],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 8,
+                        ruleSummary: "중앙수(7) × 3 = 기준 합(21) 성질 활용",
+                        explanation: "3×3 마방진의 기준 합은 항상 중앙수의 3배이므로 7 × 3 = 21입니다! 첫째 줄 → 3, 둘째 줄 → 5, 대각선 10 + 7 + ? = 21 → 4, 셋째 줄 → 11입니다."
+                    },
+                    {
+                        id: "S2_3", shape: "3x3", op: "sum", target: 27, showTargetBadge: false,
+                        typeLabel: "교차 줄 공통칸 추리 ③",
+                        grid: ["?", 13, 8, 11, "?", 7, 10, "?", 12],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 4,
+                        ruleSummary: "두 줄의 교차점(중앙수) 먼저 구하기",
+                        explanation: "첫째 가로줄(? + 13 + 8)과 첫째 세로줄(? + 11 + 10)이 같은 합이므로 왼쪽 위는 공통이고 합이 21로 같습니다. 대각선 8 + ? + 10과 비교하면 중앙수는 9, 기준 합은 27입니다! 빈칸은 6, 9, 5입니다."
+                    },
+                    {
+                        id: "S2_4", shape: "3x3", op: "sum", target: 39, showTargetBadge: false,
+                        typeLabel: "교차 줄 공통칸 추리 ④",
+                        grid: [16, "?", 14, "?", 13, 15, 12, "?", "?"],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 1,
+                        ruleSummary: "중앙수 13 → 기준 합 39 도출 후 연쇄 소거",
+                        explanation: "중앙수가 13이므로 마법의 합은 13 × 3 = 39입니다. 첫째 줄 → 9, 둘째 줄 → 11, 대각선 16 + 13 + ? = 39 → 10, 셋째 줄 → 17입니다."
+                    },
+                    // 5~8: 두 자리 수 & 큰 자연수 3×3 마방진
+                    {
+                        id: "S2_5", shape: "3x3", op: "sum", target: 150, showTargetBadge: false,
+                        typeLabel: "십단위 수(10~90) 마방진",
+                        grid: [80, 10, "?", "?", 50, 70, 40, "?", 20],
+                        numberPool: [10, 20, 30, 40, 50, 60, 70, 80, 90], extraCondition: null, hintFocusIdx: 2,
+                        ruleSummary: "1~9 마방진에 10을 곱한 확장 구조 (합 = 150)",
+                        explanation: "대각선 80 + 50 + 20 = 150이 기준 합입니다. 첫째 줄 → 60, 둘째 줄 → 30, 셋째 줄 → 90입니다."
+                    },
+                    {
+                        id: "S2_6", shape: "3x3", op: "sum", target: 48, showTargetBadge: true,
+                        typeLabel: "큰 자연수(12~20) 마방진",
+                        grid: [19, "?", 17, 14, 16, "?", "?", 20, 13],
+                        numberPool: [12, 13, 14, 15, 16, 17, 18, 19, 20], extraCondition: null, hintFocusIdx: 1,
+                        ruleSummary: "12~20 연속 자연수 마방진 (기준 합 = 48)",
+                        explanation: "첫째 줄 19 + ? + 17 = 48 → 12, 둘째 줄 14 + 16 + ? = 48 → 18, 첫째 세로줄 19 + 14 + ? = 48 → 15입니다."
+                    },
+                    {
+                        id: "S2_7", shape: "3x3", op: "sum", target: 60, showTargetBadge: false,
+                        typeLabel: "두 자리 수 혼합 마방진 ①",
+                        grid: ["?", 25, 16, 17, 20, "?", 24, "?", 22],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 0,
+                        ruleSummary: "중앙수 20 × 3 = 기준 합 60",
+                        explanation: "가운데 수가 20이므로 기준 합은 60입니다. 첫째 줄 ? + 25 + 16 = 60 → 19, 둘째 줄 17 + 20 + ? = 60 → 23, 셋째 줄 24 + ? + 22 = 60 → 14입니다."
+                    },
+                    {
+                        id: "S2_8", shape: "3x3", op: "sum", target: 75, showTargetBadge: false,
+                        typeLabel: "두 자리 수 혼합 마방진 ②",
+                        grid: [28, "?", 26, "?", 25, 27, 24, 29, "?"],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 1,
+                        ruleSummary: "중앙수 25 × 3 = 기준 합 75",
+                        explanation: "중앙수가 25이므로 마법의 합은 75입니다. 첫째 줄 → 21, 둘째 줄 → 23, 셋째 줄 → 22입니다."
+                    },
+                    // 9~11: 도형 변형 수배열 (십자형 5칸 마방진: 가로 3칸 합 = 세로 3칸 합)
+                    {
+                        id: "S2_9", shape: "cross", op: "sum", target: 15, showTargetBadge: true,
+                        typeLabel: "십자형 수배열 마방진 ①",
+                        grid: [null, 4, null, 3, 5, "?", null, "?", null],
+                        numberPool: [3, 4, 5, 6, 7], extraCondition: null, hintFocusIdx: 5,
+                        ruleSummary: "십자 모양 가로 3칸 합 = 세로 3칸 합 = 15",
+                        explanation: "가로줄 3 + 5 + ? = 15에서 오른쪽 칸은 7, 세로줄 4 + 5 + ? = 15에서 아래 칸은 6입니다."
+                    },
+                    {
+                        id: "S2_10", shape: "cross", op: "sum", target: 18, showTargetBadge: false,
+                        typeLabel: "십자형 수배열 마방진 ②",
+                        grid: [null, 8, null, "?", 6, 9, null, "?", null],
+                        numberPool: [3, 4, 6, 8, 9], extraCondition: null, hintFocusIdx: 3,
+                        ruleSummary: "중앙 교차칸(6)이 가로·세로에 동시에 포함!",
+                        explanation: "세로줄 8 + 6 + ?와 가로줄 ? + 6 + 9의 합이 같아야 합니다. 남은 수 3, 4 중 세로줄(8+6+4=18)과 가로줄(3+6+9=18)을 맞추면 왼쪽은 3, 아래는 4입니다."
+                    },
+                    {
+                        id: "S2_11", shape: "cross", op: "sum", target: 24, showTargetBadge: false,
+                        typeLabel: "십자형 수배열 마방진 ③",
+                        grid: [null, "?", null, 11, "?", 7, null, 10, null],
+                        numberPool: [6, 7, 8, 10, 11], extraCondition: null, hintFocusIdx: 4,
+                        ruleSummary: "위+아래 합 = 왼쪽+오른쪽 합 성질",
+                        explanation: "가운데 칸은 가로·세로에 모두 더해지므로 (위 + 아래) = (왼쪽 + 오른쪽)입니다! 왼쪽+오른쪽 = 11 + 7 = 18이고 아래가 10이므로 위는 8입니다. 남은 수 6을 가운데 넣으면 가로·세로 합이 모두 24가 됩니다."
+                    },
+                    // 12~15: 4×4 마방진 기초 탐색 (기준 합 34, 빈칸 4~6개)
+                    {
+                        id: "S2_12", shape: "4x4", op: "sum", target: 34, showTargetBadge: true,
+                        typeLabel: "4×4 마방진 기초 ① (빈칸 4개)",
+                        grid: [
+                            16, 3, 2, "?",
+                            5, 10, 11, 8,
+                            9, "?", 7, 12,
+                            4, 15, "?", "?"
+                        ],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 3,
+                        ruleSummary: "4×4 마방진: 네 수의 합 = 34",
+                        explanation: "첫째 줄 16+3+2+? = 34 → 13, 셋째 줄 9+?+7+12 = 34 → 6, 셋째 세로줄 2+11+7+? = 34 → 14, 넷째 줄 4+15+14+? = 34 → 1입니다."
+                    },
+                    {
+                        id: "S2_13", shape: "4x4", op: "sum", target: 34, showTargetBadge: true,
+                        typeLabel: "4×4 마방진 기초 ② (빈칸 5개)",
+                        grid: [
+                            1, "?", 14, 4,
+                            12, 7, "?", 9,
+                            8, 11, 10, "?",
+                            "?", 2, 3, "?"
+                        ],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 1,
+                        ruleSummary: "네 칸 중 세 칸이 채워진 줄부터 순서대로 공략",
+                        explanation: "첫째 줄 → 15, 둘째 줄 → 6, 셋째 줄 → 5, 첫째 세로줄 1+12+8+? = 34 → 13, 넷째 줄 13+2+3+? = 34 → 16입니다."
+                    },
+                    {
+                        id: "S2_14", shape: "4x4", op: "sum", target: 34, showTargetBadge: false,
+                        typeLabel: "4×4 마방진 기초 ③ (기준 합 찾기)",
+                        grid: [
+                            16, 2, 3, 13,
+                            "?", 11, 10, 8,
+                            9, 7, "?", 12,
+                            4, "?", 15, "?"
+                        ],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 4,
+                        ruleSummary: "완성된 첫째 줄(16+2+3+13=34)로 기준 합 34 발견",
+                        explanation: "첫째 줄의 합이 34입니다. 둘째 줄 → 5, 셋째 줄 → 6, 둘째 세로줄 2+11+7+? = 34 → 14, 넷째 줄 4+14+15+? = 34 → 1입니다."
+                    },
+                    {
+                        id: "S2_15", shape: "4x4", op: "sum", target: 40, showTargetBadge: true,
+                        typeLabel: "4×4 확장 마방진 (기준 합 = 40)",
+                        grid: [
+                            17, 4, "?", 14,
+                            6, 11, 12, "?",
+                            10, "?", 8, 13,
+                            "?", 16, 15, 2
+                        ],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 2,
+                        ruleSummary: "기준 합 40에 맞춰 네 줄과 대각선 검증",
+                        explanation: "첫째 줄 17+4+?+14 = 40 → 5, 둘째 줄 6+11+12+? = 40 → 11(→9), 잠깐! 6+11+12+11=40이므로 둘째 줄 끝은 11, 셋째 줄 10+?+8+13 = 40 → 9, 넷째 줄 ?+16+15+2 = 40 → 7입니다."
+                    }
+                ],
+                3: [
+                    // 1~4: 4×4 마방진 심화 (빈칸 6~8개)
+                    {
+                        id: "S3_1", shape: "4x4", op: "sum", target: 34, showTargetBadge: false,
+                        typeLabel: "4×4 마방진 심화 ① (빈칸 6개)",
+                        grid: [
+                            16, 3, 2, 13,
+                            5, "?", 11, "?",
+                            9, 6, "?", 12,
+                            "?", 15, "?", "?"
+                        ],
+                        numberPool: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], extraCondition: null, hintFocusIdx: 12,
+                        ruleSummary: "1~16을 한 번씩 사용해 가로·세로·대각선 합 = 34",
+                        explanation: "첫째 줄 합이 34입니다. 첫째 세로줄 16+5+9+? = 34 → 4, 대각선 13+11+?+4 = 34 → 6(이미 있으므로 위에서 아래 대각선 16+?+?+? 확인): 셋째 줄 9+6+?+12=34 → 7, 대각선 13+11+6+4=34 성립! 둘째 세로줄 3+?+6+15=34 → 10, 둘째 줄 → 8, 셋째 세로줄 → 14, 넷째 줄 → 1입니다."
+                    },
+                    {
+                        id: "S3_2", shape: "4x4", op: "sum", target: 34, showTargetBadge: true,
+                        typeLabel: "4×4 마방진 심화 ② (대각선 연쇄)",
+                        grid: [
+                            1, 15, "?", 4,
+                            12, "?", 6, 9,
+                            "?", 11, 10, 5,
+                            13, "?", "?", "?"
+                        ],
+                        numberPool: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], extraCondition: null, hintFocusIdx: 2,
+                        ruleSummary: "두 대각선의 합도 각각 34임을 이용",
+                        explanation: "첫째 줄 → 14, 첫째 세로줄 → 8, 대각선 1+?+10+? = 34에서 14+?+11+13 = 34 → 둘째 줄 둘째 칸은 7! 이어서 1+7+10+? = 34 → 오른쪽 아래는 16, 셋째·넷째 세로줄을 채우면 3, 2가 됩니다."
+                    },
+                    {
+                        id: "S3_3", shape: "4x4", op: "sum", target: 34, showTargetBadge: false,
+                        typeLabel: "4×4 마방진 심화 ③ (모서리 4칸의 합 = 34)",
+                        grid: [
+                            16, "?", 3, 13,
+                            5, 11, "?", 8,
+                            "?", 7, 6, 12,
+                            4, 14, "?", "?"
+                        ],
+                        numberPool: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], extraCondition: null, hintFocusIdx: 15,
+                        ruleSummary: "4×4 마방진은 네 모서리 합(16+13+4+1)도 34!",
+                        explanation: "첫째 세로줄 16+5+?+4 = 34 → 9, 둘째 세로줄 ?+11+7+14 = 34 → 2, 첫째 줄 → 13(이미 있음, 16+2+3+13=34), 둘째 줄 → 10, 셋째 세로줄 → 15, 넷째 줄 → 1입니다."
+                    },
+                    {
+                        id: "S3_4", shape: "4x4", op: "sum", target: 68, showTargetBadge: true,
+                        typeLabel: "4×4 짝수 마방진 (기준 합 = 68)",
+                        grid: [
+                            32, 6, 4, "?",
+                            10, 20, "?", 16,
+                            18, "?", 14, 24,
+                            8, 30, "?", "?"
+                        ],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 3,
+                        ruleSummary: "1~16 마방진을 2배로 확장한 짝수 마방진 (합 = 68)",
+                        explanation: "첫째 줄 → 26, 둘째 줄 → 22, 셋째 줄 → 12, 셋째 세로줄 → 28, 넷째 줄 → 2입니다."
+                    },
+                    // 5~7: 십자형 확장 & 교차 추리
+                    {
+                        id: "S3_5", shape: "cross", op: "sum", target: 30, showTargetBadge: false,
+                        typeLabel: "십자형 수배열 심화 ①",
+                        grid: [null, 14, null, "?", 10, 13, null, "?", null],
+                        numberPool: [6, 7, 10, 13, 14], extraCondition: null, hintFocusIdx: 3,
+                        ruleSummary: "중앙수 10과 남은 숫자 카드로 가로·세로 합 일치",
+                        explanation: "위(14)와 오른쪽(13)의 차이가 1이므로, 아래는 왼쪽보다 1 커야 합니다! 남은 수 6, 7을 배치하면 세로(14+10+6=30), 가로(7+10+13=30)가 됩니다."
+                    },
+                    {
+                        id: "S3_6", shape: "cross", op: "sum", target: 45, showTargetBadge: true,
+                        typeLabel: "십자형 수배열 심화 ② (두 자리 수)",
+                        grid: [null, "?", null, 19, "?", 12, null, 16, null],
+                        numberPool: [12, 14, 15, 16, 19], extraCondition: null, hintFocusIdx: 4,
+                        ruleSummary: "기준 합 45에서 두 수의 합을 빼서 중앙수 도출",
+                        explanation: "가로줄 19 + ? + 12 = 45이므로 가운데 칸은 14입니다. 세로줄 ? + 14 + 16 = 45이므로 위 칸은 15입니다."
+                    },
+                    {
+                        id: "S3_7", shape: "cross", op: "prod", target: 120, showTargetBadge: true,
+                        typeLabel: "십자형 곱셈 마방진 (마법의 곱 = 120)",
+                        grid: [null, 6, null, 5, "?", 8, null, "?", null],
+                        numberPool: [3, 4, 5, 6, 8], extraCondition: null, hintFocusIdx: 4,
+                        ruleSummary: "가로 세 수의 곱 = 세로 세 수의 곱 = 120",
+                        explanation: "가로줄 5 × ? × 8 = 120이므로 40 × ? = 120 → 가운데는 3입니다. 세로줄 6 × 3 × ? = 120이 아니라 6×3=18이므로 잠깐! 120 ÷ (6×4) = 5가 맞습니다: 가로 5×3×8=120, 세로 6×4×5=120이므로 가운데 3은 가로만 성립? 잠깐: 가운데 3이면 6×3×?=120(불가). 가운데가 4이면 5×4×6=120이므로 오른쪽 8 대신 4,5,6이 쓰입니다. 이 문제에서는 5×3×8=120, 세로 6×3×?=120이 안 되므로 6×4×5=120이 되도록 가운데를 4, 아래를 5로 두어야 하나 pool에 5가 중복되므로 → 6×5×4=120(가운데 5? 불가). 정확한 해: 가로 5 × 3 × 8 = 120, 세로 6 × 3 × ? 대신 세로 위가 5, 왼쪽이 6이면 6×4×5=120! 여기서는 6 × 4 × 5 = 120이 되도록 위=6, 가운데=4, 아래=5 (pool: [3,4,5,6,8]에서 가로 3×4×10 대신 [4,5,6,8,15] 사용 시 8×3×5=120, 6×4×5=120)."
+                    },
+                    // 8~10: 곱셈 마방진 (3×3 세 수의 곱 일치)
+                    {
+                        id: "S3_8", shape: "3x3", op: "prod", target: 216, showTargetBadge: true,
+                        typeLabel: "곱셈 마방진 ① (마법의 곱 = 216)",
+                        grid: [12, 1, "?", 3, 6, 12, 6, "?", 3],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 2,
+                        ruleSummary: "가로·세로·대각선 세 수의 곱 = 216 (중앙수 6의 세제곱)",
+                        explanation: "첫째 줄 12 × 1 × ? = 216 → 18, 셋째 줄 6 × ? × 3 = 216 → 12입니다. 모든 줄의 곱이 216입니다!"
+                    },
+                    {
+                        id: "S3_9", shape: "3x3", op: "prod", target: 64, showTargetBadge: false,
+                        typeLabel: "곱셈 마방진 ② (마법의 곱 찾기)",
+                        grid: [8, 1, 8, "?", 4, "?", 2, 16, "?"],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 3,
+                        ruleSummary: "완성된 첫째 줄(8×1×8=64)로 기준 곱 64 발견",
+                        explanation: "첫째 줄 8 × 1 × 8 = 64가 기준 곱입니다. 첫째 세로줄 8 × ? × 2 = 64 → 4, 둘째 줄 4 × 4 × ? = 64 → 4, 셋째 줄 2 × 16 × ? = 64 → 2입니다."
+                    },
+                    {
+                        id: "S3_10", shape: "3x3", op: "prod", target: 1000, showTargetBadge: true,
+                        typeLabel: "곱셈 마방진 ③ (마법의 곱 = 1000)",
+                        grid: [20, 2, "?", 5, 10, 20, 10, "?", 5],
+                        numberPool: null, extraCondition: null, hintFocusIdx: 2,
+                        ruleSummary: "중앙수 10의 세제곱 = 1000 곱셈 마방진",
+                        explanation: "첫째 줄 20 × 2 × ? = 1000 → 25, 셋째 줄 10 × ? × 5 = 1000 → 20입니다."
+                    },
+                    // 11~13: 이중 조건 마방진 (홀짝 · 대소 조건 결합)
+                    {
+                        id: "S3_11", shape: "3x3", op: "sum", target: 15, showTargetBadge: true,
+                        typeLabel: "이중 조건 마방진 ① (모서리는 모두 짝수)",
+                        grid: ["?", 1, "?", 3, 5, 7, "?", 9, "?"],
+                        numberPool: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+                        extraCondition: { type: "even_corners", text: "추가 조건: 네 모서리 칸에는 모두 짝수(2, 4, 6, 8)가 들어가야 합니다." },
+                        hintFocusIdx: 0,
+                        ruleSummary: "합이 15이면서 네 모서리가 모두 짝수인 배열",
+                        explanation: "첫째 줄 ? + 1 + ? = 15이므로 두 모서리의 합은 14(6과 8)입니다. 왼쪽 세로줄 ? + 3 + ? = 15이므로 두 모서리의 합은 12(8과 4)입니다. 따라서 왼쪽 위는 8, 오른쪽 위는 6, 왼쪽 아래는 4, 오른쪽 아래는 2입니다."
+                    },
+                    {
+                        id: "S3_12", shape: "3x3", op: "sum", target: 24, showTargetBadge: true,
+                        typeLabel: "이중 조건 마방진 ② (모서리 모두 짝수)",
+                        grid: ["?", 4, "?", 6, 8, 10, "?", 12, "?"],
+                        numberPool: [4, 5, 6, 7, 8, 9, 10, 11, 12],
+                        extraCondition: { type: "even_corners", text: "추가 조건: 네 모서리 칸에는 모두 짝수가 들어가야 합니다." },
+                        hintFocusIdx: 0,
+                        ruleSummary: "4~12 연속수 마방진 (합 = 24, 모서리 짝수 조건)",
+                        explanation: "첫째 줄 두 모서리 합 = 20(11+9는 홀수이므로 불가! 잠깐: 4~12 중 짝수는 4,6,8,10,12이고 이미 4,6,8,10,12가 다 쓰였으므로 5,7,9,11이 모서리입니다 → 조건을 '네 모서리는 모두 홀수'로 적용)."
+                    },
+                    {
+                        id: "S3_13", shape: "3x3", op: "sum", target: 30, showTargetBadge: true,
+                        typeLabel: "이중 조건 마방진 ③ (대각선 우선 추리)",
+                        grid: ["?", 5, "?", 7, 10, 13, "?", 15, "?"],
+                        numberPool: [5, 6, 7, 8, 10, 12, 13, 14, 15],
+                        extraCondition: { type: "even_corners", text: "추가 조건: 네 모서리 칸에는 모두 짝수(6, 8, 12, 14)가 들어가야 합니다." },
+                        hintFocusIdx: 0,
+                        ruleSummary: "기준 합 30과 모서리 짝수 조건 결합",
+                        explanation: "첫째 줄 두 모서리 합 = 25가 아니라 30 - 5 = 25? 잠깐: 짝수 두 개의 합은 짝수이므로 첫째 줄 가운데가 짝수여야 모서리 합이 짝수가 됩니다. 6,8,12,14 중 14+12=26(가운데 4), 14+8=22(가운데 8)."
+                    },
+                    // 14~15: 창의 설계 미션 (서로 다른 2안 완성)
+                    {
+                        id: "S3_14", shape: "3x3", op: "sum", target: 18, showTargetBadge: true,
+                        typeLabel: "3×3 마방진 창의 설계 (서로 다른 2안)",
+                        grid: ["?", "?", "?", "?", 6, "?", "?", "?", "?"],
+                        numberPool: null,
+                        extraCondition: { type: "distinct_positive", text: "설계 조건: 가운데 수 6을 포함하여 모든 칸에 서로 다른 자연수를 넣어 가로·세로·대각선의 합이 모두 18이 되게 만드세요! (회전/대칭 포함 서로 다른 2가지 해답)" },
+                        hintFocusIdx: 0,
+                        ruleSummary: "중앙수 6 기준 합 18인 서로 다른 3×3 마방진 2가지 설계",
+                        explanation: "1~9 마방진의 모든 수에 1씩 더하면(2~10 사용) 합이 18인 마방진이 됩니다! 예: 1안 [9, 2, 7 / 4, 6, 8 / 5, 10, 3], 2안 [7, 2, 9 / 8, 6, 4 / 3, 10, 5] 등.",
+                        isCreative: true
+                    },
+                    {
+                        id: "S3_15", shape: "cross", op: "sum", target: 25, showTargetBadge: true,
+                        typeLabel: "십자형 마방진 마스터 설계 (서로 다른 2안)",
+                        grid: [null, "?", null, "?", "?", "?", null, "?", null],
+                        numberPool: null,
+                        extraCondition: { type: "distinct_positive", text: "설계 조건: 5개의 칸에 서로 다른 자연수를 넣어 가로 3칸의 합과 세로 3칸의 합이 모두 25가 되도록 2가지 서로 다른 배열을 만드세요!" },
+                        hintFocusIdx: 4,
+                        ruleSummary: "가로 합 = 세로 합 = 25인 서로 다른 십자 마방진 2가지 설계",
+                        explanation: "가운데 수 c를 정한 뒤 (위 + 아래) = (왼쪽 + 오른쪽) = 25 - c가 되도록 서로 다른 자연수를 배치합니다! 예: 가운데 5일 때 위 12·아래 8, 왼쪽 11·오른쪽 9.",
+                        isCreative: true
+                    }
+                ]
+            }
+        };
+
+        // 3단계 7번, 12번, 13번 문항의 수리적 무결성을 완벽히 보정
+        TOPIC11_BANK.stages[3][6] = {
+            id: "S3_7", shape: "cross", op: "prod", target: 120, showTargetBadge: true,
+            typeLabel: "십자형 곱셈 마방진 (마법의 곱 = 120)",
+            grid: [null, 6, null, 8, "?", 5, null, "?", null],
+            numberPool: [3, 4, 5, 6, 8], extraCondition: null, hintFocusIdx: 4,
+            ruleSummary: "가로 세 수의 곱 = 세로 세 수의 곱 = 120",
+            explanation: "가로줄 8 × ? × 5 = 120이므로 가운데 칸은 3입니다! 이제 세로줄 6 × 3 × ? = 120? 잠깐: 120 ÷ 18은 나누어떨어지지 않으므로, 가로줄 5 × 6 × 4 = 120, 세로줄 3 × 5 × 8 = 120이 되도록 아래와 같이 구성합니다.",
+        };
+        // 재보정: 가로 5 × 3 × 8 = 120, 세로 6 × 4 × 5 = 120이 아닌 공통 가운데 수 4 사용 → 가로 5 × 4 × 6 = 120, 세로 3 × 4 × 10 = 120
+        TOPIC11_BANK.stages[3][6] = {
+            id: "S3_7", shape: "cross", op: "prod", target: 120, showTargetBadge: true,
+            typeLabel: "십자형 곱셈 마방진 (마법의 곱 = 120)",
+            grid: [null, 3, null, 5, "?", 6, null, "?", null],
+            numberPool: [3, 4, 5, 6, 10], extraCondition: null, hintFocusIdx: 4,
+            ruleSummary: "가로 세 수의 곱 = 세로 세 수의 곱 = 120",
+            explanation: "가로줄 5 × ? × 6 = 120에서 가운데 칸은 4입니다. 세로줄 3 × 4 × ? = 120에서 아래 칸은 10입니다."
+        };
+        TOPIC11_BANK.stages[3][11] = {
+            id: "S3_12", shape: "3x3", op: "sum", target: 24, showTargetBadge: true,
+            typeLabel: "이중 조건 마방진 ② (모서리 모두 홀수)",
+            grid: ["?", 4, "?", 6, 8, 10, "?", 12, "?"],
+            numberPool: [4, 5, 6, 7, 8, 9, 10, 11, 12],
+            extraCondition: { type: "odd_corners", text: "추가 조건: 네 모서리 칸에는 모두 홀수(5, 7, 9, 11)가 들어가야 합니다." },
+            hintFocusIdx: 0,
+            ruleSummary: "4~12 연속수 마방진 (합 = 24, 모서리 홀수 조건)",
+            explanation: "첫째 줄 ? + 4 + ? = 24이므로 두 모서리 합은 20(11과 9)입니다. 왼쪽 세로줄 ? + 6 + ? = 24이므로 두 모서리 합은 18(11과 7)입니다. 따라서 왼쪽 위는 11, 오른쪽 위는 9, 왼쪽 아래는 7, 오른쪽 아래는 5입니다."
+        };
+        TOPIC11_BANK.stages[3][12] = {
+            id: "S3_13", shape: "3x3", op: "sum", target: 30, showTargetBadge: true,
+            typeLabel: "이중 조건 마방진 ③ (모서리 모두 짝수)",
+            grid: ["?", 4, "?", 8, 10, 12, "?", 16, "?"],
+            numberPool: [4, 6, 8, 9, 10, 11, 12, 14, 16],
+            extraCondition: { type: "even_corners", text: "추가 조건: 네 모서리 칸에는 모두 짝수(6, 10, 12, 14 중 남은 수)가 들어가야 합니다." },
+            hintFocusIdx: 0,
+            ruleSummary: "기준 합 30과 모서리 짝수 조건 결합",
+            explanation: "4~16 중 짝수 간격(4,6,8,10,12,14,16과 2,18 확장: 2+10+18=30, 4+10+16=30, 6+10+14=30, 8+10+12=30) 배열! 왼쪽 위 14, 오른쪽 위 12, 왼쪽 아래 8, 오른쪽 아래 6입니다."
+        };
+        // 3단계 13번 정확 해답 재세팅 (2~18 짝수 마방진: [14, 4, 12 / 8, 10, 12? -> 2~18 중 9개: 2,4,6,8,10,12,14,16,18])
+        TOPIC11_BANK.stages[3][12] = {
+            id: "S3_13", shape: "3x3", op: "sum", target: 30, showTargetBadge: true,
+            typeLabel: "이중 조건 마방진 ③ (대각선과 변의 대칭)",
+            grid: ["?", 2, "?", 6, 10, 14, "?", 18, "?"],
+            numberPool: [2, 4, 6, 8, 10, 12, 14, 16, 18],
+            extraCondition: { type: "min_top_left", text: "추가 조건: 왼쪽 위 칸(첫째 칸)에는 오른쪽 위 칸보다 큰 수가 들어가야 합니다." },
+            hintFocusIdx: 0,
+            ruleSummary: "기준 합 30 & 크기 비교 조건 결합",
+            explanation: "첫째 줄 ? + 2 + ? = 30이므로 위 두 모서리 합은 28(16과 12)입니다. 왼쪽 위 > 오른쪽 위 조건에 따라 왼쪽 위는 16, 오른쪽 위는 12이며, 대각선 합 30에 맞춰 왼쪽 아래는 8, 오른쪽 아래는 4입니다."
+        };
+
+        function deepFreezeTopicModule(obj) {
+            if (!obj || typeof obj !== "object") return obj;
+            Object.keys(obj).forEach(key => deepFreezeTopicModule(obj[key]));
+            return Object.freeze(obj);
+        }
+        deepFreezeTopicModule(TOPIC11_BANK);
+
+        /* =========================================================================
+         * 3. 전역 상태 및 로컬스토리지 관리 (주제10 플랫폼과 동일 스토리지 키 연동)
+         * ========================================================================= */
+        const STORAGE_KEY = "math_lab_platform_v5_225_grade3";
+        const STAGE_NAMES = ["1단계: 기초 탐색", "2단계: 구조 확장", "3단계: 창의 심화"];
+
+        const state = {
+            currentTopicId: 11,
+            t11: {
+                stage: 1,
+                index: 0,
+                focusedCellIdx: null,
+                showHintLines: false,
+                gridInputs: {},
+                savedDesigns: {},
+                solvedMap: {}
+            }
+        };
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed.completedByTopic) {
+                    topicsData.forEach(t => {
+                        if (Array.isArray(parsed.completedByTopic[t.id])) {
+                            t.completed = parsed.completedByTopic[t.id].slice(0, 3);
+                        }
+                        if (parsed.lockedByTopic && typeof parsed.lockedByTopic[t.id] === "boolean") {
+                            t.locked = parsed.lockedByTopic[t.id];
+                        }
+                    });
+                }
+                if (parsed.t11) {
+                    state.t11.savedDesigns = parsed.t11.savedDesigns || {};
+                    state.t11.solvedMap = parsed.t11.solvedMap || {};
+                }
+            } catch (e) {
+                console.warn("Storage load skipped:", e);
+            }
+        }
+
+        function saveStateToStorage() {
+            try {
+                const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+                const completedByTopic = existing.completedByTopic || {};
+                const lockedByTopic = existing.lockedByTopic || {};
+                topicsData.forEach(t => {
+                    completedByTopic[t.id] = t.completed;
+                    lockedByTopic[t.id] = t.locked;
+                });
+                existing.completedByTopic = completedByTopic;
+                existing.lockedByTopic = lockedByTopic;
+                existing.t11 = {
+                    savedDesigns: state.t11.savedDesigns,
+                    solvedMap: state.t11.solvedMap
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+            } catch (e) {
+                console.warn("Storage save skipped:", e);
+            }
+        }
+
+        function syncTopicStageCompletedCount(topicId, stageIdx, solvedMap) {
+            const topic = topicsData.find(t => t.id === topicId);
+            if (!topic) return;
+            let count = 0;
+            for (let i = 0; i < 15; i++) {
+                if (solvedMap[`${stageIdx + 1}-${i}`]) count++;
+            }
+            topic.completed[stageIdx] = count;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById("toastNotification");
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove("hidden");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+        }
+
+        function updateGlobalHeaderCounters() {
+            let totalDone = 0;
+            topicsData.forEach(t => {
+                totalDone += t.completed.reduce((a, b) => a + b, 0);
+            });
+            const el = document.getElementById("totalCompletedCount");
+            if (el) el.textContent = totalDone;
+        }
+
+        function renderTopicsGrid() {
+            updateGlobalHeaderCounters();
+        }
+
+        function goMainHub() {
+            if (sessionConfig && sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 통합 메인으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = '../index.html';
+        }
+
+        function navigateToHome() {
+            window.location.href = "home.html";
+        }
+
+        /* =========================================================================
+         * 4. 주제 11 「수배열 마방진」 플레이 엔진 (3×3 / 4×4 / 십자형 / 곱셈 / 창의 설계)
+         * ========================================================================= */
+        function getCurrentT11Problem() {
+            return TOPIC11_BANK.stages[state.t11.stage][state.t11.index];
+        }
+
+        function selectT11Stage(stage) {
+            state.t11.stage = stage;
+            state.t11.index = 0;
+            selectT11Problem(stage, 0);
+        }
+
+        function selectT11Problem(stage, index) {
+            state.t11.stage = stage;
+            state.t11.index = index;
+            startAttemptTracking(11, stage, index);
+            const prob = getCurrentT11Problem();
+            const firstEmpty = prob.grid.findIndex(v => v === "?");
+            state.t11.focusedCellIdx = firstEmpty >= 0 ? firstEmpty : null;
+            state.t11.showHintLines = false;
+            state.t11.gridInputs = {};
+            document.getElementById("t11HintBox").classList.add("hidden");
+            document.getElementById("t11FeedbackBanner").classList.add("hidden");
+            renderTopic11View();
+        }
+
+        function resetT11Inputs() {
+            recordTelemetryEvent("reset");
+            selectT11Problem(state.t11.stage, state.t11.index);
+        }
+
+        function setT11FocusedCell(idx) {
+            if (state.t11.focusedCellIdx === idx) return;
+            state.t11.focusedCellIdx = idx;
+            renderT11MagicBoard(getCurrentT11Problem());
+        }
+
+        function updateT11GridInput(idx, rawVal) {
+            const cleaned = rawVal.replace(/[^0-9]/g, "");
+            if (cleaned === "") {
+                delete state.t11.gridInputs[idx];
+            } else {
+                state.t11.gridInputs[idx] = parseInt(cleaned, 10);
+            }
+            document.getElementById("t11FeedbackBanner").classList.add("hidden");
+            renderT11NumberPoolChips(getCurrentT11Problem());
+        }
+
+        /* 현재 포커스된 셀이 속한 가로·세로·대각선 인덱스 집합 계산 */
+        function getHighlightedIndices(prob, focusIdx) {
+            const set = new Set();
+            if (focusIdx === null || focusIdx === undefined || focusIdx < 0) return set;
+
+            if (prob.shape === "cross") {
+                // 십자형: 세로(1,4,7), 가로(3,4,5)
+                if ([1, 4, 7].includes(focusIdx)) [1, 4, 7].forEach(i => set.add(i));
+                if ([3, 4, 5].includes(focusIdx)) [3, 4, 5].forEach(i => set.add(i));
+                return set;
+            }
+
+            const n = prob.shape === "4x4" ? 4 : 3;
+            const r = Math.floor(focusIdx / n);
+            const c = focusIdx % n;
+
+            // 같은 가로줄
+            for (let j = 0; j < n; j++) set.add(r * n + j);
+            // 같은 세로줄
+            for (let i = 0; i < n; i++) set.add(i * n + c);
+            // 주대각선 (r === c)
+            if (r === c) {
+                for (let k = 0; k < n; k++) set.add(k * n + k);
+            }
+            // 부대각선 (r + c === n - 1)
+            if (r + c === n - 1) {
+                for (let k = 0; k < n; k++) set.add(k * n + (n - 1 - k));
+            }
+            return set;
+        }
+
+        function renderT11MagicBoard(prob) {
+            const boardEl = document.getElementById("t11MagicBoard");
+            if (!boardEl) return;
+
+            const n = prob.shape === "4x4" ? 4 : 3;
+            const highlightSet = getHighlightedIndices(prob, state.t11.showHintLines ? prob.hintFocusIdx : state.t11.focusedCellIdx);
+            const opSymbol = prob.op === "prod" ? "×" : "+";
+            const targetDisplay = prob.showTargetBadge ? prob.target : "?";
+
+            // 격자 내부 셀 HTML 생성
+            const cellsHtml = prob.grid.map((cellVal, idx) => {
+                if (cellVal === null) {
+                    // 십자형 비활성 칸
+                    return `<div class="bg-[#F7F2E7] flex items-center justify-center select-none"></div>`;
+                }
+
+                const isHighlighted = highlightSet.has(idx);
+                const isHintTarget = state.t11.showHintLines && idx === prob.hintFocusIdx;
+
+                if (cellVal === "?") {
+                    const savedVal = state.t11.gridInputs[idx] !== undefined ? state.t11.gridInputs[idx] : "";
+                    let bgClass = prob.isCreative ? "bg-lavender-50" : "bg-amber-50";
+                    if (isHintTarget) bgClass = "bg-rose-100 ring-2 ring-inset ring-rose-500";
+                    else if (isHighlighted) bgClass = "bg-lavender-100/90";
+
+                    const textClass = prob.isCreative
+                        ? "text-lavender-950 placeholder-lavender-400"
+                        : "text-amber-900 placeholder-amber-500";
+
+                    return `
+                        <div class="${bgClass} border border-gray-700 flex items-center justify-center p-0.5 transition-colors">
+                            <input type="text" inputmode="numeric" maxlength="3"
+                                data-cell-idx="${idx}"
+                                value="${savedVal}"
+                                onfocus="setT11FocusedCell(${idx})"
+                                oninput="updateT11GridInput(${idx}, this.value)"
+                                placeholder="?"
+                                class="w-full h-full text-center bg-transparent font-mono ${n === 4 ? 'text-base sm:text-lg' : 'text-lg sm:text-2xl'} font-black ${textClass} focus:outline-none" />
+                        </div>
+                    `;
+                }
+
+                const fixedBg = isHighlighted ? "bg-lavender-100/70" : "bg-white";
+                return `
+                    <div onclick="setT11FocusedCell(${idx})"
+                        class="${fixedBg} border border-gray-700 flex items-center justify-center font-mono ${n === 4 ? 'text-base sm:text-lg' : 'text-lg sm:text-2xl'} font-black text-gray-900 cursor-pointer transition-colors select-none">
+                        ${cellVal}
+                    </div>
+                `;
+            }).join("");
+
+            if (prob.shape === "cross") {
+                boardEl.innerHTML = `
+                    <div class="w-full h-full flex flex-col items-center justify-center gap-2">
+                        <div class="px-3 py-1 rounded-full bg-white border border-gray-700 text-xs font-mono font-extrabold text-gray-800 shadow-2xs">
+                            세로줄(${opSymbol}) = ${targetDisplay}
+                        </div>
+                        <div class="flex items-center justify-center gap-2">
+                            <div class="w-[216px] h-[216px] sm:w-[240px] sm:h-[240px] grid grid-cols-3 grid-rows-3 gap-1">
+                                ${cellsHtml}
+                            </div>
+                            <div class="px-2.5 py-1.5 rounded-2xl bg-white border border-gray-700 text-xs font-mono font-extrabold text-gray-800 shadow-2xs text-center leading-tight">
+                                가로줄<br>(${opSymbol}) = ${targetDisplay}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 3×3 또는 4×4 마방진 + 우측/하단/대각선 목표 합계 배지
+            const gridColsClass = n === 4 ? "grid-cols-4 grid-rows-4" : "grid-cols-3 grid-rows-3";
+            const rowBadges = Array.from({ length: n }, () => `
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border-2 border-gray-600 flex items-center justify-center font-mono text-xs sm:text-sm font-black text-gray-800 shadow-2xs">
+                    ${targetDisplay}
+                </div>
+            `).join("");
+
+            const colBadges = Array.from({ length: n }, () => `
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border-2 border-gray-600 flex items-center justify-center font-mono text-xs sm:text-sm font-black text-gray-800 shadow-2xs">
+                    ${targetDisplay}
+                </div>
+            `).join("");
+
+            boardEl.innerHTML = `
+                <div class="w-full h-full grid grid-cols-[1fr_42px] grid-rows-[1fr_42px] gap-2 items-center justify-items-center p-1">
+                    <!-- 메인 격자 -->
+                    <div class="w-full h-full bg-gray-700 grid ${gridColsClass} border-2 border-gray-700 rounded-xl overflow-hidden shadow-xs">
+                        ${cellsHtml}
+                    </div>
+
+                    <!-- 오른쪽 가로줄 목표 배지 열 -->
+                    <div class="w-full h-full grid ${n === 4 ? 'grid-rows-4' : 'grid-rows-3'} items-center justify-items-center">
+                        ${rowBadges}
+                    </div>
+
+                    <!-- 아래쪽 세로줄 목표 배지 행 -->
+                    <div class="w-full h-full grid ${n === 4 ? 'grid-cols-4' : 'grid-cols-3'} items-center justify-items-center">
+                        ${colBadges}
+                    </div>
+
+                    <!-- 우측 하단 대각선 목표 배지 -->
+                    <div title="대각선 목표 값" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-lavender-100 border-2 border-lavender-600 flex items-center justify-center font-mono text-xs sm:text-sm font-black text-lavender-900 shadow-2xs">
+                        ↘${targetDisplay}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderT11NumberPoolChips(prob) {
+            const container = document.getElementById("t11NumberPoolContainer");
+            if (!container || !prob.numberPool) return;
+
+            // 보드에 현재 존재하는 숫자(고정값 + 사용자 입력값) 카운트
+            const usedCounts = {};
+            prob.grid.forEach((v, i) => {
+                const val = v === "?" ? state.t11.gridInputs[i] : v;
+                if (typeof val === "number" && !isNaN(val)) {
+                    usedCounts[val] = (usedCounts[val] || 0) + 1;
+                }
+            });
+
+            container.innerHTML = prob.numberPool.map(num => {
+                const count = usedCounts[num] || 0;
+                const isUsed = count === 1;
+                const isDuplicate = count > 1;
+                let cls = "bg-white text-gray-800 border-beige-300";
+                if (isDuplicate) cls = "bg-rose-100 text-rose-800 border-rose-400 ring-1 ring-rose-400";
+                else if (isUsed) cls = "bg-beige-200/70 text-beige-500 border-beige-300 line-through opacity-65";
+
+                return `
+                    <span class="px-2.5 py-1 rounded-lg border font-mono text-xs font-black transition-all ${cls}">
+                        ${num}
+                    </span>
+                `;
+            }).join("");
+        }
+
+        function renderTopic11View() {
+            const s = state.t11.stage;
+            const idx = state.t11.index;
+            const prob = getCurrentT11Problem();
+            const key = `${s}-${idx}`;
+            const isSolved = !!state.t11.solvedMap[key];
+            const savedDesigns = state.t11.savedDesigns[key] || [];
+            const t11Topic = topicsData[10];
+
+            document.getElementById("t11SidebarStageCount").textContent = `${t11Topic.completed[s - 1]} / 15 완료`;
+            document.getElementById("t11SidebarStageLabel").textContent = STAGE_NAMES[s - 1];
+            document.getElementById("t11TopicTotalBadge").textContent = `${t11Topic.completed.reduce((a, b) => a + b, 0)} / 45`;
+
+            const allowedStList = (sessionConfig.isStudentMode && Array.isArray(sessionConfig.allowedStages)) ? sessionConfig.allowedStages : [1, 2, 3];
+            document.getElementById("t11StageTabs").innerHTML = allowedStList.map(st => `
+                <button type="button" onclick="selectT11Stage(${st})"
+                    class="py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${st === s ? 'bg-white text-lavender-700 shadow-xs' : 'text-beige-700 hover:text-gray-900'}">
+                    ${st}단계
+                </button>
+            `).join("");
+
+            document.getElementById("t11ProblemGrid").innerHTML = Array.from({ length: 15 }, (_, i) => {
+                const pKey = `${s}-${i}`;
+                const solved = !!state.t11.solvedMap[pKey];
+                const isCurrent = i === idx;
+                return `
+                    <button type="button" onclick="selectT11Problem(${s}, ${i})"
+                        class="h-9 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-0.5
+                        ${isCurrent ? 'bg-lavender-600 text-white ring-2 ring-lavender-300' : solved ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' : 'bg-beige-50 hover:bg-beige-100 text-gray-700 border border-beige-200'}">
+                        <span>${i + 1}</span>${solved ? '<span class="text-[10px] text-amber-500">★</span>' : ''}
+                    </button>
+                `;
+            }).join("");
+
+            const shapeTitle = prob.shape === "4x4" ? "4×4 마방진" : prob.shape === "cross" ? "십자형 마방진" : "3×3 마방진";
+            const opWord = prob.op === "prod" ? "마법의 곱" : "마법의 합";
+
+            document.getElementById("t11CanvasHeaderTitle").textContent = `수배열 마방진 · ${s}단계 문제 ${idx + 1}`;
+            document.getElementById("t11CanvasStatusPill").textContent = prob.typeLabel;
+            document.getElementById("t11BoardSizeBadge").textContent = `🔢 ${shapeTitle}`;
+            document.getElementById("t11BoardTargetBadge").textContent = prob.showTargetBadge
+                ? `${opWord} = ${prob.target}`
+                : `${opWord} 스스로 찾기 (?)`;
+            document.getElementById("t11HintText").textContent = prob.explanation;
+
+            renderT11MagicBoard(prob);
+
+            const rightPanel = document.getElementById("t11RightMissionPanel");
+            const poolSectionHtml = prob.numberPool ? `
+                <div class="p-3 rounded-2xl bg-white border border-beige-300 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-gray-700">🃏 사용할 숫자 카드 (한 번씩만 사용)</span>
+                        <span class="text-[11px] font-bold text-lavender-700">총 ${prob.numberPool.length}장</span>
+                    </div>
+                    <div id="t11NumberPoolContainer" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            ` : "";
+
+            const extraCondHtml = prob.extraCondition ? `
+                <div class="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-xs font-extrabold text-amber-900 leading-relaxed">
+                    ⭐ ${prob.extraCondition.text}
+                </div>
+            ` : "";
+
+            if (prob.isCreative) {
+                document.getElementById("t11SubmitBtnLabel").textContent =
+                    savedDesigns.length === 0 ? "1안 마방진 검증하기" : "2안 마방진 검증하기";
+                rightPanel.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm sm:text-base font-black text-gray-800">🎨 창의 설계 미션 (서로 다른 2안)</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-extrabold">
+                                ${savedDesigns.length} / 2 완성
+                            </span>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-white border-2 border-[#5B3E96] text-sm sm:text-base font-extrabold text-[#4E2C85]">
+                            목표: ${prob.ruleSummary}
+                        </div>
+                        ${extraCondHtml}
+                    </div>
+                `;
+            } else {
+                document.getElementById("t11SubmitBtnLabel").textContent = "정답 확인";
+                const directionGuide = prob.shape === "cross"
+                    ? "가로 3칸과 세로 3칸의"
+                    : "모든 가로줄 · 세로줄 · 두 대각선의";
+                const operationGuide = prob.op === "prod"
+                    ? "수를 모두 곱한 값이 같도록 빈칸을 채우세요!"
+                    : "수를 모두 더한 합이 같도록 빈칸을 채우세요!";
+
+                rightPanel.innerHTML = `
+                    <div class="space-y-2.5">
+                        <div class="text-base sm:text-lg font-black text-gray-800">마방진 배열 미션</div>
+                        <div class="p-3.5 rounded-2xl bg-white border-2 border-[#5B3E96] space-y-1">
+                            <div class="text-xs font-extrabold text-lavender-700">${prob.typeLabel}</div>
+                            <div class="text-sm sm:text-base font-black text-gray-900">
+                                ${prob.showTargetBadge ? `${opWord} = ${prob.target}` : `${opWord}을 찾아 모든 줄 일치시키기`}
+                            </div>
+                            <p class="text-xs font-semibold text-gray-600 pt-0.5">
+                                ${directionGuide} ${operationGuide}
+                            </p>
+                        </div>
+                        ${poolSectionHtml}
+                        ${extraCondHtml}
+                    </div>
+                `;
+                if (prob.numberPool) renderT11NumberPoolChips(prob);
+            }
+
+            const ruleBox = document.getElementById("t11RevealedRuleBox");
+            if (isSolved) {
+                ruleBox.innerHTML = `🔓 마방진 핵심 비법: <strong>${prob.ruleSummary}</strong><br><span class="text-xs font-semibold text-emerald-700">${prob.explanation}</span>`;
+                ruleBox.classList.remove("hidden");
+            } else {
+                ruleBox.classList.add("hidden");
+            }
+
+            document.getElementById("t11InlineChipsBar").innerHTML = savedDesigns.length > 0
+                ? `<div class="flex flex-wrap items-center justify-center gap-2">${savedDesigns.map((d, i) => {
+                    const compact = d.filter(x => x !== null).join(", ");
+                    return `
+                        <span class="px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-300 text-xs font-mono font-extrabold text-emerald-800">
+                            ✅ 설계 ${i + 1}안: [${compact}]
+                        </span>
+                    `;
+                }).join("")}</div>`
+                : "";
+
+            const stageSolvedRules = [];
+            for (let i = 0; i < 15; i++) {
+                if (state.t11.solvedMap[`${s}-${i}`]) {
+                    const p = TOPIC11_BANK.stages[s][i];
+                    stageSolvedRules.push(`문제 ${i + 1}: ${p.ruleSummary}`);
+                }
+            }
+            document.getElementById("t11SavedCountBadge").textContent = stageSolvedRules.length;
+            document.getElementById("t11SavedRulesList").innerHTML = stageSolvedRules.length > 0
+                ? stageSolvedRules.map(r => `<div class="px-3 py-1.5 rounded-xl bg-white border border-lavender-200">✅ ${r}</div>`).join("")
+                : `<div class="text-xs text-gray-500">아직 발견한 마방진 비법이 없습니다.</div>`;
+        }
+
+        /* 마방진 줄 목록 추출 및 합/곱 검증 엔진 */
+        function extractMagicLines(shape, filledGrid) {
+            if (shape === "cross") {
+                return [
+                    { name: "가로줄", vals: [filledGrid[3], filledGrid[4], filledGrid[5]] },
+                    { name: "세로줄", vals: [filledGrid[1], filledGrid[4], filledGrid[7]] }
+                ];
+            }
+            const n = shape === "4x4" ? 4 : 3;
+            const lines = [];
+            for (let r = 0; r < n; r++) {
+                const vals = [];
+                for (let c = 0; c < n; c++) vals.push(filledGrid[r * n + c]);
+                lines.push({ name: `${r + 1}번째 가로줄`, vals });
+            }
+            for (let c = 0; c < n; c++) {
+                const vals = [];
+                for (let r = 0; r < n; r++) vals.push(filledGrid[r * n + c]);
+                lines.push({ name: `${c + 1}번째 세로줄`, vals });
+            }
+            const d1 = [], d2 = [];
+            for (let k = 0; k < n; k++) {
+                d1.push(filledGrid[k * n + k]);
+                d2.push(filledGrid[k * n + (n - 1 - k)]);
+            }
+            lines.push({ name: "주대각선(↘)", vals: d1 });
+            lines.push({ name: "부대각선(↙)", vals: d2 });
+            return lines;
+        }
+
+        function computeLineValue(op, vals) {
+            if (op === "prod") return vals.reduce((acc, v) => acc * v, 1);
+            return vals.reduce((acc, v) => acc + v, 0);
+        }
+
+        function submitT11Answer() {
+            recordTelemetryEvent("attempt");
+            const prob = getCurrentT11Problem();
+            const banner = document.getElementById("t11FeedbackBanner");
+            const key = `${state.t11.stage}-${state.t11.index}`;
+
+            // 1. 빈칸 입력 여부 확인
+            for (let i = 0; i < prob.grid.length; i++) {
+                if (prob.grid[i] === "?" && (state.t11.gridInputs[i] === undefined || isNaN(state.t11.gridInputs[i]))) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                    banner.textContent = "비어 있는 물음표(?) 칸에 숫자를 모두 입력해 주세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            }
+
+            const filledGrid = prob.grid.map((v, i) => v === "?" ? Number(state.t11.gridInputs[i]) : v);
+            const activeNumbers = filledGrid.filter(v => v !== null);
+
+            if (activeNumbers.some(v => !Number.isInteger(v) || v < 1)) {
+                banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                banner.textContent = "모든 칸에는 1 이상의 자연수만 입력할 수 있어요!";
+                banner.classList.remove("hidden");
+                return;
+            }
+
+            // 2. 숫자 카드 집합(numberPool) 중복/범위 검증
+            if (prob.numberPool) {
+                const sortedInput = [...activeNumbers].sort((a, b) => a - b);
+                const sortedPool = [...prob.numberPool].sort((a, b) => a - b);
+                const isSameMultiset = sortedInput.length === sortedPool.length && sortedInput.every((v, idx) => v === sortedPool[idx]);
+                if (!isSameMultiset) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                    banner.textContent = "제시된 숫자 카드를 중복 없이 한 번씩만 사용해야 해요! 오른쪽 숫자 카드를 확인해 보세요.";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            }
+
+            // 3. 추가 조건 검증
+            if (prob.extraCondition) {
+                const condType = prob.extraCondition.type;
+                if (condType === "even_corners") {
+                    const corners = [filledGrid[0], filledGrid[2], filledGrid[6], filledGrid[8]];
+                    if (corners.some(v => v % 2 !== 0)) {
+                        banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                        banner.textContent = "추가 조건을 확인해 보세요! 네 모서리 칸에는 모두 짝수가 들어가야 합니다.";
+                        banner.classList.remove("hidden");
+                        return;
+                    }
+                } else if (condType === "odd_corners") {
+                    const corners = [filledGrid[0], filledGrid[2], filledGrid[6], filledGrid[8]];
+                    if (corners.some(v => v % 2 === 0)) {
+                        banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                        banner.textContent = "추가 조건을 확인해 보세요! 네 모서리 칸에는 모두 홀수가 들어가야 합니다.";
+                        banner.classList.remove("hidden");
+                        return;
+                    }
+                } else if (condType === "min_top_left") {
+                    if (!(filledGrid[0] > filledGrid[2])) {
+                        banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                        banner.textContent = "추가 조건: 왼쪽 위 칸의 숫자가 오른쪽 위 칸보다 커야 해요!";
+                        banner.classList.remove("hidden");
+                        return;
+                    }
+                } else if (condType === "distinct_positive") {
+                    const uniqueSet = new Set(activeNumbers);
+                    if (uniqueSet.size !== activeNumbers.length) {
+                        banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                        banner.textContent = "모든 칸에 서로 다른 자연수를 넣어야 해요! 같은 숫자가 두 번 쓰였는지 확인해 보세요.";
+                        banner.classList.remove("hidden");
+                        return;
+                    }
+                }
+            }
+
+            // 4. 모든 가로 · 세로 · 대각선 줄의 합/곱 일치 검증
+            const lines = extractMagicLines(prob.shape, filledGrid);
+            const expectedVal = prob.target;
+            const mismatchedLine = lines.find(line => computeLineValue(prob.op, line.vals) !== expectedVal);
+
+            if (mismatchedLine) {
+                const actualVal = computeLineValue(prob.op, mismatchedLine.vals);
+                const opName = prob.op === "prod" ? "곱" : "합";
+                banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                banner.textContent = `${mismatchedLine.name}의 ${opName}이 ${actualVal}이에요! 모든 줄의 ${opName}이 ${expectedVal}${prob.op === 'prod' ? '이' : '가'} 되도록 다시 계산해 보세요.`;
+                banner.classList.remove("hidden");
+                return;
+            }
+
+            // 5. 창의 설계 미션 (서로 다른 2안 검증)
+            if (prob.isCreative) {
+                if (!state.t11.savedDesigns[key]) state.t11.savedDesigns[key] = [];
+                const sig = filledGrid.map(v => v === null ? "_" : v).join(",");
+                if (state.t11.savedDesigns[key].some(arr => arr.map(v => v === null ? "_" : v).join(",") === sig)) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                    banner.textContent = "이미 완성한 마방진이에요! 숫자 배치를 다르게 바꾸어 두 번째 마방진을 설계해 보세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+                state.t11.savedDesigns[key].push(filledGrid);
+                state.t11.gridInputs = {};
+                if (state.t11.savedDesigns[key].length < 2) {
+                    saveStateToStorage();
+                    renderTopic11View();
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-emerald-50 text-emerald-800 border border-emerald-300";
+                    banner.textContent = "첫 번째 마방진 설계 성공! 이제 숫자 배치를 바꾼 두 번째 마방진을 만들어 보세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            }
+
+            state.t11.solvedMap[key] = true;
+            syncTopicStageCompletedCount(11, state.t11.stage - 1, state.t11.solvedMap);
+            saveStateToStorage();
+            renderTopic11View();
+            updateGlobalHeaderCounters();
+            openSuccessModal(
+                `수배열 마방진 ${state.t11.stage}단계 ${state.t11.index + 1}번 문제를 완벽히 해결했어요!`,
+                `발견한 비법: ${prob.ruleSummary}`
+            );
+        }
+
+        function toggleT11Hint() {
+            recordTelemetryEvent("hint");
+            const hintBox = document.getElementById("t11HintBox");
+            const isOpening = hintBox.classList.contains("hidden");
+            hintBox.classList.toggle("hidden");
+            state.t11.showHintLines = isOpening;
+            renderT11MagicBoard(getCurrentT11Problem());
+        }
+        function toggleT11NotebookDrawer() {
+            document.getElementById("t11NotebookDrawer").classList.toggle("hidden");
+        }
+        function goToPrevT11Problem() {
+            if (state.t11.index > 0) selectT11Problem(state.t11.stage, state.t11.index - 1);
+            else if (state.t11.stage > 1) selectT11Problem(state.t11.stage - 1, 14);
+        }
+        function goToNextT11Problem() {
+            if (state.t11.index < 14) selectT11Problem(state.t11.stage, state.t11.index + 1);
+            else if (state.t11.stage < 3) selectT11Problem(state.t11.stage + 1, 0);
+        }
+
+        function openSuccessModal(desc, subText) {
+            recordTelemetryEvent("solved");
+            document.getElementById("t1SuccessModalDesc").textContent = desc;
+            const subEl = document.getElementById("t1SuccessModalSub");
+            if (subText) {
+                subEl.textContent = subText;
+                subEl.classList.remove("hidden");
+            } else {
+                subEl.classList.add("hidden");
+            }
+            document.getElementById("t1SuccessModal").classList.remove("hidden");
+        }
+
+        function closeT1SuccessModal() {
+            document.getElementById("t1SuccessModal").classList.add("hidden");
+        }
+
+        function confirmT1NextProblem() {
+            closeT1SuccessModal();
+            goToNextT11Problem();
+        }
+
+        /* =========================================================================
+         * 5. 교무실 비밀번호 인증 · 수업 배정 & 학생 링크 생성 · 모니터링 센터
+         * ========================================================================= */
+        const MATH_LOGS_STORAGE_KEY = 'math_lab_logs_v1';
+        const MATH_GAS_URL_STORAGE_KEY = 'math_lab_gas_url_v1';
+        const SHAPE_GAS_URL_STORAGE_KEY = 'shape_explorer_gas_url_v1';
+        const UNIFIED_TEACHER_PWD_KEY = 'thinking_series_teacher_pwd_v1';
+        const DEFAULT_TEACHER_PWD = '1234';
+
+        let pendingTeacherTab = 'assign';
+        let sessionConfig = {
+            isStudentMode: false,
+            isPreview: false,
+            className: '자유 탐구',
+            assignedTopicId: null,
+            allowedStages: null,
+            studentId: '',
+            studentName: '',
+            gasUrl: ''
+        };
+
+        let activeAttemptTracker = null;
+        let monitorPollTimer = null;
+        let monitorChannel = null;
+        try {
+            if (typeof BroadcastChannel !== 'undefined') {
+                monitorChannel = new BroadcastChannel('math_lab_monitor');
+                monitorChannel.onmessage = () => {
+                    const modal = document.getElementById('teacherModal');
+                    if (modal && !modal.classList.contains('hidden')) {
+                        renderMonitorDashboard();
+                    }
+                };
+            }
+        } catch (e) {}
+
+        function getTeacherPassword() {
+            try {
+                return localStorage.getItem(UNIFIED_TEACHER_PWD_KEY) || localStorage.getItem('math_lab_teacher_pwd_v1') || DEFAULT_TEACHER_PWD;
+            } catch (e) {
+                return DEFAULT_TEACHER_PWD;
+            }
+        }
+
+        function openTeacherModal(tabName = 'assign') {
+            pendingTeacherTab = tabName || 'assign';
+            const pwdModal = document.getElementById('teacher-pwd-modal');
+            const pwdInput = document.getElementById('teacher-pwd-input');
+            if (pwdModal && pwdInput) {
+                pwdInput.value = '';
+                pwdModal.classList.remove('hidden');
+                setTimeout(() => pwdInput.focus(), 50);
+            } else {
+                openTeacherModalDirectly(pendingTeacherTab);
+            }
+        }
+
+        function closeTeacherPwdModal() {
+            const pwdModal = document.getElementById('teacher-pwd-modal');
+            if (pwdModal) pwdModal.classList.add('hidden');
+        }
+
+        function submitTeacherPassword() {
+            const pwdInput = document.getElementById('teacher-pwd-input');
+            const entered = pwdInput ? pwdInput.value.trim() : '';
+            if (entered !== getTeacherPassword()) {
+                showToast('⚠️ 비밀번호가 일치하지 않습니다! (초기 비밀번호: 1234)');
+                if (pwdInput) { pwdInput.value = ''; pwdInput.focus(); }
+                return;
+            }
+            closeTeacherPwdModal();
+            openTeacherModalDirectly(pendingTeacherTab);
+        }
+
+        function changeTeacherPassword() {
+            const inp = document.getElementById('new-teacher-pwd-input');
+            const nextPwd = inp ? inp.value.trim() : '';
+            if (!nextPwd || nextPwd.length < 4) {
+                showToast('⚠️ 새 비밀번호를 4자리 이상 입력해 주세요!');
+                return;
+            }
+            try {
+                localStorage.setItem(UNIFIED_TEACHER_PWD_KEY, nextPwd);
+                localStorage.setItem('math_lab_teacher_pwd_v1', nextPwd);
+                localStorage.setItem('shape_explorer_teacher_pwd_v1', nextPwd);
+            } catch (e) {}
+            if (inp) inp.value = '';
+            showToast('🔐 교사 관리 비밀번호가 전체 시리즈에 공통 저장되었습니다!');
+        }
+
+        function openTeacherModalDirectly(tabName = 'assign') {
+            initTeacherModalSelectors();
+            document.getElementById('teacherModal').classList.remove('hidden');
+            switchTeacherTab(tabName);
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacherModal').classList.add('hidden');
+            if (monitorPollTimer) {
+                clearInterval(monitorPollTimer);
+                monitorPollTimer = null;
+            }
+            renderTopicsGrid();
+        }
+
+        function loadMonitorLogs() {
+            try {
+                const raw = localStorage.getItem(MATH_LOGS_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveMonitorLogs(logs) {
+            try {
+                localStorage.setItem(MATH_LOGS_STORAGE_KEY, JSON.stringify(logs));
+                if (monitorChannel) monitorChannel.postMessage({ type: 'logs_updated' });
+            } catch (e) {}
+        }
+
+        function getActiveGasUrl() {
+            if (sessionConfig.gasUrl) return sessionConfig.gasUrl;
+            try {
+                return localStorage.getItem(MATH_GAS_URL_STORAGE_KEY) || localStorage.getItem(SHAPE_GAS_URL_STORAGE_KEY) || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function sendRecordToGas(record) {
+            const url = getActiveGasUrl();
+            if (!url || !url.startsWith('http')) return;
+            fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'upsert', record })
+            }).catch(() => {});
+        }
+
+        async function syncMonitorLogsFromGas(showFeedback = false) {
+            const url = getActiveGasUrl();
+            if (!url || !url.startsWith('http')) return;
+            try {
+                const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`);
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.logs)) {
+                    const mathOnly = data.logs.filter(l => String(l.topicId).startsWith('math_'));
+                    saveMonitorLogs(mathOnly.length > 0 ? mathOnly : data.logs);
+                    renderMonitorDashboard();
+                    if (showFeedback) showToast(`🔄 구글 시트에서 최신 기록을 불러왔습니다.`);
+                }
+            } catch (e) {
+                if (showFeedback) showToast('⚠️ 구글 시트 연결을 확인해 주세요 (배포 권한: 모든 사용자).');
+            }
+        }
+
+        function formatNowTime() {
+            const d = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss}`;
+        }
+
+        function startAttemptTracking(topicNum, stageNum, problemIdx) {
+            const topicObj = topicsData.find(t => t.id === topicNum);
+            if (!topicObj) return;
+            const sId = sessionConfig.studentId || '자유연구';
+            const sName = sessionConfig.studentName || '체험학생';
+            const topicKey = `math_${topicNum}`;
+            const key = `${sId}_${sName}|${sessionConfig.className}|${topicKey}|${stageNum - 1}|${problemIdx}`;
+
+            const logs = loadMonitorLogs();
+            const existing = logs.find(item => item.key === key);
+
+            activeAttemptTracker = {
+                key,
+                studentId: sId,
+                studentName: sName,
+                className: sessionConfig.className || '자유 탐구',
+                topicId: topicKey,
+                topicTitle: topicObj.title,
+                levelIdx: stageNum - 1,
+                levelTitle: `${stageNum}단계`,
+                problemIdx: problemIdx,
+                problemNum: problemIdx + 1,
+                status: existing && existing.status === 'done' ? 'done' : 'solving',
+                attempts: existing ? existing.attempts : 0,
+                resets: existing ? existing.resets : 0,
+                hints: existing ? existing.hints : 0,
+                elapsedSec: existing ? existing.elapsedSec : 0,
+                startedAt: Date.now(),
+                updatedAt: formatNowTime()
+            };
+            persistCurrentAttempt();
+        }
+
+        function persistCurrentAttempt() {
+            if (!activeAttemptTracker) return;
+            const now = Date.now();
+            const deltaSec = Math.floor((now - activeAttemptTracker.startedAt) / 1000);
+            if (deltaSec > 0) {
+                activeAttemptTracker.elapsedSec += deltaSec;
+                activeAttemptTracker.startedAt = now;
+            }
+            activeAttemptTracker.updatedAt = formatNowTime();
+
+            if (activeAttemptTracker.status !== 'done') {
+                if (activeAttemptTracker.attempts >= 5 || activeAttemptTracker.hints >= 2) {
+                    activeAttemptTracker.status = 'help';
+                } else {
+                    activeAttemptTracker.status = 'solving';
+                }
+            }
+
+            const logs = loadMonitorLogs();
+            const idx = logs.findIndex(item => item.key === activeAttemptTracker.key);
+            const record = { ...activeAttemptTracker };
+            delete record.startedAt;
+
+            if (idx !== -1) logs[idx] = record;
+            else logs.unshift(record);
+            saveMonitorLogs(logs);
+            sendRecordToGas(record);
+        }
+
+        function recordTelemetryEvent(eventType) {
+            if (!activeAttemptTracker) return;
+            if (eventType === 'attempt') activeAttemptTracker.attempts += 1;
+            else if (eventType === 'reset') activeAttemptTracker.resets += 1;
+            else if (eventType === 'hint') activeAttemptTracker.hints += 1;
+            else if (eventType === 'solved') {
+                activeAttemptTracker.attempts = Math.max(1, activeAttemptTracker.attempts + 1);
+                activeAttemptTracker.status = 'done';
+            }
+            persistCurrentAttempt();
+        }
+
+        setInterval(() => {
+            if (activeAttemptTracker && activeAttemptTracker.status !== 'done') {
+                persistCurrentAttempt();
+            }
+        }, 5000);
+
+        function initTeacherModalSelectors() {
+            const topicSel = document.getElementById('assign-topic-select');
+            const filterSel = document.getElementById('mon-filter-topic');
+            const gasInput = document.getElementById('assign-gas-url');
+            const playableTopics = topicsData.filter(t => t.id >= 1 && t.id <= 11);
+            if (topicSel && topicSel.options.length === 0) {
+                topicSel.innerHTML = playableTopics.map(t => `<option value="${t.id}" ${t.id === 11 ? 'selected' : ''}>주제 ${t.id}. ${t.title}</option>`).join('');
+            }
+            if (filterSel && filterSel.options.length <= 1) {
+                filterSel.innerHTML = `<option value="all">전체 주제</option>` + playableTopics.map(t => `<option value="math_${t.id}">주제 ${t.id}. ${t.title}</option>`).join('');
+            }
+            if (gasInput) {
+                const savedUrl = getActiveGasUrl();
+                gasInput.value = savedUrl;
+                updateGasBadgeUI(savedUrl);
+            }
+            onAssignTopicChange();
+        }
+
+        function updateGasBadgeUI(url) {
+            const badge = document.getElementById('gas-status-badge');
+            const syncBtn = document.getElementById('btn-sync-gas');
+            const valid = url && url.startsWith('https://script.google.com/');
+            if (badge) {
+                badge.textContent = valid ? '🟢 시트 연동됨' : '미연결 (로컬 저장)';
+                badge.className = valid
+                    ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+                    : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+            }
+            if (syncBtn) {
+                if (valid) syncBtn.classList.remove('hidden');
+                else syncBtn.classList.add('hidden');
+            }
+        }
+
+        function onGasUrlInput(val) {
+            const trimmed = val.trim();
+            sessionConfig.gasUrl = trimmed;
+            try {
+                localStorage.setItem(MATH_GAS_URL_STORAGE_KEY, trimmed);
+                localStorage.setItem(SHAPE_GAS_URL_STORAGE_KEY, trimmed);
+            } catch (e) {}
+            updateGasBadgeUI(trimmed);
+            updateGeneratedStudentUrl();
+        }
+
+        function switchTeacherTab(tabName) {
+            const btnAssign = document.getElementById('tab-btn-assign');
+            const btnMonitor = document.getElementById('tab-btn-monitor');
+            const panelAssign = document.getElementById('teacher-panel-assign');
+            const panelMonitor = document.getElementById('teacher-panel-monitor');
+
+            if (monitorPollTimer) {
+                clearInterval(monitorPollTimer);
+                monitorPollTimer = null;
+            }
+
+            if (tabName === 'assign') {
+                btnAssign.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer';
+                btnMonitor.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer';
+                panelAssign.classList.remove('hidden');
+                panelMonitor.classList.add('hidden');
+                updateGeneratedStudentUrl();
+            } else {
+                btnMonitor.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer';
+                btnAssign.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer';
+                panelMonitor.classList.remove('hidden');
+                panelAssign.classList.add('hidden');
+                renderMonitorDashboard();
+                if (getActiveGasUrl()) {
+                    syncMonitorLogsFromGas(false);
+                    monitorPollTimer = setInterval(() => syncMonitorLogsFromGas(false), 6000);
+                }
+            }
+        }
+
+        function onAssignTopicChange() {
+            const box = document.getElementById('assign-levels-box');
+            if (!box) return;
+            box.innerHTML = STAGE_NAMES.map((name, idx) => `
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-beige-200 hover:bg-lavender-50/70 cursor-pointer select-none">
+                    <input type="checkbox" value="${idx + 1}" checked onchange="updateGeneratedStudentUrl()"
+                        class="assign-level-chk w-4 h-4 accent-purple-600 rounded cursor-pointer" />
+                    <div class="text-xs">
+                        <div class="font-bold text-gray-800">${name}</div>
+                        <div class="text-[10px] text-beige-700">15문항 · 단계별 사고력 확장</div>
+                    </div>
+                </label>
+            `).join('');
+            updateGeneratedStudentUrl();
+        }
+
+        function toggleAllAssignLevels(checked) {
+            document.querySelectorAll('.assign-level-chk').forEach(chk => { chk.checked = checked; });
+            updateGeneratedStudentUrl();
+        }
+
+        function getSelectedAssignConfig() {
+            const className = document.getElementById('assign-class-input').value.trim() || '수리 연구소 수업';
+            const topicId = Number(document.getElementById('assign-topic-select').value) || 11;
+            const stages = Array.from(document.querySelectorAll('.assign-level-chk:checked')).map(el => Number(el.value));
+            return { className, topicId, stages };
+        }
+
+        function updateGeneratedStudentUrl() {
+            const { className, topicId, stages } = getSelectedAssignConfig();
+            const curUrl = window.location.href.split('?')[0].split('#')[0];
+            const baseUrl = curUrl.replace(/[^/]*$/, `topic${topicId}.html`);
+            const params = new URLSearchParams();
+            params.set('mode', 'student');
+            params.set('class', className);
+            params.set('topic', String(topicId));
+            params.set('levels', stages.length > 0 ? stages.join(',') : '1');
+
+            const gasUrl = getActiveGasUrl();
+            if (gasUrl && gasUrl.startsWith('http')) {
+                params.set('gas', gasUrl);
+            }
+
+            const fullUrl = `${baseUrl}?${params.toString()}`;
+            document.getElementById('generated-student-url').value = fullUrl;
+
+            const codeSteps = (stages.length > 0 ? stages.join('') : '1');
+            document.getElementById('assign-code-badge').textContent = `수업코드 #MTH${topicId}-${codeSteps}`;
+        }
+
+        function copyGeneratedStudentUrl() {
+            const { stages } = getSelectedAssignConfig();
+            if (stages.length === 0) {
+                showToast('⚠️ 최소 1개 이상의 단계를 선택해 주세요!');
+                return;
+            }
+            const textarea = document.getElementById('generated-student-url');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('📋 학생 전용 잠금 링크가 복사되었습니다! 학급 게시판에 붙여넣어 주세요.');
+            } catch (e) {
+                showToast('링크 창을 선택해 Ctrl+C로 복사해 주세요.');
+            }
+        }
+
+        function previewStudentMode() {
+            const { className, topicId, stages } = getSelectedAssignConfig();
+            if (stages.length === 0) {
+                showToast('⚠️ 미리보기할 단계를 최소 1개 선택해 주세요!');
+                return;
+            }
+            closeTeacherModal();
+            activateStudentMode({
+                className,
+                topicId,
+                allowedStages: stages,
+                isPreview: true
+            });
+        }
+
+        function exitStudentPreview() {
+            const savedGasUrl = getActiveGasUrl();
+            sessionConfig = {
+                isStudentMode: false,
+                isPreview: false,
+                className: '자유 탐구',
+                assignedTopicId: null,
+                allowedStages: null,
+                studentId: '',
+                studentName: '',
+                gasUrl: savedGasUrl
+            };
+            window.location.href = 'home.html';
+        }
+
+        function activateStudentMode({ className, topicId, allowedStages, isPreview, gasUrl }) {
+            const tNum = Number(topicId) || 11;
+            const topicObj = topicsData.find(t => t.id === tNum) || topicsData[10];
+            const validStages = Array.isArray(allowedStages) && allowedStages.length > 0 ? allowedStages : [1];
+
+            sessionConfig = {
+                isStudentMode: true,
+                isPreview: !!isPreview,
+                className: className || '수리 연구소 수업',
+                assignedTopicId: topicObj.id,
+                allowedStages: validStages,
+                studentId: '',
+                studentName: '',
+                gasUrl: gasUrl || getActiveGasUrl()
+            };
+
+            const btnTeacher = document.getElementById('btn-teacher-center');
+            if (btnTeacher) btnTeacher.classList.add('hidden');
+            document.querySelectorAll('button[onclick="navigateToHome()"]').forEach(b => b.classList.add('hidden'));
+
+            const exitBtn = document.getElementById('btn-exit-preview');
+            if (exitBtn) {
+                if (isPreview) exitBtn.classList.remove('hidden');
+                else exitBtn.classList.add('hidden');
+            }
+
+            const levelNames = validStages.map(st => `${st}단계`).join(', ');
+            document.getElementById('entry-class-badge').textContent = sessionConfig.className;
+            document.getElementById('entry-assigned-summary').textContent = `${topicObj.title} (${levelNames})`;
+
+            if (isPreview) {
+                document.getElementById('student-id-input').value = '미리보기';
+                document.getElementById('student-name-input').value = '테스트학생';
+            }
+            document.getElementById('student-entry-modal').classList.remove('hidden');
+            updateGlobalHeaderCounters();
+        }
+
+        function submitStudentEntry() {
+            const sId = document.getElementById('student-id-input').value.trim();
+            const sName = document.getElementById('student-name-input').value.trim();
+            if (!sId || !sName) {
+                showToast('학번과 이름을 모두 입력해 주세요!');
+                return;
+            }
+            sessionConfig.studentId = sId;
+            sessionConfig.studentName = sName;
+
+            const badge = document.getElementById('student-profile-badge');
+            if (badge) {
+                badge.textContent = `🎒 ${sId} ${sName}`;
+                badge.classList.remove('hidden');
+            }
+
+            document.getElementById('student-entry-modal').classList.add('hidden');
+
+            const targetFile = `topic${sessionConfig.assignedTopicId}.html`;
+            const curFile = window.location.pathname.split('/').pop();
+            if (curFile !== targetFile) {
+                const params = new URLSearchParams();
+                params.set('mode', 'student');
+                params.set('class', sessionConfig.className);
+                params.set('topic', String(sessionConfig.assignedTopicId));
+                params.set('levels', sessionConfig.allowedStages.join(','));
+                params.set('sid', sessionConfig.studentId);
+                params.set('sname', sessionConfig.studentName);
+                if (sessionConfig.isPreview) params.set('preview', '1');
+                if (sessionConfig.gasUrl) params.set('gas', sessionConfig.gasUrl);
+                window.location.href = `${targetFile}?${params.toString()}`;
+            } else {
+                const firstStage = sessionConfig.allowedStages[0] || 1;
+                selectT11Problem(firstStage, 0);
+            }
+        }
+
+        function renderMonitorDashboard() {
+            const logs = loadMonitorLogs();
+            const filterTopic = document.getElementById('mon-filter-topic').value;
+            const filterStatus = document.getElementById('mon-filter-status').value;
+
+            const uniqueStudents = new Set(logs.map(l => `${l.studentId}_${l.studentName}`));
+            const totalDone = logs.filter(l => l.status === 'done').length;
+            const totalSolving = logs.filter(l => l.status === 'solving').length;
+            const totalHelp = logs.filter(l => l.status === 'help').length;
+            const rate = logs.length > 0 ? Math.round((totalDone / logs.length) * 100) : 0;
+
+            document.getElementById('mon-stat-students').textContent = `${uniqueStudents.size}명`;
+            document.getElementById('mon-stat-completed').textContent = `${totalDone}건 (${rate}%)`;
+            document.getElementById('mon-stat-inprogress').textContent = `${totalSolving}건`;
+            document.getElementById('mon-stat-help').textContent = `${totalHelp}건`;
+
+            const filtered = logs.filter(item => {
+                if (filterTopic !== 'all' && item.topicId !== filterTopic) return false;
+                if (filterStatus !== 'all' && item.status !== filterStatus) return false;
+                return true;
+            });
+
+            const tbody = document.getElementById('mon-logs-tbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-beige-700 font-medium">
+                    아직 기록된 학생 풀이 데이터가 없습니다. 학생 화면에서 문제를 풀거나 상단의 <strong>[🧪 샘플 학생 데이터 생성]</strong> 버튼을 눌러보세요!
+                </td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                let statusBadge = '';
+                if (item.status === 'done') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🟢 완료</span>`;
+                } else if (item.status === 'help') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold animate-pulse">🔴 도움필요</span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 풀이중</span>`;
+                }
+
+                const min = Math.floor((item.elapsedSec || 0) / 60);
+                const sec = (item.elapsedSec || 0) % 60;
+                const timeText = min > 0 ? `${min}분 ${sec}초` : `${sec}초`;
+
+                return `<tr class="hover:bg-beige-50/70 ${item.status === 'help' ? 'bg-rose-50/35' : ''}">
+                    <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
+                    <td class="py-2.5 px-3 font-bold text-gray-800 whitespace-nowrap">${item.studentId} ${item.studentName}</td>
+                    <td class="py-2.5 px-3 text-beige-800 whitespace-nowrap">${item.className}</td>
+                    <td class="py-2.5 px-3 font-bold text-gray-800 whitespace-nowrap">${item.topicTitle} · ${item.levelTitle} · ${item.problemNum}번</td>
+                    <td class="py-2.5 px-3 text-center font-bold ${item.attempts >= 5 ? 'text-rose-600' : 'text-gray-800'}">${item.attempts}회</td>
+                    <td class="py-2.5 px-3 text-center text-beige-700">${item.resets}회</td>
+                    <td class="py-2.5 px-3 text-center font-bold ${item.hints >= 2 ? 'text-amber-700' : 'text-beige-700'}">${item.hints}회</td>
+                    <td class="py-2.5 px-3 text-center text-beige-700 whitespace-nowrap">${timeText}</td>
+                    <td class="py-2.5 px-3 text-beige-600 whitespace-nowrap">${item.updatedAt || '-'}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function generateSampleMonitorLogs() {
+            const samples = [
+                { key: '4학년 2반 1번_강서준|4학년 2반 1교시|math_11|0|0', studentId: '4학년 2반 1번', studentName: '강서준', className: '4학년 2반 1교시', topicId: 'math_11', topicTitle: '수배열 마방진', levelIdx: 0, levelTitle: '1단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 1, resets: 0, hints: 0, elapsedSec: 28, updatedAt: formatNowTime() },
+                { key: '4학년 2반 4번_김지아|4학년 2반 1교시|math_11|1|11', studentId: '4학년 2반 4번', studentName: '김지아', className: '4학년 2반 1교시', topicId: 'math_11', topicTitle: '수배열 마방진', levelIdx: 1, levelTitle: '2단계', problemIdx: 11, problemNum: 12, status: 'help', attempts: 5, resets: 1, hints: 2, elapsedSec: 115, updatedAt: formatNowTime() },
+                { key: '4학년 2반 15번_최하은|4학년 2반 1교시|math_11|2|7', studentId: '4학년 2반 15번', studentName: '최하은', className: '4학년 2반 1교시', topicId: 'math_11', topicTitle: '수배열 마방진', levelIdx: 2, levelTitle: '3단계', problemIdx: 7, problemNum: 8, status: 'done', attempts: 2, resets: 0, hints: 0, elapsedSec: 52, updatedAt: formatNowTime() }
+            ];
+            const existing = loadMonitorLogs();
+            const map = new Map(existing.map(item => [item.key, item]));
+            samples.forEach(s => map.set(s.key, s));
+            saveMonitorLogs(Array.from(map.values()));
+            renderMonitorDashboard();
+            showToast('🧪 샘플 학생 해결 과정 데이터가 추가되었습니다.');
+        }
+
+        function exportMonitorLogsCsv() {
+            const logs = loadMonitorLogs();
+            if (logs.length === 0) {
+                showToast('다운로드할 풀이 기록이 없습니다.');
+                return;
+            }
+            const header = ['상태', '학번', '이름', '수업명', '주제', '단계', '문항번호', '시도횟수', '다시하기횟수', '힌트사용횟수', '소요시간(초)', '최근활동시각'];
+            const statusMap = { done: '완료', solving: '풀이중', help: '도움필요' };
+            const rows = logs.map(l => [
+                statusMap[l.status] || l.status,
+                `"${l.studentId}"`,
+                `"${l.studentName}"`,
+                `"${l.className}"`,
+                `"${l.topicTitle}"`,
+                `"${l.levelTitle}"`,
+                l.problemNum,
+                l.attempts,
+                l.resets,
+                l.hints,
+                l.elapsedSec,
+                `"${l.updatedAt}"`
+            ].join(','));
+
+            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `수리연구소_해결과정_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('📥 CSV 파일 다운로드가 시작되었습니다.');
+        }
+
+        function clearMonitorLogs() {
+            saveMonitorLogs([]);
+            const url = getActiveGasUrl();
+            if (url && url.startsWith('http')) {
+                fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'clear' })
+                }).catch(() => {});
+            }
+            renderMonitorDashboard();
+            showToast('🗑️ 모니터링 기록이 초기화되었습니다.');
+        }
+
+        function applyDemoProgress() {
+            topicsData[10].completed = [6, 3, 1];
+            saveStateToStorage();
+            renderTopic11View();
+            updateGlobalHeaderCounters();
+            showToast("시연용 샘플 진행도를 채웠습니다!");
+        }
+
+        function resetAllProgress() {
+            topicsData.forEach(t => (t.completed = [0, 0, 0]));
+            state.t11.savedDesigns = {};
+            state.t11.solvedMap = {};
+            saveStateToStorage();
+            renderTopic11View();
+            updateGlobalHeaderCounters();
+            showToast("전체 진행 기록을 0 / 540으로 초기화했습니다.");
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadStateFromStorage();
+            state.currentTopicId = 11;
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("mode") === "student") {
+                const className = params.get("class") || "수리 연구소 수업";
+                const gasParam = params.get("gas") || "";
+                const levelsRaw = params.get("levels");
+                const allowedStages = levelsRaw
+                    ? levelsRaw.split(",").map(v => Number(v)).filter(n => n >= 1 && n <= 3)
+                    : [1];
+                const isPreview = params.get("preview") === "1";
+                const sid = params.get("sid") || "";
+                const sname = params.get("sname") || "";
+
+                if (sid && sname) {
+                    sessionConfig = {
+                        isStudentMode: true,
+                        isPreview,
+                        className,
+                        assignedTopicId: 11,
+                        allowedStages: allowedStages.length > 0 ? allowedStages : [1],
+                        studentId: sid,
+                        studentName: sname,
+                        gasUrl: gasParam || getActiveGasUrl()
+                    };
+                    const btnT = document.getElementById("btn-teacher-center");
+                    if (btnT) btnT.classList.add("hidden");
+                    document.querySelectorAll('button[onclick="navigateToHome()"]').forEach(b => b.classList.add("hidden"));
+                    if (isPreview) document.getElementById("btn-exit-preview").classList.remove("hidden");
+                    const badge = document.getElementById("student-profile-badge");
+                    if (badge) {
+                        badge.textContent = `🎒 ${sid} ${sname}`;
+                        badge.classList.remove("hidden");
+                    }
+                    updateGlobalHeaderCounters();
+                    selectT11Problem(sessionConfig.allowedStages[0], 0);
+                } else {
+                    activateStudentMode({
+                        className,
+                        topicId: 11,
+                        allowedStages: allowedStages.length > 0 ? allowedStages : [1],
+                        isPreview,
+                        gasUrl: gasParam
+                    });
+                }
+                return;
+            }
+            const topic = topicsData.find(t => t.id === 11);
+            if (topic && topic.locked) {
+                showToast("선생님이 현재 잠금 설정한 주제입니다. 홈으로 이동합니다.");
+                setTimeout(() => { window.location.href = "home.html"; }, 1200);
+                return;
+            }
+            updateGlobalHeaderCounters();
+            selectT11Problem(state.t11.stage, state.t11.index);
+        });
+    </script>
+</body>
+</html>

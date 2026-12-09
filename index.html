@@ -612,7 +612,10 @@
                     { id: '6', file: 'topic6.html', title: '6. 수수께끼 블록 저울', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] },
                     { id: '7', file: 'topic7.html', title: '7. 황금비율 마법삼각형', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] },
                     { id: '8', file: 'topic8.html', title: '8. 세 꼭짓점의 비밀', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] },
-                    { id: '9', file: 'topic9.html', title: '9. 가나다 판별기', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] }
+                    { id: '9', file: 'topic9.html', title: '9. 가나다 판별기', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] },
+                    { id: '10', file: 'topic10.html', title: '10. 네모 창문 숫자 암호', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] },
+                    { id: '11', file: 'topic11.html', title: '11. 수배열 마방진', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] },
+                    { id: '12', file: 'topic12.html', title: '12. 비밀 금고의 자물쇠', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] }
                 ]
             }
         };
@@ -924,8 +927,7 @@
                 `"${l.topicTitle}"`, `"${l.levelTitle}"`, l.problemNum,
                 l.attempts, l.resets, l.hints, l.elapsedSec, `"${l.updatedAt}"`
             ].join(','));
-            const csvContent = '﻿' + [header.join(','), ...rows].join('
-');
+            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');

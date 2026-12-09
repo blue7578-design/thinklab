@@ -1,0 +1,140 @@
+/* =========================================================================
+ * 생각을 키워요 시리즈 - 수리 연구소 태블릿 가로 모드 최적화 공통 CSS
+ * 적용 대상: topic1.html ~ topic12.html (가로 768px ~ 1366px)
+ * ========================================================================= */
+
+@media (min-width: 768px) and (max-width: 1366px) {
+    /* 1. 상단 공통 헤더 컴팩트화 */
+    body > header > div {
+        height: 3.1rem !important;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    /* 2. 메인 섹션 여백 축소 및 1스크린(No-Scroll) 높이 최적화 */
+    body > section[id^="topic"] {
+        padding: 0.45rem 0.65rem !important;
+    }
+
+    /* 3. 좌측 사이드바 + 우측 작업 영역 2단 강제 유지 */
+    .platform-outer-frame {
+        flex-direction: row !important;
+        align-items: stretch !important;
+        padding: 0.55rem !important;
+        gap: 0.55rem !important;
+        border-radius: 22px !important;
+        min-height: calc(100vh - 64px) !important;
+    }
+
+    /* 4. 좌측 사이드바 슬림화 및 제목 줄바꿈 방지 */
+    .platform-outer-frame > aside {
+        width: 222px !important;
+        min-width: 222px !important;
+        padding: 0.75rem !important;
+        border-radius: 16px !important;
+    }
+
+    .platform-outer-frame > aside h2 {
+        font-size: 0.98rem !important;
+        letter-spacing: -0.03em !important;
+        white-space: nowrap !important;
+    }
+
+    .platform-outer-frame > aside > div:first-child > * + * {
+        margin-top: 0.55rem !important;
+    }
+
+    [id$="ProblemGrid"] {
+        grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+        gap: 0.3rem !important;
+    }
+
+    [id$="ProblemGrid"] > button {
+        height: 1.95rem !important;
+        font-size: 0.72rem !important;
+        border-radius: 0.55rem !important;
+    }
+
+    /* 5. 상단 연보라 컨트롤 스트립 슬림화 */
+    .top-control-strip {
+        padding: 0.4rem 0.75rem !important;
+        border-radius: 14px !important;
+    }
+
+    .platform-outer-frame > div:last-child {
+        gap: 0.45rem !important;
+    }
+
+    .platform-outer-frame > div:last-child > div:last-child {
+        padding: 0.45rem !important;
+        border-radius: 16px !important;
+    }
+
+    .main-canvas-dashed {
+        padding: 0.6rem 0.85rem !important;
+        border-radius: 16px !important;
+    }
+
+    /* 6. 일반 주제(1~11번) 좌측 문제 박스 & 우측 미션 패널 가로 2단 배치 */
+    .main-canvas-dashed > div:nth-of-type(3) > div:first-child {
+        flex-direction: row !important;
+        align-items: stretch !important;
+        justify-content: center !important;
+        gap: 0.85rem !important;
+    }
+
+    .main-canvas-dashed > div:nth-of-type(3) > div:first-child > div:first-child {
+        max-width: 375px !important;
+        padding: 0.75rem 0.875rem !important;
+        border-radius: 20px !important;
+        gap: 0.45rem !important;
+    }
+
+    .main-canvas-dashed > div:nth-of-type(3) > div:first-child > div:last-child {
+        flex: 1 1 0% !important;
+        min-width: 265px !important;
+        max-width: 420px !important;
+        gap: 0.5rem !important;
+        padding-top: 0 !important;
+    }
+
+    .main-canvas-dashed > div:nth-of-type(3) > div:first-child > div:last-child > div:first-child {
+        padding: 0.75rem 0.85rem !important;
+        border-radius: 18px !important;
+    }
+
+    /* 주제 12(비밀 금고의 자물쇠) 전용 좌·우 비율 균형 */
+    #t12VaultCard {
+        flex: 1 1 auto !important;
+        min-width: 340px !important;
+        max-width: 445px !important;
+        padding: 0.75rem 0.95rem !important;
+    }
+
+    #t12MissionColumn {
+        flex: 0 0 280px !important;
+        width: 280px !important;
+        min-width: 280px !important;
+        max-width: 280px !important;
+    }
+
+    /* 문제 보드 캔버스(창문/마방진 등) 높이 압축 */
+    [id$="WindowBoard"],
+    [id$="MagicBoard"],
+    [id$="GameBoard"],
+    [id$="PuzzleBoard"] {
+        max-width: 270px !important;
+    }
+
+    /* 7. 하단 피드백 배너 및 이전/다음 네비게이션 여백 축소 */
+    [id$="FeedbackBanner"] {
+        margin-top: 0.45rem !important;
+        padding: 0.4rem 0.85rem !important;
+        font-size: 0.75rem !important;
+    }
+
+    .main-canvas-dashed > div:last-child {
+        padding-top: 0.4rem !important;
+        margin-top: 0.3rem !important;
+    }
+}
