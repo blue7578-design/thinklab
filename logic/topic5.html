@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생각을 키워요 - 논리 탐정단 (주제 5. 네모 나누기)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #FDFBF7;
+      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: #2D3748;
+    }
+    .card-hover {
+      transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(15, 118, 110, 0.14);
+      border-color: #99D5C9;
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #EBF8F4 0%, #F7F1E5 100%);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5F1E8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 바 -->
+  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
+      <div onclick="backToDashboard()" title="논리 탐정단 홈으로 이동" class="flex items-center gap-2.5 cursor-pointer">
+        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
+          </svg>
+        </div>
+        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
+          논리 탐정단
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer">
+          <span>🗂️</span>
+          <span>교사 관리</span>
+        </button>
+        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
+          <span class="text-[#F59E0B]">★</span>
+          <span>완료</span>
+          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
+          <span class="text-[#9C9283]">/ <span id="totalQuestions">48</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 워크스페이스 뷰 -->
+  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
+    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
+
+      <!-- 좌측 사이드바 -->
+      <aside class="w-full md:w-[248px] lg:w-[276px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
+        <div>
+          <button onclick="backToDashboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] transition cursor-pointer mb-3">
+            <span>←</span>
+            <span>메인으로</span>
+          </button>
+
+          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
+            <span id="wsTopicBadge" class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
+              주제 5
+            </span>
+            <h2 id="wsTopicTitle" class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate">네모 나누기</h2>
+          </div>
+
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-[#475569]">단계 선택 (초3~6)</span>
+            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
+          </div>
+
+          <!-- 4단계 선택 그리드 -->
+          <div id="wsStageButtons" class="grid grid-cols-2 gap-1.5 mb-2.5"></div>
+
+          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5 leading-snug"></div>
+
+          <div>
+            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계 (12문항):</div>
+            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-[#F3EFE6]">
+          <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] p-2.5 lg:p-3">
+            <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 단계별 탐정 추리 포인트</div>
+            <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 우측 퍼즐 보드 영역 -->
+      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
+        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
+              입력 방식
+            </span>
+            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]"></div>
+          </div>
+
+          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
+            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
+              <span>💡</span>
+              <span>힌트</span>
+            </button>
+            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
+              <span>🔄</span>
+              <span>다시하기</span>
+            </button>
+            <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
+              <span>✨</span>
+              <span>정답 확인</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-4 lg:p-6 flex flex-col justify-between relative min-h-0 overflow-y-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div>
+              <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#1E293B]"></h3>
+              <p id="wsSubFocusText" class="text-xs font-semibold text-[#64748B] mt-0.5"></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="wsAreaTooltip" class="hidden px-3 py-1 rounded-full bg-[#E6F7F2] border border-[#99D5C9] text-xs font-extrabold text-[#0F766E]">
+                선택 크기: 1 × 1 = 1칸
+              </span>
+              <span id="wsStatusPill" class="px-3 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#6E6557]"></span>
+            </div>
+          </div>
+
+          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-2"></div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
+            <div class="flex items-center gap-2 ml-auto">
+              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
+                ← 이전 문제
+              </button>
+              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
+                다음 문제 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 정답 완료 모달 -->
+  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
+    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
+      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
+        🎉
+      </div>
+      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
+      <p id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6">
+        문제를 해결했어요!
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
+          다시 보기
+        </button>
+        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
+          다음 문제 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 교사 관리 안내 토스트 -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    교사 관리 대시보드 연결이 준비되었습니다. (총 4단계 · 48문항 탑재 완료)
+  </div>
+
+  <script>
+    const STORAGE_KEY = "logic_detective_topic5_v2";
+    const activeTopicId = 5;
+    let activeStageIdx = 0;
+    let currentProblemIdx = 0;
+    let shikakuRects = [];
+    let shikakuStartCell = null;
+    let shikakuHoverCell = null;
+    let shikakuIsDragging = false;
+
+    // 4단계 × 12문항 = 총 48문항 데이터 생성
+    const shikakuPuzzles = (() => {
+      function makeShikaku(size, focus, rects) {
+        const clues = Array.from({ length: size }, () => Array(size).fill(0));
+        const solRects = rects.map(([r1, c1, r2, c2, nr, nc]) => {
+          const area = (r2 - r1 + 1) * (c2 - c1 + 1);
+          clues[nr][nc] = area;
+          return { r1, c1, r2, c2 };
+        });
+        return { size, focus, clues, solRects };
+      }
+
+      // [1단계] 입문 · 직관적 길 찾기 (12문항 | 4×4 ~ 5×5 격자 | 숫자 1~5)
+      const stage1 = [
+        makeShikaku(4, "4×4 입문 · 구석의 '1'과 한 줄 막대부터 찾기", [
+          [0,0,0,0, 0,0], [0,1,0,3, 0,2], [1,0,2,1, 1,1], [1,2,3,2, 2,2], [1,3,3,3, 3,3], [3,0,3,1, 3,0]
+        ]),
+        makeShikaku(4, "4×4 입문 · '1'을 지우고 2×2 정사각형 만들기", [
+          [0,0,1,1, 0,0], [0,2,2,2, 1,2], [0,3,3,3, 2,3], [2,0,3,0, 2,0], [2,1,3,1, 3,1], [3,2,3,2, 3,2]
+        ]),
+        makeShikaku(4, "4×4 입문 · 벽면에 붙은 긴 막대(1×4) 확정하기", [
+          [0,0,3,0, 1,0], [0,1,0,3, 0,2], [1,1,2,2, 1,1], [1,3,3,3, 2,3], [3,1,3,2, 3,2]
+        ]),
+        makeShikaku(4, "4×4 입문 · 가로 막대와 세로 막대 구분하기", [
+          [0,0,1,0, 0,0], [0,1,0,2, 0,1], [0,3,2,3, 1,3], [1,1,2,1, 2,1], [1,2,2,2, 1,2], [2,0,3,0, 3,0], [3,1,3,3, 3,2]
+        ]),
+        makeShikaku(5, "5×5 기초 · '5'는 오직 한 줄(1×5)로만 뻗어요!", [
+          [0,0,0,4, 0,2], [1,0,4,0, 3,0], [1,1,2,2, 1,1], [1,3,2,4, 2,4], [3,1,4,2, 3,2], [3,3,4,4, 4,3]
+        ]),
+        makeShikaku(5, "5×5 기초 · 가로 '5' 막대와 2×3 직사각형 조합", [
+          [0,0,2,1, 1,0], [0,2,0,4, 0,3], [1,2,3,2, 2,2], [1,3,2,4, 1,4], [3,0,4,1, 4,0], [3,3,4,4, 3,3], [4,2,4,2, 4,2]
+        ]),
+        makeShikaku(5, "5×5 기초 · 왼쪽 벽면의 '5' 막대부터 고정하기", [
+          [0,0,4,0, 2,0], [0,1,1,2, 0,2], [0,3,1,4, 1,3], [2,1,2,4, 2,3], [3,1,4,2, 4,1], [3,3,4,4, 3,4]
+        ]),
+        makeShikaku(5, "5×5 기초 · 오른쪽 끝 '5' 막대를 세우고 나머지 채우기", [
+          [0,0,1,1, 0,1], [0,2,1,3, 1,2], [0,4,4,4, 2,4], [2,0,2,3, 2,1], [3,0,4,1, 3,0], [3,2,4,3, 4,3]
+        ]),
+        makeShikaku(5, "5×5 도약 · '1'이 없는 판에서 '3'과 '4'의 방향 정하기", [
+          [0,0,0,2, 0,1], [0,3,2,4, 1,4], [1,0,2,1, 1,0], [1,2,2,2, 2,2], [3,0,4,1, 4,0], [3,2,4,2, 3,2], [3,3,4,4, 4,4]
+        ]),
+        makeShikaku(5, "5×5 도약 · 모든 조각이 2칸 이상! 막대와 네모 균형 잡기", [
+          [0,0,1,2, 0,0], [0,3,1,4, 0,4], [2,0,4,0, 3,0], [2,1,3,2, 2,2], [2,3,3,4, 3,3], [4,1,4,4, 4,2]
+        ]),
+        makeShikaku(5, "5×5 도약 · 위쪽 '5' 막대가 만드는 새로운 벽 활용하기", [
+          [0,0,0,4, 0,2], [1,0,2,1, 1,0], [1,2,2,3, 1,3], [1,4,4,4, 3,4], [3,0,4,1, 4,0], [3,2,4,3, 3,2]
+        ]),
+        makeShikaku(5, "5×5 마무리 · 2, 3, 4, 6이 어우러진 1단계 졸업 문제", [
+          [0,0,2,0, 1,0], [0,1,1,2, 0,1], [0,3,1,4, 1,4], [2,1,4,1, 3,1], [2,2,2,4, 2,3], [3,0,4,0, 4,0], [3,2,4,4, 4,3]
+        ])
+      ];
+
+      // [2단계] 기초 · 모양 선택과 충돌 피하기 (12문항 | 5×5 ~ 6×6 격자 | 숫자 2~6)
+      const stage2 = [
+        makeShikaku(5, "5×5 변형 · '4'가 2×2일까요, 1×4일까요?", [
+          [0,0,0,3, 0,1], [0,4,3,4, 2,4], [1,0,3,0, 2,0], [1,1,2,2, 1,2], [3,1,4,2, 4,1], [4,0,4,0, 4,0], [3,3,4,4, 4,4]
+        ]),
+        makeShikaku(5, "5×5 변형 · 주변 숫자와 겹치지 않는 '4'의 모양 찾기", [
+          [0,0,1,1, 0,0], [0,2,0,4, 0,3], [1,2,4,2, 2,2], [1,3,2,4, 1,4], [2,0,4,1, 3,0], [3,3,4,4, 4,3]
+        ]),
+        makeShikaku(5, "5×5 변형 · 고립된 빈칸이 생기지 않게 '4' 배치하기", [
+          [0,0,2,0, 1,0], [0,1,0,4, 0,2], [1,1,2,2, 2,1], [1,3,3,3, 2,3], [1,4,3,4, 3,4], [3,0,4,1, 4,0], [4,2,4,4, 4,3]
+        ]),
+        makeShikaku(5, "5×5 변형 · '6'(2×3)과 '4'(1×4)의 자리 양보하기", [
+          [0,0,1,2, 0,1], [0,3,1,4, 1,4], [2,0,4,0, 3,0], [2,1,2,4, 2,2], [3,1,4,2, 4,1], [3,3,4,4, 3,4]
+        ]),
+        makeShikaku(6, "6×6 변형 · 길게 뻗는 '6'(1×6) 막대부터 찾기", [
+          [0,0,0,5, 0,2], [1,0,2,2, 1,1], [1,3,2,5, 2,4], [3,0,5,1, 4,0], [3,2,4,3, 3,3], [3,4,5,5, 4,5], [5,2,5,3, 5,2]
+        ]),
+        makeShikaku(6, "6×6 변형 · 세로 '6'(1×6)과 네모 '6'(2×3) 구분하기", [
+          [0,0,5,0, 2,0], [0,1,1,3, 0,2], [0,4,1,5, 1,5], [2,1,3,2, 2,1], [2,3,3,5, 3,4], [4,1,5,3, 5,2], [4,4,5,5, 4,4]
+        ]),
+        makeShikaku(6, "6×6 변형 · '6'이 2×3 직사각형으로 눕는 방향 추리", [
+          [0,0,1,2, 0,1], [0,3,1,5, 1,4], [2,0,3,2, 2,0], [2,3,3,5, 3,5], [4,0,5,2, 5,1], [4,3,5,5, 4,3]
+        ]),
+        makeShikaku(6, "6×6 변형 · 네 개의 '6'(2×3)이 맞물리는 퍼즐", [
+          [0,0,2,1, 0,1], [0,2,2,3, 1,2], [0,4,2,5, 2,5], [3,0,5,1, 4,0], [3,2,5,3, 5,3], [3,4,5,5, 3,4]
+        ]),
+        makeShikaku(6, "6×6 연쇄 · 확정된 '6'의 테두리를 벽 삼아 다음 조각 찾기", [
+          [0,0,2,1, 1,0], [0,2,1,3, 0,3], [0,4,2,5, 1,5], [2,2,3,3, 2,2], [3,0,5,1, 4,1], [3,4,5,5, 5,4], [4,2,5,3, 4,3]
+        ]),
+        makeShikaku(6, "6×6 연쇄 · 위쪽 '4'(1×4)를 먼저 그어야 아래가 풀려요", [
+          [0,0,1,1, 1,0], [0,2,0,5, 0,3], [1,2,2,3, 1,3], [1,4,3,5, 2,4], [2,0,4,1, 3,1], [3,2,5,3, 4,2], [4,4,5,5, 5,5], [5,0,5,1, 5,0]
+        ]),
+        makeShikaku(6, "6×6 연쇄 · 중앙의 작은 '2'를 피해 큰 조각 둘러싸기", [
+          [0,0,0,2, 0,0], [0,3,1,5, 0,4], [1,0,3,1, 2,1], [1,2,2,2, 1,2], [2,3,3,5, 3,4], [3,2,5,2, 4,2], [4,0,5,1, 5,0], [4,3,5,5, 5,5]
+        ]),
+        makeShikaku(6, "6×6 마무리 · 2~6의 모든 변형을 활용하는 2단계 졸업 문제", [
+          [0,0,1,2, 1,1], [0,3,2,4, 0,3], [0,5,3,5, 2,5], [2,0,3,2, 2,2], [3,3,5,4, 4,3], [4,0,5,2, 5,0], [4,5,5,5, 4,5]
+        ])
+      ];
+
+      // [3단계] 응용 · 빈칸 역추적과 큰 블록 분할 (12문항 | 6×6 ~ 7×7 격자 | 숫자 2~9)
+      const stage3 = [
+        makeShikaku(6, "6×6 역추적 · 왼쪽 위 구석 빈칸까지 닿을 수 있는 숫자는?", [
+          [0,0,1,3, 0,2], [0,4,2,5, 1,4], [2,0,3,1, 2,1], [2,2,3,3, 3,2], [3,4,5,5, 4,4], [4,0,5,3, 5,1]
+        ]),
+        makeShikaku(6, "6×6 역추적 · 네 귀퉁이 빈칸의 주인을 먼저 찾아주세요", [
+          [0,0,2,0, 1,0], [0,1,1,3, 0,2], [0,4,2,5, 1,4], [2,1,3,3, 2,2], [3,0,5,0, 4,0], [3,4,5,5, 4,4], [4,1,5,3, 4,2]
+        ]),
+        makeShikaku(6, "6×6 역추적 · '9'(3×3 정사각형)의 자리를 먼저 확보하기", [
+          [0,0,2,2, 1,1], [0,3,1,5, 0,4], [2,3,3,5, 3,4], [3,0,5,1, 4,0], [3,2,5,2, 4,2], [4,3,5,5, 5,4]
+        ]),
+        makeShikaku(6, "6×6 역추적 · '8'(2×4)이 구석 빈칸을 덮는 방향 추리", [
+          [0,0,1,2, 0,2], [0,3,0,5, 0,4], [1,3,3,4, 2,3], [1,5,3,5, 2,5], [2,0,4,1, 3,0], [2,2,4,2, 3,2], [4,3,5,5, 5,4], [5,0,5,2, 5,1]
+        ]),
+        makeShikaku(7, "7×7 대형 분할 · '9'는 오직 3×3 정사각형만 가능해요!", [
+          [0,0,2,2, 1,1], [0,3,1,6, 0,5], [2,3,3,6, 3,4], [3,0,4,2, 3,1], [4,3,6,4, 5,3], [4,5,6,6, 5,6], [5,0,6,2, 6,0]
+        ]),
+        makeShikaku(7, "7×7 대형 분할 · 두 개의 '8'(2×4)으로 위쪽 영역 나누기", [
+          [0,0,1,3, 0,1], [0,4,2,6, 1,5], [2,0,4,1, 3,0], [2,2,3,3, 2,3], [3,4,4,6, 4,5], [4,2,6,3, 5,2], [5,0,6,1, 6,1], [5,4,6,6, 6,5]
+        ]),
+        makeShikaku(7, "7×7 대형 분할 · 중앙의 '9'(3×3)를 피해 테두리 조각 맞추기", [
+          [0,0,1,2, 1,0], [0,3,2,4, 0,4], [0,5,2,6, 1,6], [2,0,3,2, 2,1], [3,3,4,6, 3,5], [4,0,6,2, 5,1], [5,3,6,4, 6,3], [5,5,6,6, 5,6]
+        ]),
+        makeShikaku(7, "7×7 대형 분할 · 세로로 긴 '8'(4×2)과 가로 '8'(2×4)의 조화", [
+          [0,0,3,1, 1,0], [0,2,1,4, 0,3], [0,5,3,6, 2,6], [2,2,3,4, 3,3], [4,0,6,2, 5,1], [4,3,5,4, 4,4], [4,5,6,6, 5,5], [6,3,6,4, 6,3]
+        ]),
+        makeShikaku(7, "7×7 교차 추리 · 맨 위를 가로지르는 '7'(1×7) 막대부터!", [
+          [0,0,0,6, 0,3], [1,0,3,1, 2,0], [1,2,2,4, 1,3], [1,5,3,6, 2,6], [3,2,4,4, 4,3], [4,0,6,1, 5,1], [4,5,6,6, 5,5], [5,2,6,4, 6,3]
+        ]),
+        makeShikaku(7, "7×7 교차 추리 · '8'(2×4)과 '9'(3×3)가 함께 나오는 응용 판", [
+          [0,0,1,1, 0,0], [0,2,1,5, 1,4], [0,6,3,6, 2,6], [2,0,4,1, 3,1], [2,2,3,3, 2,2], [2,4,3,5, 3,5], [4,2,6,3, 5,3], [4,4,6,6, 6,5], [5,0,6,1, 6,0]
+        ]),
+        makeShikaku(7, "7×7 교차 추리 · 오른쪽 구석 빈칸을 채우는 큰 숫자 찾기", [
+          [0,0,2,1, 0,1], [0,2,1,4, 1,2], [0,5,1,6, 0,6], [2,2,4,3, 3,2], [2,4,4,6, 3,5], [3,0,6,1, 4,0], [5,2,6,4, 6,3], [5,5,6,6, 5,6]
+        ]),
+        makeShikaku(7, "7×7 마무리 · 빈칸 역추적과 대형 블록 분할 3단계 졸업 문제", [
+          [0,0,2,2, 0,2], [0,3,2,6, 1,4], [3,0,6,1, 4,0], [3,2,4,4, 3,3], [3,5,6,6, 5,6], [5,2,6,4, 6,3]
+        ])
+      ];
+
+      // [4단계] 심화 · 다중 약수 조합과 연쇄 연역 (12문항 | 7×7 ~ 8×8 격자 | 숫자 2~12)
+      const stage4 = [
+        makeShikaku(7, "7×7 심화 · '10'(2×5)과 '12'(3×4)가 들어갈 넓은 여백 찾기", [
+          [0,0,1,4, 0,2], [0,5,3,6, 2,6], [2,0,4,3, 3,1], [4,4,6,6, 5,5], [5,0,6,3, 6,2]
+        ]),
+        makeShikaku(7, "7×7 심화 · 두 개의 '12'(3×4)가 서로 부딪히지 않게 배치하기", [
+          [0,0,2,3, 1,1], [0,4,3,6, 1,5], [3,0,6,2, 5,1], [4,3,6,6, 5,4], [3,3,3,3, 3,3]
+        ]),
+        makeShikaku(7, "7×7 심화 · '10'(5×2) 세로 블록과 주변 작은 숫자 조율하기", [
+          [0,0,4,1, 2,0], [0,2,1,6, 0,4], [2,2,3,4, 2,3], [2,5,4,6, 3,6], [4,2,6,4, 5,3], [5,0,6,1, 6,1], [5,5,6,6, 6,5]
+        ]),
+        makeShikaku(7, "7×7 심화 · '12'(4×3)와 '9'(3×3)의 빈틈없는 퍼즐", [
+          [0,0,3,2, 1,1], [0,3,2,5, 1,4], [0,6,3,6, 2,6], [3,3,5,5, 4,4], [4,0,6,2, 5,1], [4,6,6,6, 5,6], [6,3,6,5, 6,4]
+        ]),
+        makeShikaku(8, "8×8 마스터 · '12'가 3×4일지 2×6일지 주변 숫자로 검증하기", [
+          [0,0,2,3, 1,1], [0,4,2,7, 1,6], [3,0,4,3, 3,2], [3,4,4,7, 4,5], [5,0,7,3, 6,1], [5,4,7,7, 6,6]
+        ]),
+        makeShikaku(8, "8×8 마스터 · 길쭉한 '12'(2×6)와 '8'(2×4)의 입체 조합", [
+          [0,0,1,3, 0,2], [0,4,1,7, 1,5], [2,0,5,1, 3,0], [2,2,3,5, 2,4], [2,6,5,7, 4,7], [4,2,5,5, 5,3], [6,0,7,3, 7,1], [6,4,7,7, 6,6]
+        ]),
+        makeShikaku(8, "8×8 마스터 · 네 귀퉁이의 '12'(3×4)와 중앙 '4'(2×2)의 균형", [
+          [0,0,3,2, 1,1], [0,3,2,4, 0,4], [0,5,3,7, 2,6], [3,3,4,4, 3,3], [4,0,7,2, 6,0], [4,5,7,7, 5,7], [5,3,7,4, 6,4]
+        ]),
+        makeShikaku(8, "8×8 마스터 · '10'(2×5)과 '12'(3×4)의 연쇄 소거 추리", [
+          [0,0,1,2, 0,1], [0,3,1,5, 1,4], [0,6,3,7, 2,7], [2,0,3,3, 2,2], [2,4,3,5, 3,5], [4,0,5,3, 4,1], [4,4,5,7, 5,6], [6,0,7,3, 7,2], [6,4,7,7, 6,5]
+        ]),
+        makeShikaku(8, "8×8 고난도 · 징검다리 숫자 사이로 대형 블록 길 내기", [
+          [0,0,2,1, 1,0], [0,2,1,5, 0,3], [0,6,2,7, 1,7], [2,2,3,5, 3,4], [3,0,5,1, 4,1], [3,6,5,7, 4,6], [4,2,5,5, 5,2], [6,0,7,3, 6,2], [6,4,7,7, 7,5]
+        ]),
+        makeShikaku(8, "8×8 고난도 · 외곽의 '8, 9, 12'와 내부 '6'의 정밀 분할", [
+          [0,0,1,3, 1,1], [0,4,3,5, 1,4], [0,6,3,7, 2,6], [2,0,3,3, 3,2], [4,0,7,1, 5,0], [4,2,5,4, 4,3], [4,5,5,7, 5,7], [6,2,7,4, 7,3], [6,5,7,7, 6,6]
+        ]),
+        makeShikaku(8, "8×8 고난도 · '9'(3×3)와 '12'(3×4)가 맞물리는 최종 관문 1", [
+          [0,0,2,2, 0,2], [0,3,1,4, 1,3], [0,5,2,7, 1,6], [2,3,4,4, 3,4], [3,0,4,2, 4,1], [3,5,4,7, 3,6], [5,0,7,3, 6,1], [5,4,7,7, 6,5]
+        ]),
+        makeShikaku(8, "8×8 최종 마스터 · 논리 탐정단 네모 나누기 명예의 전당 도전!", [
+          [0,0,2,3, 1,2], [0,4,1,7, 0,6], [2,4,4,6, 3,5], [2,7,5,7, 4,7], [3,0,5,1, 4,0], [3,2,5,3, 4,3], [6,0,7,3, 7,1], [6,4,7,7, 6,6]
+        ])
+      ];
+
+      return [stage1, stage2, stage3, stage4];
+    })();
+
+    const topic5Config = {
+      id: 5,
+      title: "네모 나누기",
+      stages: [
+        {
+          name: "1단계 (초3 기초)",
+          shortName: "1단계",
+          count: 12,
+          rule: "4×4~5×5 격자 · 숫자 1(1×1)과 소수 3·5(1줄 막대)부터 확정하기",
+          tip: "5×5 격자에서 숫자 '5'는 오직 한 줄짜리 긴 막대(1×5)로만 만들 수 있어요! 구석이나 벽면부터 찾아보세요."
+        },
+        {
+          name: "2단계 (초3~4)",
+          shortName: "2단계",
+          count: 12,
+          rule: "5×5~6×6 격자 · 4(1×4 vs 2×2), 6(1×6 vs 2×3) 모양 선택하기",
+          tip: "넓이가 4나 6인 숫자는 길쭉한 모양과 네모난 모양 두 가지가 가능해요. 다른 숫자와 겹치지 않는 방향을 골라보세요!"
+        },
+        {
+          name: "3단계 (초4~5)",
+          shortName: "3단계",
+          count: 12,
+          rule: "6×6~7×7 격자 · 구석 빈칸 역추적 및 8(2×4)·9(3×3) 분할",
+          tip: "숫자가 없는 구석 빈칸을 먼저 보세요! 그 빈칸까지 손을 뻗어 닿을 수 있는 유일한 숫자를 찾으면 쉽게 풀립니다."
+        },
+        {
+          name: "4단계 (초5~6)",
+          shortName: "4단계",
+          count: 12,
+          rule: "7×7~8×8 격자 · 10(2×5)·12(2×6, 3×4) 다중 약수 연역 추리",
+          tip: "12처럼 약수가 많은 큰 수는 한쪽 모양을 선택했을 때 옆에 있는 작은 숫자가 고립되지 않는지 먼저 확인해 보세요!"
+        }
+      ]
+    };
+
+    const completedMap = [new Set(), new Set(), new Set(), new Set()];
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed[activeTopicId])) {
+          for (let i = 0; i < 4; i++) {
+            completedMap[i] = new Set(parsed[activeTopicId][i] || []);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        const obj = {};
+        obj[activeTopicId] = completedMap.map(set => Array.from(set));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+      } catch (e) {}
+    }
+
+    function updateHeaderCounts() {
+      const totalQ = topic5Config.stages.reduce((acc, st) => acc + st.count, 0);
+      let totalDone = 0;
+      completedMap.forEach(set => { totalDone += set.size; });
+      document.getElementById("totalQuestions").textContent = totalQ;
+      document.getElementById("totalCompleted").textContent = totalDone;
+    }
+
+    function markCurrentSolved() {
+      completedMap[activeStageIdx].add(currentProblemIdx + 1);
+      saveProgress();
+      updateHeaderCounts();
+    }
+
+    function backToDashboard() {
+      window.location.href = "home.html";
+    }
+
+    function selectStage(stageIdx) {
+      activeStageIdx = stageIdx;
+      currentProblemIdx = 0;
+      renderWorkspace();
+    }
+
+    function selectProblem(problemIdx) {
+      currentProblemIdx = problemIdx;
+      renderWorkspace();
+    }
+
+    function prevProblem() {
+      if (currentProblemIdx > 0) {
+        currentProblemIdx--;
+        renderWorkspace();
+      }
+    }
+
+    function nextProblem() {
+      const maxCount = topic5Config.stages[activeStageIdx].count;
+      if (currentProblemIdx < maxCount - 1) {
+        currentProblemIdx++;
+        renderWorkspace();
+      }
+    }
+
+    function renderWorkspace() {
+      const stage = topic5Config.stages[activeStageIdx];
+      const completedSet = completedMap[activeStageIdx];
+      const puzzle = shikakuPuzzles[activeStageIdx][currentProblemIdx];
+
+      document.getElementById("wsTopicBadge").textContent = `주제 ${topic5Config.id}`;
+      document.getElementById("wsTopicTitle").textContent = topic5Config.title;
+      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
+      document.getElementById("wsStageRuleBox").textContent = stage.rule;
+      document.getElementById("wsQuestionListLabel").textContent = `${stage.shortName} 문항 선택:`;
+      document.getElementById("wsTopicTip").textContent = stage.tip;
+
+      document.getElementById("wsStageButtons").innerHTML = topic5Config.stages.map((st, idx) => {
+        const isSelected = idx === activeStageIdx;
+        const doneCount = completedMap[idx].size;
+        return `
+          <button onclick="selectStage(${idx})" class="py-2 px-2 rounded-xl text-xs font-extrabold transition cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
+            isSelected
+              ? "bg-[#0D9488] text-white shadow-xs"
+              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
+          }">
+            <span>${st.name}</span>
+            <span class="text-[10px] ${isSelected ? "text-[#CCFBF1]" : "text-[#8C8273]"}">${doneCount}/${st.count}</span>
+          </button>
+        `;
+      }).join("");
+
+      let qHtml = "";
+      for (let i = 0; i < stage.count; i++) {
+        const num = i + 1;
+        const isCurrent = i === currentProblemIdx;
+        const isDone = completedSet.has(num);
+
+        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
+        if (isCurrent) {
+          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
+        } else if (isDone) {
+          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
+        }
+
+        qHtml += `
+          <button onclick="selectProblem(${i})" class="h-9 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
+            ${num}
+          </button>
+        `;
+      }
+      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
+
+      document.getElementById("wsProblemHeading").textContent = `${topic5Config.title} · ${stage.shortName} 문제 ${currentProblemIdx + 1}`;
+      document.getElementById("wsSubFocusText").textContent = `🎯 ${puzzle.focus}`;
+      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
+      document.getElementById("wsNextBtn").disabled = currentProblemIdx === stage.count - 1;
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+
+      const toolGuide = document.getElementById("wsToolGuide");
+      toolGuide.innerHTML = `<span>🖱️ 드래그 또는 두 모서리 터치</span><span class="text-slate-300">·</span><span>사각형 클릭 시 해제</span>`;
+      initShikakuBoardState();
+      renderShikakuBoard();
+    }
+
+    // ==========================================
+    // 5번 주제 '네모 나누기(시카쿠)' 플레이어 로직
+    // ==========================================
+    const shikakuPalette = [
+      { bg: "bg-[#D1FAE5]", border: "border-[#10B981]", text: "text-[#065F46]" },
+      { bg: "bg-[#DBEAFE]", border: "border-[#3B82F6]", text: "text-[#1E40AF]" },
+      { bg: "bg-[#FEF3C7]", border: "border-[#F59E0B]", text: "text-[#92400E]" },
+      { bg: "bg-[#FCE7F3]", border: "border-[#EC4899]", text: "text-[#9D174D]" },
+      { bg: "bg-[#EDE9FE]", border: "border-[#8B5CF6]", text: "text-[#5B21B6]" },
+      { bg: "bg-[#FFEDD5]", border: "border-[#F97316]", text: "text-[#9A3412]" },
+      { bg: "bg-[#CCFBF1]", border: "border-[#14B8A6]", text: "text-[#115E59]" },
+      { bg: "bg-[#E0E7FF]", border: "border-[#6366F1]", text: "text-[#3730A3]" }
+    ];
+
+    function initShikakuBoardState() {
+      shikakuRects = [];
+      shikakuStartCell = null;
+      shikakuHoverCell = null;
+      shikakuIsDragging = false;
+      updateAreaTooltip(null);
+    }
+
+    function updateAreaTooltip(rectCoords) {
+      const tooltip = document.getElementById("wsAreaTooltip");
+      if (!rectCoords) {
+        tooltip.classList.add("hidden");
+        return;
+      }
+      const [r1, c1, r2, c2] = rectCoords;
+      const rows = Math.abs(r2 - r1) + 1;
+      const cols = Math.abs(c2 - c1) + 1;
+      const area = rows * cols;
+      tooltip.textContent = `선택 크기: ${rows} × ${cols} = ${area}칸`;
+      tooltip.classList.remove("hidden");
+    }
+
+    function findShikakuRectIndexAt(r, c) {
+      return shikakuRects.findIndex(rect => r >= rect.r1 && r <= rect.r2 && c >= rect.c1 && c <= rect.c2);
+    }
+
+    function tryAddShikakuRect(rA, cA, rB, cB) {
+      const r1 = Math.min(rA, rB);
+      const r2 = Math.max(rA, rB);
+      const c1 = Math.min(cA, cB);
+      const c2 = Math.max(cA, cB);
+
+      shikakuRects = shikakuRects.filter(rect => {
+        const noOverlap = rect.r2 < r1 || rect.r1 > r2 || rect.c2 < c1 || rect.c1 > c2;
+        return noOverlap;
+      });
+
+      const usedColors = new Set(shikakuRects.map(x => x.colorIdx));
+      let colorIdx = 0;
+      while (usedColors.has(colorIdx)) colorIdx++;
+      colorIdx = colorIdx % shikakuPalette.length;
+
+      shikakuRects.push({ r1, c1, r2, c2, colorIdx });
+      updateAreaTooltip(null);
+    }
+
+    function handleShikakuPointerDown(r, c, e) {
+      if (e) e.preventDefault();
+      const existingIdx = findShikakuRectIndexAt(r, c);
+      if (existingIdx !== -1 && !shikakuStartCell) {
+        shikakuRects.splice(existingIdx, 1);
+        document.getElementById("wsFeedbackBox").classList.add("hidden");
+        updateAreaTooltip(null);
+        renderShikakuBoard();
+        return;
+      }
+
+      if (shikakuStartCell && !shikakuIsDragging) {
+        tryAddShikakuRect(shikakuStartCell[0], shikakuStartCell[1], r, c);
+        shikakuStartCell = null;
+        shikakuHoverCell = null;
+        document.getElementById("wsFeedbackBox").classList.add("hidden");
+        renderShikakuBoard();
+        return;
+      }
+
+      shikakuStartCell = [r, c];
+      shikakuHoverCell = [r, c];
+      shikakuIsDragging = true;
+      updateAreaTooltip([r, c, r, c]);
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+      renderShikakuBoard();
+    }
+
+    function handleShikakuPointerEnter(r, c) {
+      if (!shikakuIsDragging || !shikakuStartCell) return;
+      if (shikakuHoverCell && shikakuHoverCell[0] === r && shikakuHoverCell[1] === c) return;
+      shikakuHoverCell = [r, c];
+      updateAreaTooltip([shikakuStartCell[0], shikakuStartCell[1], r, c]);
+      renderShikakuBoard();
+    }
+
+    function handleShikakuPointerUp(r, c) {
+      if (!shikakuIsDragging || !shikakuStartCell) return;
+      shikakuIsDragging = false;
+      const [sr, sc] = shikakuStartCell;
+      if (sr !== r || sc !== c) {
+        tryAddShikakuRect(sr, sc, r, c);
+        shikakuStartCell = null;
+        shikakuHoverCell = null;
+        renderShikakuBoard();
+      } else {
+        const puzzle = shikakuPuzzles[activeStageIdx][currentProblemIdx];
+        if (puzzle.clues[r][c] === 1) {
+          tryAddShikakuRect(r, c, r, c);
+          shikakuStartCell = null;
+          shikakuHoverCell = null;
+          renderShikakuBoard();
+        }
+      }
+    }
+
+    function handleShikakuTouchMove(e) {
+      if (!shikakuIsDragging || !e.touches || e.touches.length === 0) return;
+      const touch = e.touches[0];
+      const el = document.elementFromPoint(touch.clientX, touch.clientY);
+      if (el && el.dataset && el.dataset.sr !== undefined) {
+        handleShikakuPointerEnter(Number(el.dataset.sr), Number(el.dataset.sc));
+      }
+    }
+
+    function handleShikakuTouchEnd() {
+      if (!shikakuIsDragging || !shikakuStartCell) return;
+      const [er, ec] = shikakuHoverCell || shikakuStartCell;
+      handleShikakuPointerUp(er, ec);
+    }
+
+    function evaluateShikakuRect(puzzle, rect) {
+      const area = (rect.r2 - rect.r1 + 1) * (rect.c2 - rect.c1 + 1);
+      const nums = [];
+      for (let r = rect.r1; r <= rect.r2; r++) {
+        for (let c = rect.c1; c <= rect.c2; c++) {
+          if (puzzle.clues[r][c] > 0) nums.push(puzzle.clues[r][c]);
+        }
+      }
+      const isValid = nums.length === 1 && nums[0] === area;
+      return { area, nums, isValid };
+    }
+
+    function renderShikakuBoard() {
+      const puzzle = shikakuPuzzles[activeStageIdx][currentProblemIdx];
+      const N = puzzle.size;
+      const area = document.getElementById("wsBoardArea");
+
+      let coveredCells = 0;
+      shikakuRects.forEach(rect => {
+        coveredCells += (rect.r2 - rect.r1 + 1) * (rect.c2 - rect.c1 + 1);
+      });
+      document.getElementById("wsStatusPill").textContent = `채운 칸: ${coveredCells} / ${N * N}칸`;
+
+      const cellPx = N <= 5 ? 54 : N === 6 ? 46 : N === 7 ? 40 : 35;
+
+      let prevR1 = -1, prevR2 = -1, prevC1 = -1, prevC2 = -1;
+      if (shikakuStartCell && shikakuHoverCell) {
+        prevR1 = Math.min(shikakuStartCell[0], shikakuHoverCell[0]);
+        prevR2 = Math.max(shikakuStartCell[0], shikakuHoverCell[0]);
+        prevC1 = Math.min(shikakuStartCell[1], shikakuHoverCell[1]);
+        prevC2 = Math.max(shikakuStartCell[1], shikakuHoverCell[1]);
+      }
+
+      let html = `<div class="inline-flex flex-col items-center select-none bg-white p-4 sm:p-6 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
+      html += `
+        <div
+          onmouseup="if(shikakuIsDragging && shikakuHoverCell) handleShikakuPointerUp(shikakuHoverCell[0], shikakuHoverCell[1])"
+          onmouseleave="if(shikakuIsDragging && shikakuHoverCell) handleShikakuPointerUp(shikakuHoverCell[0], shikakuHoverCell[1])"
+          ontouchmove="handleShikakuTouchMove(event)"
+          ontouchend="handleShikakuTouchEnd()"
+          style="display:grid;grid-template-columns:repeat(${N}, ${cellPx}px);gap:0px;"
+          class="border-2 border-[#475569] rounded-xl overflow-hidden bg-[#FDFBF7] touch-none"
+        >
+      `;
+
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          const clue = puzzle.clues[r][c];
+          const rectIdx = findShikakuRectIndexAt(r, c);
+          const inPreview = r >= prevR1 && r <= prevR2 && c >= prevC1 && c <= prevC2;
+
+          let bgClass = "bg-[#FDFBF7] hover:bg-[#F3EFE6]";
+          let borderStyle = "border-right:1px solid #CBD5E1;border-bottom:1px solid #CBD5E1;";
+          let textClass = "text-[#1E293B]";
+
+          if (inPreview) {
+            bgClass = "bg-[#CCFBF1]/85";
+            const bTop = r === prevR1 ? "2px dashed #0D9488" : "1px solid #99F6E4";
+            const bBot = r === prevR2 ? "2px dashed #0D9488" : "1px solid #99F6E4";
+            const bLeft = c === prevC1 ? "2px dashed #0D9488" : "1px solid #99F6E4";
+            const bRight = c === prevC2 ? "2px dashed #0D9488" : "1px solid #99F6E4";
+            borderStyle = `border-top:${bTop};border-bottom:${bBot};border-left:${bLeft};border-right:${bRight};`;
+          } else if (rectIdx !== -1) {
+            const rect = shikakuRects[rectIdx];
+            const evalRes = evaluateShikakuRect(puzzle, rect);
+            const pal = shikakuPalette[rect.colorIdx];
+            bgClass = evalRes.isValid ? pal.bg : "bg-[#FEE2E2]/85";
+            textClass = evalRes.isValid ? pal.text : "text-[#DC2626]";
+
+            const edgeColor = evalRes.isValid ? "#0F766E" : "#EF4444";
+            const innerColor = evalRes.isValid ? "rgba(15,118,110,0.18)" : "rgba(239,68,68,0.2)";
+            const bTop = r === rect.r1 ? `2.5px solid ${edgeColor}` : `1px solid ${innerColor}`;
+            const bBot = r === rect.r2 ? `2.5px solid ${edgeColor}` : `1px solid ${innerColor}`;
+            const bLeft = c === rect.c1 ? `2.5px solid ${edgeColor}` : `1px solid ${innerColor}`;
+            const bRight = c === rect.c2 ? `2.5px solid ${edgeColor}` : `1px solid ${innerColor}`;
+            borderStyle = `border-top:${bTop};border-bottom:${bBot};border-left:${bLeft};border-right:${bRight};`;
+          }
+
+          html += `
+            <div
+              data-sr="${r}"
+              data-sc="${c}"
+              onmousedown="handleShikakuPointerDown(${r}, ${c}, event)"
+              onmouseenter="handleShikakuPointerEnter(${r}, ${c})"
+              onmouseup="handleShikakuPointerUp(${r}, ${c})"
+              ontouchstart="handleShikakuPointerDown(${r}, ${c}, event)"
+              style="width:${cellPx}px;height:${cellPx}px;${borderStyle}"
+              class="flex items-center justify-center font-black text-base sm:text-lg transition-colors cursor-pointer ${bgClass} ${textClass}"
+            >
+              ${clue > 0 ? clue : ""}
+            </div>
+          `;
+        }
+      }
+
+      html += `</div></div>`;
+      area.innerHTML = html;
+    }
+
+    // 단계별 핵심 추리 힌트 (미완성 정답 조각 1개를 찾아 자동 배치)
+    function showHintStep() {
+      const puzzle = shikakuPuzzles[activeStageIdx][currentProblemIdx];
+
+      const invalidIdx = shikakuRects.findIndex(rect => !evaluateShikakuRect(puzzle, rect).isValid);
+      if (invalidIdx !== -1) {
+        const badRect = shikakuRects[invalidIdx];
+        const evalRes = evaluateShikakuRect(puzzle, badRect);
+        shikakuRects.splice(invalidIdx, 1);
+        renderShikakuBoard();
+        showWsFeedback(
+          `💡 힌트: 잘못 묶인 사각형(넓이 ${evalRes.area}칸)을 지웠어요! 숫자 1개와 칸 수가 같게 묶어보세요.`,
+          "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]"
+        );
+        return;
+      }
+
+      const unplacedSol = puzzle.solRects.find(sol => {
+        return !shikakuRects.some(
+          userRect =>
+            userRect.r1 === sol.r1 &&
+            userRect.c1 === sol.c1 &&
+            userRect.r2 === sol.r2 &&
+            userRect.c2 === sol.c2
+        );
+      });
+
+      if (!unplacedSol) {
+        showWsFeedback("💡 모든 조각이 이미 완성되었어요! '정답 확인'을 눌러보세요.", "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]");
+        return;
+      }
+
+      tryAddShikakuRect(unplacedSol.r1, unplacedSol.c1, unplacedSol.r2, unplacedSol.c2);
+      renderShikakuBoard();
+      const area = (unplacedSol.r2 - unplacedSol.r1 + 1) * (unplacedSol.c2 - unplacedSol.c1 + 1);
+      showWsFeedback(
+        `💡 힌트: 넓이 ${area}칸짜리 핵심 조각 하나를 찾아 표시했어요! 이 조각의 테두리를 벽 삼아 이어가 보세요.`,
+        "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]"
+      );
+    }
+
+    function resetCurrentProblem() {
+      initShikakuBoardState();
+      renderShikakuBoard();
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+    }
+
+    function checkCurrentAnswer() {
+      checkShikakuAnswer();
+    }
+
+    function checkShikakuAnswer() {
+      const puzzle = shikakuPuzzles[activeStageIdx][currentProblemIdx];
+      const N = puzzle.size;
+
+      let coveredCells = 0;
+      for (const rect of shikakuRects) {
+        const evalRes = evaluateShikakuRect(puzzle, rect);
+        if (!evalRes.isValid) {
+          if (evalRes.nums.length === 0) {
+            showWsFeedback("❌ 숫자가 없는 빈 직사각형이 있습니다. 각 네모마다 숫자가 1개씩 들어가야 합니다.", "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+          } else if (evalRes.nums.length > 1) {
+            showWsFeedback("❌ 한 직사각형 안에 숫자가 2개 이상 들어갔습니다.", "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+          } else {
+            showWsFeedback(`❌ 숫자 '${evalRes.nums[0]}'이 들어간 직사각형은 넓이가 ${evalRes.nums[0]}칸이어야 합니다. (현재 ${evalRes.area}칸)`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+          }
+          return;
+        }
+        coveredCells += evalRes.area;
+      }
+
+      if (coveredCells < N * N) {
+        showWsFeedback(`❌ 아직 나누지 않은 빈칸이 ${N * N - coveredCells}칸 남아 있습니다.`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+        return;
+      }
+
+      markCurrentSolved();
+      renderWorkspace();
+      openSuccessModal();
+    }
+
+    function openSuccessModal() {
+      const stage = topic5Config.stages[activeStageIdx];
+      document.getElementById("successModalDesc").textContent = `${topic5Config.title} ${stage.shortName} ${currentProblemIdx + 1}번 문제를 해결했어요!`;
+
+      const nextBtn = document.getElementById("successNextBtn");
+      if (currentProblemIdx >= stage.count - 1 && activeStageIdx >= topic5Config.stages.length - 1) {
+        nextBtn.textContent = "목록으로 ✓";
+      } else {
+        nextBtn.textContent = "다음 문제 →";
+      }
+
+      const modal = document.getElementById("successModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSuccessModal() {
+      const modal = document.getElementById("successModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function goNextFromModal() {
+      closeSuccessModal();
+      const stage = topic5Config.stages[activeStageIdx];
+
+      if (currentProblemIdx < stage.count - 1) {
+        currentProblemIdx++;
+        renderWorkspace();
+      } else if (activeStageIdx < topic5Config.stages.length - 1) {
+        activeStageIdx++;
+        currentProblemIdx = 0;
+        renderWorkspace();
+      } else {
+        backToDashboard();
+      }
+    }
+
+    function showWsFeedback(msg, styleClasses) {
+      const box = document.getElementById("wsFeedbackBox");
+      box.textContent = msg;
+      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
+      box.classList.remove("hidden");
+    }
+
+    function openTeacherNotice() {
+      const toast = document.getElementById("toast");
+      toast.classList.remove("opacity-0");
+      setTimeout(() => {
+        toast.classList.add("opacity-0");
+      }, 2600);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadProgress();
+      updateHeaderCounts();
+      renderWorkspace();
+    });
+  </script>
+</body>
+</html>

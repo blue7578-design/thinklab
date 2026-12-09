@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생각을 키워요 - 논리 탐정단</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #FDFBF7;
+      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: #2D3748;
+    }
+    .card-hover {
+      transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(15, 118, 110, 0.14);
+      border-color: #99D5C9;
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #EBF8F4 0%, #F7F1E5 100%);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5F1E8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 바 -->
+  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
+      <div onclick="goMainHub()" title="통합 메인 화면으로 이동" class="flex items-center gap-2.5 cursor-pointer group">
+        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
+          </svg>
+        </div>
+        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
+          논리 탐정단
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer">
+          <span>🗂️</span>
+          <span>교사 관리</span>
+        </button>
+        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
+          <span class="text-[#F59E0B]">★</span>
+          <span>완료</span>
+          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
+          <span class="text-[#9C9283]">/ <span id="totalQuestions">456</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 대시보드 뷰 -->
+  <main id="dashboardView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 md:py-6">
+    <section class="hero-gradient rounded-2xl border border-[#DCECE6] p-6 sm:px-9 sm:py-7 mb-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xs">
+      <div class="text-center sm:text-left">
+        <p class="text-xs font-extrabold text-[#0D9488] tracking-wide mb-1">생각을 키워요</p>
+        <h1 class="text-2xl sm:text-3xl font-black text-[#1E293B] tracking-tight mb-2">논리 탐정단</h1>
+        <p class="text-sm text-[#52606D] font-medium">
+          숨은 단서와 규칙을 찾아내어 논리 퍼즐을 해결하며 생각하는 힘을 길러요!
+        </p>
+      </div>
+
+      <div class="shrink-0 flex items-center justify-center">
+        <svg width="190" height="84" viewBox="0 0 190 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="20" r="3" fill="#99D5C9"/>
+          <circle cx="172" cy="24" r="4" fill="#FCD34D" opacity="0.7"/>
+          <circle cx="155" cy="70" r="2.5" fill="#99D5C9"/>
+          <g transform="translate(22, 16) rotate(-6)">
+            <rect x="0" y="0" width="46" height="46" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.2"/>
+            <line x1="15.3" y1="0" x2="15.3" y2="46" stroke="#CBD5E1" stroke-width="1.5"/>
+            <line x1="30.6" y1="0" x2="30.6" y2="46" stroke="#CBD5E1" stroke-width="1.5"/>
+            <line x1="0" y1="15.3" x2="46" y2="15.3" stroke="#CBD5E1" stroke-width="1.5"/>
+            <line x1="0" y1="30.6" x2="46" y2="30.6" stroke="#CBD5E1" stroke-width="1.5"/>
+            <circle cx="7.6" cy="7.6" r="4" fill="#D48C84"/>
+            <circle cx="23" cy="23" r="4" fill="#7FA38F"/>
+            <circle cx="38.3" cy="7.6" r="4" fill="#7A94B0"/>
+            <circle cx="23" cy="38.3" r="4" fill="#C9A66B"/>
+          </g>
+          <g transform="translate(78, 22) rotate(5)">
+            <rect x="0" y="0" width="42" height="42" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2.2"/>
+            <text x="21" y="28" text-anchor="middle" fill="#B45309" font-size="20" font-weight="900">?</text>
+          </g>
+          <g transform="translate(124, 14)">
+            <circle cx="22" cy="22" r="17" fill="#E6F7F2" stroke="#0D9488" stroke-width="3"/>
+            <path d="M16 17C17.5 14.5 20.5 13.5 23 14" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="34.5" y1="34.5" x2="48" y2="48" stroke="#0F766E" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+      <div class="flex items-center gap-2.5">
+        <span class="text-lg">🧩</span>
+        <h2 class="text-lg font-extrabold text-[#1E293B]">논리 탐정 주제 목록</h2>
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#EFECE4] text-[#6E6557]">
+          총 12개 주제
+        </span>
+      </div>
+      <p class="text-xs font-medium text-[#7C7265]">
+        원하는 주제를 선택해 추리를 시작하세요 📌
+      </p>
+    </div>
+
+    <div id="topicsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+
+  <!-- 교사 관리 안내 토스트 -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    주제 9~12 복구 후 교사 관리 기능이 연결될 예정입니다.
+  </div>
+
+  <script>
+    const STORAGE_KEY = "logic_detective_progress_v1";
+
+    const topics = [
+      {
+        id: 1,
+        title: "구슬 채우기",
+        desc: "가로·세로 숫자 단서에 맞게 빈칸에 구슬을 채워 넣는 추리 퍼즐",
+        color: "#D48C84",
+        playerType: "bead",
+        tip: "숫자가 칸 수와 같으면 그 줄은 모두 구슬, 0이면 모두 빈칸이에요!",
+        stages: [
+          { name: "1단계", count: 12, rule: "3×3 격자 기초 추리 (힌트 구슬 제공)" },
+          { name: "2단계", count: 14, rule: "4×4 격자 응용 추리 (힌트 구슬 제공)" },
+          { name: "3단계", count: 14, rule: "4×4 격자 심화 추리 (힌트 없이 숫자만)" }
+        ],
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><circle cx="6" cy="6" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/></svg>`
+      },
+      {
+        id: 2,
+        title: "울타리 그리기",
+        desc: "칸 안의 숫자만큼 변을 둘러 하나의 닫힌 울타리를 완성하기",
+        color: "#7FA38F",
+        playerType: "fence",
+        tip: "숫자 '0' 주위에는 울타리를 절대 그릴 수 없고, '3'은 3개의 변이 막혀 있어요!",
+        stages: [
+          { name: "1단계", count: 12, rule: "3×3~4×4 격자 (1~2번: 선 수 세기, 3~12번: 울타리 완성)" },
+          { name: "2단계", count: 12, rule: "4×4 격자 일부 숫자 단서로 울타리 추리" },
+          { name: "3단계", count: 12, rule: "5×5 격자 심화 단일 폐곡선 울타리" }
+        ],
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h6v8h10V6H10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="11" r="1" fill="currentColor"/></svg>`
+      },
+      {
+        id: 3,
+        title: "실 자르기",
+        desc: "수직으로 매달린 실을 잘라 조건에 맞는 길이를 남기는 퍼즐",
+        color: "#C9A66B",
+        playerType: "cut",
+        tip: "실의 위쪽을 자르면 그 아래에 연결된 부분도 함께 떨어져 나갑니다!",
+        stages: [
+          { name: "1단계", count: 12, rule: "4줄×3단 · 주어진 횟수만큼 잘라 1~4 각 1개씩 남기기" },
+          { name: "2단계", count: 12, rule: "5줄×4단 · 5회 잘라 1~5 각 1개씩 남기기" },
+          { name: "3단계", count: 12, rule: "6줄×5단 · 7~8회 잘라 1~6 각 1개씩 남기기" }
+        ],
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="4" x2="20" y2="4" stroke-linecap="round"/><line x1="7" y1="4" x2="7" y2="12"/><line x1="12" y1="4" x2="12" y2="19"/><line x1="17" y1="4" x2="17" y2="15"/><path d="M5 15l4-4M9 15l-4-4" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 4,
+        title: "네모로직",
+        desc: "가로·세로 연속 묶음 숫자 단서로 숨겨진 그림을 찾아내는 논리 퍼즐",
+        color: "#7A94B0",
+        playerType: "nonogram",
+        tip: "숫자가 여러 개면 각 묶음 사이에 반드시 최소 1칸 이상의 빈칸이 들어가야 합니다.",
+        stages: [
+          { name: "1단계", count: 12, rule: "5×5 격자 기초 네모로직" },
+          { name: "2단계", count: 12, rule: "5×5~6×6 격자 응용 픽셀 아트" },
+          { name: "3단계", count: 12, rule: "6×6~7×7 격자 심화 도안 완성" }
+        ],
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="7" y="7" width="4" height="4" fill="currentColor"/><rect x="13" y="7" width="4" height="4" fill="currentColor"/><rect x="7" y="13" width="10" height="4" fill="currentColor"/></svg>`
+      },
+      {
+        id: 5,
+        title: "네모 나누기",
+        desc: "숫자가 1개씩 들어가도록 넓이에 맞춰 직사각형으로 분할하기",
+        color: "#9A8EB2",
+        playerType: "shikaku",
+        tip: "소수(3, 5)나 큰 숫자부터 길쭉한 모양이 가능한 방향을 먼저 찾아보세요.",
+        stages: [
+          { name: "1단계", count: 12, rule: "4×4~5×5 소형 격자 네모 나누기" },
+          { name: "2단계", count: 14, rule: "6×6 중형 격자 네모 나누기" },
+          { name: "3단계", count: 14, rule: "7×7~8×8 대형 격자 심화 분할" }
+        ],
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="13" x2="12" y2="13"/><line x1="12" y1="9" x2="21" y2="9"/></svg>`
+      },
+      {
+        id: 6,
+        title: "클립 연결하기",
+        desc: "위치·쌍·대칭 조건에 맞게 색깔 클립을 일렬 또는 2줄로 연결하기",
+        color: "#C48A69",
+        playerType: "clip",
+        tip: "고정된 위치 조건부터 먼저 채우고, 좌우·위아래 대칭과 쌍 조건을 적용해 보세요.",
+        stages: [
+          { name: "1단계", count: 12, rule: "4개 클립 일렬 위치·이웃 추리" },
+          { name: "2단계", count: 12, rule: "5개 클립 중복·이웃 금지·대칭 추리" },
+          { name: "3단계", count: 12, rule: "6~8개 클립 2줄 평행 쌍·대칭 심화 추리" }
+        ],
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 7,
+        title: "지뢰밭 통과하기",
+        desc: "지뢰를 피하고 순서 번호를 지켜 모든 방 한 번씩 통과하기",
+        color: "#6E9B9E",
+        playerType: "mine",
+        tip: "입구와 출구가 하나뿐인 막다른 빈 방은 반드시 경로의 맨 끝(도착점)이 되어야 합니다.",
+        stages: [
+          { name: "1단계", count: 12, rule: "4×4 격자 모든 빈 방 한 번씩 통과" },
+          { name: "2단계", count: 12, rule: "4×4~5×5 다중 지뢰 우회 경로 찾기" },
+          { name: "3단계", count: 12, rule: "5×5~6×6 격자 방 통과 순서 번호 맞추기" }
+        ],
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h5v6h6v6h5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="7" r="2.2" fill="currentColor"/><path d="M18 18l2 0m-1-1l0 2" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: 8,
+        title: "별 연결하기",
+        desc: "별 안의 숫자만큼 선분을 연결하여 모든 별을 하나로 잇기",
+        color: "#D1A354",
+        playerType: "star",
+        tip: "연결 수가 '1'인 외곽 별부터 잇고, 두 덩어리로 갈라지거나 선분이 교차하지 않게 주의하세요!",
+        stages: [
+          { name: "1단계", count: 12, rule: "4×4 격자 · 4~5개 별 기본 연결 추리" },
+          { name: "2단계", count: 12, rule: "5×5 격자 · 교차 금지 별자리 네트워크" },
+          { name: "3단계", count: 12, rule: "5×5~6×6 격자 · 최대 2줄(이중선) 심화 연결" }
+        ],
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 14.8 8.5 22 9.2 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.2 9.2 8.5 12 2" stroke-linejoin="round"/></svg>`
+      },
+      {
+        id: 9,
+        title: "사다리 타기",
+        desc: "출발과 도착 결과를 역추적하여 빠진 가로선을 완성하는 퍼즐",
+        color: "#849E7A",
+        tip: "결과에서 출발점으로 거꾸로 올라가며 만나는 가로선을 따라가 보세요.",
+        stages: [
+          { name: "1단계", count: 12, rule: "3~4줄 사다리 빈 가로선 1~2개 찾기" },
+          { name: "2단계", count: 14, rule: "4~5줄 사다리 도착 결과 일치시키기" },
+          { name: "3단계", count: 14, rule: "최소 가로선 개수로 목표 순열 만들기" }
+        ],
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="6" y1="3" x2="6" y2="21"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="18" y1="3" x2="18" y2="21"/><line x1="6" y1="8" x2="12" y2="8"/><line x1="12" y1="14" x2="18" y2="14"/><line x1="6" y1="18" x2="12" y2="18"/></svg>`
+      },
+      {
+        id: 10,
+        title: "규칙 찾기",
+        desc: "도형, 색깔, 숫자의 배열 규칙을 분석해 빈칸의 값을 추론하기",
+        color: "#7E8BB6",
+        tip: "가로 방향, 세로 방향, 대각선 방향으로 값이 어떻게 변하는지 비교해 보세요.",
+        stages: [
+          { name: "1단계", count: 12, rule: "색깔·모양 반복 및 회전 규칙 찾기" },
+          { name: "2단계", count: 14, rule: "2차원 표 속 수와 도형의 변화 규칙" },
+          { name: "3단계", count: 14, rule: "복합 연산 및 대칭 패턴 추론" }
+        ],
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6" cy="12" r="2.5"/><polygon points="12 9.5 14.5 14 9.5 14"/><rect x="16.5" y="9.5" width="4.5" height="4.5" rx="1"/></svg>`
+      },
+      {
+        id: 11,
+        title: "카드 배열하기",
+        desc: "크기 비교 부등호와 조건 단서를 종합해 카드를 순서대로 나열하기",
+        color: "#C47D8E",
+        tip: "가장 크거나 가장 작은 카드의 위치부터 확정하면 나머지 순서가 쉽게 풀립니다.",
+        stages: [
+          { name: "1단계", count: 12, rule: "4장 카드 순서 및 위치 단서 추리" },
+          { name: "2단계", count: 14, rule: "5장 카드 부등호·거리 조건 배열" },
+          { name: "3단계", count: 14, rule: "2차원 격자 카드 배치 심화 추리" }
+        ],
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="7" height="14" rx="1.5"/><rect x="13" y="5" width="7" height="14" rx="1.5"/><text x="7.5" y="14" text-anchor="middle" font-size="7" font-weight="bold" fill="currentColor" stroke="none">1</text><text x="16.5" y="14" text-anchor="middle" font-size="7" font-weight="bold" fill="currentColor" stroke="none">2</text></svg>`
+      },
+      {
+        id: 12,
+        title: "빈칸 채우기",
+        desc: "가로·세로·영역에 숫자가 겹치지 않도록 논리적으로 채우기",
+        color: "#6A9B8E",
+        tip: "이미 숫자가 가장 많이 채워진 가로줄이나 세로줄부터 빈칸을 좁혀 나가세요.",
+        stages: [
+          { name: "1단계", count: 12, rule: "4×4 라틴 방진 및 미니 스도쿠" },
+          { name: "2단계", count: 14, rule: "5×5 영역별 중복 금지 빈칸 채우기" },
+          { name: "3단계", count: 14, rule: "6×6 영역 + 합계 조건 심화 스도쿠" }
+        ],
+        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M15.5 16.5h2v2h-2z" fill="currentColor"/></svg>`
+      }
+    ];
+
+    const completedMap = {};
+    topics.forEach(t => {
+      completedMap[t.id] = [[], [], []];
+    });
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        topics.forEach(t => {
+          if (Array.isArray(parsed[t.id])) {
+            completedMap[t.id] = [
+              Array.isArray(parsed[t.id][0]) ? parsed[t.id][0] : [],
+              Array.isArray(parsed[t.id][1]) ? parsed[t.id][1] : [],
+              Array.isArray(parsed[t.id][2]) ? parsed[t.id][2] : []
+            ];
+          }
+        });
+      } catch (e) {}
+    }
+
+    function getTotalQuestions() {
+      return topics.reduce((acc, t) => acc + t.stages.reduce((s, st) => s + st.count, 0), 0);
+    }
+
+    function getTotalCompleted() {
+      let sum = 0;
+      Object.values(completedMap).forEach(arr => {
+        arr.forEach(list => { sum += list.length; });
+      });
+      return sum;
+    }
+
+    function goMainHub() {
+      window.location.href = "../index.html";
+    }
+
+    function openTopicWorkspace(topicId) {
+      if (topicId >= 1 && topicId <= 8) {
+        window.location.href = `topic${topicId}.html`;
+      } else {
+        showToast(`주제 ${topicId}번은 다음 단계에서 복구될 예정입니다.`);
+      }
+    }
+
+    function renderTopics() {
+      const grid = document.getElementById("topicsGrid");
+      document.getElementById("totalQuestions").textContent = getTotalQuestions();
+      document.getElementById("totalCompleted").textContent = getTotalCompleted();
+
+      grid.innerHTML = topics.map((topic) => {
+        const totalInTopic = topic.stages.reduce((s, st) => s + st.count, 0);
+        const doneInTopic = completedMap[topic.id].reduce((s, list) => s + list.length, 0);
+
+        const stageBadgesHtml = topic.stages.map((st, sIdx) => {
+          const doneCount = completedMap[topic.id][sIdx].length;
+          return `
+            <span class="px-2.5 py-1 rounded-full bg-[#F7F3EA] border border-[#E7E0D0] text-[11px] font-bold text-[#6E6557]">
+              ${st.name}: ${doneCount}/${st.count}
+            </span>
+          `;
+        }).join("");
+
+        return `
+          <article onclick="openTopicWorkspace(${topic.id})" class="bg-white rounded-2xl border border-[#EAE3D5] p-5 flex flex-col justify-between card-hover cursor-pointer shadow-2xs">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-3.5">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white shrink-0 shadow-xs" style="background-color: ${topic.color};">
+                    ${topic.icon}
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-[11px] font-bold text-[#94A3B8]">주제 ${topic.id}</span>
+                    </div>
+                    <h3 class="text-base font-extrabold text-[#1E293B] tracking-tight">${topic.title}</h3>
+                  </div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-[#F7F3EA] border border-[#E7E0D0] text-xs font-extrabold text-[#6E6557] shrink-0">
+                  ${doneInTopic} / ${totalInTopic}
+                </span>
+              </div>
+
+              <p class="text-xs text-[#64748B] leading-relaxed mb-4 line-clamp-2">
+                ${topic.desc}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#F4F0E6]">
+              ${stageBadgesHtml}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0");
+      }, 2600);
+    }
+
+    function openTeacherNotice() {
+      showToast("주제 9~12 복구 후 교사 관리 기능이 연결될 예정입니다.");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadProgress();
+      renderTopics();
+    });
+    window.addEventListener("pageshow", () => {
+      loadProgress();
+      renderTopics();
+    });
+  </script>
+</body>
+</html>

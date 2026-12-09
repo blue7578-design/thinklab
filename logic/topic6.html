@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생각을 키워요 - 논리 탐정단 (주제 6)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #FDFBF7;
+      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: #2D3748;
+    }
+    .clip-slot-btn {
+      transition: transform 0.16s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .clip-slot-btn.drag-over {
+      transform: scale(1.08);
+      border-color: #0D9488 !important;
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.22);
+      background-color: #E6F7F2 !important;
+    }
+    .palette-chip[draggable="true"] {
+      cursor: grab;
+      touch-action: none;
+    }
+    .palette-chip[draggable="true"]:active {
+      cursor: grabbing;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5F1E8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 바 -->
+  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
+      <div onclick="backToDashboard()" title="논리 탐정단 홈으로 이동" class="flex items-center gap-2.5 cursor-pointer">
+        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
+          </svg>
+        </div>
+        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
+          논리 탐정단
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer">
+          <span>🗂️</span>
+          <span>교사 관리</span>
+        </button>
+        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
+          <span class="text-[#F59E0B]">★</span>
+          <span>완료</span>
+          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
+          <span class="text-[#9C9283]">/ <span id="totalQuestions">48</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 워크스페이스 뷰 -->
+  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
+    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
+
+      <aside class="w-full md:w-[248px] lg:w-[276px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
+        <div>
+          <button onclick="backToDashboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] transition cursor-pointer mb-3">
+            <span>←</span>
+            <span>메인으로</span>
+          </button>
+
+          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
+            <span id="wsTopicBadge" class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
+              주제 6
+            </span>
+            <h2 id="wsTopicTitle" class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate"></h2>
+          </div>
+
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-[#475569]">단계 선택 (초3~6)</span>
+            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
+          </div>
+
+          <!-- 4단계 선택 그리드 -->
+          <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
+
+          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5"></div>
+
+          <div>
+            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계:</div>
+            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-[#F3EFE6]">
+          <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] p-2.5 lg:p-3">
+            <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
+            <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
+          </div>
+        </div>
+      </aside>
+
+      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
+        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
+              입력 방식
+            </span>
+            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]"></div>
+          </div>
+
+          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
+            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
+              <span>💡</span>
+              <span>힌트</span>
+            </button>
+            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
+              <span>🔄</span>
+              <span>다시하기</span>
+            </button>
+            <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
+              <span>✨</span>
+              <span>정답 확인</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-4 lg:p-6 flex flex-col justify-between relative min-h-0 overflow-y-auto">
+          <div class="flex items-center justify-between gap-2 shrink-0">
+            <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#1E293B]"></h3>
+            <div class="flex items-center gap-2">
+              <span id="wsStatusPill" class="px-3 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#6E6557]"></span>
+            </div>
+          </div>
+
+          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-2"></div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
+            <div class="flex items-center gap-2 ml-auto">
+              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
+                ← 이전 문제
+              </button>
+              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
+                다음 문제 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 정답 완료 모달 -->
+  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
+    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
+      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
+        🎉
+      </div>
+      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
+      <p id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6">
+        문제를 해결했어요!
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
+          다시 보기
+        </button>
+        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
+          다음 문제 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 교사 관리 안내 토스트 -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    교사 관리 모드에서는 전체 4단계(48문항) 학습 현황을 확인할 수 있습니다.
+  </div>
+
+  <script>
+    const STORAGE_KEY = "logic_detective_topic6_v2";
+    const activeTopicId = 6;
+    let activeStageIdx = 0;
+    let currentProblemIdx = 0;
+    let clipSlotsState = [];
+    let clipSelectedColor = "red";
+    let draggedColor = null;
+    let invalidClueIdx = -1;
+
+    // 4단계 × 12문항 = 총 48문항 (초3~6학년 수준 연계 설계)
+    const clipPuzzles = (() => {
+      // [1단계] 4칸 일렬: 고정 위치와 이웃 블록 추리 (초3 권장)
+      const stage1 = [
+        {
+          rows: 1, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "빨강 클립은 맨 왼쪽에 있습니다.", check: s => s[0] === "red" },
+            { text: "파랑 클립은 노랑 클립 바로 오른쪽에 있습니다.", check: s => s.some((c, i) => i > 0 && c === "blue" && s[i - 1] === "yellow") },
+            { text: "초록 클립은 맨 오른쪽에 있습니다.", check: s => s[3] === "green" }
+          ],
+          sol: ["red", "yellow", "blue", "green"]
+        },
+        {
+          rows: 1, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "노랑 클립은 맨 오른쪽에 있습니다.", check: s => s[3] === "yellow" },
+            { text: "초록 클립은 빨강 클립 바로 왼쪽에 있습니다.", check: s => s.some((c, i) => i < 3 && c === "green" && s[i + 1] === "red") },
+            { text: "파랑 클립은 맨 왼쪽에 있습니다.", check: s => s[0] === "blue" }
+          ],
+          sol: ["blue", "green", "red", "yellow"]
+        },
+        {
+          rows: 1, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "초록 클립은 두 번째 칸에 있습니다.", check: s => s[1] === "green" },
+            { text: "빨강 클립은 초록 클립 바로 왼쪽에 있습니다.", check: s => s[0] === "red" },
+            { text: "노랑 클립은 파랑 클립 바로 오른쪽에 있습니다.", check: s => s[2] === "blue" && s[3] === "yellow" }
+          ],
+          sol: ["red", "green", "blue", "yellow"]
+        },
+        {
+          rows: 1, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "빨강 클립은 맨 오른쪽에 있습니다.", check: s => s[3] === "red" },
+            { text: "노랑 클립은 파랑 클립 바로 왼쪽에 있습니다.", check: s => s.some((c, i) => i < 3 && c === "yellow" && s[i + 1] === "blue") },
+            { text: "초록 클립은 파랑 클립 바로 오른쪽에 있습니다.", check: s => s.some((c, i) => i > 0 && c === "green" && s[i - 1] === "blue") }
+          ],
+          sol: ["yellow", "blue", "green", "red"]
+        },
+        {
+          rows: 1, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "노랑 클립은 맨 왼쪽에 있습니다.", check: s => s[0] === "yellow" },
+            { text: "파랑 클립은 빨강 클립 바로 오른쪽에 있습니다.", check: s => s.some((c, i) => i > 0 && c === "blue" && s[i - 1] === "red") },
+            { text: "초록 클립은 파랑 클립 바로 오른쪽에 있습니다.", check: s => s.some((c, i) => i > 0 && c === "green" && s[i - 1] === "blue") }
+          ],
+          sol: ["yellow", "red", "blue", "green"]
+        },
+        {
+          rows: 1, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "노랑 클립은 맨 오른쪽에 있습니다.", check: s => s[3] === "yellow" },
+            { text: "초록 클립은 양쪽 끝에 있지 않습니다.", check: s => s[1] === "green" || s[2] === "green" },
+            { text: "파랑 클립은 초록 클립 바로 오른쪽에 있습니다.", check: s => s.some((c, i) => i > 0 && c === "blue" && s[i - 1] === "green") },
+            { text: "빨강 클립은 맨 왼쪽에 있습니다.", check: s => s[0] === "red" }
+          ],
+          sol: ["red", "green", "blue", "yellow"]
+        },
+        {
+          rows: 1, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "빨강 클립과 파랑 클립은 서로 바로 옆에 있습니다.", check: s => s.includes("red") && s.includes("blue") && Math.abs(s.indexOf("red") - s.indexOf("blue")) === 1 },
+            { text: "초록 클립은 맨 왼쪽에 있지 않습니다.", check: s => s[0] !== "green" && s.includes("green") },
+            { text: "노랑 클립은 맨 오른쪽에 있습니다.", check: s => s[3] === "yellow" },
+            { text: "빨강 클립은 파랑 클립 바로 왼쪽에 있습니다.", check: s => s[0] === "red" && s[1] === "blue" }
+          ],
+          sol: ["red", "blue", "green", "yellow"]
+        },
+        {
+          rows: 1, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "파랑 클립은 세 번째 칸에 있습니다.", check: s => s[2] === "blue" },
+            { text: "초록 클립은 파랑 클립과 이웃하지 않습니다.", check: s => s.includes("green") && Math.abs(s.indexOf("green") - 2) > 1 },
+            { text: "노랑 클립은 빨강 클립보다 왼쪽에 있습니다.", check: s => s.includes("red") && s.includes("yellow") && s.indexOf("yellow") < s.indexOf("red") }
+          ],
+          sol: ["green", "yellow", "blue", "red"]
+        },
+        {
+          rows: 1, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "빨강 클립은 노랑 클립 바로 왼쪽에 있습니다.", check: s => s.some((c, i) => i < 3 && c === "red" && s[i + 1] === "yellow") },
+            { text: "초록 클립은 파랑 클립 바로 오른쪽에 있습니다.", check: s => s.some((c, i) => i > 0 && c === "green" && s[i - 1] === "blue") },
+            { text: "노랑 클립은 파랑 클립 바로 왼쪽에 있습니다.", check: s => s.some((c, i) => i < 3 && c === "yellow" && s[i + 1] === "blue") },
+            { text: "빨강·파랑·노랑·초록 각 1개씩 사용합니다.", check: s => ["red","blue","yellow","green"].every(c => s.filter(x => x === c).length === 1) }
+          ],
+          sol: ["red", "yellow", "blue", "green"]
+        },
+        {
+          rows: 1, cols: 4, palette: ["red", "blue", "green"],
+          clues: [
+            { text: "초록 2개, 빨강 1개, 파랑 1개를 사용합니다.", check: s => s.filter(x => x === "green").length === 2 && s.filter(x => x === "red").length === 1 && s.filter(x => x === "blue").length === 1 },
+            { text: "양쪽 끝 클립은 모두 초록색입니다.", check: s => s[0] === "green" && s[3] === "green" },
+            { text: "파랑 클립은 빨강 클립 바로 왼쪽에 있습니다.", check: s => s[1] === "blue" && s[2] === "red" }
+          ],
+          sol: ["green", "blue", "red", "green"]
+        },
+        {
+          rows: 1, cols: 4, palette: ["blue", "yellow", "green"],
+          clues: [
+            { text: "파랑 2개, 노랑 1개, 초록 1개를 사용합니다.", check: s => s.filter(x => x === "blue").length === 2 && s.filter(x => x === "yellow").length === 1 && s.filter(x => x === "green").length === 1 },
+            { text: "파랑 클립 2개는 서로 이웃하지 않습니다.", check: s => { const idx = s.map((c, i) => c === "blue" ? i : -1).filter(i => i !== -1); return idx.length === 2 && idx[1] - idx[0] > 1; } },
+            { text: "노랑 클립은 맨 오른쪽에 있습니다.", check: s => s[3] === "yellow" },
+            { text: "초록 클립은 파랑 클립들 사이에 있습니다.", check: s => s[1] === "green" }
+          ],
+          sol: ["blue", "green", "blue", "yellow"]
+        },
+        {
+          rows: 1, cols: 4, palette: ["red", "yellow", "green"],
+          clues: [
+            { text: "노랑 2개, 빨강 1개, 초록 1개를 사용합니다.", check: s => s.filter(x => x === "yellow").length === 2 && s.filter(x => x === "red").length === 1 && s.filter(x => x === "green").length === 1 },
+            { text: "빨강 클립은 맨 왼쪽에 있습니다.", check: s => s[0] === "red" },
+            { text: "초록 클립은 노랑 클립 2개 사이에 있습니다.", check: s => s[1] === "yellow" && s[2] === "green" && s[3] === "yellow" }
+          ],
+          sol: ["red", "yellow", "green", "yellow"]
+        }
+      ];
+
+      // [2단계] 5칸 일렬: 중복 색깔, 이웃 금지, 순서(~보다 왼쪽), 사이 조건 추리 (초3~4 권장)
+      const stage2 = [
+        {
+          rows: 1, cols: 5, palette: ["red", "blue", "yellow"],
+          clues: [
+            { text: "빨강 2개, 파랑 2개, 노랑 1개를 사용합니다.", check: s => s.filter(x => x === "red").length === 2 && s.filter(x => x === "blue").length === 2 && s.filter(x => x === "yellow").length === 1 },
+            { text: "양쪽 끝 클립은 모두 빨강색입니다.", check: s => s[0] === "red" && s[4] === "red" },
+            { text: "파랑 클립 2개는 서로 이웃하지 않습니다.", check: s => { const idx = s.map((c, i) => c === "blue" ? i : -1).filter(i => i !== -1); return idx.length === 2 && idx[1] - idx[0] > 1; } }
+          ],
+          sol: ["red", "blue", "yellow", "blue", "red"]
+        },
+        {
+          rows: 1, cols: 5, palette: ["red", "blue", "green"],
+          clues: [
+            { text: "초록 2개, 파랑 2개, 빨강 1개를 사용합니다.", check: s => s.filter(x => x === "green").length === 2 && s.filter(x => x === "blue").length === 2 && s.filter(x => x === "red").length === 1 },
+            { text: "가운데(3번째) 클립은 빨강색입니다.", check: s => s[2] === "red" },
+            { text: "같은 색 클립끼리는 서로 이웃하지 않습니다.", check: s => s.every((c, i) => i === 0 || (c !== null && c !== s[i - 1])) },
+            { text: "맨 왼쪽 클립은 파랑색입니다.", check: s => s[0] === "blue" }
+          ],
+          sol: ["blue", "green", "red", "blue", "green"]
+        },
+        {
+          rows: 1, cols: 5, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "빨강 2개와 파랑·노랑·초록 각 1개씩 사용합니다.", check: s => s.filter(x => x === "red").length === 2 && ["blue","yellow","green"].every(c => s.filter(x => x === c).length === 1) },
+            { text: "빨강 클립 2개는 서로 이웃하지 않고, 양쪽 끝에도 없습니다.", check: s => s[1] === "red" && s[3] === "red" },
+            { text: "가운데(3번째) 클립은 노랑색입니다.", check: s => s[2] === "yellow" },
+            { text: "초록 클립은 파랑 클립보다 왼쪽에 있습니다.", check: s => s[0] === "green" && s[4] === "blue" }
+          ],
+          sol: ["green", "red", "yellow", "red", "blue"]
+        },
+        {
+          rows: 1, cols: 5, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "노랑 2개와 빨강·파랑·초록 각 1개씩 사용합니다.", check: s => s.filter(x => x === "yellow").length === 2 && ["red","blue","green"].every(c => s.filter(x => x === c).length === 1) },
+            { text: "노랑 클립 2개는 양쪽 끝에 하나씩 있습니다.", check: s => s[0] === "yellow" && s[4] === "yellow" },
+            { text: "초록 클립은 파랑 클립보다 왼쪽에 있습니다.", check: s => s.includes("green") && s.includes("blue") && s.indexOf("green") < s.indexOf("blue") },
+            { text: "파랑 클립은 빨강 클립보다 왼쪽에 있습니다.", check: s => s.includes("blue") && s.includes("red") && s.indexOf("blue") < s.indexOf("red") }
+          ],
+          sol: ["yellow", "green", "blue", "red", "yellow"]
+        },
+        {
+          rows: 1, cols: 5, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "파랑 2개와 빨강·노랑·초록 각 1개씩 사용합니다.", check: s => s.filter(x => x === "blue").length === 2 && ["red","yellow","green"].every(c => s.filter(x => x === c).length === 1) },
+            { text: "파랑 클립 2개는 서로 이웃해 있고 맨 왼쪽부터 시작합니다.", check: s => s[0] === "blue" && s[1] === "blue" },
+            { text: "빨강 클립은 초록 클립보다 오른쪽에 있습니다.", check: s => s.includes("red") && s.includes("green") && s.indexOf("red") > s.indexOf("green") },
+            { text: "노랑 클립은 맨 오른쪽에 있지 않고, 파랑과 이웃하지 않습니다.", check: s => s[3] === "yellow" }
+          ],
+          sol: ["blue", "blue", "green", "yellow", "red"]
+        },
+        {
+          rows: 1, cols: 5, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "초록 2개와 빨강·파랑·노랑 각 1개씩 사용합니다.", check: s => s.filter(x => x === "green").length === 2 && ["red","blue","yellow"].every(c => s.filter(x => x === c).length === 1) },
+            { text: "초록 클립 2개는 서로 이웃하지 않습니다.", check: s => { const idx = s.map((c, i) => c === "green" ? i : -1).filter(i => i !== -1); return idx.length === 2 && idx[1] - idx[0] > 1; } },
+            { text: "빨강 클립은 노랑 클립보다 왼쪽에, 노랑 클립은 파랑 클립보다 왼쪽에 있습니다.", check: s => { const r = s.indexOf("red"), y = s.indexOf("yellow"), b = s.indexOf("blue"); return r !== -1 && y !== -1 && b !== -1 && r < y && y < b; } },
+            { text: "맨 오른쪽 클립은 파랑색입니다.", check: s => s[4] === "blue" }
+          ],
+          sol: ["green", "red", "green", "yellow", "blue"]
+        },
+        {
+          rows: 1, cols: 5, palette: ["red", "blue", "yellow"],
+          clues: [
+            { text: "빨강 2개, 노랑 2개, 파랑 1개를 사용합니다.", check: s => s.filter(x => x === "red").length === 2 && s.filter(x => x === "yellow").length === 2 && s.filter(x => x === "blue").length === 1 },
+            { text: "파랑 클립은 두 개의 빨강 클립 바로 사이에 끼어 있습니다.", check: s => s.some((c, i) => i > 0 && i < 4 && c === "blue" && s[i - 1] === "red" && s[i + 1] === "red") },
+            { text: "노랑 클립 2개는 서로 이웃하지 않고, 맨 왼쪽은 노랑색입니다.", check: s => s[0] === "yellow" && s[4] === "yellow" }
+          ],
+          sol: ["yellow", "red", "blue", "red", "yellow"]
+        },
+        {
+          rows: 1, cols: 5, palette: ["red", "blue", "green"],
+          clues: [
+            { text: "파랑 2개, 초록 2개, 빨강 1개를 사용합니다.", check: s => s.filter(x => x === "blue").length === 2 && s.filter(x => x === "green").length === 2 && s.filter(x => x === "red").length === 1 },
+            { text: "빨강 클립은 초록 클립 2개 사이에 있습니다.", check: s => { const g = s.map((c, i) => c === "green" ? i : -1).filter(i => i !== -1); const r = s.indexOf("red"); return g.length === 2 && r > g[0] && r < g[1]; } },
+            { text: "파랑 클립 2개는 서로 이웃해 있고, 맨 오른쪽은 파랑색입니다.", check: s => s[3] === "blue" && s[4] === "blue" },
+            { text: "빨강 클립은 파랑 클립과 이웃하지 않습니다.", check: s => s[1] === "red" }
+          ],
+          sol: ["green", "red", "green", "blue", "blue"]
+        },
+        {
+          rows: 1, cols: 5, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "빨강 2개와 파랑·노랑·초록 각 1개씩 사용합니다.", check: s => s.filter(x => x === "red").length === 2 && ["blue","yellow","green"].every(c => s.filter(x => x === c).length === 1) },
+            { text: "노랑 클립은 빨강 클립 2개 사이에 있습니다.", check: s => { const r = s.map((c, i) => c === "red" ? i : -1).filter(i => i !== -1); const y = s.indexOf("yellow"); return r.length === 2 && y > r[0] && y < r[1]; } },
+            { text: "파랑 클립은 맨 왼쪽에, 초록 클립은 맨 오른쪽에 있습니다.", check: s => s[0] === "blue" && s[4] === "green" }
+          ],
+          sol: ["blue", "red", "yellow", "red", "green"]
+        },
+        {
+          rows: 1, cols: 5, palette: ["red", "blue", "yellow"],
+          clues: [
+            { text: "빨강 2개, 파랑 2개, 노랑 1개를 사용합니다.", check: s => s.filter(x => x === "red").length === 2 && s.filter(x => x === "blue").length === 2 && s.filter(x => x === "yellow").length === 1 },
+            { text: "노랑 클립은 빨강 클립들 사이에만 있고, 파랑 클립과는 이웃하지 않습니다.", check: s => s[1] === "red" && s[2] === "yellow" && s[3] === "red" }
+          ],
+          sol: ["blue", "red", "yellow", "red", "blue"]
+        },
+        {
+          rows: 1, cols: 5, palette: ["blue", "yellow", "green"],
+          clues: [
+            { text: "파랑 2개, 노랑 2개, 초록 1개를 사용합니다.", check: s => s.filter(x => x === "blue").length === 2 && s.filter(x => x === "yellow").length === 2 && s.filter(x => x === "green").length === 1 },
+            { text: "같은 색 클립끼리는 서로 이웃하지 않습니다.", check: s => s.every((c, i) => i === 0 || (c !== null && c !== s[i - 1])) },
+            { text: "초록 클립은 두 번째 칸에 있습니다.", check: s => s[1] === "green" },
+            { text: "맨 왼쪽 클립은 노랑색입니다.", check: s => s[0] === "yellow" }
+          ],
+          sol: ["yellow", "green", "blue", "yellow", "blue"]
+        },
+        {
+          rows: 1, cols: 5, palette: ["red", "yellow", "green"],
+          clues: [
+            { text: "빨강 2개, 초록 2개, 노랑 1개를 사용합니다.", check: s => s.filter(x => x === "red").length === 2 && s.filter(x => x === "green").length === 2 && s.filter(x => x === "yellow").length === 1 },
+            { text: "양쪽 끝 클립은 서로 다른 색입니다.", check: s => s[0] !== null && s[4] !== null && s[0] !== s[4] },
+            { text: "초록 클립 2개는 서로 이웃해 있고 맨 왼쪽부터 시작합니다.", check: s => s[0] === "green" && s[1] === "green" },
+            { text: "노랑 클립은 빨강 클립 2개 사이에 있습니다.", check: s => s[2] === "red" && s[3] === "yellow" && s[4] === "red" }
+          ],
+          sol: ["green", "green", "red", "yellow", "red"]
+        }
+      ];
+
+      // [3단계] 6칸 일렬: 간격 조건, 개수 카운팅, 좌우 대칭 복합 추리 (초4~5 권장)
+      const stage3 = [
+        {
+          rows: 1, cols: 6, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "빨강 2개, 파랑 2개, 노랑 1개, 초록 1개를 사용합니다.", check: s => s.filter(x => x === "red").length === 2 && s.filter(x => x === "blue").length === 2 && s.filter(x => x === "yellow").length === 1 && s.filter(x => x === "green").length === 1 },
+            { text: "두 빨강 클립 사이에는 클립이 정확히 2개 있습니다.", check: s => { const idx = s.map((c, i) => c === "red" ? i : -1).filter(i => i !== -1); return idx.length === 2 && idx[1] - idx[0] === 3; } },
+            { text: "노랑 클립은 맨 왼쪽에, 초록 클립은 맨 오른쪽에 있습니다.", check: s => s[0] === "yellow" && s[5] === "green" },
+            { text: "파랑 클립 2개는 서로 이웃해 있습니다.", check: s => s[2] === "blue" && s[3] === "blue" }
+          ],
+          sol: ["yellow", "red", "blue", "blue", "red", "green"]
+        },
+        {
+          rows: 1, cols: 6, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "초록 2개, 노랑 2개, 빨강 1개, 파랑 1개를 사용합니다.", check: s => s.filter(x => x === "green").length === 2 && s.filter(x => x === "yellow").length === 2 && s.filter(x => x === "red").length === 1 && s.filter(x => x === "blue").length === 1 },
+            { text: "두 초록 클립 사이에는 클립이 정확히 3개 있습니다.", check: s => { const idx = s.map((c, i) => c === "green" ? i : -1).filter(i => i !== -1); return idx.length === 2 && idx[1] - idx[0] === 4; } },
+            { text: "빨강 클립은 맨 오른쪽에 있습니다.", check: s => s[5] === "red" },
+            { text: "파랑 클립은 노랑 클립 2개 사이에 있습니다.", check: s => s[1] === "yellow" && s[2] === "blue" && s[3] === "yellow" }
+          ],
+          sol: ["green", "yellow", "blue", "yellow", "green", "red"]
+        },
+        {
+          rows: 1, cols: 6, palette: ["red", "blue", "yellow"],
+          clues: [
+            { text: "빨강·파랑·노랑을 각각 2개씩 사용합니다.", check: s => ["red","blue","yellow"].every(c => s.filter(x => x === c).length === 2) },
+            { text: "두 파랑 클립 사이에는 클립이 정확히 4개(양쪽 끝에 파랑) 있습니다.", check: s => s[0] === "blue" && s[5] === "blue" },
+            { text: "두 노랑 클립 사이에는 클립이 정확히 2개 있습니다.", check: s => s[1] === "yellow" && s[4] === "yellow" }
+          ],
+          sol: ["blue", "yellow", "red", "red", "yellow", "blue"]
+        },
+        {
+          rows: 1, cols: 6, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "빨강 2개, 파랑 2개, 초록 1개, 노랑 1개를 사용합니다.", check: s => s.filter(x => x === "red").length === 2 && s.filter(x => x === "blue").length === 2 && s.filter(x => x === "green").length === 1 && s.filter(x => x === "yellow").length === 1 },
+            { text: "초록 클립의 왼쪽에는 빨강 클립이 2개 있습니다.", check: s => { const g = s.indexOf("green"); return g !== -1 && s.slice(0, g).filter(x => x === "red").length === 2; } },
+            { text: "노랑 클립의 오른쪽에는 파랑 클립이 2개 있습니다.", check: s => { const y = s.indexOf("yellow"); return y !== -1 && s.slice(y + 1).filter(x => x === "blue").length === 2; } },
+            { text: "초록 클립은 노랑 클립 바로 왼쪽에 있습니다.", check: s => s[2] === "green" && s[3] === "yellow" }
+          ],
+          sol: ["red", "red", "green", "yellow", "blue", "blue"]
+        },
+        {
+          rows: 1, cols: 6, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "노랑 2개, 초록 2개, 빨강 1개, 파랑 1개를 사용합니다.", check: s => s.filter(x => x === "yellow").length === 2 && s.filter(x => x === "green").length === 2 && s.filter(x => x === "red").length === 1 && s.filter(x => x === "blue").length === 1 },
+            { text: "빨강 클립의 왼쪽에는 노랑 클립이 2개, 오른쪽에는 초록 클립이 2개 있습니다.", check: s => s[2] === "red" && s[0] === "yellow" && s[1] === "yellow" && s[4] === "green" && s[5] === "green" },
+            { text: "파랑 클립은 빨강 클립 바로 오른쪽에 있습니다.", check: s => s[3] === "blue" }
+          ],
+          sol: ["yellow", "yellow", "red", "blue", "green", "green"]
+        },
+        {
+          rows: 1, cols: 6, palette: ["red", "blue", "yellow"],
+          clues: [
+            { text: "빨강·파랑·노랑을 각각 2개씩 사용합니다.", check: s => ["red","blue","yellow"].every(c => s.filter(x => x === c).length === 2) },
+            { text: "같은 색 클립끼리는 서로 이웃하지 않습니다.", check: s => s.every((c, i) => i === 0 || (c !== null && c !== s[i - 1])) },
+            { text: "왼쪽 3칸(1~3번)에는 빨강·파랑·노랑이 1개씩 들어갑니다.", check: s => new Set(s.slice(0, 3)).size === 3 && !s.slice(0, 3).includes(null) },
+            { text: "맨 왼쪽은 빨강, 두 번째는 파랑, 맨 오른쪽은 파랑입니다.", check: s => s[0] === "red" && s[1] === "blue" && s[5] === "blue" }
+          ],
+          sol: ["red", "blue", "yellow", "red", "yellow", "blue"]
+        },
+        {
+          rows: 1, cols: 6, palette: ["red", "blue", "yellow"],
+          clues: [
+            { text: "6개 클립의 색깔 배열은 왼쪽에서 본 순서와 오른쪽에서 본 순서가 같습니다(좌우 대칭).", check: s => s[0] !== null && s[0] === s[5] && s[1] !== null && s[1] === s[4] && s[2] !== null && s[2] === s[3] },
+            { text: "빨강·파랑·노랑을 각각 2개씩 사용합니다.", check: s => ["red","blue","yellow"].every(c => s.filter(x => x === c).length === 2) },
+            { text: "양쪽 끝은 빨강색이고, 노랑 클립 2개는 서로 이웃해 있습니다.", check: s => s[0] === "red" && s[2] === "yellow" && s[3] === "yellow" }
+          ],
+          sol: ["red", "blue", "yellow", "yellow", "blue", "red"]
+        },
+        {
+          rows: 1, cols: 6, palette: ["red", "blue", "green"],
+          clues: [
+            { text: "6개 클립의 색깔 배열은 가운데를 기준으로 좌우 대칭입니다.", check: s => s[0] !== null && s[0] === s[5] && s[1] !== null && s[1] === s[4] && s[2] !== null && s[2] === s[3] },
+            { text: "초록 2개, 파랑 2개, 빨강 2개를 사용합니다.", check: s => ["green","blue","red"].every(c => s.filter(x => x === c).length === 2) },
+            { text: "맨 왼쪽은 초록색이고, 빨강 클립 2개는 서로 이웃하지 않습니다.", check: s => s[0] === "green" && s[1] === "red" && s[2] === "blue" }
+          ],
+          sol: ["green", "red", "blue", "blue", "red", "green"]
+        },
+        {
+          rows: 1, cols: 6, palette: ["blue", "yellow", "green"],
+          clues: [
+            { text: "6개 클립의 색깔 배열은 가운데를 기준으로 좌우 대칭입니다.", check: s => s[0] !== null && s[0] === s[5] && s[1] !== null && s[1] === s[4] && s[2] !== null && s[2] === s[3] },
+            { text: "노랑 4개, 파랑 2개를 사용합니다.", check: s => s.filter(x => x === "yellow").length === 4 && s.filter(x => x === "blue").length === 2 },
+            { text: "파랑 클립 2개 사이에는 노랑 클립이 정확히 2개 있습니다.", check: s => s[1] === "blue" && s[4] === "blue" }
+          ],
+          sol: ["yellow", "blue", "yellow", "yellow", "blue", "yellow"]
+        },
+        {
+          rows: 1, cols: 6, palette: ["red", "blue", "yellow"],
+          clues: [
+            { text: "빨강·파랑·노랑을 각각 2개씩 사용합니다.", check: s => ["red","blue","yellow"].every(c => s.filter(x => x === c).length === 2) },
+            { text: "같은 색 클립끼리는 서로 이웃하지 않습니다.", check: s => s.every((c, i) => i === 0 || (c !== null && c !== s[i - 1])) },
+            { text: "왼쪽 3칸(1~3번)에는 노랑 클립이 없습니다.", check: s => !s.slice(0, 3).includes("yellow") },
+            { text: "맨 왼쪽 클립은 빨강색입니다.", check: s => s[0] === "red" }
+          ],
+          sol: ["red", "blue", "red", "yellow", "blue", "yellow"]
+        },
+        {
+          rows: 1, cols: 6, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "빨강 2개, 초록 2개, 파랑 1개, 노랑 1개를 사용합니다.", check: s => s.filter(x => x === "red").length === 2 && s.filter(x => x === "green").length === 2 && s.filter(x => x === "blue").length === 1 && s.filter(x => x === "yellow").length === 1 },
+            { text: "두 초록 클립 사이에는 클립이 정확히 2개 있습니다.", check: s => { const idx = s.map((c, i) => c === "green" ? i : -1).filter(i => i !== -1); return idx.length === 2 && idx[1] - idx[0] === 3; } },
+            { text: "파랑 클립은 맨 왼쪽에, 노랑 클립은 파랑 클립 바로 오른쪽에 있습니다.", check: s => s[0] === "blue" && s[1] === "yellow" },
+            { text: "빨강 클립 2개는 서로 이웃해 있습니다.", check: s => s[3] === "red" && s[4] === "red" }
+          ],
+          sol: ["blue", "yellow", "green", "red", "red", "green"]
+        },
+        {
+          rows: 1, cols: 6, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "파랑 2개, 노랑 2개, 빨강 1개, 초록 1개를 사용합니다.", check: s => s.filter(x => x === "blue").length === 2 && s.filter(x => x === "yellow").length === 2 && s.filter(x => x === "red").length === 1 && s.filter(x => x === "green").length === 1 },
+            { text: "빨강 클립의 오른쪽에는 파랑 클립이 2개 있습니다.", check: s => { const r = s.indexOf("red"); return r !== -1 && s.slice(r + 1).filter(x => x === "blue").length === 2; } },
+            { text: "초록 클립은 맨 오른쪽에 있고, 노랑 클립 2개는 서로 이웃해 있습니다.", check: s => s[5] === "green" && s[0] === "yellow" && s[1] === "yellow" }
+          ],
+          sol: ["yellow", "yellow", "red", "blue", "blue", "green"]
+        }
+      ];
+
+      // [4단계] 2줄 평행 배치 (2×3 및 2×4): 2차원 공간 관계 및 다중 제약 추리 (초5~6 권장)
+      const stage4 = [
+        {
+          rows: 2, cols: 3, palette: ["red", "blue", "yellow"],
+          clues: [
+            { text: "윗줄과 아랫줄은 각각 가운데를 기준으로 좌우 대칭입니다.", check: s => s[0] !== null && s[0] === s[2] && s[3] !== null && s[3] === s[5] },
+            { text: "위·아래로 마주 보는 세로 쌍 3쌍은 모두 서로 다른 색입니다.", check: s => [0,1,2].every(c => s[c] !== null && s[c + 3] !== null && s[c] !== s[c + 3]) },
+            { text: "윗줄 양쪽 끝은 빨강색, 윗줄 가운데는 파랑색입니다.", check: s => s[0] === "red" && s[1] === "blue" && s[2] === "red" },
+            { text: "아랫줄 가운데는 노랑색입니다.", check: s => s[4] === "yellow" }
+          ],
+          sol: ["red", "blue", "red", "blue", "yellow", "blue"]
+        },
+        {
+          rows: 2, cols: 3, palette: ["red", "blue", "green"],
+          clues: [
+            { text: "위·아래로 마주 보는 클립끼리는 같은 색 쌍을 이룹니다.", check: s => [0,1,2].every(c => s[c] !== null && s[c] === s[c + 3]) },
+            { text: "같은 가로줄 안에는 같은 색 클립이 2개 이상 들어가지 않습니다.", check: s => new Set(s.slice(0,3)).size === 3 && !s.slice(0,3).includes(null) },
+            { text: "왼쪽 세로 쌍은 초록색, 오른쪽 세로 쌍은 빨강색입니다.", check: s => s[0] === "green" && s[2] === "red" }
+          ],
+          sol: ["green", "blue", "red", "green", "blue", "red"]
+        },
+        {
+          rows: 2, cols: 3, palette: ["red", "blue", "yellow"],
+          clues: [
+            { text: "전체 배치는 가운데를 기준으로 180도 점대칭(마주 보는 대각선 색이 같음)입니다.", check: s => s[0] !== null && s[0] === s[5] && s[1] !== null && s[1] === s[4] && s[2] !== null && s[2] === s[3] },
+            { text: "빨강 2개, 파랑 2개, 노랑 2개로 각각 1쌍씩 사용합니다.", check: s => ["red","blue","yellow"].every(c => s.filter(x => x === c).length === 2) },
+            { text: "윗줄 맨 왼쪽은 노랑색, 윗줄 가운데는 빨강색입니다.", check: s => s[0] === "yellow" && s[1] === "red" }
+          ],
+          sol: ["yellow", "red", "blue", "blue", "red", "yellow"]
+        },
+        {
+          rows: 2, cols: 3, palette: ["red", "yellow", "green"],
+          clues: [
+            { text: "윗줄과 아랫줄은 서로 위아래 대칭(위·아래 같은 색 쌍 3쌍)입니다.", check: s => [0,1,2].every(c => s[c] !== null && s[c] === s[c + 3]) },
+            { text: "각 가로줄은 가운데를 기준으로 좌우 대칭입니다.", check: s => s[0] !== null && s[0] === s[2] },
+            { text: "초록 4개, 노랑 2개를 사용하며 노랑 쌍은 가운데에 있습니다.", check: s => s.filter(x => x === "green").length === 4 && s[1] === "yellow" && s[4] === "yellow" }
+          ],
+          sol: ["green", "yellow", "green", "green", "yellow", "green"]
+        },
+        {
+          rows: 2, cols: 3, palette: ["red", "blue", "yellow"],
+          clues: [
+            { text: "같은 색 클립 2개씩 3쌍(빨강·파랑·노랑 쌍)을 사용합니다.", check: s => ["red","blue","yellow"].every(c => s.filter(x => x === c).length === 2) },
+            { text: "가로로도 세로로도 같은 색 클립끼리 이웃하지 않습니다.", check: s => [0,1,2].every(c => s[c] !== null && s[c] !== s[c+3]) && s[0] !== s[1] && s[1] !== s[2] && s[3] !== s[4] && s[4] !== s[5] },
+            { text: "윗줄 왼쪽은 파랑색, 윗줄 오른쪽은 빨강색입니다.", check: s => s[0] === "blue" && s[2] === "red" }
+          ],
+          sol: ["blue", "yellow", "red", "red", "blue", "yellow"]
+        },
+        {
+          rows: 2, cols: 3, palette: ["blue", "yellow", "green"],
+          clues: [
+            { text: "윗줄과 아랫줄은 각각 좌우 대칭입니다.", check: s => s[0] !== null && s[0] === s[2] && s[3] !== null && s[3] === s[5] },
+            { text: "파랑 2개, 노랑 2개, 초록 2개(각 1쌍씩)를 사용합니다.", check: s => ["blue","yellow","green"].every(c => s.filter(x => x === c).length === 2) },
+            { text: "윗줄 가운데와 아랫줄 가운데가 세로 쌍을 이룹니다.", check: s => s[1] !== null && s[1] === s[4] },
+            { text: "윗줄 양쪽 끝은 초록색, 윗줄 가운데는 노랑색입니다.", check: s => s[0] === "green" && s[1] === "yellow" }
+          ],
+          sol: ["green", "yellow", "green", "blue", "yellow", "blue"]
+        },
+        {
+          rows: 2, cols: 3, palette: ["red", "blue", "yellow"],
+          clues: [
+            { text: "빨강 2개, 파랑 2개, 노랑 2개를 사용합니다.", check: s => ["red","blue","yellow"].every(c => s.filter(x => x === c).length === 2) },
+            { text: "같은 색 클립은 가로·세로·대각선 어느 방향으로도 맞닿지 않습니다.", check: s => {
+              if (s.includes(null)) return false;
+              for (let r = 0; r < 2; r++) {
+                for (let c = 0; c < 3; c++) {
+                  const idx = r * 3 + c;
+                  for (let dr = -1; dr <= 1; dr++) {
+                    for (let dc = -1; dc <= 1; dc++) {
+                      if (dr === 0 && dc === 0) continue;
+                      const nr = r + dr, nc = c + dc;
+                      if (nr >= 0 && nr < 2 && nc >= 0 && nc < 3) {
+                        if (s[idx] === s[nr * 3 + nc]) return false;
+                      }
+                    }
+                  }
+                }
+              }
+              return true;
+            }},
+            { text: "윗줄 왼쪽은 빨강색, 아랫줄 왼쪽은 파랑색입니다.", check: s => s[0] === "red" && s[3] === "blue" }
+          ],
+          sol: ["red", "yellow", "red", "blue", "yellow", "blue"]
+        },
+        {
+          rows: 2, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "윗줄 4개와 아랫줄 4개는 각각 가운데를 기준으로 좌우 대칭입니다.", check: s => s[0] !== null && s[0] === s[3] && s[1] !== null && s[1] === s[2] && s[4] !== null && s[4] === s[7] && s[5] !== null && s[5] === s[6] },
+            { text: "위·아래로 마주 보는 세로 4쌍은 모두 서로 다른 색입니다.", check: s => [0,1,2,3].every(c => s[c] !== null && s[c+4] !== null && s[c] !== s[c+4]) },
+            { text: "윗줄 양쪽 끝은 빨강색, 윗줄 가운데 2칸은 파랑색입니다.", check: s => s[0] === "red" && s[1] === "blue" },
+            { text: "아랫줄 양쪽 끝은 노랑색, 아랫줄 가운데 2칸은 초록색입니다.", check: s => s[4] === "yellow" && s[5] === "green" }
+          ],
+          sol: ["red", "blue", "blue", "red", "yellow", "green", "green", "yellow"]
+        },
+        {
+          rows: 2, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "윗줄과 아랫줄은 위아래 대칭(세로로 마주 보는 4쌍이 모두 같은 색)입니다.", check: s => [0,1,2,3].every(c => s[c] !== null && s[c] === s[c+4]) },
+            { text: "각 가로줄에는 빨강·파랑·노랑·초록 4색이 모두 1개씩 들어갑니다.", check: s => new Set(s.slice(0,4)).size === 4 && !s.slice(0,4).includes(null) },
+            { text: "첫 번째 세로 쌍은 초록색, 마지막 세로 쌍은 파랑색입니다.", check: s => s[0] === "green" && s[3] === "blue" },
+            { text: "노랑 세로 쌍은 빨강 세로 쌍 바로 왼쪽에 있습니다.", check: s => s[1] === "yellow" && s[2] === "red" }
+          ],
+          sol: ["green", "yellow", "red", "blue", "green", "yellow", "red", "blue"]
+        },
+        {
+          rows: 2, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "전체 8개 배치는 180도 점대칭(1↔8, 2↔7, 3↔6, 4↔5가 같은 색 쌍)입니다.", check: s => [0,1,2,3].every(i => s[i] !== null && s[i] === s[7 - i]) },
+            { text: "빨강·파랑·노랑·초록 각 2개씩 총 4쌍을 사용합니다.", check: s => ["red","blue","yellow","green"].every(c => s.filter(x => x === c).length === 2) },
+            { text: "윗줄은 왼쪽부터 빨강, 파랑, 노랑, 초록 순서입니다.", check: s => s[0] === "red" && s[1] === "blue" && s[2] === "yellow" && s[3] === "green" }
+          ],
+          sol: ["red", "blue", "yellow", "green", "green", "yellow", "blue", "red"]
+        },
+        {
+          rows: 2, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "왼쪽 2×2 묶음(4칸)과 오른쪽 2×2 묶음(4칸)에는 각각 4가지 색이 모두 들어갑니다.", check: s => new Set([s[0],s[1],s[4],s[5]]).size === 4 && !([s[0],s[1],s[4],s[5]].includes(null)) && new Set([s[2],s[3],s[6],s[7]]).size === 4 && !([s[2],s[3],s[6],s[7]].includes(null)) },
+            { text: "전체 8개 배치는 가운데를 기준으로 좌우 대칭(윗줄·아랫줄 모두 좌우 대칭)입니다.", check: s => s[0] !== null && s[0] === s[3] && s[1] !== null && s[1] === s[2] && s[4] !== null && s[4] === s[7] && s[5] !== null && s[5] === s[6] },
+            { text: "윗줄 양쪽 끝은 노랑색, 아랫줄 양쪽 끝은 파랑색입니다.", check: s => s[0] === "yellow" && s[4] === "blue" },
+            { text: "윗줄 두 번째 칸은 빨강색입니다.", check: s => s[1] === "red" }
+          ],
+          sol: ["yellow", "red", "red", "yellow", "blue", "green", "green", "blue"]
+        },
+        {
+          rows: 2, cols: 4, palette: ["red", "blue", "yellow", "green"],
+          clues: [
+            { text: "위·아래로 마주 보는 세로 4쌍은 모두 같은 색 쌍을 이룹니다.", check: s => [0,1,2,3].every(c => s[c] !== null && s[c] === s[c+4]) },
+            { text: "빨강·파랑·노랑·초록 각 2개씩 4쌍을 사용합니다.", check: s => ["red","blue","yellow","green"].every(c => s.filter(x => x === c).length === 2) },
+            { text: "파랑 쌍과 초록 쌍은 양쪽 끝에 하나씩 있습니다.", check: s => (s[0] === "blue" && s[3] === "green") || (s[0] === "green" && s[3] === "blue") },
+            { text: "맨 왼쪽 세로 쌍은 파랑색, 두 번째 세로 쌍은 빨강색입니다.", check: s => s[0] === "blue" && s[1] === "red" }
+          ],
+          sol: ["blue", "red", "yellow", "green", "blue", "red", "yellow", "green"]
+        }
+      ];
+
+      return [stage1, stage2, stage3, stage4];
+    })();
+
+    const topic6Data = {
+      id: 6,
+      title: "클립 연결하기",
+      tip: "반투명 회색 클립을 클릭하거나 색깔 칩을 끌어다 놓아 색을 입히세요. 고정 위치부터 확정하면 쉬워요!",
+      stages: [
+        { name: "1단계", count: 12, rule: "초3 권장 · 4개 클립 일렬 고정 위치·이웃 블록 추리" },
+        { name: "2단계", count: 12, rule: "초3~4 권장 · 5개 클립 중복 색깔·이웃 금지·순서 추리" },
+        { name: "3단계", count: 12, rule: "초4~5 권장 · 6개 클립 간격·개수 카운팅·좌우 대칭 추리" },
+        { name: "4단계", count: 12, rule: "초5~6 권장 · 6~8개 클립 2줄 평행(2차원) 심화 추리" }
+      ]
+    };
+
+    const completedMap = [new Set(), new Set(), new Set(), new Set()];
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          for (let i = 0; i < 4; i++) {
+            completedMap[i] = new Set(parsed[i] || []);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(completedMap.map(s => Array.from(s))));
+      } catch (e) {}
+    }
+
+    function updateHeaderCounts() {
+      const totalQ = topic6Data.stages.reduce((s, st) => s + st.count, 0);
+      const totalDone = completedMap.reduce((acc, set) => acc + set.size, 0);
+      document.getElementById("totalQuestions").textContent = totalQ;
+      document.getElementById("totalCompleted").textContent = totalDone;
+    }
+
+    function markCurrentSolved() {
+      completedMap[activeStageIdx].add(currentProblemIdx + 1);
+      saveProgress();
+      updateHeaderCounts();
+    }
+
+    function backToDashboard() {
+      window.location.href = "home.html";
+    }
+
+    function selectStage(stageIdx) {
+      activeStageIdx = stageIdx;
+      currentProblemIdx = 0;
+      renderWorkspace();
+    }
+
+    function selectProblem(problemIdx) {
+      currentProblemIdx = problemIdx;
+      renderWorkspace();
+    }
+
+    function prevProblem() {
+      if (currentProblemIdx > 0) {
+        currentProblemIdx--;
+        renderWorkspace();
+      }
+    }
+
+    function nextProblem() {
+      const maxCount = topic6Data.stages[activeStageIdx].count;
+      if (currentProblemIdx < maxCount - 1) {
+        currentProblemIdx++;
+        renderWorkspace();
+      }
+    }
+
+    function renderWorkspace() {
+      const stage = topic6Data.stages[activeStageIdx];
+      const completedSet = completedMap[activeStageIdx];
+
+      document.getElementById("wsTopicBadge").textContent = `주제 ${topic6Data.id}`;
+      document.getElementById("wsTopicTitle").textContent = topic6Data.title;
+      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
+      document.getElementById("wsStageRuleBox").textContent = stage.rule;
+      document.getElementById("wsQuestionListLabel").textContent = `${stage.name} 문항 목록:`;
+      document.getElementById("wsTopicTip").textContent = topic6Data.tip;
+
+      document.getElementById("wsStageButtons").innerHTML = topic6Data.stages.map((st, idx) => {
+        const isSelected = idx === activeStageIdx;
+        return `
+          <button onclick="selectStage(${idx})" class="py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+            isSelected
+              ? "bg-[#0D9488] text-white shadow-xs"
+              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
+          }">
+            ${st.name}
+          </button>
+        `;
+      }).join("");
+
+      let qHtml = "";
+      for (let i = 0; i < stage.count; i++) {
+        const num = i + 1;
+        const isCurrent = i === currentProblemIdx;
+        const isDone = completedSet.has(num);
+
+        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
+        if (isCurrent) {
+          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
+        } else if (isDone) {
+          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
+        }
+
+        qHtml += `
+          <button onclick="selectProblem(${i})" class="h-10 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
+            ${num}
+          </button>
+        `;
+      }
+      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
+
+      document.getElementById("wsProblemHeading").textContent = `${topic6Data.title} · ${stage.name} 문제 ${currentProblemIdx + 1}`;
+      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
+      document.getElementById("wsNextBtn").disabled = currentProblemIdx === stage.count - 1;
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+
+      const toolGuide = document.getElementById("wsToolGuide");
+      toolGuide.innerHTML = `<span>📎 색깔 클릭 또는 드래그</span><span class="text-slate-300">→</span><span>회색 클립에 색 입히기</span>`;
+      initClipBoardState();
+      renderClipBoard();
+    }
+
+    // ==========================================
+    // 6번 주제 '클립 연결하기' 플레이어 로직
+    // ==========================================
+    const clipColorMeta = {
+      red: { label: "빨강", bg: "bg-[#EF4444]", ring: "ring-[#FCA5A5]", light: "bg-[#FEE2E2] border-[#F87171] text-[#B91C1C]" },
+      blue: { label: "파랑", bg: "bg-[#3B82F6]", ring: "ring-[#93C5FD]", light: "bg-[#DBEAFE] border-[#60A5FA] text-[#1D4ED8]" },
+      yellow: { label: "노랑", bg: "bg-[#F59E0B]", ring: "ring-[#FDE68A]", light: "bg-[#FEF3C7] border-[#FBBF24] text-[#B45309]" },
+      green: { label: "초록", bg: "bg-[#10B981]", ring: "ring-[#6EE7B7]", light: "bg-[#D1FAE5] border-[#34D399] text-[#047857]" }
+    };
+
+    function initClipBoardState() {
+      const puzzle = clipPuzzles[activeStageIdx][currentProblemIdx];
+      clipSlotsState = Array(puzzle.rows * puzzle.cols).fill(null);
+      clipSelectedColor = puzzle.palette[0];
+      invalidClueIdx = -1;
+    }
+
+    function selectClipPaletteColor(color) {
+      clipSelectedColor = color;
+      renderClipBoard();
+    }
+
+    function handleClipSlotClick(idx) {
+      if (clipSlotsState[idx] === clipSelectedColor) {
+        clipSlotsState[idx] = null;
+      } else {
+        clipSlotsState[idx] = clipSelectedColor;
+      }
+      invalidClueIdx = -1;
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+      renderClipBoard();
+    }
+
+    // 데스크톱 HTML5 드래그 앤 드롭 핸들러
+    function handlePaletteDragStart(e, colorKey) {
+      draggedColor = colorKey;
+      clipSelectedColor = colorKey;
+      if (e.dataTransfer) {
+        e.dataTransfer.setData("text/plain", colorKey);
+        e.dataTransfer.effectAllowed = "copy";
+      }
+    }
+
+    function handleSlotDragStart(e, idx) {
+      const colorKey = clipSlotsState[idx];
+      if (!colorKey) {
+        e.preventDefault();
+        return;
+      }
+      draggedColor = colorKey;
+      clipSelectedColor = colorKey;
+      if (e.dataTransfer) {
+        e.dataTransfer.setData("text/plain", colorKey);
+        e.dataTransfer.effectAllowed = "copy";
+      }
+    }
+
+    function handleSlotDragOver(e) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+      e.currentTarget.classList.add("drag-over");
+    }
+
+    function handleSlotDragLeave(e) {
+      e.currentTarget.classList.remove("drag-over");
+    }
+
+    function handleSlotDrop(e, idx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("drag-over");
+      const colorKey = (e.dataTransfer && e.dataTransfer.getData("text/plain")) || draggedColor;
+      if (colorKey && clipColorMeta[colorKey]) {
+        clipSlotsState[idx] = colorKey;
+        clipSelectedColor = colorKey;
+        invalidClueIdx = -1;
+        document.getElementById("wsFeedbackBox").classList.add("hidden");
+        renderClipBoard();
+      }
+      draggedColor = null;
+    }
+
+    // 태블릿/모바일 터치 드래그 앤 드롭 보조 로직
+    let touchDragColor = null;
+    let touchGhostEl = null;
+
+    document.addEventListener("touchstart", (e) => {
+      const paletteBtn = e.target.closest(".palette-chip");
+      if (!paletteBtn) return;
+      const colorKey = paletteBtn.dataset.colorKey;
+      if (!colorKey || !clipColorMeta[colorKey]) return;
+
+      touchDragColor = colorKey;
+      clipSelectedColor = colorKey;
+
+      const touch = e.touches[0];
+      touchGhostEl = document.createElement("div");
+      touchGhostEl.textContent = clipColorMeta[colorKey].label;
+      touchGhostEl.className = `fixed z-50 px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-lg pointer-events-none border-2 ${clipColorMeta[colorKey].light}`;
+      touchGhostEl.style.left = `${touch.clientX - 24}px`;
+      touchGhostEl.style.top = `${touch.clientY - 36}px`;
+      document.body.appendChild(touchGhostEl);
+    }, { passive: true });
+
+    document.addEventListener("touchmove", (e) => {
+      if (!touchDragColor || !touchGhostEl) return;
+      const touch = e.touches[0];
+      touchGhostEl.style.left = `${touch.clientX - 24}px`;
+      touchGhostEl.style.top = `${touch.clientY - 36}px`;
+
+      document.querySelectorAll(".clip-slot-btn").forEach(el => el.classList.remove("drag-over"));
+      const targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
+      const slotBtn = targetEl && targetEl.closest(".clip-slot-btn");
+      if (slotBtn) slotBtn.classList.add("drag-over");
+    }, { passive: true });
+
+    document.addEventListener("touchend", (e) => {
+      if (!touchDragColor) return;
+      const touch = e.changedTouches[0];
+      document.querySelectorAll(".clip-slot-btn").forEach(el => el.classList.remove("drag-over"));
+
+      const targetEl = document.elementFromPoint(touch.clientX, touch.clientY);
+      const slotBtn = targetEl && targetEl.closest(".clip-slot-btn");
+      if (slotBtn && slotBtn.dataset.slotIdx !== undefined) {
+        const idx = Number(slotBtn.dataset.slotIdx);
+        clipSlotsState[idx] = touchDragColor;
+        invalidClueIdx = -1;
+        document.getElementById("wsFeedbackBox").classList.add("hidden");
+        renderClipBoard();
+      }
+
+      if (touchGhostEl) {
+        touchGhostEl.remove();
+        touchGhostEl = null;
+      }
+      touchDragColor = null;
+    });
+
+    function renderClipSlotItem(idx, colorKey) {
+      const numLabel = idx + 1;
+      // 미선택(null) 상태일 때 반투명 회색 클립 아이콘 표시 (표준 Tailwind 크기 클래스 적용)
+      if (!colorKey) {
+        return `
+          <button
+            data-slot-idx="${idx}"
+            onclick="handleClipSlotClick(${idx})"
+            ondragover="handleSlotDragOver(event)"
+            ondragleave="handleSlotDragLeave(event)"
+            ondrop="handleSlotDrop(event, ${idx})"
+            title="${numLabel}번 클립 (클릭하거나 색깔을 끌어다 놓으세요)"
+            class="clip-slot-btn w-16 h-20 sm:w-20 sm:h-24 rounded-2xl border-2 border-[#CBD5E1]/70 bg-[#F1F5F9]/75 hover:bg-[#E2E8F0]/70 hover:border-[#94A3B8] text-[#64748B]/45 flex flex-col items-center justify-center gap-1 cursor-pointer active:scale-95 shrink-0"
+          >
+            <span class="text-[10px] font-black text-[#94A3B8] pointer-events-none">${numLabel}</span>
+            <svg class="w-8 h-8 sm:w-9 sm:h-9 opacity-65 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+            </svg>
+            <span class="text-[11px] font-bold text-[#94A3B8]/80 pointer-events-none">미지정</span>
+          </button>
+        `;
+      }
+
+      const meta = clipColorMeta[colorKey];
+      return `
+        <button
+          data-slot-idx="${idx}"
+          draggable="true"
+          onclick="handleClipSlotClick(${idx})"
+          ondragstart="handleSlotDragStart(event, ${idx})"
+          ondragover="handleSlotDragOver(event)"
+          ondragleave="handleSlotDragLeave(event)"
+          ondrop="handleSlotDrop(event, ${idx})"
+          title="${numLabel}번 클립 (${meta.label} · 다시 클릭하면 회색으로 초기화)"
+          class="clip-slot-btn w-16 h-20 sm:w-20 sm:h-24 rounded-2xl border-2 ${meta.light} flex flex-col items-center justify-center gap-1 shadow-2xs cursor-pointer active:scale-95 shrink-0"
+        >
+          <span class="text-[10px] font-black opacity-75 pointer-events-none">${numLabel}</span>
+          <svg class="w-8 h-8 sm:w-9 sm:h-9 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+          </svg>
+          <span class="text-xs font-extrabold pointer-events-none">${meta.label}</span>
+        </button>
+      `;
+    }
+
+    function renderClipBoard() {
+      const puzzle = clipPuzzles[activeStageIdx][currentProblemIdx];
+      const area = document.getElementById("wsBoardArea");
+      const totalSlots = puzzle.rows * puzzle.cols;
+      const filledSlots = clipSlotsState.filter(x => x !== null).length;
+
+      document.getElementById("wsStatusPill").textContent = `색칠한 클립: ${filledSlots} / ${totalSlots}개`;
+
+      let html = `<div class="w-full max-w-3xl flex flex-col items-center gap-3.5 select-none">`;
+
+      // 단서 카드 영역
+      html += `<div class="w-full bg-white rounded-2xl border border-[#EAE3D5] p-3.5 sm:p-4 shadow-2xs">`;
+      html += `<div class="text-xs font-extrabold text-[#0F766E] mb-2 flex items-center gap-1.5"><span>🕵️</span><span>탐정 추리 단서</span></div>`;
+      html += `<div class="flex flex-col gap-1.5">`;
+      puzzle.clues.forEach((clue, cIdx) => {
+        let isSatisfied = false;
+        try { isSatisfied = Boolean(clue.check(clipSlotsState)); } catch (e) { isSatisfied = false; }
+        const isInvalid = cIdx === invalidClueIdx;
+        let rowStyle = "bg-[#FDFBF7] text-[#334155] border border-[#EFECE4]";
+        if (isInvalid) {
+          rowStyle = "bg-[#FEE2E2] text-[#B91C1C] border border-[#F87171] ring-1 ring-[#FCA5A5]";
+        } else if (isSatisfied) {
+          rowStyle = "bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]";
+        }
+
+        html += `
+          <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl text-xs font-bold transition ${rowStyle}">
+            <span>${cIdx + 1}. ${clue.text}</span>
+            <span class="shrink-0 text-sm">${isInvalid ? "❌" : (isSatisfied ? "✅" : "⬜")}</span>
+          </div>
+        `;
+      });
+      html += `</div></div>`;
+
+      // 클립 연결 보드 영역
+      html += `<div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-4 sm:p-5 flex flex-col items-center gap-3.5 shadow-2xs overflow-x-auto">`;
+      for (let r = 0; r < puzzle.rows; r++) {
+        html += `<div class="flex items-center justify-center gap-1.5 sm:gap-2.5">`;
+        for (let c = 0; c < puzzle.cols; c++) {
+          const idx = r * puzzle.cols + c;
+          html += renderClipSlotItem(idx, clipSlotsState[idx]);
+          if (c < puzzle.cols - 1) {
+            html += `<div class="w-3 sm:w-5 h-1 rounded-full bg-[#CBD5E1] shrink-0"></div>`;
+          }
+        }
+        html += `</div>`;
+      }
+      html += `</div>`;
+
+      // 색깔 팔레트 영역 (클릭 + 데스크톱/모바일 드래그 가능)
+      html += `<div class="flex flex-wrap items-center justify-center gap-2 bg-white px-4 py-2.5 rounded-2xl border border-[#EAE3D5] shadow-2xs">`;
+      html += `<span class="text-xs font-extrabold text-[#5C5346] mr-1">색깔 선택 (클릭·드래그):</span>`;
+      puzzle.palette.forEach(colorKey => {
+        const meta = clipColorMeta[colorKey];
+        const isSelected = clipSelectedColor === colorKey;
+        html += `
+          <button
+            data-color-key="${colorKey}"
+            draggable="true"
+            onclick="selectClipPaletteColor('${colorKey}')"
+            ondragstart="handlePaletteDragStart(event, '${colorKey}')"
+            class="palette-chip flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              isSelected
+                ? `${meta.light} ring-2 ${meta.ring} scale-105`
+                : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
+            }"
+          >
+            <span class="w-3.5 h-3.5 rounded-full ${meta.bg} pointer-events-none"></span>
+            <span class="pointer-events-none">${meta.label}</span>
+          </button>
+        `;
+      });
+      html += `</div>`;
+
+      html += `</div>`;
+      area.innerHTML = html;
+    }
+
+    function showHintStep() {
+      const puzzle = clipPuzzles[activeStageIdx][currentProblemIdx];
+      for (let i = 0; i < puzzle.sol.length; i++) {
+        if (clipSlotsState[i] !== puzzle.sol[i]) {
+          clipSlotsState[i] = puzzle.sol[i];
+          clipSelectedColor = puzzle.sol[i];
+          invalidClueIdx = -1;
+          renderClipBoard();
+          const meta = clipColorMeta[puzzle.sol[i]];
+          showWsFeedback(`💡 힌트: ${i + 1}번 클립을 '${meta.label}'색으로 칠했어요!`, "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+          return;
+        }
+      }
+      showWsFeedback("💡 모든 클립이 이미 정답과 일치합니다! '정답 확인'을 눌러보세요.", "bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]");
+    }
+
+    function resetCurrentProblem() {
+      initClipBoardState();
+      renderClipBoard();
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+    }
+
+    function checkCurrentAnswer() {
+      const puzzle = clipPuzzles[activeStageIdx][currentProblemIdx];
+      if (clipSlotsState.includes(null)) {
+        showWsFeedback("❌ 아직 색칠하지 않은 반투명 회색 클립이 있습니다.", "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+        return;
+      }
+
+      for (let i = 0; i < puzzle.clues.length; i++) {
+        if (!puzzle.clues[i].check(clipSlotsState)) {
+          invalidClueIdx = i;
+          renderClipBoard();
+          showWsFeedback(`❌ ${i + 1}번 단서("${puzzle.clues[i].text}") 조건에 맞지 않습니다.`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+          return;
+        }
+      }
+
+      invalidClueIdx = -1;
+      markCurrentSolved();
+      renderWorkspace();
+      openSuccessModal();
+    }
+
+    function openSuccessModal() {
+      const stage = topic6Data.stages[activeStageIdx];
+      document.getElementById("successModalDesc").textContent = `${topic6Data.title} ${stage.name} ${currentProblemIdx + 1}번 문제를 해결했어요!`;
+
+      const nextBtn = document.getElementById("successNextBtn");
+      if (currentProblemIdx >= stage.count - 1 && activeStageIdx >= topic6Data.stages.length - 1) {
+        nextBtn.textContent = "목록으로 ✓";
+      } else {
+        nextBtn.textContent = "다음 문제 →";
+      }
+
+      const modal = document.getElementById("successModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSuccessModal() {
+      const modal = document.getElementById("successModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function goNextFromModal() {
+      closeSuccessModal();
+      const stage = topic6Data.stages[activeStageIdx];
+
+      if (currentProblemIdx < stage.count - 1) {
+        currentProblemIdx++;
+        renderWorkspace();
+      } else if (activeStageIdx < topic6Data.stages.length - 1) {
+        activeStageIdx++;
+        currentProblemIdx = 0;
+        renderWorkspace();
+      } else {
+        backToDashboard();
+      }
+    }
+
+    function showWsFeedback(msg, styleClasses) {
+      const box = document.getElementById("wsFeedbackBox");
+      box.textContent = msg;
+      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
+      box.classList.remove("hidden");
+    }
+
+    function openTeacherNotice() {
+      const toast = document.getElementById("toast");
+      toast.classList.remove("opacity-0");
+      setTimeout(() => {
+        toast.classList.add("opacity-0");
+      }, 2600);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadProgress();
+      updateHeaderCounts();
+      renderWorkspace();
+    });
+  </script>
+</body>
+</html>
