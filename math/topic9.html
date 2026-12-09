@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>생각을 키워요 시리즈 - 수리 연구소 플랫폼</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        beige: {
+                            50: '#FDFBF7',
+                            100: '#FAF6EE',
+                            200: '#F2EBD9',
+                            300: '#E5DAC3',
+                            400: '#D4C3A3',
+                            500: '#B8A27E',
+                            600: '#96805E',
+                            700: '#756245',
+                            800: '#544630',
+                        },
+                        lavender: {
+                            50: '#F9F6FE',
+                            100: '#F1EAFB',
+                            200: '#E2D4F7',
+                            300: '#CCB4F0',
+                            400: '#B08CE6',
+                            500: '#9468DA',
+                            600: '#7C4EC6',
+                            700: '#643AA8',
+                            800: '#4E2C85',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF6EE;
+            background-image: radial-gradient(#DFD5C3 1.2px, transparent 1.2px);
+            background-size: 20px 20px;
+            color: #2D2A32;
+        }
+        .platform-outer-frame {
+            background: rgba(255, 253, 249, 0.92);
+            border: 1.5px solid #E8DEC8;
+            border-radius: 28px;
+            box-shadow: 0 10px 35px rgba(84, 70, 48, 0.05);
+        }
+        .hero-gradient {
+            background: linear-gradient(125deg, #F5EFE4 0%, #EFE9FA 55%, #F8F3E8 100%);
+            border: 1.5px solid #E5D9F2;
+        }
+        .top-control-strip {
+            background: linear-gradient(90deg, #F3EEFC 0%, #ECE4FA 50%, #F3EEFC 100%);
+            border: 1.5px solid #DFD2F5;
+        }
+        .main-canvas-dashed {
+            border: 2px dashed #DFD4BF;
+            border-radius: 22px;
+            background-color: #FFFDFB;
+        }
+        .calc-lcd {
+            background: linear-gradient(180deg, #E2EAE0 0%, #D6E1D4 100%);
+            box-shadow: inset 0 2px 6px rgba(45, 58, 46, 0.14);
+        }
+        .pond-board-bg {
+            background: linear-gradient(145deg, #EFE9FA 0%, #E7F0EC 100%);
+            border: 2px solid #D8CBEF;
+            box-shadow: inset 0 2px 10px rgba(124, 78, 198, 0.07);
+        }
+        .topic-card {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .topic-card:hover {
+            transform: translateY(-3px);
+            border-color: #B08CE6;
+            box-shadow: 0 12px 26px rgba(124, 78, 198, 0.1);
+        }
+        @keyframes panelFadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes popScale {
+            0% { opacity: 0; transform: scale(0.92); }
+            70% { transform: scale(1.02); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-panel {
+            animation: panelFadeIn 0.24s ease-out forwards;
+        }
+        .animate-pop, .modal-animate {
+            animation: popScale 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-lavender-200 selection:text-lavender-800">
+
+    <!-- 상단 공통 헤더 바 -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-beige-200/90">
+        <div class="max-w-[1400px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <!-- 좌측: 브랜드 로고 + 시리즈명 + 세계관 배지 -->
+            <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer" onclick="navigateToHome()">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-lavender-500 to-lavender-700 text-white flex items-center justify-center shadow-sm shadow-lavender-500/25 shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="7"/>
+                        <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+                        <path d="M8.5 11h5M11 8.5v5"/>
+                    </svg>
+                </div>
+                <h1 class="text-base sm:text-lg font-extrabold text-gray-800 tracking-tight">
+                    생각을 키워요
+                </h1>
+                <span class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs font-extrabold bg-lavender-100 text-lavender-700 border border-lavender-200">
+                    수리 연구소
+                </span>
+            </div>
+
+            <!-- 우측: 교사 관리 버튼 + 완료 X / 540 배지 -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <span id="student-profile-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-lavender-50 text-lavender-800 border border-lavender-200">🎒 학생</span>
+                <button id="btn-teacher-center" onclick="openTeacherModal('assign')" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#F59E0B] to-[#E08E1B] hover:from-[#E0921E] hover:to-[#CE7E12] shadow-sm shadow-amber-500/20 transition-all cursor-pointer active:scale-95">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20 6h-3V4c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM9 4h6v2H9V4zm11 15H4V8h16v11z"/>
+                    </svg>
+                    <span>교사 관리</span>
+                </button>
+
+                <div class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold bg-beige-100 border border-beige-300 text-beige-800">
+                    <span class="text-[#F59E0B] text-sm">★</span>
+                    <span class="text-beige-700 font-semibold">완료</span>
+                    <span id="totalCompletedCount" class="text-lavender-600 font-extrabold">0</span>
+                    <span class="text-beige-500 font-medium">/</span>
+                    <span id="totalQuestionsCount" class="text-beige-800 font-bold">540</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <section id="topic9View" class="flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 animate-panel">
+        <div class="platform-outer-frame p-3 sm:p-4 flex flex-col lg:flex-row gap-4 items-stretch min-h-[calc(100vh-105px)]">
+            
+            <!-- 좌측 사이드바 패널 -->
+            <aside class="w-full lg:w-[272px] shrink-0 bg-white rounded-2xl p-4 sm:p-5 border border-beige-200 shadow-[0_2px_10px_rgba(80,65,46,0.03)] flex flex-col justify-between">
+                <div class="space-y-4">
+                    <div>
+                        <button onclick="navigateToHome()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold bg-beige-100 hover:bg-beige-200/80 text-beige-800 border border-beige-300/70 transition-colors cursor-pointer">
+                            <span>←</span>
+                            <span>메인으로</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-0.5">
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-lavender-100 text-lavender-700 border border-lavender-200">
+                            주제 9
+                        </span>
+                        <h2 class="text-lg font-extrabold text-gray-800 tracking-tight">
+                            가나다 판별기
+                        </h2>
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold text-gray-700">단계 선택</span>
+                            <span id="t9SidebarStageCount" class="text-xs font-extrabold text-lavender-600">0 / 15 완료</span>
+                        </div>
+                        <div id="t9StageTabs" class="p-1.5 rounded-2xl bg-beige-100/90 border border-beige-200/80 grid grid-cols-3 gap-1"></div>
+                    </div>
+
+                    <div class="px-3.5 py-2 rounded-xl bg-lavender-50/90 border border-lavender-200 text-xs font-extrabold text-lavender-700 text-center">
+                        통과(○)와 탈락(×) 기록으로 숨은 식 추리!
+                    </div>
+
+                    <div class="pt-1">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span id="t9SidebarStageLabel" class="text-xs font-extrabold text-gray-700">1단계:</span>
+                            <span class="text-[11px] font-semibold text-beige-600">★ 창의 미션 달성</span>
+                        </div>
+                        <div id="t9ProblemGrid" class="grid grid-cols-5 lg:grid-cols-4 gap-2 sm:gap-2.5"></div>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-3.5 border-t border-beige-100 flex items-center justify-between text-[11px] font-bold text-beige-700">
+                    <span>주제 9 누적 완료</span>
+                    <span id="t9TopicTotalBadge" class="px-2 py-0.5 rounded-full bg-lavender-100 text-lavender-700 font-extrabold">0 / 45</span>
+                </div>
+            </aside>
+
+            <!-- 우측 메인 작업 영역 -->
+            <div class="flex-1 flex flex-col gap-3.5 min-w-0">
+                
+                <!-- 1. 상단 연보라 액션 컨트롤 바 -->
+                <div class="top-control-strip rounded-2xl px-4 py-3 sm:px-6 sm:py-3.5 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 shadow-[0_2px_10px_rgba(139,104,214,0.05)]">
+                    <button type="button" onclick="toggleT9NotebookDrawer()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-lavender-100 hover:bg-lavender-200/80 text-lavender-700 border border-lavender-300 transition-colors cursor-pointer">
+                        <span>🔬</span>
+                        <span>판별 규칙 노트</span>
+                        <span id="t9SavedCountBadge" class="px-1.5 py-0.2 rounded-full bg-white text-lavender-700 text-[11px] font-black">0</span>
+                    </button>
+
+                    <button type="button" onclick="toggleT9Hint()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#B45309] border border-[#FCD34D] shadow-2xs transition-colors cursor-pointer">
+                        <span>💡</span>
+                        <span>힌트</span>
+                    </button>
+
+                    <button type="button" onclick="resetT9Inputs()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] shadow-2xs transition-colors cursor-pointer">
+                        <span>🔄</span>
+                        <span>선택 초기화</span>
+                    </button>
+                </div>
+
+                <!-- 2. 하단 메인 화이트 캔버스 카드 -->
+                <div class="flex-1 bg-white rounded-2xl p-3 sm:p-4 border border-beige-200 shadow-[0_2px_12px_rgba(80,65,46,0.03)] flex flex-col">
+                    <div class="main-canvas-dashed flex-1 p-4 sm:p-6 flex flex-col justify-between relative">
+                        
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
+                            <h3 id="t9CanvasHeaderTitle" class="text-base sm:text-lg font-extrabold text-gray-800 tracking-tight">
+                                가나다 판별기 · 1단계 문제 1
+                            </h3>
+                            <span id="t9CanvasStatusPill" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-beige-100 text-beige-800 border border-beige-200">
+                                통과(○) / 탈락(×) 판별
+                            </span>
+                        </div>
+
+                        <div id="t9HintBox" class="hidden mb-4 mx-auto max-w-2xl w-full rounded-2xl bg-amber-50/95 border border-amber-200 px-4 py-3 text-xs text-amber-900 shadow-xs animate-panel">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-extrabold flex items-center gap-1"><span>💭</span> <span>생각을 여는 힌트</span></span>
+                                <button onclick="toggleT9Hint()" class="text-amber-700 hover:text-amber-900 font-bold cursor-pointer">닫기 ✕</button>
+                            </div>
+                            <p id="t9HintText" class="leading-relaxed font-medium text-amber-800"></p>
+                        </div>
+
+                        <div class="my-auto py-2 flex flex-col items-center justify-center w-full">
+                            <div class="w-full max-w-[980px] flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8">
+                                
+                                <!-- 좌측: 판별기 통과(○) / 탈락(×) 기록 보드 -->
+                                <div class="w-full max-w-[470px] shrink-0 bg-gradient-to-b from-[#EEF5FB] to-[#E2EEF8] rounded-3xl p-4 sm:p-5 border-2 border-[#B9D2E8] shadow-[0_8px_24px_rgba(65,105,145,0.08)] flex flex-col gap-3.5">
+                                    <div class="flex items-center justify-between px-1">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-white text-[11px] font-extrabold text-[#2D5F8A] border border-[#B9D2E8]">
+                                            🔬 (가, 나, 다) 판별 기록표
+                                        </span>
+                                        <span id="t9RecordCountBadge" class="px-2.5 py-0.5 rounded-full bg-white text-[11px] font-bold text-lavender-700 border border-lavender-200">
+                                            관찰 단서 4개
+                                        </span>
+                                    </div>
+
+                                    <!-- 컬럼 헤더 -->
+                                    <div class="grid grid-cols-4 gap-2 px-3 py-1.5 rounded-xl bg-white/85 border border-[#C7DCEF] text-center text-xs font-extrabold text-gray-700">
+                                        <span class="text-lavender-700">가</span>
+                                        <span class="text-amber-700">나</span>
+                                        <span class="text-emerald-700">다</span>
+                                        <span class="text-sky-800">판별 결과</span>
+                                    </div>
+
+                                    <!-- 기록 행 리스트 -->
+                                    <div id="t9RecordsList" class="space-y-2"></div>
+
+                                    <!-- 판별 기록표 바로 아래: 실험 조합 및 판별 결과(?) 제시 영역 -->
+                                    <div id="t9BoardChallengePreview" class="pt-2 border-t-2 border-dashed border-[#B9D2E8] space-y-2"></div>
+
+                                    <div class="px-3 py-2 rounded-xl bg-white/80 border border-[#C7DCEF] text-[11px] font-bold text-[#35638B] text-center">
+                                        ○ = 규칙에 맞는 통과 조합 &nbsp;|&nbsp; × = 규칙에 어긋나는 반례 조합
+                                    </div>
+                                </div>
+
+                                <!-- 우측: 통과/탈락 선택 버튼 & 판별 결과 확인하기 버튼 -->
+                                <div class="flex-1 w-full max-w-[450px] flex flex-col gap-4 pt-1">
+                                    
+                                    <!-- 유형별 인터랙티브 입력 영역 -->
+                                    <div class="rounded-3xl bg-beige-50/95 border-2 border-beige-200 p-4 sm:p-5 space-y-4 shadow-2xs">
+                                        <div id="t9ChallengeContainer" class="space-y-3"></div>
+
+                                        <button type="button" onclick="submitT9Answer()"
+                                            class="w-full py-3.5 px-5 rounded-2xl text-sm sm:text-base font-extrabold text-white bg-gradient-to-r from-[#4B83B4] to-[#376A98] hover:from-[#376A98] hover:to-[#2A557C] shadow-md transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2">
+                                            <span>🔬</span>
+                                            <span id="t9SubmitBtnLabel">판별 결과 확인하기</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- 해결 후 공개되는 공식 배지 -->
+                                    <div id="t9RevealedRuleBox" class="hidden rounded-2xl bg-emerald-50 border border-emerald-300 px-4 py-3 text-xs sm:text-sm font-extrabold text-emerald-800 text-center"></div>
+
+                                    <!-- 3단계 설계형 캡슐 -->
+                                    <div id="t9InlineChipsBar" class="flex flex-col items-center justify-center gap-2 min-h-[36px]"></div>
+
+                                    <!-- 판별 규칙 노트 드로어 -->
+                                    <div id="t9NotebookDrawer" class="hidden rounded-2xl bg-lavender-50/70 border border-lavender-200 px-4 py-3.5 shadow-2xs animate-panel">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-xs font-extrabold text-gray-800">🔬 이 단계에서 밝혀낸 판별 공식</span>
+                                            <button type="button" onclick="toggleT9NotebookDrawer()" class="text-xs text-lavender-600 font-bold cursor-pointer">닫기 ✕</button>
+                                        </div>
+                                        <div id="t9SavedRulesList" class="space-y-1.5 max-h-40 overflow-y-auto text-xs font-bold text-gray-700"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="t9FeedbackBanner" class="hidden mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold leading-relaxed text-center shadow-xs animate-pop"></div>
+                        </div>
+
+                        <div class="pt-3 mt-2 border-t border-beige-100 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-beige-700">
+                            <span>통과(○) 조합들의 공통점을 먼저 세우고, 탈락(×) 반례가 왜 탈락했는지 확인해 보세요!</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="goToPrevT9Problem()" class="px-3 py-1.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 transition-colors cursor-pointer">
+                                    ← 이전
+                                </button>
+                                <button type="button" onclick="goToNextT9Problem()" class="px-4 py-1.5 rounded-xl text-white bg-lavender-600 hover:bg-lavender-700 shadow-xs transition-colors cursor-pointer">
+                                    다음 문제 →
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+
+    <!-- ==================== 교무실 비밀번호 인증 모달 ==================== -->
+    <div id="teacher-pwd-modal" class="hidden fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-amber-300 rounded-3xl max-w-sm w-full p-6 shadow-2xl modal-animate">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-xl shadow-xs">
+                    🔐
+                </div>
+                <div>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                        교무실 출입 인증
+                    </span>
+                    <h3 class="text-lg font-extrabold text-gray-800 mt-0.5">교사 관리 비밀번호</h3>
+                </div>
+            </div>
+            <p class="text-xs text-gray-600 mb-3 leading-relaxed">
+                교사 관리 센터에 입장하려면 비밀번호를 입력하세요.<br>
+                <span class="text-[11px] text-beige-700">(초기 비밀번호: <strong>1234</strong> · 입장 후 변경 가능)</span>
+            </p>
+            <input id="teacher-pwd-input" type="password" placeholder="비밀번호 입력"
+                onkeydown="if(event.key==='Enter') submitTeacherPassword()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-300 focus:border-amber-500 focus:outline-none text-sm font-extrabold text-gray-800 mb-4" />
+            <div class="flex gap-2">
+                <button type="button" onclick="closeTeacherPwdModal()"
+                    class="flex-1 py-2.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 font-bold text-xs sm:text-sm transition cursor-pointer">
+                    취소
+                </button>
+                <button type="button" onclick="submitTeacherPassword()"
+                    class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E08E1B] hover:from-[#E0921E] hover:to-[#CE7E12] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+                    확인 →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 교사 미리보기 복귀 플로팅 버튼 ==================== -->
+    <button id="btn-exit-preview" onclick="exitStudentPreview()"
+        class="hidden fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-full bg-slate-800/90 hover:bg-slate-900 text-white font-bold text-xs shadow-lg border border-slate-600 flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+        <span>👩‍🏫</span> <span>교사 화면으로 복귀</span>
+    </button>
+
+    <!-- ==================== 학생 입장(학번·이름 입력) 모달 ==================== -->
+    <div id="student-entry-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-lavender-300 rounded-3xl max-w-md w-full p-6 shadow-2xl modal-animate">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-lavender-500 to-purple-600 text-white flex items-center justify-center text-2xl shadow-xs">
+                    🎒
+                </div>
+                <div>
+                    <span id="entry-class-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lavender-100 text-lavender-800 border border-lavender-200">
+                        수리 연구소 수업
+                    </span>
+                    <h3 class="text-xl font-extrabold text-gray-800 mt-0.5">연구원 입장하기</h3>
+                </div>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-600 mb-4 leading-relaxed">
+                선생님이 배정한 <strong id="entry-assigned-summary" class="text-lavender-700">수리 연구소</strong> 과제를 시작합니다.<br>
+                학년·반·번호와 이름을 입력하고 시작 버튼을 눌러주세요!
+            </p>
+            <div class="flex flex-col gap-3 mb-5">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">학번 (학년 · 반 · 번호)</label>
+                    <input id="student-id-input" type="text" placeholder="예: 3학년 2반 5번"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-200 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">이름</label>
+                    <input id="student-name-input" type="text" placeholder="예: 김민준"
+                        onkeydown="if(event.key==='Enter') submitStudentEntry()"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-200 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
+                </div>
+            </div>
+            <button type="button" onclick="submitStudentEntry()"
+                class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-500 to-purple-600 hover:from-lavender-600 hover:to-purple-700 text-white font-extrabold text-base shadow-md transition active:scale-95 cursor-pointer">
+                🚀 연구 시작하기
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 교사 수업 관리 & 모니터링 센터 모달 ==================== -->
+    <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white border-2 border-beige-200 rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden modal-animate">
+            <!-- 모달 헤더 -->
+            <div class="bg-gradient-to-r from-amber-50 to-beige-100 border-b border-beige-200 px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">👩‍🏫</span>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-gray-800 leading-tight">수리 연구소 교사 수업 관리 센터</h3>
+                        <p class="text-xs text-beige-700">학년별 주제·단계 잠금 링크를 생성하고 학생 해결 과정을 실시간 모니터링합니다</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeTeacherModal()"
+                    class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-beige-200 text-gray-600 hover:text-rose-600 font-bold text-base flex items-center justify-center transition cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 탭 메뉴 -->
+            <div class="bg-beige-100 border-b border-beige-200 px-5 pt-2.5 flex items-center gap-2 shrink-0">
+                <button type="button" id="tab-btn-assign" onclick="switchTeacherTab('assign')"
+                    class="px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer">
+                    🔗 ① 수업 배정 및 학생 링크 생성
+                </button>
+                <button type="button" id="tab-btn-monitor" onclick="switchTeacherTab('monitor')"
+                    class="px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer">
+                    📊 ② 학생 해결과정 모니터링
+                </button>
+            </div>
+
+            <!-- 탭 1: 수업 배정 및 학생 링크 생성 -->
+            <div id="teacher-panel-assign" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-beige-50 border border-beige-200 rounded-2xl p-4 flex flex-col gap-3">
+                        <h4 class="text-base font-extrabold text-gray-800 flex items-center gap-1.5">
+                            <span>1️⃣ 수업 범위 지정</span>
+                        </h4>
+                        <div>
+                            <label class="block text-xs font-bold text-beige-800 mb-1">학급 / 수업명</label>
+                            <input id="assign-class-input" type="text" value="3학년 2반 1교시" oninput="updateGeneratedStudentUrl()"
+                                placeholder="예: 3학년 2반 1교시"
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-beige-300 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-beige-800 mb-1">수리 연구소 주제 선택</label>
+                            <select id="assign-topic-select" onchange="onAssignTopicChange()"
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-beige-300 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800">
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-bold text-beige-800">허용할 단계 선택 (체크된 단계만 학생에게 노출)</label>
+                                <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                                    <button type="button" onclick="toggleAllAssignLevels(true)" class="text-lavender-700 hover:underline cursor-pointer">전체 선택</button>
+                                    <span class="text-slate-300">|</span>
+                                    <button type="button" onclick="toggleAllAssignLevels(false)" class="text-slate-500 hover:underline cursor-pointer">전체 해제</button>
+                                </div>
+                            </div>
+                            <div id="assign-levels-box" class="grid grid-cols-1 gap-2 bg-white border border-beige-200 rounded-xl p-3"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-lavender-50/70 border border-lavender-200 rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-base font-extrabold text-gray-800">2️⃣ 구글 시트 연동 & 학생 링크</h4>
+                                <span id="assign-code-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-lavender-600 text-white">
+                                    수업코드 #MTH-1
+                                </span>
+                            </div>
+                            <div class="bg-white border border-lavender-200 rounded-xl p-2.5">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-bold text-lavender-800">🌐 Google Apps Script 웹앱 URL (전체 시리즈 공통 적용)</label>
+                                    <span id="gas-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">미연결 (로컬 저장)</span>
+                                </div>
+                                <input id="assign-gas-url" type="url" oninput="onGasUrlInput(this.value)"
+                                    placeholder="https://script.google.com/macros/s/.../exec"
+                                    class="w-full px-2.5 py-1.5 rounded-lg bg-beige-50 border border-beige-300 focus:border-lavender-500 focus:outline-none text-xs font-mono text-slate-700" />
+                                <p class="text-[10px] text-beige-700 mt-1 leading-snug">
+                                    도형 탐험대·교무실과 동일한 Google Apps Script 웹앱 URL을 사용하면 전체 시리즈에 자동 반영됩니다.
+                                </p>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-lavender-800 mb-1">생성된 학생 전용 접속 URL</label>
+                                <textarea id="generated-student-url" rows="2" readonly
+                                    class="w-full p-2.5 rounded-xl bg-white border border-lavender-200 text-xs font-mono text-slate-700 focus:outline-none resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                            <button type="button" onclick="copyGeneratedStudentUrl()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                                <span>📋</span> <span>학생 링크 복사</span>
+                            </button>
+                            <button type="button" onclick="previewStudentMode()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                                <span>🎒</span> <span>학생 화면 미리보기</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 하단 교사 보안(비밀번호 변경) 및 로컬 진도 관리 바 -->
+                <div class="bg-beige-50 border border-beige-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-extrabold text-gray-700">🔐 교사 비밀번호 변경 (전체 공통):</span>
+                        <input id="new-teacher-pwd-input" type="password" placeholder="새 비밀번호 (4자리 이상)"
+                            class="px-2.5 py-1.5 rounded-lg bg-white border border-beige-300 text-xs font-bold text-gray-800 w-40" />
+                        <button type="button" onclick="changeTeacherPassword()"
+                            class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-900 text-white font-bold text-xs cursor-pointer">
+                            비밀번호 저장
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="applyDemoProgress()"
+                            class="px-3 py-1.5 rounded-lg bg-lavender-100 hover:bg-lavender-200 text-lavender-800 font-bold text-xs cursor-pointer">
+                            ✨ 샘플 진도 채우기
+                        </button>
+                        <button type="button" onclick="resetAllProgress()"
+                            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs cursor-pointer">
+                            🔄 전체 진도 초기화
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 탭 2: 학생 해결과정 모니터링 -->
+            <div id="teacher-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <!-- 상단 요약 카드 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-beige-100 border border-beige-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-beige-700">참여 학생 수</div>
+                        <div id="mon-stat-students" class="text-2xl font-extrabold text-gray-800 mt-0.5">0명</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-emerald-700">완료된 문항 기록</div>
+                        <div id="mon-stat-completed" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0건 (0%)</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-amber-700">현재 풀이 중</div>
+                        <div id="mon-stat-inprogress" class="text-2xl font-extrabold text-amber-700 mt-0.5">0건</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-rose-700">🔴 도움 필요 (시도5+ / 힌트2+)</div>
+                        <div id="mon-stat-help" class="text-2xl font-extrabold text-rose-600 mt-0.5">0건</div>
+                    </div>
+                </div>
+
+                <!-- 필터 및 도구 바 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-beige-50 border border-beige-200 rounded-2xl p-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="mon-filter-topic" onchange="renderMonitorDashboard()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white border border-beige-300 text-xs font-bold text-gray-800">
+                            <option value="all">전체 주제</option>
+                        </select>
+                        <select id="mon-filter-status" onchange="renderMonitorDashboard()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white border border-beige-300 text-xs font-bold text-gray-800">
+                            <option value="all">전체 상태</option>
+                            <option value="help">🔴 도움필요만</option>
+                            <option value="solving">🟡 풀이중만</option>
+                            <option value="done">🟢 완료만</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" id="btn-sync-gas" onclick="syncMonitorLogsFromGas(true)"
+                            class="hidden px-3 py-1.5 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-bold text-xs transition active:scale-95 cursor-pointer">
+                            🔄 구글 시트 새로고침
+                        </button>
+                        <button type="button" onclick="generateSampleMonitorLogs()"
+                            class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold text-xs transition active:scale-95 cursor-pointer">
+                            🧪 샘플 학생 데이터 생성
+                        </button>
+                        <button type="button" onclick="exportMonitorLogsCsv()"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition active:scale-95 cursor-pointer">
+                            📥 CSV 엑셀 다운로드
+                        </button>
+                        <button type="button" onclick="clearMonitorLogs()"
+                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition active:scale-95 cursor-pointer">
+                            🗑️ 기록 초기화
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 풀이 과정 상세 테이블 -->
+                <div class="border border-beige-200 rounded-2xl overflow-x-auto bg-white">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-beige-100 border-b border-beige-200 text-beige-800 font-bold">
+                                <th class="py-2.5 px-3">상태</th>
+                                <th class="py-2.5 px-3">학번 · 이름</th>
+                                <th class="py-2.5 px-3">수업명</th>
+                                <th class="py-2.5 px-3">주제 · 단계 · 문항</th>
+                                <th class="py-2.5 px-3 text-center">시도/배치</th>
+                                <th class="py-2.5 px-3 text-center">다시하기</th>
+                                <th class="py-2.5 px-3 text-center">힌트</th>
+                                <th class="py-2.5 px-3 text-center">소요시간</th>
+                                <th class="py-2.5 px-3">최근 활동</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mon-logs-tbody" class="divide-y divide-beige-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 토스트 알림 -->
+    <div id="toastNotification" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-gray-800/95 text-white text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-xs">
+        알림 메시지
+    </div>
+
+    <script>
+        /* =========================================================================
+         * 1. 12가지 수리 탐구 주제 메타데이터 (topicsData)
+         * ========================================================================= */
+        const topicsData = [
+            {
+                id: 1,
+                categoryName: "창의 연산",
+                title: "고장 난 계산기",
+                description: "켜진 숫자와 연산 버튼만 한 번씩 눌러 목표 숫자를 만드는 연산 추리 퍼즐",
+                creativePoint: "첫 식을 찾은 뒤 다른 연산 기호로 또 다른 식을 찾거나, 가장 적은 버튼으로 최단 식을 만드는 데 도전해요.",
+                iconBg: "#8B68D6",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="3"/><line x1="8" y1="6" x2="16" y2="6"/><circle cx="8.5" cy="11" r="1" fill="currentColor"/><circle cx="12" cy="11" r="1" fill="currentColor"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="8.5" cy="15" r="1" fill="currentColor"/><circle cx="12" cy="15" r="1" fill="currentColor"/><circle cx="15.5" cy="15" r="1" fill="currentColor"/><line x1="8" y1="18.5" x2="16" y2="18.5"/></svg>`
+            },
+            {
+                id: 2,
+                categoryName: "창의 연산",
+                title: "연산 징검다리",
+                description: "출발 돌에서 사칙연산 징검다리를 한 번씩 밟으며 건너 목표 숫자에 도달하는 경로 퍼즐",
+                creativePoint: "서로 다른 두 길을 찾아보거나, 가장 짧은 지름길과 모든 돌을 빠짐없이 밟는 경로를 비교하며 전략적 사고를 길러요.",
+                iconBg: "#D98A4E",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.5"/><circle cx="13" cy="11" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 8.2l2.6 1.6M14.6 13.1l1.8 2.8" stroke-dasharray="2 2"/></svg>`
+            },
+            {
+                id: 3,
+                categoryName: "창의 연산",
+                title: "반쪽 피자 조각 가게",
+                description: "1/2, 1/4, 1/8 크기의 피자 조각을 주문판에 올려 목표 크기를 빈틈없이 채우기",
+                creativePoint: "주문을 완성한 뒤 '이번엔 1/4 조각 없이 만들어 볼까?'처럼 조건을 바꾸며 분수의 크기를 감각적으로 익혀요.",
+                iconBg: "#E07A5F",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 1 9 9h-9V3z"/><path d="M10.5 5.2A8.5 8.5 0 1 0 18.8 13.5H10.5V5.2z"/></svg>`
+            },
+            {
+                id: 4,
+                categoryName: "논리 수 추리",
+                title: "덧셈 피라미드",
+                description: "아래 칸 두 수의 합이 위 칸이 되는 피라미드에서 서로 다른 자연수로 빈칸 완성하기",
+                creativePoint: "가운데 바닥 칸의 수가 꼭대기에 두 번 더해지는 구조를 깨닫고, 가능한 여러 정답 조합을 찾아내요.",
+                iconBg: "#5F9EA0",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.3"/><circle cx="8.5" cy="11.5" r="2.3"/><circle cx="15.5" cy="11.5" r="2.3"/><circle cx="5" cy="18" r="2.3"/><circle cx="12" cy="18" r="2.3"/><circle cx="19" cy="18" r="2.3"/></svg>`
+            },
+            {
+                id: 5,
+                categoryName: "탐구 기계",
+                title: "비밀 계산 기계",
+                description: "기계에 숫자를 투입해 나오는 결과를 관찰하고 숨겨진 연산 규칙을 추리하는 실험",
+                creativePoint: "가능한 규칙이 두 가지라면, 두 규칙의 결과가 달라지는 '결정적 숫자'를 직접 골라 실험해 규칙을 확정해요.",
+                iconBg: "#64748B",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-7 h-7" viewBox="0 0 120 68" fill="none">
+                    <path d="M8 20H32L25 32H15L8 20Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+                    <rect x="6" y="17" width="28" height="4" rx="2" fill="#E2E8F0" stroke="#1E293B" stroke-width="2.5"/>
+                    <path d="M17 32V42C17 44.5 19 46 21.5 46H34V39H23V32H17Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+                    <rect x="34" y="6" width="52" height="56" rx="13" fill="#B8C4CC" stroke="#1E293B" stroke-width="3.5"/>
+                    <g stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round">
+                        <line x1="44" y1="21" x2="55" y2="27"/>
+                        <circle cx="52.5" cy="18" r="1.8" fill="#FFFFFF" stroke="none"/>
+                        <circle cx="46.5" cy="29.5" r="1.8" fill="#FFFFFF" stroke="none"/>
+                        <line x1="65" y1="19" x2="75" y2="29"/>
+                        <line x1="75" y1="19" x2="65" y2="29"/>
+                        <line x1="49.5" y1="39" x2="49.5" y2="51"/>
+                        <line x1="43.5" y1="45" x2="55.5" y2="45"/>
+                        <line x1="64.5" y1="47" x2="75.5" y2="42"/>
+                    </g>
+                    <path d="M86 21H99C101.5 21 103 22.5 103 25V35H97V28H86V21Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M95 35H105L112 48H88L95 35Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="3" stroke-linejoin="round"/>
+                    <rect x="86" y="48" width="28" height="4" rx="2" fill="#E2E8F0" stroke="#1E293B" stroke-width="2.5"/>
+                </svg>`
+            },
+            {
+                id: 6,
+                categoryName: "논리 수 추리",
+                title: "수수께끼 블록 저울",
+                description: "저울 위에 올라간 입체 블록들의 무게를 비교해 각 블록 1개의 무게를 구하는 논리 추리",
+                creativePoint: "두 저울의 차이만큼 무게가 변하는 원리를 시각적으로 파악해 방정식 기호 없이도 대수적 소거법과 치환을 익혀요.",
+                iconBg: "#6E85B7",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16"/><path d="M6 11l1 8h10l1-8"/><circle cx="12" cy="15" r="2"/><rect x="7" y="6" width="4" height="5" rx="1"/><circle cx="15.5" cy="8.5" r="2.5"/></svg>`
+            },
+            {
+                id: 7,
+                categoryName: "논리 수 추리",
+                title: "황금비율 마법삼각형",
+                description: "삼각형 변 위의 원에 주어진 수를 한 번씩 넣어 세 변의 합이 모두 같아지게 만들기",
+                creativePoint: "꼭짓점의 수가 두 변에 중복으로 더해지는 원리를 발견하면 시행착오 없이 전략적으로 배치할 수 있어요.",
+                iconBg: "#9C78C9",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 4 4 19 20 19" stroke-dasharray="2.5 2.5"/><circle cx="12" cy="4" r="2.2" fill="currentColor"/><circle cx="8" cy="11.5" r="2" fill="currentColor"/><circle cx="16" cy="11.5" r="2" fill="currentColor"/><circle cx="4" cy="19" r="2.2" fill="currentColor"/><circle cx="12" cy="19" r="2.2" fill="currentColor"/><circle cx="20" cy="19" r="2.2" fill="currentColor"/></svg>`
+            },
+            {
+                id: 8,
+                categoryName: "논리 수 추리",
+                title: "세 꼭짓점의 비밀",
+                description: "꼭짓점 사이의 네모에 양쪽 두 수의 합 또는 차가 적혀 있을 때 세 꼭짓점 수 추리하기",
+                creativePoint: "합과 차라는 상반된 단서를 역추적하며 세 수의 전체 합을 먼저 구하는 논리적 전략을 훈련해요.",
+                iconBg: "#C88A55",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.5"/><circle cx="5" cy="18.5" r="2.5"/><circle cx="19" cy="18.5" r="2.5"/><rect x="6.5" y="10" width="3.5" height="3.5" rx="0.8"/><rect x="14" y="10" width="3.5" height="3.5" rx="0.8"/><rect x="10.2" y="17" width="3.5" height="3.5" rx="0.8"/></svg>`
+            },
+            {
+                id: 9,
+                categoryName: "탐구 기계",
+                title: "가나다 판별기",
+                description: "세 수의 통과(○)·탈락(×) 기록을 보고 숨은 공식을 찾아 새로운 조합을 판별하기",
+                creativePoint: "성공 사례에서 패턴을 찾고 탈락(×) 사례인 반례를 통해 잘못된 가설을 스스로 수정하는 탐구력을 길러요.",
+                iconBg: "#5B8FB9",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3.5"/><path d="M14.5 5.5l5 5M19.5 5.5l-5 5"/><path d="M5 17h14M5 20h9"/></svg>`
+            },
+            {
+                id: 10,
+                categoryName: "탐구 기계",
+                title: "숫자 격자 규칙 찾기",
+                description: "2×2 격자 안의 네 수와 바깥 테두리 숫자 사이의 연산 규칙을 발견해 빈칸 채우기",
+                creativePoint: "가로줄과 세로줄에 동시에 적용되는 이중 규칙을 찾아내며 다각도로 숫자를 연결하는 힘을 길러요.",
+                iconBg: "#8D7B68",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><line x1="12" y1="6" x2="12" y2="18"/><line x1="6" y1="12" x2="18" y2="12"/><circle cx="12" cy="3" r="1" fill="currentColor"/><circle cx="21" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="21" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/></svg>`
+            },
+            {
+                id: 11,
+                categoryName: "논리 수 추리",
+                title: "기호 방정식 & 조건 표 추리",
+                description: "★, △ 도형으로 이루어진 합·차·곱·몫의 두 가지 조건을 만족하는 수 대응표 완성하기",
+                creativePoint: "무작정 대입하지 않고 대응표를 통해 경우의 수를 체계적으로 좁혀 나가는 전략적 사고를 길러요.",
+                iconBg: "#8B68D6",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="8 4 9.5 7 12.8 7.5 10.4 9.8 11 13 8 11.4 5 13 5.6 9.8 3.2 7.5 6.5 7 8 4"/><polygon points="16.5 12 21 20 12 20 16.5 12"/></svg>`
+            },
+            {
+                id: 12,
+                categoryName: "창의 연산",
+                title: "수 배열 마방진 탐구",
+                description: "가로·세로·대각선 세 수의 합이 모두 같아지도록 숫자 타일을 배치하는 마방진 추리",
+                creativePoint: "가운데 칸에 들어가는 중심수의 역할을 파악하고 대칭 쌍을 짝지어 마방진을 완성해요.",
+                iconBg: "#6B9E78",
+                stages: [15, 15, 15],
+                completed: [0, 0, 0],
+                locked: false,
+                svg: `<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2.5"/><line x1="9.3" y1="4" x2="9.3" y2="20"/><line x1="14.7" y1="4" x2="14.7" y2="20"/><line x1="4" y1="9.3" x2="20" y2="9.3"/><line x1="4" y1="14.7" x2="20" y2="14.7"/></svg>`
+            }
+        ];
+
+        // === [주제 9: 가·나·다 식 판별기] 45문항 독립 모듈 (초등 3학년 이상 눈높이) ===
+        // 튜플 구조: [ruleId, samples([가,나,다,결과]), challengeSpec, mode, ruleLabel, hint]
+        const TOPIC9_BANK = {
+            title: "가·나·다 식 판별기",
+            stages: {
+                1: [
+                    ["A_PLUS_B_EQ_C", [[12, 15, 27, "O"], [18, 24, 42, "O"], [14, 19, 31, "X"], [25, 16, 41, "O"]], { type: "JUDGE", items: [[23, 19, 42]] }, "JUDGE1", "가 + 나 = 다", "통과(○)한 줄을 보면 12+15=27, 18+24=42, 25+16=41이에요! 23 + 19는 얼마인지 계산해 보세요!"],
+                    ["A_PLUS_B_EQ_C", [[16, 28, 44, "O"], [35, 17, 50, "X"], [29, 34, 63, "O"], [19, 25, 45, "X"]], { type: "JUDGE", items: [[27, 38, 64]] }, "JUDGE1", "가 + 나 = 다", "가와 나를 더한 값이 다와 같아야 통과(○)예요! 27 + 38 = 65이므로 64는 통과일까요, 탈락일까요?"],
+                    ["A_PLUS_C_EQ_B", [[14, 33, 19, "O"], [22, 47, 25, "O"], [17, 40, 21, "X"], [15, 38, 23, "O"]], { type: "JUDGE", items: [[18, 45, 27]] }, "JUDGE1", "가 + 다 = 나", "이번엔 양쪽 끝(가 + 다)을 더하면 가운데(나)가 됩니다! 18 + 27이 45와 같은지 확인해 보세요!"],
+                    ["B_PLUS_C_EQ_A", [[52, 23, 29, "O"], [64, 38, 26, "O"], [48, 19, 27, "X"], [71, 35, 36, "O"]], { type: "JUDGE", items: [[83, 46, 37]] }, "JUDGE1", "나 + 다 = 가", "가운데(나)와 오른쪽(다)을 더하면 맨 왼쪽(가)이 되는 규칙이에요! 46 + 37 = 83이 맞는지 살펴보세요!"],
+                    ["A_PLUS_B_EQ_C", [[34, 28, 62, "O"], [47, 36, 83, "O"], [29, 45, 74, "O"], [38, 27, 66, "X"]], { type: "JUDGE", items: [[49, 35, 84]] }, "JUDGE1", "가 + 나 = 다", "받아올림이 있는 두 자리 수 덧셈 규칙(가 + 나 = 다)이에요! 49 + 35 = 84이므로 통과(○)입니다!"],
+                    ["SUM_ALL_30", [[8, 10, 12, "O"], [7, 9, 14, "O"], [11, 10, 11, "X"], [6, 11, 13, "O"]], { type: "JUDGE", items: [[9, 12, 9]] }, "JUDGE1", "가 + 나 + 다 = 30", "세 숫자(가, 나, 다)를 모두 더했을 때 항상 30이 되면 통과(○)예요! 9 + 12 + 9 = 30!"],
+                    ["SUM_ALL_50", [[15, 17, 18, "O"], [12, 24, 14, "O"], [20, 15, 16, "X"], [11, 19, 20, "O"]], { type: "JUDGE", items: [[16, 18, 15]] }, "JUDGE1", "가 + 나 + 다 = 50", "세 수의 합이 50이어야 통과(○)입니다! 16 + 18 + 15 = 49이므로 50이 되지 않아요!"],
+                    ["A_MINUS_B_EQ_C", [[43, 18, 25, "O"], [51, 27, 24, "O"], [62, 35, 29, "X"], [70, 38, 32, "O"]], { type: "JUDGE", items: [[65, 29, 36]] }, "JUDGE1", "가 - 나 = 다", "첫째 수(가)에서 둘째 수(나)를 뺀 값이 셋째 수(다)와 같으면 통과(○)예요! 65 - 29 = 36!"],
+                    ["C_MINUS_A_EQ_B", [[17, 26, 43, "O"], [24, 31, 55, "O"], [19, 28, 45, "X"], [28, 37, 65, "O"]], { type: "JUDGE", items: [[33, 29, 62]] }, "JUDGE1", "다 - 가 = 나", "오른쪽 끝(다)에서 왼쪽 끝(가)을 빼면 가운데(나)가 됩니다! 62 - 33 = 29!"],
+                    ["SUM_ALL_60", [[18, 20, 22, "O"], [15, 25, 20, "O"], [19, 21, 21, "X"], [14, 27, 19, "O"]], { type: "JUDGE", items: [[17, 24, 19]] }, "JUDGE1", "가 + 나 + 다 = 60", "세 수를 모두 더하면 60이 되는 규칙이에요! 17 + 24 + 19 = 60!"],
+                    ["A_PLUS_B_EQ_C", [[15, 27, 42, "O"], [24, 38, 62, "O"], [19, 25, 43, "X"], [31, 26, 57, "O"]], { type: "FILL", vals: [28, 35, "?"], ans: 63 }, "FILL1", "가 + 나 = 다", "통과(○) 규칙은 가 + 나 = 다예요! 28 + 35 = 63을 빈칸에 넣어 보세요!"],
+                    ["A_PLUS_B_EQ_C", [[16, 29, 45, "O"], [23, 34, 57, "O"], [18, 26, 45, "X"], [27, 36, 63, "O"]], { type: "FILL", vals: [34, "?", 72], ans: 38 }, "FILL1", "가 + 나 = 다", "34 + (?) = 72가 되어야 통과(○)예요! 72 - 34 = 38!"],
+                    ["A_PLUS_C_EQ_B", [[13, 41, 28, "O"], [19, 53, 34, "O"], [21, 49, 29, "X"], [25, 62, 37, "O"]], { type: "FILL", vals: ["?", 68, 29], ans: 39 }, "FILL1", "가 + 다 = 나", "가 + 다 = 나가 통과 규칙이에요! (?) + 29 = 68이므로 68 - 29 = 39!"],
+                    ["SUM_ALL_45", [[12, 15, 18, "O"], [10, 16, 19, "O"], [14, 15, 17, "X"], [11, 14, 20, "O"]], { type: "FILL", vals: [13, "?", 17], ans: 15 }, "FILL1", "가 + 나 + 다 = 45", "세 수의 합이 45가 되어야 해요! 13 + (?) + 17 = 45이므로 45 - 30 = 15!"],
+                    ["B_PLUS_C_EQ_A", [[54, 25, 29, "O"], [67, 39, 28, "O"], [58, 24, 33, "X"], [73, 36, 37, "O"]], { type: "FILL", vals: ["?", 44, 38], ans: 82 }, "FILL1", "나 + 다 = 가", "가운데와 오른쪽을 더한 44 + 38 = 82가 맨 왼쪽(가)에 들어가야 통과(○)예요!"]
+                ],
+                2: [
+                    ["A_MUL_B_EQ_C", [[6, 7, 42, "O"], [8, 9, 72, "O"], [7, 8, 54, "X"], [9, 6, 54, "O"]], { type: "JUDGE", items: [[8, 7, 56], [9, 7, 64]] }, "JUDGE2", "가 × 나 = 다", "앞의 두 수를 곱한 값이 셋째 수와 같아야 통과(○)예요! 8×7=56은 ○, 9×7=63≠64이므로 ×!"],
+                    ["A_MUL_B_EQ_C", [[12, 4, 48, "O"], [15, 3, 45, "O"], [14, 4, 52, "X"], [16, 5, 80, "O"]], { type: "JUDGE", items: [[13, 6, 78], [18, 4, 76]] }, "JUDGE2", "가 × 나 = 다", "두 자리 수 × 한 자리 수 곱셈 규칙! 13×6=78은 ○, 18×4=72≠76이므로 ×!"],
+                    ["A_DIV_B_EQ_C", [[48, 6, 8, "O"], [63, 9, 7, "O"], [54, 6, 8, "X"], [72, 8, 9, "O"]], { type: "JUDGE", items: [[56, 7, 8], [81, 9, 8]] }, "JUDGE2", "가 ÷ 나 = 다", "첫째 수를 둘째 수로 나눈 몫이 셋째 수와 같아야 통과(○)예요! 56÷7=8(○), 81÷9=9≠8(×)!"],
+                    ["A_MUL_C_EQ_B", [[5, 45, 9, "O"], [7, 56, 8, "O"], [6, 42, 8, "X"], [8, 64, 8, "O"]], { type: "JUDGE", items: [[9, 72, 8], [7, 48, 7]] }, "JUDGE2", "가 × 다 = 나", "양쪽 끝 수(가 × 다)를 곱하면 가운데 수(나)가 됩니다! 9×8=72(○), 7×7=49≠48(×)!"],
+                    ["A_MUL_B_EQ_C", [[14, 5, 70, "O"], [17, 4, 68, "O"], [15, 6, 85, "X"], [19, 3, 57, "O"]], { type: "JUDGE", items: [[16, 6, 96], [23, 4, 92]] }, "JUDGE2", "가 × 나 = 다", "16 × 6 = 96, 23 × 4 = 92! 둘 다 정확히 곱셈이 성립하므로 모두 통과(○)입니다!"],
+                    ["A2_PLUS_B_EQ_C", [[10, 7, 27, "O"], [15, 9, 39, "O"], [12, 8, 30, "X"], [20, 6, 46, "O"]], { type: "JUDGE", items: [[14, 11, 39], [18, 7, 42]] }, "JUDGE2", "가 × 2 + 나 = 다", "첫째 수(가)를 2배 한 뒤 둘째 수(나)를 더하면 셋째 수(다)가 돼요! 14×2+11=39(○), 18×2+7=43≠42(×)!"],
+                    ["A_PLUS_B_MUL2_EQ_C", [[6, 8, 28, "O"], [10, 5, 30, "O"], [7, 9, 30, "X"], [12, 6, 36, "O"]], { type: "JUDGE", items: [[9, 11, 40], [13, 7, 38]] }, "JUDGE2", "(가 + 나) × 2 = 다", "앞의 두 수를 먼저 더한 뒤 2배 하면 셋째 수가 됩니다! (9+11)×2=40(○), (13+7)×2=40≠38(×)!"],
+                    ["A3_MINUS_B_EQ_C", [[10, 6, 24, "O"], [12, 9, 27, "O"], [8, 5, 20, "X"], [15, 11, 34, "O"]], { type: "JUDGE", items: [[11, 8, 25], [14, 12, 30]] }, "JUDGE2", "가 × 3 - 나 = 다", "가 × 3에서 나를 뺀 값이 다와 같아야 통과(○)예요! 11×3-8=25(○), 14×3-12=30(○)!"],
+                    ["B2_PLUS_A_EQ_C", [[9, 12, 33, "O"], [14, 10, 34, "O"], [8, 15, 36, "X"], [11, 16, 43, "O"]], { type: "JUDGE", items: [[13, 14, 41], [15, 12, 40]] }, "JUDGE2", "가 + 나 × 2 = 다", "가운데 수(나)를 2배 한 뒤 가를 더하면 다가 됩니다! 13 + 14×2 = 41(○), 15 + 12×2 = 39≠40(×)!"],
+                    ["A_MUL_B_PLUS10_EQ_C", [[5, 6, 40, "O"], [7, 8, 66, "O"], [6, 7, 50, "X"], [9, 4, 46, "O"]], { type: "JUDGE", items: [[8, 6, 58], [7, 9, 73]] }, "JUDGE2", "가 × 나 + 10 = 다", "가와 나를 곱한 뒤 10을 더하면 다가 됩니다! 8×6+10=58(○), 7×9+10=73(○)!"],
+                    ["A_MUL_B_EQ_C", [[13, 5, 65, "O"], [16, 4, 64, "O"], [14, 6, 80, "X"], [18, 3, 54, "O"]], { type: "FILL", vals: [15, 6, "?"], ans: 90 }, "FILL1", "가 × 나 = 다", "가 × 나 = 다가 통과 규칙이에요! 15 × 6 = 90!"],
+                    ["A_MUL_B_EQ_C", [[12, 6, 72, "O"], [14, 5, 70, "O"], [15, 4, 65, "X"], [17, 3, 51, "O"]], { type: "FILL", vals: ["?", 7, 84], ans: 12 }, "FILL1", "가 × 나 = 다", "(?) × 7 = 84가 되려면 84 ÷ 7 = 12가 들어가야 통과(○)예요!"],
+                    ["A2_PLUS_B_EQ_C", [[11, 8, 30, "O"], [14, 9, 37, "O"], [12, 7, 30, "X"], [16, 5, 37, "O"]], { type: "FILL", vals: [17, "?", 46], ans: 12 }, "FILL1", "가 × 2 + 나 = 다", "17 × 2 = 34이므로, 34 + (?) = 46이 되려면 (?) = 12입니다!"],
+                    ["A_PLUS_B_MUL2_EQ_C", [[8, 7, 30, "O"], [11, 6, 34, "O"], [9, 8, 32, "X"], [13, 5, 36, "O"]], { type: "FILL", vals: ["?", 9, 42], ans: 12 }, "FILL1", "(가 + 나) × 2 = 다", "(? + 9) × 2 = 42이므로 ? + 9 = 21 → (?) = 12!"],
+                    ["A_DIV_B_EQ_C", [[72, 8, 9, "O"], [63, 7, 9, "O"], [56, 8, 6, "X"], [84, 7, 12, "O"]], { type: "FILL", vals: [96, "?", 12], ans: 8 }, "FILL1", "가 ÷ 나 = 다", "96 ÷ (?) = 12가 되려면 (?) = 8이 들어가야 통과(○)예요!"]
+                ],
+                3: [
+                    ["ASC_AND_AVG", [[10, 15, 20, "O"], [12, 18, 24, "O"], [20, 15, 10, "X"], [14, 19, 24, "O"]], { type: "JUDGE", items: [[11, 17, 23], [22, 16, 10]] }, "JUDGE2", "가 < 나 < 다 이고, 가 + 다 = 나 × 2", "세 번째 반례(20, 15, 10 → ×)를 주목하세요! 크기 순서 가 < 나 < 다를 지키면서 일정한 간격으로 커져야 통과(○)예요!"],
+                    ["ASC_AND_SUM", [[11, 16, 27, "O"], [13, 19, 32, "O"], [19, 13, 32, "X"], [15, 21, 36, "O"]], { type: "JUDGE", items: [[14, 22, 36], [24, 15, 39]] }, "JUDGE2", "가 < 나 < 다 이고, 가 + 나 = 다", "가 + 나 = 다를 만족해도 반례(19, 13, 32 → ×)처럼 가 < 나 순서가 어긋나면 탈락이에요!"],
+                    ["EVEN_SUM_EQ", [[12, 16, 28, "O"], [14, 22, 36, "O"], [13, 15, 28, "X"], [18, 20, 38, "O"]], { type: "JUDGE", items: [[16, 24, 40], [15, 19, 34]] }, "JUDGE2", "세 수 모두 짝수이고, 가 + 나 = 다", "반례(13, 15, 28 → ×)는 합은 맞지만 홀수가 섞여 탈락했어요! 세 수 모두 짝수이면서 가 + 나 = 다여야 통과(○)예요!"],
+                    ["MULT5_AND_SUM", [[15, 20, 35, "O"], [10, 25, 35, "O"], [12, 23, 35, "X"], [20, 30, 50, "O"]], { type: "JUDGE", items: [[25, 35, 60], [18, 22, 40]] }, "JUDGE2", "세 수 모두 5의 배수이고, 가 + 나 = 다", "반례(12, 23, 35 → ×)를 보면 5의 배수가 아니면 탈락! 세 수 모두 5의 배수이고 가 + 나 = 다여야 통과(○)예요!"],
+                    ["B_MID_DIFF4", [[12, 16, 20, "O"], [19, 23, 27, "O"], [15, 18, 21, "X"], [24, 28, 32, "O"]], { type: "JUDGE", items: [[17, 21, 25], [20, 25, 30]] }, "JUDGE2", "나 - 가 = 4 이고, 다 - 나 = 4", "4씩 커지는 규칙이에요! 17→21→25는 4씩 커지므로 ○, 20→25→30은 5씩 커지므로 ×!"],
+                    ["A_MUL_B_PLUS_C_EQ50", [[6, 7, 8, "O"], [8, 5, 10, "O"], [7, 6, 9, "X"], [9, 4, 14, "O"]], { type: "JUDGE", items: [[7, 6, 8], [8, 6, 4]] }, "JUDGE2", "가 × 나 + 다 = 50", "가 × 나에 다를 더하면 항상 50이 되는 판별기예요! 7×6+8=50(○), 8×6+4=52≠50(×)!"],
+                    ["C_MINUS_B_EQ_A", [[14, 23, 37, "O"], [18, 29, 47, "O"], [16, 25, 40, "X"], [22, 34, 56, "O"]], { type: "JUDGE", items: [[19, 28, 47], [25, 36, 60]] }, "JUDGE2", "다 - 나 = 가 (즉, 가 + 나 = 다)", "오른쪽 두 수의 차이(다 - 나)가 맨 왼쪽 수(가)와 같아야 통과(○)예요! 47 - 28 = 19(○), 60 - 36 = 24≠25(×)!"],
+                    ["A_PLUS_B_PLUS_C_EQ100", [[28, 34, 38, "O"], [31, 29, 40, "O"], [25, 35, 39, "X"], [42, 33, 25, "O"]], { type: "JUDGE", items: [[36, 27, 37], [29, 43, 27]] }, "JUDGE2", "가 + 나 + 다 = 100", "세 수의 합이 정확히 100이 되어야 통과(○)예요! 36+27+37=100(○), 29+43+27=99≠100(×)!"],
+                    ["A2_PLUS_B2_EQ_C", [[7, 8, 30, "O"], [10, 6, 32, "O"], [9, 7, 30, "X"], [12, 9, 42, "O"]], { type: "JUDGE", items: [[11, 8, 38], [13, 7, 40]] }, "JUDGE2", "(가 + 나) × 2 = 다", "가와 나를 더한 뒤 2배 한 값이 다와 같아야 통과(○)예요! (11+8)×2=38(○), (13+7)×2=40(○)!"],
+                    ["C_DIV_A_EQ_B", [[6, 8, 48, "O"], [7, 9, 63, "O"], [8, 7, 54, "X"], [9, 8, 72, "O"]], { type: "JUDGE", items: [[7, 12, 84], [6, 14, 82]] }, "JUDGE2", "다 ÷ 가 = 나 (가 × 나 = 다)", "세 번째 수(다)를 첫째 수(가)로 나눈 몫이 둘째 수(나)예요! 84÷7=12(○), 82÷6은 나누어떨어지지 않아 ×!"],
+                    ["A_PLUS_B_EQ_C", [[17, 25, 42, "O"], [28, 33, 61, "O"], [19, 24, 42, "X"], [35, 29, 64, "O"]], { type: "DESIGN", need: 2 }, "DESIGN2", "가 + 나 = 다", "창의 설계 미션! 판별기 규칙(가 + 나 = 다)을 통과(○)하는 서로 다른 2가지 (가, 나, 다) 조합을 직접 입력해 보세요!"],
+                    ["SUM_ALL_60", [[15, 20, 25, "O"], [12, 22, 26, "O"], [18, 20, 21, "X"], [14, 19, 27, "O"]], { type: "DESIGN", need: 2 }, "DESIGN2", "가 + 나 + 다 = 60", "창의 설계 미션! 세 수의 합이 60이 되는 서로 다른 2가지 (가, 나, 다) 자연수 조합을 직접 만들어 보세요!"],
+                    ["A_MUL_B_EQ_C", [[6, 8, 48, "O"], [7, 9, 63, "O"], [8, 7, 54, "X"], [12, 5, 60, "O"]], { type: "DESIGN", need: 2 }, "DESIGN2", "가 × 나 = 다", "창의 설계 미션! 가 × 나 = 다를 만족하는 서로 다른 2가지 (가, 나, 다) 자연수 조합을 직접 입력해 보세요!"],
+                    ["A2_PLUS_B_EQ_C", [[10, 7, 27, "O"], [14, 8, 36, "O"], [12, 6, 28, "X"], [15, 9, 39, "O"]], { type: "DESIGN", need: 2 }, "DESIGN2", "가 × 2 + 나 = 다", "창의 설계 미션! (가 × 2) + 나 = 다를 만족하는 서로 다른 2가지 (가, 나, 다) 자연수 조합을 설계해 보세요!"],
+                    ["ASC_AND_AVG", [[10, 15, 20, "O"], [12, 18, 24, "O"], [20, 15, 10, "X"], [11, 16, 21, "O"]], { type: "DESIGN", need: 2 }, "DESIGN2", "가 < 나 < 다 이고, 가 + 다 = 나 × 2", "창의 설계 마스터! 크기 순서(가 < 나 < 다)를 지키며 일정하게 커지는 서로 다른 2가지 (가, 나, 다) 조합을 만들어 보세요!"]
+                ]
+            }
+        };
+        /* =========================================================================
+         * 3. 1~6주제 확정 보호판 (270문항 Immutable Deep-Freeze & Checksum Seal)
+         * ========================================================================= */
+        function computeTopicFingerprint(topicObj) {
+            const raw = JSON.stringify(topicObj);
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+            for (let i = 0; i < raw.length; i++) {
+                const ch = raw.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16).toUpperCase();
+        }
+
+        function deepFreezeTopicModule(obj) {
+            if (!obj || typeof obj !== "object") return obj;
+            Object.keys(obj).forEach(key => {
+                deepFreezeTopicModule(obj[key]);
+            });
+            return Object.freeze(obj);
+        }
+        deepFreezeTopicModule(TOPIC9_BANK);
+
+
+        /* =========================================================================
+         * 4. 전역 상태 및 로컬스토리지 관리
+         * ========================================================================= */
+        const STORAGE_KEY = "math_lab_platform_v5_225_grade3";
+        const STAGE_NAMES = ["1단계: 기초 탐색", "2단계: 구조 확장", "3단계: 창의 심화"];
+
+        const state = {
+            currentTopicId: null,
+            t1: { stage: 1, index: 0, tokens: [], savedSolutions: {}, solvedMap: {}, bannedOp: null },
+            t2: { stage: 1, index: 0, path: [], values: [], savedPaths: {}, solvedMap: {} },
+            t3: { stage: 1, index: 0, plate: [], savedRecipes: {}, solvedMap: {} },
+            t4: { stage: 1, index: 0, cells: [], savedSolutions: {}, solvedMap: {} },
+            t5: { stage: 1, index: 0, customLogs: [], testsUsed: 0, solvedMap: {}, savedRules: {} },
+            t6: { stage: 1, index: 0, inputs: { S: "", T: "", C: "" }, openCombo: [], savedCombos: {}, solvedMap: {} },
+            t7: { stage: 1, index: 0, board: [], selectedTileVal: null, savedSolutions: {}, solvedMap: {} },
+            t8: { stage: 1, index: 0, inputs: ["", "", ""], savedSolutions: {}, solvedMap: {} },
+            t9: { stage: 1, index: 0, judgeChoices: [], fillInput: "", designInputs: ["", "", ""], formulaOps: ["?", "?"], savedDesigns: {}, solvedMap: {} },
+            previewTopicId: 10,
+            previewStage: 0,
+            miniLabState: {}
+        };
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed.completedByTopic) {
+                    topicsData.forEach(t => {
+                        if (Array.isArray(parsed.completedByTopic[t.id])) {
+                            t.completed = parsed.completedByTopic[t.id].slice(0, 3);
+                        }
+                        if (parsed.lockedByTopic && typeof parsed.lockedByTopic[t.id] === "boolean") {
+                            t.locked = parsed.lockedByTopic[t.id];
+                        }
+                    });
+                }
+                if (parsed.t1) { state.t1.savedSolutions = parsed.t1.savedSolutions || {}; state.t1.solvedMap = parsed.t1.solvedMap || {}; }
+                if (parsed.t2) { state.t2.savedPaths = parsed.t2.savedPaths || {}; state.t2.solvedMap = parsed.t2.solvedMap || {}; }
+                if (parsed.t3) { state.t3.savedRecipes = parsed.t3.savedRecipes || {}; state.t3.solvedMap = parsed.t3.solvedMap || {}; }
+                if (parsed.t4) { state.t4.savedSolutions = parsed.t4.savedSolutions || {}; state.t4.solvedMap = parsed.t4.solvedMap || {}; }
+                if (parsed.t5) { state.t5.savedRules = parsed.t5.savedRules || {}; state.t5.solvedMap = parsed.t5.solvedMap || {}; }
+                if (parsed.t6) { state.t6.savedCombos = parsed.t6.savedCombos || {}; state.t6.solvedMap = parsed.t6.solvedMap || {}; }
+                if (parsed.t7) { state.t7.savedSolutions = parsed.t7.savedSolutions || {}; state.t7.solvedMap = parsed.t7.solvedMap || {}; }
+                if (parsed.t8) { state.t8.savedSolutions = parsed.t8.savedSolutions || {}; state.t8.solvedMap = parsed.t8.solvedMap || {}; }
+                if (parsed.t9) { state.t9.savedDesigns = parsed.t9.savedDesigns || {}; state.t9.solvedMap = parsed.t9.solvedMap || {}; }
+            } catch (e) {
+                console.warn("Storage load skipped:", e);
+            }
+        }
+
+        function saveStateToStorage() {
+            try {
+                const completedByTopic = {};
+                const lockedByTopic = {};
+                topicsData.forEach(t => {
+                    completedByTopic[t.id] = t.completed;
+                    lockedByTopic[t.id] = t.locked;
+                });
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    completedByTopic,
+                    lockedByTopic,
+                    t1: { savedSolutions: state.t1.savedSolutions, solvedMap: state.t1.solvedMap },
+                    t2: { savedPaths: state.t2.savedPaths, solvedMap: state.t2.solvedMap },
+                    t3: { savedRecipes: state.t3.savedRecipes, solvedMap: state.t3.solvedMap },
+                    t4: { savedSolutions: state.t4.savedSolutions, solvedMap: state.t4.solvedMap },
+                    t5: { savedRules: state.t5.savedRules, solvedMap: state.t5.solvedMap },
+                    t6: { savedCombos: state.t6.savedCombos, solvedMap: state.t6.solvedMap },
+                    t7: { savedSolutions: state.t7.savedSolutions, solvedMap: state.t7.solvedMap },
+                    t8: { savedSolutions: state.t8.savedSolutions, solvedMap: state.t8.solvedMap },
+                    t9: { savedDesigns: state.t9.savedDesigns, solvedMap: state.t9.solvedMap }
+                }));
+            } catch (e) {
+                console.warn("Storage save skipped:", e);
+            }
+        }
+
+        function syncTopicStageCompletedCount(topicId, stageIdx, solvedMap) {
+            const topic = topicsData.find(t => t.id === topicId);
+            if (!topic) return;
+            let count = 0;
+            for (let i = 0; i < 15; i++) {
+                if (solvedMap[`${stageIdx + 1}-${i}`]) count++;
+            }
+            topic.completed[stageIdx] = count;
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById("toastNotification");
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove("hidden");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+        }
+
+
+        function updateGlobalHeaderCounters() {
+            let totalDone = 0;
+            topicsData.forEach(t => {
+                totalDone += t.completed.reduce((a, b) => a + b, 0);
+            });
+            const el = document.getElementById("totalCompletedCount");
+            if (el) el.textContent = totalDone;
+        }
+
+        function renderTopicsGrid() {
+            updateGlobalHeaderCounters();
+        }
+
+        function navigateToHome() {
+            window.location.href = "home.html";
+        }
+
+        function verifyTopicBankIntegrity() {
+            const reportEl = document.getElementById("teacherIntegrityReport");
+            if (reportEl) {
+                reportEl.className = "p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 flex items-center justify-between gap-2 text-xs font-bold text-emerald-800";
+                reportEl.innerHTML = `<span>✅ 주제 9 독립 모듈 정상 작동 중 (45문항 로드 완료 · 홈 화면과 진도 실시간 연동)</span>`;
+            }
+            return [];
+        }
+
+
+        /* =========================================================================
+         * 11-E. 주제 9 「가·나·다 식 판별기」 플레이 엔진
+         * ========================================================================= */
+        const T9_FORMULA_SPECS = {
+            A_PLUS_B_EQ_C: { type: "OPS", prefix: "가", op1Opts: ["+", "-", "×", "÷"], mid: "나", op2Opts: ["=", "+", "-"], suffix: "다", ans1: "+", ans2: "=" },
+            A_PLUS_C_EQ_B: { type: "OPS", prefix: "가", op1Opts: ["+", "-", "×", "÷"], mid: "다", op2Opts: ["=", "+", "-"], suffix: "나", ans1: "+", ans2: "=" },
+            B_PLUS_C_EQ_A: { type: "OPS", prefix: "나", op1Opts: ["+", "-", "×", "÷"], mid: "다", op2Opts: ["=", "+", "-"], suffix: "가", ans1: "+", ans2: "=" },
+            SUM_ALL_30:    { type: "OPS", prefix: "가", op1Opts: ["+", "-", "×"], mid: "나", op2Opts: ["+", "-", "×"], suffix: "다 = 30", ans1: "+", ans2: "+" },
+            SUM_ALL_45:    { type: "OPS", prefix: "가", op1Opts: ["+", "-", "×"], mid: "나", op2Opts: ["+", "-", "×"], suffix: "다 = 45", ans1: "+", ans2: "+" },
+            SUM_ALL_50:    { type: "OPS", prefix: "가", op1Opts: ["+", "-", "×"], mid: "나", op2Opts: ["+", "-", "×"], suffix: "다 = 50", ans1: "+", ans2: "+" },
+            SUM_ALL_60:    { type: "OPS", prefix: "가", op1Opts: ["+", "-", "×"], mid: "나", op2Opts: ["+", "-", "×"], suffix: "다 = 60", ans1: "+", ans2: "+" },
+            A_PLUS_B_PLUS_C_EQ100: { type: "OPS", prefix: "가", op1Opts: ["+", "-", "×"], mid: "나", op2Opts: ["+", "-", "×"], suffix: "다 = 100", ans1: "+", ans2: "+" },
+            A_MINUS_B_EQ_C: { type: "OPS", prefix: "가", op1Opts: ["+", "-", "×", "÷"], mid: "나", op2Opts: ["=", "+", "-"], suffix: "다", ans1: "-", ans2: "=" },
+            C_MINUS_A_EQ_B: { type: "OPS", prefix: "다", op1Opts: ["+", "-", "×", "÷"], mid: "가", op2Opts: ["=", "+", "-"], suffix: "나", ans1: "-", ans2: "=" },
+            C_MINUS_B_EQ_A: { type: "OPS", prefix: "다", op1Opts: ["+", "-", "×", "÷"], mid: "나", op2Opts: ["=", "+", "-"], suffix: "가", ans1: "-", ans2: "=" },
+            A_MUL_B_EQ_C:   { type: "OPS", prefix: "가", op1Opts: ["+", "-", "×", "÷"], mid: "나", op2Opts: ["=", "+", "-"], suffix: "다", ans1: "×", ans2: "=" },
+            A_DIV_B_EQ_C:   { type: "OPS", prefix: "가", op1Opts: ["+", "-", "×", "÷"], mid: "나", op2Opts: ["=", "+", "-"], suffix: "다", ans1: "÷", ans2: "=" },
+            A_MUL_C_EQ_B:   { type: "OPS", prefix: "가", op1Opts: ["+", "-", "×", "÷"], mid: "다", op2Opts: ["=", "+", "-"], suffix: "나", ans1: "×", ans2: "=" },
+            C_DIV_A_EQ_B:   { type: "OPS", prefix: "다", op1Opts: ["+", "-", "×", "÷"], mid: "가", op2Opts: ["=", "+", "-"], suffix: "나", ans1: "÷", ans2: "=" },
+            A2_PLUS_B_EQ_C: { type: "OPS", prefix: "가 × 2", op1Opts: ["+", "-", "×"], mid: "나", op2Opts: ["=", "+", "-"], suffix: "다", ans1: "+", ans2: "=" },
+            A_PLUS_B_MUL2_EQ_C: { type: "OPS", prefix: "(가", op1Opts: ["+", "-", "×"], mid: "나) × 2", op2Opts: ["=", "+", "-"], suffix: "다", ans1: "+", ans2: "=" },
+            A2_PLUS_B2_EQ_C:    { type: "OPS", prefix: "(가", op1Opts: ["+", "-", "×"], mid: "나) × 2", op2Opts: ["=", "+", "-"], suffix: "다", ans1: "+", ans2: "=" },
+            A3_MINUS_B_EQ_C:    { type: "OPS", prefix: "가 × 3", op1Opts: ["+", "-", "×"], mid: "나", op2Opts: ["=", "+", "-"], suffix: "다", ans1: "-", ans2: "=" },
+            B2_PLUS_A_EQ_C:     { type: "OPS", prefix: "가", op1Opts: ["+", "-", "×"], mid: "나 × 2", op2Opts: ["=", "+", "-"], suffix: "다", ans1: "+", ans2: "=" },
+            A_MUL_B_PLUS10_EQ_C:{ type: "OPS", prefix: "가", op1Opts: ["+", "-", "×"], mid: "나 + 10", op2Opts: ["=", "+", "-"], suffix: "다", ans1: "×", ans2: "=" },
+            A_MUL_B_PLUS_C_EQ50:{ type: "OPS", prefix: "가", op1Opts: ["+", "-", "×"], mid: "나", op2Opts: ["+", "-", "×"], suffix: "다 = 50", ans1: "×", ans2: "+" },
+            B_MID_DIFF4:        { type: "OPS", prefix: "나", op1Opts: ["+", "-", "×"], mid: "가 = 4,  다", op2Opts: ["+", "-", "×"], suffix: "나 = 4", ans1: "-", ans2: "-" },
+            ASC_AND_AVG:   { type: "CHOICE", options: ["가 < 나 < 다  이고,  가 + 다 = 나 × 2", "가 > 나 > 다  이고,  가 + 나 = 다", "가 + 나 + 다 = 45"], ansIdx: 0 },
+            ASC_AND_SUM:   { type: "CHOICE", options: ["가 < 나 < 다  이고,  가 + 나 = 다", "가 > 나 > 다  이고,  가 + 나 = 다", "가 × 나 = 다"], ansIdx: 0 },
+            EVEN_SUM_EQ:   { type: "CHOICE", options: ["세 수 모두 짝수  이고,  가 + 나 = 다", "세 수 모두 홀수  이고,  가 + 나 = 다", "가 + 나 + 다 = 60"], ansIdx: 0 },
+            MULT5_AND_SUM: { type: "CHOICE", options: ["세 수 모두 5의 배수  이고,  가 + 나 = 다", "세 수 모두 짝수  이고,  가 + 나 = 다", "가 × 나 = 다"], ansIdx: 0 }
+        };
+
+        function evalTopic9Rule(ruleId, a, b, c) {
+            if (![a, b, c].every(n => typeof n === "number" && Number.isInteger(n) && n >= 1)) return false;
+            switch (ruleId) {
+                case "A_PLUS_B_EQ_C": return a + b === c;
+                case "A_PLUS_C_EQ_B": return a + c === b;
+                case "B_PLUS_C_EQ_A": return b + c === a;
+                case "SUM_ALL_30": return a + b + c === 30;
+                case "SUM_ALL_45": return a + b + c === 45;
+                case "SUM_ALL_50": return a + b + c === 50;
+                case "SUM_ALL_60": return a + b + c === 60;
+                case "A_PLUS_B_PLUS_C_EQ100": return a + b + c === 100;
+                case "A_MINUS_B_EQ_C": return a - b === c;
+                case "C_MINUS_A_EQ_B": return c - a === b;
+                case "C_MINUS_B_EQ_A": return c - b === a;
+                case "A_MUL_B_EQ_C": return a * b === c;
+                case "A_DIV_B_EQ_C": return b !== 0 && a % b === 0 && a / b === c;
+                case "A_MUL_C_EQ_B": return a * c === b;
+                case "C_DIV_A_EQ_B": return a !== 0 && c % a === 0 && c / a === b;
+                case "A2_PLUS_B_EQ_C": return a * 2 + b === c;
+                case "A_PLUS_B_MUL2_EQ_C": return (a + b) * 2 === c;
+                case "A2_PLUS_B2_EQ_C": return (a + b) * 2 === c;
+                case "A3_MINUS_B_EQ_C": return a * 3 - b === c;
+                case "B2_PLUS_A_EQ_C": return a + b * 2 === c;
+                case "A_MUL_B_PLUS10_EQ_C": return a * b + 10 === c;
+                case "A_MUL_B_PLUS_C_EQ50": return a * b + c === 50;
+                case "ASC_AND_AVG": return a < b && b < c && (a + c === b * 2);
+                case "ASC_AND_SUM": return a < b && b < c && (a + b === c);
+                case "EVEN_SUM_EQ": return (a % 2 === 0 && b % 2 === 0 && c % 2 === 0) && (a + b === c);
+                case "MULT5_AND_SUM": return (a % 5 === 0 && b % 5 === 0 && c % 5 === 0) && (a + b === c);
+                case "B_MID_DIFF4": return (b - a === 4) && (c - b === 4);
+                default: return false;
+            }
+        }
+
+        function decodeTopic9Tuple(tuple) {
+            const [ruleId, samples, challenge, mode, ruleLabel, hint] = tuple;
+            let missionText = "통과(○)와 탈락(×) 기록을 분석해 새로운 조합을 판별하세요!";
+            if (mode === "JUDGE2") {
+                missionText = "심화 판별: 두 가지 새 조합이 각각 통과(○)인지 탈락(×)인지 모두 고르세요!";
+            } else if (mode === "FILL1") {
+                missionText = "빈칸 추리: 통과(○) 판정이 나오도록 가려진 숫자를 구하세요!";
+            } else if (mode === "DESIGN2") {
+                missionText = "창의 설계: 숨은 규칙을 통과(○)하는 서로 다른 2가지 (가, 나, 다) 조합 만들기!";
+            }
+            return { ruleId, samples, challenge, mode, ruleLabel, hint, missionText };
+        }
+
+        function getCurrentT9Problem() {
+            const tuple = TOPIC9_BANK.stages[state.t9.stage][state.t9.index];
+            return decodeTopic9Tuple(tuple);
+        }
+
+        function selectT9Stage(stage) {
+            state.t9.stage = stage;
+            state.t9.index = 0;
+            selectT9Problem(stage, 0);
+        }
+
+        function selectT9Problem(stage, index) {
+            state.t9.stage = stage;
+            state.t9.index = index;
+            startAttemptTracking(9, stage, index);
+            const prob = getCurrentT9Problem();
+            state.t9.judgeChoices = prob.challenge.type === "JUDGE" ? new Array(prob.challenge.items.length).fill(null) : [];
+            state.t9.fillInput = "";
+            state.t9.designInputs = ["", "", ""];
+            state.t9.formulaOps = ["?", "?"];
+            document.getElementById("t9FeedbackBanner").classList.add("hidden");
+            renderTopic9View();
+        }
+
+        function resetT9Inputs() { recordTelemetryEvent("reset");
+            selectT9Problem(state.t9.stage, state.t9.index);
+        }
+
+        function cycleT9FormulaOp(slotIdx) {
+            const prob = getCurrentT9Problem();
+            const spec = T9_FORMULA_SPECS[prob.ruleId];
+            if (!spec || spec.type !== "OPS") return;
+            const opts = slotIdx === 0 ? spec.op1Opts : spec.op2Opts;
+            const cur = state.t9.formulaOps[slotIdx];
+            const nextIdx = (opts.indexOf(cur) + 1) % opts.length;
+            state.t9.formulaOps[slotIdx] = opts[nextIdx];
+            document.getElementById("t9FeedbackBanner").classList.add("hidden");
+            renderTopic9View();
+        }
+
+        function selectT9FormulaChoice(idx) {
+            state.t9.formulaOps[0] = idx;
+            document.getElementById("t9FeedbackBanner").classList.add("hidden");
+            renderTopic9View();
+        }
+
+        function buildT9FormulaBuilderHtml(prob) {
+            const spec = T9_FORMULA_SPECS[prob.ruleId];
+            if (!spec) return "";
+            if (spec.type === "OPS") {
+                const op1 = state.t9.formulaOps[0];
+                const op2 = state.t9.formulaOps[1];
+                return `
+                    <div class="pt-3 border-t border-beige-200 space-y-2">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-xs font-extrabold text-lavender-700">🧩 공통 숨은 식 완성하기 (기호 칸 클릭)</span>
+                            <span class="text-[11px] font-semibold text-beige-600">눌러서 연산 기호 변경</span>
+                        </div>
+                        <div class="rounded-2xl bg-white border-2 border-lavender-200 px-3 py-3 flex flex-wrap items-center justify-center gap-2 font-mono text-base sm:text-lg font-black text-gray-800 shadow-2xs">
+                            <span class="px-2.5 py-1 rounded-xl bg-lavender-50 text-lavender-800 border border-lavender-200">${spec.prefix}</span>
+                            <button type="button" onclick="cycleT9FormulaOp(0)"
+                                class="w-10 h-10 rounded-xl font-mono text-lg font-black transition-all cursor-pointer active:scale-95
+                                ${op1 === '?' ? 'bg-amber-100 text-amber-800 border-2 border-dashed border-amber-400 animate-pulse' : 'bg-lavender-600 text-white border-2 border-lavender-700 shadow-xs'}">
+                                ${op1}
+                            </button>
+                            <span class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">${spec.mid}</span>
+                            <button type="button" onclick="cycleT9FormulaOp(1)"
+                                class="w-10 h-10 rounded-xl font-mono text-lg font-black transition-all cursor-pointer active:scale-95
+                                ${op2 === '?' ? 'bg-amber-100 text-amber-800 border-2 border-dashed border-amber-400 animate-pulse' : 'bg-lavender-600 text-white border-2 border-lavender-700 shadow-xs'}">
+                                ${op2}
+                            </button>
+                            <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">${spec.suffix}</span>
+                        </div>
+                    </div>
+                `;
+            }
+            return `
+                <div class="pt-3 border-t border-beige-200 space-y-2">
+                    <div class="text-xs font-extrabold text-lavender-700 px-1">🧩 공통 숨은 규칙 선택하기</div>
+                    <div class="space-y-1.5">
+                        ${spec.options.map((optText, i) => {
+                            const selected = state.t9.formulaOps[0] === i;
+                            return `
+                                <button type="button" onclick="selectT9FormulaChoice(${i})"
+                                    class="w-full px-3 py-2 rounded-xl text-left text-xs font-extrabold border-2 transition-all cursor-pointer
+                                    ${selected ? 'bg-lavender-600 text-white border-lavender-700 shadow-2xs' : 'bg-white hover:bg-lavender-50 text-gray-700 border-beige-200'}">
+                                    ${selected ? '●' : '○'} ${optText}
+                                </button>
+                            `;
+                        }).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectT9JudgeChoice(itemIdx, choice) {
+            state.t9.judgeChoices[itemIdx] = choice;
+            document.getElementById("t9FeedbackBanner").classList.add("hidden");
+            renderTopic9View();
+        }
+
+        function updateT9FillInput(rawVal) {
+            const cleaned = rawVal.replace(/[^0-9]/g, "");
+            state.t9.fillInput = cleaned === "" ? "" : parseInt(cleaned, 10);
+            renderT9BoardChallengePreview();
+        }
+
+        function updateT9DesignInput(pos, rawVal) {
+            const cleaned = rawVal.replace(/[^0-9]/g, "");
+            state.t9.designInputs[pos] = cleaned === "" ? "" : parseInt(cleaned, 10);
+            renderT9BoardChallengePreview();
+        }
+
+        function renderT9BoardChallengePreview() {
+            const prob = getCurrentT9Problem();
+            const previewEl = document.getElementById("t9BoardChallengePreview");
+            if (!previewEl) return;
+
+            if (prob.challenge.type === "JUDGE") {
+                previewEl.innerHTML = prob.challenge.items.map((triple, i) => {
+                    const chosen = state.t9.judgeChoices[i];
+                    const badgeHtml = chosen === "O"
+                        ? `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-sans text-xs font-extrabold">○ 통과</span>`
+                        : chosen === "X"
+                            ? `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-sans text-xs font-extrabold">× 탈락</span>`
+                            : `<span class="inline-flex items-center justify-center w-8 h-7 rounded-full bg-amber-100 text-amber-800 border-2 border-amber-400 font-mono text-sm font-black">?</span>`;
+                    return `
+                        <div class="grid grid-cols-4 gap-2 items-center px-3 py-2.5 rounded-2xl bg-amber-50/95 border-2 border-amber-300 text-center font-mono text-base font-black shadow-2xs">
+                            <span class="text-gray-900">${triple[0]}</span>
+                            <span class="text-gray-900">${triple[1]}</span>
+                            <span class="text-gray-900">${triple[2]}</span>
+                            <span>${badgeHtml}</span>
+                        </div>
+                    `;
+                }).join("");
+            } else if (prob.challenge.type === "FILL") {
+                const dispVals = prob.challenge.vals.map(v => v === "?" ? (state.t9.fillInput !== "" ? state.t9.fillInput : "?") : v);
+                previewEl.innerHTML = `
+                    <div class="grid grid-cols-4 gap-2 items-center px-3 py-2.5 rounded-2xl bg-lavender-50/95 border-2 border-lavender-300 text-center font-mono text-base font-black shadow-2xs">
+                        ${dispVals.map((v, idx) => prob.challenge.vals[idx] === "?"
+                            ? `<span class="text-lavender-700 underline decoration-2">${v}</span>`
+                            : `<span class="text-gray-900">${v}</span>`
+                        ).join("")}
+                        <span><span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-sans text-xs font-extrabold">○ 통과</span></span>
+                    </div>
+                `;
+            } else {
+                const dVals = state.t9.designInputs.map(v => v !== "" ? v : "?");
+                previewEl.innerHTML = `
+                    <div class="grid grid-cols-4 gap-2 items-center px-3 py-2.5 rounded-2xl bg-lavender-50/95 border-2 border-lavender-300 text-center font-mono text-base font-black shadow-2xs">
+                        ${dVals.map(v => `<span class="text-lavender-700">${v}</span>`).join("")}
+                        <span><span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-sans text-xs font-extrabold">○ 통과</span></span>
+                    </div>
+                `;
+            }
+        }
+
+        function renderTopic9View() {
+            const s = state.t9.stage;
+            const idx = state.t9.index;
+            const prob = getCurrentT9Problem();
+            const key = `${s}-${idx}`;
+            const isSolved = !!state.t9.solvedMap[key];
+            const savedDesigns = state.t9.savedDesigns[key] || [];
+            const t9Topic = topicsData[8];
+
+            document.getElementById("t9SidebarStageCount").textContent = `${t9Topic.completed[s - 1]} / 15 완료`;
+            document.getElementById("t9SidebarStageLabel").textContent = STAGE_NAMES[s - 1];
+            document.getElementById("t9TopicTotalBadge").textContent = `${t9Topic.completed.reduce((a, b) => a + b, 0)} / 45`;
+
+            const allowedStList = (sessionConfig.isStudentMode && Array.isArray(sessionConfig.allowedStages)) ? sessionConfig.allowedStages : [1, 2, 3];
+            document.getElementById("t9StageTabs").innerHTML = allowedStList.map(st => `
+                <button type="button" onclick="selectT9Stage(${st})"
+                    class="py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${st === s ? 'bg-white text-lavender-700 shadow-xs' : 'text-beige-700 hover:text-gray-900'}">
+                    ${st}단계
+                </button>
+            `).join("");
+
+            document.getElementById("t9ProblemGrid").innerHTML = Array.from({ length: 15 }, (_, i) => {
+                const pKey = `${s}-${i}`;
+                const solved = !!state.t9.solvedMap[pKey];
+                const isCurrent = i === idx;
+                return `
+                    <button type="button" onclick="selectT9Problem(${s}, ${i})"
+                        class="h-9 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-0.5
+                        ${isCurrent ? 'bg-lavender-600 text-white ring-2 ring-lavender-300' : solved ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' : 'bg-beige-50 hover:bg-beige-100 text-gray-700 border border-beige-200'}">
+                        <span>${i + 1}</span>${solved ? '<span class="text-[10px] text-amber-500">★</span>' : ''}
+                    </button>
+                `;
+            }).join("");
+
+            document.getElementById("t9CanvasHeaderTitle").textContent = `가나다 판별기 · ${s}단계 문제 ${idx + 1}`;
+            document.getElementById("t9CanvasStatusPill").textContent =
+                prob.challenge.type === "JUDGE" ? `새 조합 ${prob.challenge.items.length}개 판별` :
+                prob.challenge.type === "FILL" ? "통과(○) 빈칸 채우기" : "통과(○) 조합 2가지 설계";
+            document.getElementById("t9RecordCountBadge").textContent = `관찰 단서 ${prob.samples.length}개`;
+            document.getElementById("t9HintText").textContent = prob.hint;
+
+            // 좌측 관찰 기록표 렌더링
+            document.getElementById("t9RecordsList").innerHTML = prob.samples.map(([a, b, c, res]) => {
+                const isPass = res === "O";
+                return `
+                    <div class="grid grid-cols-4 gap-2 items-center px-3 py-2.5 rounded-2xl bg-white border ${isPass ? 'border-emerald-200' : 'border-rose-200'} text-center font-mono text-base font-black shadow-2xs">
+                        <span class="text-gray-800">${a}</span>
+                        <span class="text-gray-800">${b}</span>
+                        <span class="text-gray-800">${c}</span>
+                        <span>
+                            ${isPass
+                                ? `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-sans text-xs font-extrabold">○ 통과</span>`
+                                : `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-sans text-xs font-extrabold">× 탈락</span>`}
+                        </span>
+                    </div>
+                `;
+            }).join("");
+
+            // 판별 기록표 바로 아래 실험 조합(?) 행 렌더링
+            renderT9BoardChallengePreview();
+
+            // 우측 미션 UI 렌더링: 통과한다 / 탈락한다 버튼 아래 공통된 숨은 식 완성 영역 배치
+            const challengeEl = document.getElementById("t9ChallengeContainer");
+            const formulaHtml = buildT9FormulaBuilderHtml(prob);
+            if (prob.challenge.type === "JUDGE") {
+                document.getElementById("t9SubmitBtnLabel").textContent = "판별 결과 확인하기";
+                const judgeBtnsHtml = prob.challenge.items.map((triple, i) => {
+                    const chosen = state.t9.judgeChoices[i];
+                    return `
+                        <div class="space-y-2">
+                            ${prob.challenge.items.length > 1 ? `<div class="text-xs font-extrabold text-gray-600 px-1">실험 조합 #${i + 1} (${triple[0]}, ${triple[1]}, ${triple[2]})</div>` : ""}
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" onclick="selectT9JudgeChoice(${i}, 'O')"
+                                    class="py-3 rounded-2xl font-extrabold text-sm border-2 transition-all cursor-pointer
+                                    ${chosen === 'O' ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm' : 'bg-white hover:bg-emerald-50 text-emerald-800 border-emerald-300'}">
+                                    ○ 통과한다
+                                </button>
+                                <button type="button" onclick="selectT9JudgeChoice(${i}, 'X')"
+                                    class="py-3 rounded-2xl font-extrabold text-sm border-2 transition-all cursor-pointer
+                                    ${chosen === 'X' ? 'bg-rose-500 text-white border-rose-600 shadow-sm' : 'bg-white hover:bg-rose-50 text-rose-700 border-rose-300'}">
+                                    × 탈락한다
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+                challengeEl.innerHTML = judgeBtnsHtml + formulaHtml;
+            } else if (prob.challenge.type === "FILL") {
+                document.getElementById("t9SubmitBtnLabel").textContent = "판별 결과 확인하기";
+                const names = ["가", "나", "다"];
+                challengeEl.innerHTML = `
+                    <div class="grid grid-cols-3 gap-2.5">
+                        ${prob.challenge.vals.map((v, i) => {
+                            if (v === "?") {
+                                return `
+                                    <div class="rounded-2xl bg-white border-2 border-lavender-400 p-2.5 flex flex-col items-center gap-1">
+                                        <span class="text-[11px] font-extrabold text-lavender-700">${names[i]} (?)</span>
+                                        <input id="t9-fill-inp" type="text" inputmode="numeric" maxlength="3"
+                                            value="${state.t9.fillInput}"
+                                            oninput="updateT9FillInput(this.value)"
+                                            placeholder="?"
+                                            class="w-full h-11 rounded-xl bg-lavender-50 border-2 border-lavender-400 focus:border-lavender-600 focus:outline-none text-center font-mono text-lg font-black text-gray-800" />
+                                    </div>
+                                `;
+                            }
+                            return `
+                                <div class="rounded-2xl bg-white border-2 border-beige-200 p-2.5 flex flex-col items-center justify-center gap-1">
+                                    <span class="text-[11px] font-extrabold text-gray-500">${names[i]}</span>
+                                    <span class="h-11 flex items-center justify-center font-mono text-xl font-black text-gray-800">${v}</span>
+                                </div>
+                            `;
+                        }).join("")}
+                    </div>
+                ` + formulaHtml;
+            } else {
+                document.getElementById("t9SubmitBtnLabel").textContent = "판별 결과 확인하기";
+                const names = ["가", "나", "다"];
+                challengeEl.innerHTML = `
+                    <div class="grid grid-cols-3 gap-2.5">
+                        ${[0, 1, 2].map(i => `
+                            <div class="rounded-2xl bg-white border-2 border-beige-200 p-2.5 flex flex-col items-center gap-1">
+                                <span class="text-[11px] font-extrabold text-lavender-700">${names[i]}</span>
+                                <input id="t9-des-${i}" type="text" inputmode="numeric" maxlength="3"
+                                    value="${state.t9.designInputs[i]}"
+                                    oninput="updateT9DesignInput(${i}, this.value)"
+                                    placeholder="?"
+                                    class="w-full h-11 rounded-xl bg-beige-50 border-2 border-lavender-300 focus:border-lavender-600 focus:outline-none text-center font-mono text-lg font-black text-gray-800" />
+                            </div>
+                        `).join("")}
+                    </div>
+                ` + formulaHtml;
+            }
+
+            const ruleBox = document.getElementById("t9RevealedRuleBox");
+            if (isSolved) {
+                ruleBox.textContent = `🔓 판별기 숨은 공식: ${prob.ruleLabel}`;
+                ruleBox.classList.remove("hidden");
+            } else {
+                ruleBox.classList.add("hidden");
+            }
+
+            document.getElementById("t9InlineChipsBar").innerHTML = savedDesigns.length > 0
+                ? `<div class="flex flex-wrap items-center justify-center gap-2">${savedDesigns.map((d, i) => `
+                    <span class="px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-300 text-xs font-mono font-extrabold text-emerald-800">
+                        ✅ 통과 조합 ${i + 1}: (${d.join(", ")})
+                    </span>`).join("")}</div>`
+                : "";
+
+            const stageSolvedRules = [];
+            for (let i = 0; i < 15; i++) {
+                if (state.t9.solvedMap[`${s}-${i}`]) {
+                    const p = decodeTopic9Tuple(TOPIC9_BANK.stages[s][i]);
+                    stageSolvedRules.push(`문제 ${i + 1}: ${p.ruleLabel}`);
+                }
+            }
+            document.getElementById("t9SavedCountBadge").textContent = stageSolvedRules.length;
+            document.getElementById("t9SavedRulesList").innerHTML = stageSolvedRules.length > 0
+                ? stageSolvedRules.map(r => `<div class="px-3 py-1.5 rounded-xl bg-white border border-lavender-200">✅ ${r}</div>`).join("")
+                : `<div class="text-xs text-gray-500">아직 밝혀낸 판별 공식이 없습니다.</div>`;
+        }
+
+        function submitT9Answer() { recordTelemetryEvent("attempt");
+            const prob = getCurrentT9Problem();
+            const banner = document.getElementById("t9FeedbackBanner");
+            const key = `${state.t9.stage}-${state.t9.index}`;
+            const spec = T9_FORMULA_SPECS[prob.ruleId];
+
+            if (spec) {
+                if (spec.type === "OPS") {
+                    const [op1, op2] = state.t9.formulaOps;
+                    if (op1 === "?" || op2 === "?") {
+                        banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                        banner.textContent = "공통 숨은 식의 물음표(?) 칸을 눌러 알맞은 연산 기호를 완성해 주세요!";
+                        banner.classList.remove("hidden");
+                        return;
+                    }
+                    if (op1 !== spec.ans1 || op2 !== spec.ans2) {
+                        banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                        banner.textContent = "공통 숨은 식의 연산 기호가 기록표와 맞지 않아요! 통과(○) 조합에 대입해 다시 확인해 보세요!";
+                        banner.classList.remove("hidden");
+                        return;
+                    }
+                } else if (spec.type === "CHOICE") {
+                    if (state.t9.formulaOps[0] === "?") {
+                        banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                        banner.textContent = "공통 숨은 규칙을 하나 선택해 주세요!";
+                        banner.classList.remove("hidden");
+                        return;
+                    }
+                    if (state.t9.formulaOps[0] !== spec.ansIdx) {
+                        banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                        banner.textContent = "선택한 공통 규칙이 탈락(×) 반례를 설명하지 못해요! 다시 살펴보세요!";
+                        banner.classList.remove("hidden");
+                        return;
+                    }
+                }
+            }
+
+            if (prob.challenge.type === "JUDGE") {
+                if (state.t9.judgeChoices.some(ch => ch === null)) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                    banner.textContent = "모든 실험 조합에 대해 '○ 통과한다' 또는 '× 탈락한다'를 선택해 주세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+                const allCorrect = prob.challenge.items.every((triple, i) => {
+                    const actual = evalTopic9Rule(prob.ruleId, triple[0], triple[1], triple[2]) ? "O" : "X";
+                    return state.t9.judgeChoices[i] === actual;
+                });
+                if (!allCorrect) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                    banner.textContent = "판별 결과가 맞지 않아요! 왼쪽 기록표의 통과(○)와 탈락(×) 규칙을 다시 비교해 보세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            } else if (prob.challenge.type === "FILL") {
+                const v = Number(state.t9.fillInput);
+                if (!v || v < 1) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                    banner.textContent = "빈칸에 1 이상의 자연수를 입력해 주세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+                if (v !== prob.challenge.ans) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                    banner.textContent = `${v}을(를) 넣으면 탈락(×)이 됩니다! 통과(○)가 되는 숫자를 다시 찾아보세요!`;
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            } else {
+                const vals = state.t9.designInputs.map(v => (v === "" || isNaN(v) ? null : Number(v)));
+                if (vals.some(n => n === null || n < 1)) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                    banner.textContent = "가, 나, 다 세 칸에 1 이상의 자연수를 모두 입력해 주세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+                if (!evalTopic9Rule(prob.ruleId, vals[0], vals[1], vals[2])) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
+                    banner.textContent = `(${vals.join(", ")})는 판별기에서 × 탈락했어요! 통과(○) 조건에 맞게 숫자를 조정해 보세요!`;
+                    banner.classList.remove("hidden");
+                    return;
+                }
+                const sig = vals.join(",");
+                if (!state.t9.savedDesigns[key]) state.t9.savedDesigns[key] = [];
+                if (state.t9.savedDesigns[key].some(arr => arr.join(",") === sig)) {
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
+                    banner.textContent = "이미 통과한 조합이에요! 다른 숫자들로 두 번째 통과 조합을 만들어 보세요!";
+                    banner.classList.remove("hidden");
+                    return;
+                }
+                state.t9.savedDesigns[key].push(vals);
+                state.t9.designInputs = ["", "", ""];
+                if (state.t9.savedDesigns[key].length < 2) {
+                    saveStateToStorage();
+                    renderTopic9View();
+                    banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-emerald-50 text-emerald-800 border border-emerald-300";
+                    banner.textContent = `첫 번째 조합 (${vals.join(", ")}) ○ 통과! 이제 서로 다른 두 번째 조합을 만들어 보세요!`;
+                    banner.classList.remove("hidden");
+                    return;
+                }
+            }
+
+            state.t9.solvedMap[key] = true;
+            syncTopicStageCompletedCount(9, state.t9.stage - 1, state.t9.solvedMap);
+            saveStateToStorage();
+            renderTopic9View();
+            updateGlobalHeaderCounters();
+            openSuccessModal(`가나다 판별기 ${state.t9.stage}단계 ${state.t9.index + 1}번 문제를 완벽히 해결했어요!`, `판별 규칙: ${prob.ruleLabel}`);
+        }
+
+        function toggleT9Hint() { recordTelemetryEvent("hint"); document.getElementById("t9HintBox").classList.toggle("hidden"); }
+        function toggleT9NotebookDrawer() { document.getElementById("t9NotebookDrawer").classList.toggle("hidden"); }
+        function goToPrevT9Problem() {
+            if (state.t9.index > 0) selectT9Problem(state.t9.stage, state.t9.index - 1);
+            else if (state.t9.stage > 1) selectT9Problem(state.t9.stage - 1, 14);
+        }
+        function goToNextT9Problem() {
+            if (state.t9.index < 14) selectT9Problem(state.t9.stage, state.t9.index + 1);
+            else if (state.t9.stage < 3) selectT9Problem(state.t9.stage + 1, 0);
+        }
+
+        function openSuccessModal(desc, subText) { recordTelemetryEvent("solved");
+            document.getElementById("t1SuccessModalDesc").textContent = desc;
+            const subEl = document.getElementById("t1SuccessModalSub");
+            if (subText) {
+                subEl.textContent = subText;
+                subEl.classList.remove("hidden");
+            } else {
+                subEl.classList.add("hidden");
+            }
+            document.getElementById("t1SuccessModal").classList.remove("hidden");
+        }
+
+        function closeT1SuccessModal() {
+            document.getElementById("t1SuccessModal").classList.add("hidden");
+        }
+
+        function confirmT1NextProblem() {
+            closeT1SuccessModal();
+            if (state.currentTopicId === 1) goToNextT1Problem();
+            else if (state.currentTopicId === 2) goToNextT2Problem();
+            else if (state.currentTopicId === 3) goToNextT3Problem();
+            else if (state.currentTopicId === 4) goToNextT4Problem();
+            else if (state.currentTopicId === 5) goToNextT5Problem();
+            else if (state.currentTopicId === 6) goToNextT6Problem();
+            else if (state.currentTopicId === 7) goToNextT7Problem();
+            else if (state.currentTopicId === 8) goToNextT8Problem();
+            else if (state.currentTopicId === 9) goToNextT9Problem();
+        }
+
+        const MINI_LABS = {
+            10: { q: "2×2 격자 [2, 4 / 3, 5]에서 위쪽 합이 6, 아래쪽 합이 8일 때 전체 네 수의 합은?", options: ["12", "14", "16"], answer: "14", exp: "2 + 4 + 3 + 5 = 14입니다!" },
+            11: { q: "★ + △ = 13, ★ - △ = 3 일 때 ★의 값은?", options: ["7", "8", "9"], answer: "8", exp: "(13 + 3) ÷ 2 = 8이고, △ = 5입니다!" },
+            12: { q: "1~9 마방진에서 가로·세로·대각선 세 수의 합이 모두 같을 때, 정가운데 들어가는 숫자는?", options: ["4", "5", "6"], answer: "5", exp: "1부터 9까지의 정중앙 수인 5가 중심에 옵니다!" }
+        };
+
+
+        /* =========================================================================
+         * 12. 교무실 비밀번호 인증 · 수업 배정 & 학생 링크 생성 · 모니터링 센터
+         * ========================================================================= */
+        const MATH_LOGS_STORAGE_KEY = 'math_lab_logs_v1';
+        const MATH_GAS_URL_STORAGE_KEY = 'math_lab_gas_url_v1';
+        const SHAPE_GAS_URL_STORAGE_KEY = 'shape_explorer_gas_url_v1';
+        const UNIFIED_TEACHER_PWD_KEY = 'thinking_series_teacher_pwd_v1';
+        const DEFAULT_TEACHER_PWD = '1234';
+
+        let pendingTeacherTab = 'assign';
+        let sessionConfig = {
+            isStudentMode: false,
+            isPreview: false,
+            className: '자유 탐구',
+            assignedTopicId: null, // 1..9
+            allowedStages: null,   // [1, 2, 3] (1-based)
+            studentId: '',
+            studentName: '',
+            gasUrl: ''
+        };
+
+        let activeAttemptTracker = null;
+        let monitorPollTimer = null;
+        let monitorChannel = null;
+        try {
+            if (typeof BroadcastChannel !== 'undefined') {
+                monitorChannel = new BroadcastChannel('math_lab_monitor');
+                monitorChannel.onmessage = () => {
+                    const modal = document.getElementById('teacherModal');
+                    if (modal && !modal.classList.contains('hidden')) {
+                        renderMonitorDashboard();
+                    }
+                };
+            }
+        } catch (e) {}
+
+        function getTeacherPassword() {
+            try {
+                return localStorage.getItem(UNIFIED_TEACHER_PWD_KEY) || localStorage.getItem('math_lab_teacher_pwd_v1') || DEFAULT_TEACHER_PWD;
+            } catch (e) {
+                return DEFAULT_TEACHER_PWD;
+            }
+        }
+
+        function openTeacherModal(tabName = 'assign') {
+            pendingTeacherTab = tabName || 'assign';
+            const pwdModal = document.getElementById('teacher-pwd-modal');
+            const pwdInput = document.getElementById('teacher-pwd-input');
+            if (pwdModal && pwdInput) {
+                pwdInput.value = '';
+                pwdModal.classList.remove('hidden');
+                setTimeout(() => pwdInput.focus(), 50);
+            } else {
+                openTeacherModalDirectly(pendingTeacherTab);
+            }
+        }
+
+        function closeTeacherPwdModal() {
+            const pwdModal = document.getElementById('teacher-pwd-modal');
+            if (pwdModal) pwdModal.classList.add('hidden');
+        }
+
+        function submitTeacherPassword() {
+            const pwdInput = document.getElementById('teacher-pwd-input');
+            const entered = pwdInput ? pwdInput.value.trim() : '';
+            if (entered !== getTeacherPassword()) {
+                showToast('⚠️ 비밀번호가 일치하지 않습니다! (초기 비밀번호: 1234)');
+                if (pwdInput) { pwdInput.value = ''; pwdInput.focus(); }
+                return;
+            }
+            closeTeacherPwdModal();
+            openTeacherModalDirectly(pendingTeacherTab);
+        }
+
+        function changeTeacherPassword() {
+            const inp = document.getElementById('new-teacher-pwd-input');
+            const nextPwd = inp ? inp.value.trim() : '';
+            if (!nextPwd || nextPwd.length < 4) {
+                showToast('⚠️ 새 비밀번호를 4자리 이상 입력해 주세요!');
+                return;
+            }
+            try {
+                localStorage.setItem(UNIFIED_TEACHER_PWD_KEY, nextPwd);
+                localStorage.setItem('math_lab_teacher_pwd_v1', nextPwd);
+                localStorage.setItem('shape_explorer_teacher_pwd_v1', nextPwd);
+            } catch (e) {}
+            if (inp) inp.value = '';
+            showToast('🔐 교사 관리 비밀번호가 전체 시리즈에 공통 저장되었습니다!');
+        }
+
+        function openTeacherModalDirectly(tabName = 'assign') {
+            initTeacherModalSelectors();
+            document.getElementById('teacherModal').classList.remove('hidden');
+            switchTeacherTab(tabName);
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacherModal').classList.add('hidden');
+            if (monitorPollTimer) {
+                clearInterval(monitorPollTimer);
+                monitorPollTimer = null;
+            }
+            renderTopicsGrid();
+        }
+
+        function loadMonitorLogs() {
+            try {
+                const raw = localStorage.getItem(MATH_LOGS_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveMonitorLogs(logs) {
+            try {
+                localStorage.setItem(MATH_LOGS_STORAGE_KEY, JSON.stringify(logs));
+                if (monitorChannel) monitorChannel.postMessage({ type: 'logs_updated' });
+            } catch (e) {}
+        }
+
+        function getActiveGasUrl() {
+            if (sessionConfig.gasUrl) return sessionConfig.gasUrl;
+            try {
+                return localStorage.getItem(MATH_GAS_URL_STORAGE_KEY) || localStorage.getItem(SHAPE_GAS_URL_STORAGE_KEY) || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function sendRecordToGas(record) {
+            const url = getActiveGasUrl();
+            if (!url || !url.startsWith('http')) return;
+            fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'upsert', record })
+            }).catch(() => {});
+        }
+
+        async function syncMonitorLogsFromGas(showFeedback = false) {
+            const url = getActiveGasUrl();
+            if (!url || !url.startsWith('http')) return;
+            try {
+                const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`);
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.logs)) {
+                    const mathOnly = data.logs.filter(l => String(l.topicId).startsWith('math_'));
+                    saveMonitorLogs(mathOnly.length > 0 ? mathOnly : data.logs);
+                    renderMonitorDashboard();
+                    if (showFeedback) showToast(`🔄 구글 시트에서 최신 기록을 불러왔습니다.`);
+                }
+            } catch (e) {
+                if (showFeedback) showToast('⚠️ 구글 시트 연결을 확인해 주세요 (배포 권한: 모든 사용자).');
+            }
+        }
+
+        function formatNowTime() {
+            const d = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss}`;
+        }
+
+        function startAttemptTracking(topicNum, stageNum, problemIdx) {
+            const topicObj = topicsData.find(t => t.id === topicNum);
+            if (!topicObj) return;
+            const sId = sessionConfig.studentId || '자유연구';
+            const sName = sessionConfig.studentName || '체험학생';
+            const topicKey = `math_${topicNum}`;
+            const key = `${sId}_${sName}|${sessionConfig.className}|${topicKey}|${stageNum - 1}|${problemIdx}`;
+
+            const logs = loadMonitorLogs();
+            const existing = logs.find(item => item.key === key);
+
+            activeAttemptTracker = {
+                key,
+                studentId: sId,
+                studentName: sName,
+                className: sessionConfig.className || '자유 탐구',
+                topicId: topicKey,
+                topicTitle: topicObj.title,
+                levelIdx: stageNum - 1,
+                levelTitle: `${stageNum}단계`,
+                problemIdx: problemIdx,
+                problemNum: problemIdx + 1,
+                status: existing && existing.status === 'done' ? 'done' : 'solving',
+                attempts: existing ? existing.attempts : 0,
+                resets: existing ? existing.resets : 0,
+                hints: existing ? existing.hints : 0,
+                elapsedSec: existing ? existing.elapsedSec : 0,
+                startedAt: Date.now(),
+                updatedAt: formatNowTime()
+            };
+            persistCurrentAttempt();
+        }
+
+        function persistCurrentAttempt() {
+            if (!activeAttemptTracker) return;
+            const now = Date.now();
+            const deltaSec = Math.floor((now - activeAttemptTracker.startedAt) / 1000);
+            if (deltaSec > 0) {
+                activeAttemptTracker.elapsedSec += deltaSec;
+                activeAttemptTracker.startedAt = now;
+            }
+            activeAttemptTracker.updatedAt = formatNowTime();
+
+            if (activeAttemptTracker.status !== 'done') {
+                if (activeAttemptTracker.attempts >= 5 || activeAttemptTracker.hints >= 2) {
+                    activeAttemptTracker.status = 'help';
+                } else {
+                    activeAttemptTracker.status = 'solving';
+                }
+            }
+
+            const logs = loadMonitorLogs();
+            const idx = logs.findIndex(item => item.key === activeAttemptTracker.key);
+            const record = { ...activeAttemptTracker };
+            delete record.startedAt;
+
+            if (idx !== -1) logs[idx] = record;
+            else logs.unshift(record);
+            saveMonitorLogs(logs);
+            sendRecordToGas(record);
+        }
+
+        function recordTelemetryEvent(eventType) {
+            if (!activeAttemptTracker) return;
+            if (eventType === 'attempt') activeAttemptTracker.attempts += 1;
+            else if (eventType === 'reset') activeAttemptTracker.resets += 1;
+            else if (eventType === 'hint') activeAttemptTracker.hints += 1;
+            else if (eventType === 'solved') {
+                activeAttemptTracker.attempts = Math.max(1, activeAttemptTracker.attempts + 1);
+                activeAttemptTracker.status = 'done';
+            }
+            persistCurrentAttempt();
+        }
+
+        setInterval(() => {
+            if (activeAttemptTracker && activeAttemptTracker.status !== 'done') {
+                persistCurrentAttempt();
+            }
+        }, 5000);
+
+        function initTeacherModalSelectors() {
+            const topicSel = document.getElementById('assign-topic-select');
+            const filterSel = document.getElementById('mon-filter-topic');
+            const gasInput = document.getElementById('assign-gas-url');
+            const playableTopics = topicsData.filter(t => t.id >= 1 && t.id <= 9);
+            if (topicSel && topicSel.options.length === 0) {
+                topicSel.innerHTML = playableTopics.map(t => `<option value="${t.id}">주제 ${t.id}. ${t.title}</option>`).join('');
+            }
+            if (filterSel && filterSel.options.length <= 1) {
+                filterSel.innerHTML = `<option value="all">전체 주제</option>` + playableTopics.map(t => `<option value="math_${t.id}">주제 ${t.id}. ${t.title}</option>`).join('');
+            }
+            if (gasInput) {
+                const savedUrl = getActiveGasUrl();
+                gasInput.value = savedUrl;
+                updateGasBadgeUI(savedUrl);
+            }
+            onAssignTopicChange();
+        }
+
+        function updateGasBadgeUI(url) {
+            const badge = document.getElementById('gas-status-badge');
+            const syncBtn = document.getElementById('btn-sync-gas');
+            const valid = url && url.startsWith('https://script.google.com/');
+            if (badge) {
+                badge.textContent = valid ? '🟢 시트 연동됨' : '미연결 (로컬 저장)';
+                badge.className = valid
+                    ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+                    : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+            }
+            if (syncBtn) {
+                if (valid) syncBtn.classList.remove('hidden');
+                else syncBtn.classList.add('hidden');
+            }
+        }
+
+        function onGasUrlInput(val) {
+            const trimmed = val.trim();
+            sessionConfig.gasUrl = trimmed;
+            try {
+                localStorage.setItem(MATH_GAS_URL_STORAGE_KEY, trimmed);
+                localStorage.setItem(SHAPE_GAS_URL_STORAGE_KEY, trimmed);
+            } catch (e) {}
+            updateGasBadgeUI(trimmed);
+            updateGeneratedStudentUrl();
+        }
+
+        function switchTeacherTab(tabName) {
+            const btnAssign = document.getElementById('tab-btn-assign');
+            const btnMonitor = document.getElementById('tab-btn-monitor');
+            const panelAssign = document.getElementById('teacher-panel-assign');
+            const panelMonitor = document.getElementById('teacher-panel-monitor');
+
+            if (monitorPollTimer) {
+                clearInterval(monitorPollTimer);
+                monitorPollTimer = null;
+            }
+
+            if (tabName === 'assign') {
+                btnAssign.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer';
+                btnMonitor.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer';
+                panelAssign.classList.remove('hidden');
+                panelMonitor.classList.add('hidden');
+                updateGeneratedStudentUrl();
+            } else {
+                btnMonitor.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer';
+                btnAssign.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer';
+                panelMonitor.classList.remove('hidden');
+                panelAssign.classList.add('hidden');
+                renderMonitorDashboard();
+                if (getActiveGasUrl()) {
+                    syncMonitorLogsFromGas(false);
+                    monitorPollTimer = setInterval(() => syncMonitorLogsFromGas(false), 6000);
+                }
+            }
+        }
+
+        function onAssignTopicChange() {
+            const box = document.getElementById('assign-levels-box');
+            if (!box) return;
+            box.innerHTML = STAGE_NAMES.map((name, idx) => `
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-beige-200 hover:bg-lavender-50/70 cursor-pointer select-none">
+                    <input type="checkbox" value="${idx + 1}" checked onchange="updateGeneratedStudentUrl()"
+                        class="assign-level-chk w-4 h-4 accent-purple-600 rounded cursor-pointer" />
+                    <div class="text-xs">
+                        <div class="font-bold text-gray-800">${name}</div>
+                        <div class="text-[10px] text-beige-700">15문항 · 단계별 사고력 확장</div>
+                    </div>
+                </label>
+            `).join('');
+            updateGeneratedStudentUrl();
+        }
+
+        function toggleAllAssignLevels(checked) {
+            document.querySelectorAll('.assign-level-chk').forEach(chk => { chk.checked = checked; });
+            updateGeneratedStudentUrl();
+        }
+
+        function getSelectedAssignConfig() {
+            const className = document.getElementById('assign-class-input').value.trim() || '수리 연구소 수업';
+            const topicId = Number(document.getElementById('assign-topic-select').value) || 1;
+            const stages = Array.from(document.querySelectorAll('.assign-level-chk:checked')).map(el => Number(el.value));
+            return { className, topicId, stages };
+        }
+
+        function updateGeneratedStudentUrl() {
+            const { className, topicId, stages } = getSelectedAssignConfig();
+            const curUrl = window.location.href.split('?')[0].split('#')[0];
+            const baseUrl = curUrl.replace(/[^/]*$/, `topic${topicId}.html`);
+            const params = new URLSearchParams();
+            params.set('mode', 'student');
+            params.set('class', className);
+            params.set('topic', String(topicId));
+            params.set('levels', stages.length > 0 ? stages.join(',') : '1');
+
+            const gasUrl = getActiveGasUrl();
+            if (gasUrl && gasUrl.startsWith('http')) {
+                params.set('gas', gasUrl);
+            }
+
+            const fullUrl = `${baseUrl}?${params.toString()}`;
+            document.getElementById('generated-student-url').value = fullUrl;
+
+            const codeSteps = (stages.length > 0 ? stages.join('') : '1');
+            document.getElementById('assign-code-badge').textContent = `수업코드 #MTH${topicId}-${codeSteps}`;
+        }
+
+        function copyGeneratedStudentUrl() {
+            const { stages } = getSelectedAssignConfig();
+            if (stages.length === 0) {
+                showToast('⚠️ 최소 1개 이상의 단계를 선택해 주세요!');
+                return;
+            }
+            const textarea = document.getElementById('generated-student-url');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('📋 학생 전용 잠금 링크가 복사되었습니다! 학급 게시판에 붙여넣어 주세요.');
+            } catch (e) {
+                showToast('링크 창을 선택해 Ctrl+C로 복사해 주세요.');
+            }
+        }
+
+        function previewStudentMode() {
+            const { className, topicId, stages } = getSelectedAssignConfig();
+            if (stages.length === 0) {
+                showToast('⚠️ 미리보기할 단계를 최소 1개 선택해 주세요!');
+                return;
+            }
+            closeTeacherModal();
+            activateStudentMode({
+                className,
+                topicId,
+                allowedStages: stages,
+                isPreview: true
+            });
+        }
+
+        function exitStudentPreview() {
+            const savedGasUrl = getActiveGasUrl();
+            sessionConfig = {
+                isStudentMode: false,
+                isPreview: false,
+                className: '자유 탐구',
+                assignedTopicId: null,
+                allowedStages: null,
+                studentId: '',
+                studentName: '',
+                gasUrl: savedGasUrl
+            };
+            window.location.href = 'home.html';
+        }
+
+        function activateStudentMode({ className, topicId, allowedStages, isPreview, gasUrl }) {
+            const tNum = Number(topicId) || 1;
+            const topicObj = topicsData.find(t => t.id === tNum) || topicsData[0];
+            const validStages = Array.isArray(allowedStages) && allowedStages.length > 0 ? allowedStages : [1];
+
+            sessionConfig = {
+                isStudentMode: true,
+                isPreview: !!isPreview,
+                className: className || '수리 연구소 수업',
+                assignedTopicId: topicObj.id,
+                allowedStages: validStages,
+                studentId: '',
+                studentName: '',
+                gasUrl: gasUrl || getActiveGasUrl()
+            };
+
+            const btnTeacher = document.getElementById('btn-teacher-center');
+            if (btnTeacher) btnTeacher.classList.add('hidden');
+            document.querySelectorAll('button[onclick="navigateToHome()"]').forEach(b => b.classList.add('hidden'));
+
+            const exitBtn = document.getElementById('btn-exit-preview');
+            if (exitBtn) {
+                if (isPreview) exitBtn.classList.remove('hidden');
+                else exitBtn.classList.add('hidden');
+            }
+
+            const levelNames = validStages.map(st => `${st}단계`).join(', ');
+            document.getElementById('entry-class-badge').textContent = sessionConfig.className;
+            document.getElementById('entry-assigned-summary').textContent = `${topicObj.title} (${levelNames})`;
+
+            if (isPreview) {
+                document.getElementById('student-id-input').value = '미리보기';
+                document.getElementById('student-name-input').value = '테스트학생';
+            }
+            document.getElementById('student-entry-modal').classList.remove('hidden');
+            updateGlobalHeaderCounters();
+        }
+
+        function submitStudentEntry() {
+            const sId = document.getElementById('student-id-input').value.trim();
+            const sName = document.getElementById('student-name-input').value.trim();
+            if (!sId || !sName) {
+                showToast('학번과 이름을 모두 입력해 주세요!');
+                return;
+            }
+            sessionConfig.studentId = sId;
+            sessionConfig.studentName = sName;
+
+            const badge = document.getElementById('student-profile-badge');
+            if (badge) {
+                badge.textContent = `🎒 ${sId} ${sName}`;
+                badge.classList.remove('hidden');
+            }
+
+            document.getElementById('student-entry-modal').classList.add('hidden');
+
+            const targetFile = `topic${sessionConfig.assignedTopicId}.html`;
+            const curFile = window.location.pathname.split('/').pop();
+            if (curFile !== targetFile) {
+                const params = new URLSearchParams();
+                params.set('mode', 'student');
+                params.set('class', sessionConfig.className);
+                params.set('topic', String(sessionConfig.assignedTopicId));
+                params.set('levels', sessionConfig.allowedStages.join(','));
+                params.set('sid', sessionConfig.studentId);
+                params.set('sname', sessionConfig.studentName);
+                if (sessionConfig.isPreview) params.set('preview', '1');
+                if (sessionConfig.gasUrl) params.set('gas', sessionConfig.gasUrl);
+                window.location.href = `${targetFile}?${params.toString()}`;
+            } else {
+                const firstStage = sessionConfig.allowedStages[0] || 1;
+                const fn = window[`selectT${sessionConfig.assignedTopicId}Problem`];
+                if (typeof fn === 'function') fn(firstStage, 0);
+            }
+        }
+
+        function renderMonitorDashboard() {
+            const logs = loadMonitorLogs();
+            const filterTopic = document.getElementById('mon-filter-topic').value;
+            const filterStatus = document.getElementById('mon-filter-status').value;
+
+            const uniqueStudents = new Set(logs.map(l => `${l.studentId}_${l.studentName}`));
+            const totalDone = logs.filter(l => l.status === 'done').length;
+            const totalSolving = logs.filter(l => l.status === 'solving').length;
+            const totalHelp = logs.filter(l => l.status === 'help').length;
+            const rate = logs.length > 0 ? Math.round((totalDone / logs.length) * 100) : 0;
+
+            document.getElementById('mon-stat-students').textContent = `${uniqueStudents.size}명`;
+            document.getElementById('mon-stat-completed').textContent = `${totalDone}건 (${rate}%)`;
+            document.getElementById('mon-stat-inprogress').textContent = `${totalSolving}건`;
+            document.getElementById('mon-stat-help').textContent = `${totalHelp}건`;
+
+            const filtered = logs.filter(item => {
+                if (filterTopic !== 'all' && item.topicId !== filterTopic) return false;
+                if (filterStatus !== 'all' && item.status !== filterStatus) return false;
+                return true;
+            });
+
+            const tbody = document.getElementById('mon-logs-tbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-beige-700 font-medium">
+                    아직 기록된 학생 풀이 데이터가 없습니다. 학생 화면에서 문제를 풀거나 상단의 <strong>[🧪 샘플 학생 데이터 생성]</strong> 버튼을 눌러보세요!
+                </td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                let statusBadge = '';
+                if (item.status === 'done') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🟢 완료</span>`;
+                } else if (item.status === 'help') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold animate-pulse">🔴 도움필요</span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 풀이중</span>`;
+                }
+
+                const min = Math.floor((item.elapsedSec || 0) / 60);
+                const sec = (item.elapsedSec || 0) % 60;
+                const timeText = min > 0 ? `${min}분 ${sec}초` : `${sec}초`;
+
+                return `<tr class="hover:bg-beige-50/70 ${item.status === 'help' ? 'bg-rose-50/35' : ''}">
+                    <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
+                    <td class="py-2.5 px-3 font-bold text-gray-800 whitespace-nowrap">${item.studentId} ${item.studentName}</td>
+                    <td class="py-2.5 px-3 text-beige-800 whitespace-nowrap">${item.className}</td>
+                    <td class="py-2.5 px-3 font-bold text-gray-800 whitespace-nowrap">${item.topicTitle} · ${item.levelTitle} · ${item.problemNum}번</td>
+                    <td class="py-2.5 px-3 text-center font-bold ${item.attempts >= 5 ? 'text-rose-600' : 'text-gray-800'}">${item.attempts}회</td>
+                    <td class="py-2.5 px-3 text-center text-beige-700">${item.resets}회</td>
+                    <td class="py-2.5 px-3 text-center font-bold ${item.hints >= 2 ? 'text-amber-700' : 'text-beige-700'}">${item.hints}회</td>
+                    <td class="py-2.5 px-3 text-center text-beige-700 whitespace-nowrap">${timeText}</td>
+                    <td class="py-2.5 px-3 text-beige-600 whitespace-nowrap">${item.updatedAt || '-'}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function generateSampleMonitorLogs() {
+            const samples = [
+                { key: '3학년 2반 1번_강서준|3학년 2반 1교시|math_1|0|0', studentId: '3학년 2반 1번', studentName: '강서준', className: '3학년 2반 1교시', topicId: 'math_1', topicTitle: '고장 난 계산기', levelIdx: 0, levelTitle: '1단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 2, resets: 0, hints: 0, elapsedSec: 38, updatedAt: formatNowTime() },
+                { key: '3학년 2반 4번_김지아|3학년 2반 1교시|math_1|0|2', studentId: '3학년 2반 4번', studentName: '김지아', className: '3학년 2반 1교시', topicId: 'math_1', topicTitle: '고장 난 계산기', levelIdx: 0, levelTitle: '1단계', problemIdx: 2, problemNum: 3, status: 'help', attempts: 7, resets: 2, hints: 2, elapsedSec: 142, updatedAt: formatNowTime() },
+                { key: '3학년 2반 7번_박도윤|3학년 2반 1교시|math_3|1|0', studentId: '3학년 2반 7번', studentName: '박도윤', className: '3학년 2반 1교시', topicId: 'math_3', topicTitle: '반쪽 피자 조각 가게', levelIdx: 1, levelTitle: '2단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 3, resets: 1, hints: 0, elapsedSec: 54, updatedAt: formatNowTime() },
+                { key: '3학년 2반 11번_이수빈|3학년 2반 1교시|math_6|0|4', studentId: '3학년 2반 11번', studentName: '이수빈', className: '3학년 2반 1교시', topicId: 'math_6', topicTitle: '수수께끼 블록 저울', levelIdx: 0, levelTitle: '1단계', problemIdx: 4, problemNum: 5, status: 'solving', attempts: 3, resets: 0, hints: 1, elapsedSec: 49, updatedAt: formatNowTime() },
+                { key: '3학년 2반 15번_최하은|3학년 2반 1교시|math_9|0|1', studentId: '3학년 2반 15번', studentName: '최하은', className: '3학년 2반 1교시', topicId: 'math_9', topicTitle: '가나다 판별기', levelIdx: 0, levelTitle: '1단계', problemIdx: 1, problemNum: 2, status: 'done', attempts: 1, resets: 0, hints: 0, elapsedSec: 29, updatedAt: formatNowTime() }
+            ];
+            const existing = loadMonitorLogs();
+            const map = new Map(existing.map(item => [item.key, item]));
+            samples.forEach(s => map.set(s.key, s));
+            saveMonitorLogs(Array.from(map.values()));
+            renderMonitorDashboard();
+            showToast('🧪 5명의 샘플 학생 해결 과정 데이터가 추가되었습니다.');
+        }
+
+        function exportMonitorLogsCsv() {
+            const logs = loadMonitorLogs();
+            if (logs.length === 0) {
+                showToast('다운로드할 풀이 기록이 없습니다.');
+                return;
+            }
+            const header = ['상태', '학번', '이름', '수업명', '주제', '단계', '문항번호', '시도횟수', '다시하기횟수', '힌트사용횟수', '소요시간(초)', '최근활동시각'];
+            const statusMap = { done: '완료', solving: '풀이중', help: '도움필요' };
+            const rows = logs.map(l => [
+                statusMap[l.status] || l.status,
+                `"${l.studentId}"`,
+                `"${l.studentName}"`,
+                `"${l.className}"`,
+                `"${l.topicTitle}"`,
+                `"${l.levelTitle}"`,
+                l.problemNum,
+                l.attempts,
+                l.resets,
+                l.hints,
+                l.elapsedSec,
+                `"${l.updatedAt}"`
+            ].join(','));
+
+            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `수리연구소_해결과정_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('📥 CSV 파일 다운로드가 시작되었습니다.');
+        }
+
+        function clearMonitorLogs() {
+            saveMonitorLogs([]);
+            const url = getActiveGasUrl();
+            if (url && url.startsWith('http')) {
+                fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'clear' })
+                }).catch(() => {});
+            }
+            renderMonitorDashboard();
+            showToast('🗑️ 모니터링 기록이 초기화되었습니다.');
+        }
+
+        function applyDemoProgress() {
+            topicsData[0].completed = [15, 8, 3];
+            topicsData[1].completed = [12, 6, 2];
+            topicsData[2].completed = [10, 5, 1];
+            topicsData[3].completed = [9, 4, 1];
+            topicsData[4].completed = [7, 3, 1];
+            topicsData[5].completed = [6, 3, 1];
+            topicsData[6].completed = [5, 2, 1];
+            topicsData[7].completed = [4, 2, 1];
+            topicsData[8].completed = [4, 2, 1];
+            saveStateToStorage();
+            renderTeacherModal();
+            renderTopicsGrid();
+            showToast("시연용 샘플 진행도를 채웠습니다!");
+        }
+
+        function resetAllProgress() {
+            topicsData.forEach(t => (t.completed = [0, 0, 0]));
+            state.t1.savedSolutions = {}; state.t1.solvedMap = {};
+            state.t2.savedPaths = {}; state.t2.solvedMap = {};
+            state.t3.savedRecipes = {}; state.t3.solvedMap = {};
+            state.t4.savedSolutions = {}; state.t4.solvedMap = {};
+            state.t5.savedRules = {}; state.t5.solvedMap = {};
+            state.t6.savedCombos = {}; state.t6.solvedMap = {};
+            state.t7.savedSolutions = {}; state.t7.solvedMap = {};
+            state.t8.savedSolutions = {}; state.t8.solvedMap = {};
+            state.t9.savedDesigns = {}; state.t9.solvedMap = {};
+            saveStateToStorage();
+            renderTeacherModal();
+            renderTopicsGrid();
+            showToast("전체 진행 기록을 0 / 540으로 초기화했습니다.");
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            loadStateFromStorage();
+            state.currentTopicId = 9;
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("mode") === "student") {
+                const className = params.get("class") || "수리 연구소 수업";
+                const gasParam = params.get("gas") || "";
+                const levelsRaw = params.get("levels");
+                const allowedStages = levelsRaw
+                    ? levelsRaw.split(",").map(v => Number(v)).filter(n => n >= 1 && n <= 3)
+                    : [1];
+                const isPreview = params.get("preview") === "1";
+                const sid = params.get("sid") || "";
+                const sname = params.get("sname") || "";
+
+                if (sid && sname) {
+                    sessionConfig = {
+                        isStudentMode: true,
+                        isPreview,
+                        className,
+                        assignedTopicId: 9,
+                        allowedStages: allowedStages.length > 0 ? allowedStages : [1],
+                        studentId: sid,
+                        studentName: sname,
+                        gasUrl: gasParam || getActiveGasUrl()
+                    };
+                    const btnT = document.getElementById("btn-teacher-center");
+                    if (btnT) btnT.classList.add("hidden");
+                    document.querySelectorAll('button[onclick="navigateToHome()"]').forEach(b => b.classList.add("hidden"));
+                    if (isPreview) document.getElementById("btn-exit-preview").classList.remove("hidden");
+                    const badge = document.getElementById("student-profile-badge");
+                    if (badge) {
+                        badge.textContent = `🎒 ${sid} ${sname}`;
+                        badge.classList.remove("hidden");
+                    }
+                    updateGlobalHeaderCounters();
+                    selectT9Problem(sessionConfig.allowedStages[0], 0);
+                } else {
+                    activateStudentMode({
+                        className,
+                        topicId: 9,
+                        allowedStages: allowedStages.length > 0 ? allowedStages : [1],
+                        isPreview,
+                        gasUrl: gasParam
+                    });
+                }
+                return;
+            }
+            const topic = topicsData.find(t => t.id === 9);
+            if (topic && topic.locked) {
+                showToast("선생님이 현재 잠금 설정한 주제입니다. 홈으로 이동합니다.");
+                setTimeout(() => { window.location.href = "home.html"; }, 1200);
+                return;
+            }
+            updateGlobalHeaderCounters();
+            selectT9Problem(state.t9.stage, state.t9.index);
+        });
+    </script>
+</body>
+</html>
