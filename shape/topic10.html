@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>생각을 키워요 - 도형 탐험대</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 따뜻한 어린이 학습용 한글 폰트 (Jua & Noto Sans KR) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FFFDF9;
+            color: #3D352E;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+
+        .warm-bg {
+            background-color: #FFFDF9;
+            background-image: radial-gradient(#F3E8D6 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+        }
+
+        .brick-cell {
+            border-radius: 7px;
+            box-shadow:
+                inset 0 2px 3px rgba(255, 255, 255, 0.65),
+                inset 0 -3px 4px rgba(0, 0, 0, 0.25),
+                0 2px 4px rgba(61, 53, 46, 0.18);
+            border: 1.5px solid rgba(0, 0, 0, 0.22);
+            transition: transform 0.12s ease;
+        }
+
+        .sutile-cell {
+            border-radius: 5px;
+            box-shadow:
+                inset 0 2px 2px rgba(255, 255, 255, 0.55),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.2),
+                0 1px 3px rgba(61, 53, 46, 0.15);
+            border: 1.5px solid rgba(0, 0, 0, 0.25);
+        }
+
+        .tetro-cell {
+            border-radius: 6px;
+            box-shadow:
+                inset 0 2px 3px rgba(255, 255, 255, 0.6),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.22),
+                0 1px 3px rgba(61, 53, 46, 0.16);
+            border: 1.5px solid rgba(0, 0, 0, 0.24);
+        }
+
+        .pento-cell {
+            border-radius: 5px;
+            box-shadow:
+                inset 0 2px 3px rgba(255, 255, 255, 0.6),
+                inset 0 -2px 3px rgba(0, 0, 0, 0.22),
+                0 1px 3px rgba(61, 53, 46, 0.16);
+            border: 1.5px solid rgba(0, 0, 0, 0.24);
+        }
+
+        .target-slot {
+            background-color: #FFFFFF;
+            border: 1.5px solid #9E9488;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .target-slot.preview-valid {
+            background-color: #DCFCE7 !important;
+            border: 2px dashed #16A34A !important;
+            transform: scale(1.03);
+            z-index: 15;
+        }
+
+        .target-slot.preview-invalid {
+            background-color: #FEE2E2 !important;
+            border: 2px dashed #EF4444 !important;
+            z-index: 15;
+        }
+
+        .target-slot.hint-glow {
+            background-color: #FEF3C7 !important;
+            border: 2px dashed #F59E0B !important;
+            animation: pulseHint 1.2s infinite;
+        }
+
+        @keyframes pulseHint {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .piece-card {
+            transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+            touch-action: none;
+        }
+
+        .piece-card:hover:not(.used-piece) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px -3px rgba(249, 115, 22, 0.18);
+        }
+
+        .piece-card.selected-piece {
+            border-color: #F97316 !important;
+            background-color: #FFF7ED !important;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .piece-card.used-piece {
+            opacity: 0.35;
+            background-color: #F5F0E6;
+            border-style: dashed;
+            cursor: default;
+        }
+
+        #drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: scale(1.06);
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.25));
+            display: none;
+        }
+
+        @keyframes popCelebrate {
+            0% { transform: scale(0.75); opacity: 0; }
+            70% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-celebrate {
+            animation: popCelebrate 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="warm-bg min-h-screen flex flex-col">
+
+    <!-- ==================== 컴팩트 상단 공통 헤더 ==================== -->
+    <header class="sticky top-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-[#EFE5D5] px-3 sm:px-5 py-2">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 cursor-pointer group" onclick="goMainHub()" title="통합 메인 화면으로 이동">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-sm text-white text-lg">
+                    🧩
+                </div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-jua text-xl sm:text-2xl text-[#3D352E] tracking-tight">생각을 키워요</h1>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 hidden sm:inline-block">
+                        도형 탐험대
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span id="student-profile-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-xl bg-sky-50 text-sky-800 border border-sky-200">
+                    👤 학생
+                </span>
+                <button id="btn-teacher-center" onclick="openTeacherModal('assign')"
+                    class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-2xs transition active:scale-95">
+                    <span>👩‍🏫</span> <span>교사 관리</span>
+                </button>
+                <div class="flex items-center gap-1.5 bg-[#FAF4E8] border border-[#EADBC8] px-3 py-1 rounded-xl">
+                    <span class="text-sm">⭐</span>
+                    <span class="text-xs sm:text-sm font-bold text-[#6E5D4F]">
+                        완료 <span id="header-solved-count" class="text-orange-600">0</span> / <span id="header-total-count">527</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="game-view" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-2.5 flex flex-col lg:flex-row gap-3 items-stretch">
+
+        <!-- 좌측 사이드바 섹션 -->
+        <aside class="w-full lg:w-64 shrink-0 bg-white border border-[#EADBC8] rounded-3xl p-3.5 shadow-sm flex flex-col gap-3">
+            <div class="flex items-center justify-between lg:flex-col lg:items-start gap-2 pb-2.5 border-b border-[#F2E8D9]">
+                <button id="btn-go-home" onclick="goHome()"
+                    class="px-3 py-1.5 rounded-xl bg-[#FAF4E8] hover:bg-[#F0E4D0] text-[#5C4E42] font-bold text-xs sm:text-sm flex items-center gap-1.5 transition active:scale-95 shrink-0">
+                    <span>←</span> <span>메인으로</span>
+                </button>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span id="game-topic-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-orange-100 text-orange-700">주제 10</span>
+                    <h2 id="game-topic-title" class="font-jua text-lg sm:text-xl text-[#3D352E]">도형의 넓이</h2>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-[#8C7B6B]">단계 선택</span>
+                    <span id="level-progress-text" class="text-[11px] font-bold text-orange-600">0 / 12 완료</span>
+                </div>
+                <div id="level-tabs" class="flex lg:flex-wrap items-center gap-1 bg-[#FAF4E8] p-1.5 rounded-xl border border-[#EADBC8] overflow-x-auto no-scrollbar"></div>
+                <div class="text-[11px] font-bold text-orange-700 bg-orange-50/80 border border-orange-200/70 px-2.5 py-1 rounded-lg">
+                    <span id="level-rule-badge">3조각 사용</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5 flex-1">
+                <span id="stage-desc-label" class="text-[11px] font-bold text-[#8C7B6B]">1단계 문항:</span>
+                <div id="problem-tabs" class="flex lg:grid lg:grid-cols-4 items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+            </div>
+        </aside>
+
+        <!-- 우측 메인 작업 보드 영역 -->
+        <div class="bg-white border border-[#EADBC8] rounded-3xl p-3 sm:p-4 shadow-sm flex-1 flex flex-col justify-between gap-2.5 min-w-0">
+
+            <div id="top-tray-bar" class="bg-[#F6F4FF] border border-[#E2DDF8] rounded-2xl px-3 py-2 flex flex-col xl:flex-row items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2 flex-wrap justify-center xl:justify-start flex-1 w-full">
+                    <span id="tray-instruction" class="text-xs font-bold text-[#5C5470] bg-white px-2.5 py-1 rounded-lg border border-[#E2DDF8] shrink-0">
+                        필요한 조각
+                    </span>
+                    <div id="pieces-tray" class="flex items-center gap-2 flex-wrap justify-center"></div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-center">
+                    <button id="btn-rotate-cw" onclick="rotateSelectedPiece()" disabled
+                        class="px-2.5 py-1.5 rounded-xl bg-white border border-[#D8D2F0] text-[#4A435E] font-bold text-xs flex items-center gap-1 shadow-2xs transition disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:bg-orange-50 enabled:hover:border-orange-300 enabled:text-orange-700 enabled:active:scale-95">
+                        <span>⤵️</span> <span>90° 돌리기</span>
+                    </button>
+                    <button id="btn-flip-h" onclick="flipSelectedPiece('H')" disabled
+                        class="px-2.5 py-1.5 rounded-xl bg-white border border-[#D8D2F0] text-[#4A435E] font-bold text-xs flex items-center gap-1 shadow-2xs transition disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:bg-orange-50 enabled:hover:border-orange-300 enabled:text-orange-700 enabled:active:scale-95">
+                        <span>↔️</span> <span>좌우 뒤집기</span>
+                    </button>
+                    <button id="btn-flip-v" onclick="flipSelectedPiece('V')" disabled
+                        class="px-2.5 py-1.5 rounded-xl bg-white border border-[#D8D2F0] text-[#4A435E] font-bold text-xs flex items-center gap-1 shadow-2xs transition disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:bg-orange-50 enabled:hover:border-orange-300 enabled:text-orange-700 enabled:active:scale-95">
+                        <span>↕️</span> <span>상하 뒤집기</span>
+                    </button>
+                    <button id="btn-mirror-check" onclick="checkMirrorManual()"
+                        class="hidden px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs flex items-center gap-1 shadow-2xs transition active:scale-95">
+                        <span>✅</span> <span>정답 확인</span>
+                    </button>
+                    <button id="btn-rotate-check" onclick="checkRotateManual()"
+                        class="hidden px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs flex items-center gap-1 shadow-2xs transition active:scale-95">
+                        <span>✅</span> <span>정답 확인</span>
+                    </button>
+                    <button id="btn-area-grid-toggle" onclick="toggleAreaAuxGrid()"
+                        class="hidden px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 font-bold text-xs flex items-center gap-1 transition active:scale-95">
+                        <span>📐</span> <span id="btn-area-grid-label">보조 점선 보기</span>
+                    </button>
+                    <button id="btn-cube-check" onclick="checkCubeManual()"
+                        class="hidden px-3 py-1.5 rounded-xl bg-lime-600 hover:bg-lime-700 text-white font-bold text-xs flex items-center gap-1 shadow-2xs transition active:scale-95">
+                        <span>✅</span> <span>정답 확인</span>
+                    </button>
+                    <button id="btn-hint" onclick="showHint()"
+                        class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 font-bold text-xs flex items-center gap-1 transition active:scale-95">
+                        <span>💡</span> <span>힌트</span>
+                    </button>
+                    <button id="btn-reset" onclick="resetCurrentBoard()"
+                        class="px-2.5 py-1.5 rounded-xl bg-[#FAF4E8] hover:bg-[#EFE4D2] border border-[#E2D3BE] text-[#6E5D4F] font-bold text-xs flex items-center gap-1 transition active:scale-95">
+                        <span>🔄</span> <span>다시하기</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 bg-[#FFFDF9] border-2 border-dashed border-[#DFD3C3] rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center relative min-h-[340px] sm:min-h-[430px]">
+                <div class="w-full flex items-center justify-between px-2 mb-1.5">
+                    <span id="board-problem-label" class="font-jua text-base sm:text-lg text-[#5C4E42]">1단계 · 문제 1</span>
+                    <span id="status-banner" class="text-xs font-bold text-[#8C7B6B] bg-[#FAF4E8] px-3 py-1 rounded-full border border-[#EADBC8]">
+                        조각을 끌어다 놓거나, 선택 후 빈칸을 눌러보세요
+                    </span>
+                </div>
+
+                <div class="flex-1 w-full flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-6 overflow-auto py-1">
+                    <div id="puzzle-board-wrapper" class="flex items-center justify-center gap-4 flex-wrap"></div>
+                    <div id="side-answer-panel" class="hidden shrink-0"></div>
+                    <div id="sutile-count-callout" class="hidden shrink-0"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="drag-ghost"></div>
+
+    <!-- ==================== 정답 축하 모달 ==================== -->
+    <div id="success-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-amber-300 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl animate-celebrate">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-amber-100 flex items-center justify-center text-4xl shadow-inner">
+                🎉
+            </div>
+            <h3 class="font-jua text-2xl text-[#3D352E] mb-1">참 잘했어요!</h3>
+            <p id="modal-success-desc" class="text-sm text-[#7A6B5D] mb-5">
+                모양을 빈틈없이 완성했습니다!
+            </p>
+            <div class="flex gap-2.5">
+                <button onclick="closeSuccessModal()"
+                    class="flex-1 py-2.5 rounded-2xl bg-[#FAF4E8] hover:bg-[#EFE4D2] text-[#6E5D4F] font-bold text-sm transition">
+                    다시 보기
+                </button>
+                <button onclick="goNextProblem()"
+                    class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-jua text-lg shadow-md transition active:scale-95">
+                    다음 문제 →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#3D352E] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg">
+        알림 메시지
+    </div>
+
+    <!-- ==================== 교사 미리보기 복귀 플로팅 버튼 ==================== -->
+    <button id="btn-exit-preview" onclick="exitStudentPreview()"
+        class="hidden fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-full bg-slate-800/90 hover:bg-slate-900 text-white font-bold text-xs shadow-lg border border-slate-600 flex items-center gap-1.5 transition active:scale-95">
+        <span>👩‍🏫</span> <span>교사 화면으로 복귀</span>
+    </button>
+
+    <!-- ==================== 학생 입장(학번·이름 입력) 모달 ==================== -->
+    <div id="student-entry-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-sky-300 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-celebrate">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-500 text-white flex items-center justify-center text-2xl shadow-xs">
+                    🎒
+                </div>
+                <div>
+                    <span id="entry-class-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+                        도형 탐험 수업
+                    </span>
+                    <h3 class="font-jua text-2xl text-[#3D352E] mt-0.5">탐험대원 입장하기</h3>
+                </div>
+            </div>
+            <p class="text-xs sm:text-sm text-[#7A6B5D] mb-4 leading-relaxed">
+                선생님이 배정한 <strong id="entry-assigned-summary" class="text-sky-700">도형 탐험</strong> 과제를 시작합니다.<br>
+                학년·반·번호와 이름을 입력하고 시작 버튼을 눌러주세요!
+            </p>
+            <div class="flex flex-col gap-3 mb-5">
+                <div>
+                    <label class="block text-xs font-bold text-[#5C4E42] mb-1">학번 (학년 · 반 · 번호)</label>
+                    <input id="student-id-input" type="text" placeholder="예: 3학년 2반 5번"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border-2 border-[#EADBC8] focus:border-sky-500 focus:outline-none text-sm font-bold text-[#3D352E]" />
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#5C4E42] mb-1">이름</label>
+                    <input id="student-name-input" type="text" placeholder="예: 김민준"
+                        onkeydown="if(event.key==='Enter') submitStudentEntry()"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border-2 border-[#EADBC8] focus:border-sky-500 focus:outline-none text-sm font-bold text-[#3D352E]" />
+                </div>
+            </div>
+            <button onclick="submitStudentEntry()"
+                class="w-full py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-jua text-lg shadow-md transition active:scale-95">
+                🚀 탐험 시작하기
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 교사 수업 관리 & 모니터링 센터 모달 ==================== -->
+    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white border-2 border-[#EADBC8] rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-celebrate">
+            <!-- 모달 헤더 -->
+            <div class="bg-gradient-to-r from-[#FFF6E5] to-[#FCEFD9] border-b border-[#EADBC8] px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">👩‍🏫</span>
+                    <div>
+                        <h3 class="font-jua text-xl sm:text-2xl text-[#3D352E] leading-tight">교사 수업 관리 센터</h3>
+                        <p class="text-xs text-[#7A6B5D]">학년별 주제·단계 잠금 링크를 생성하고 학생 해결 과정을 모니터링합니다</p>
+                    </div>
+                </div>
+                <button onclick="closeTeacherModal()"
+                    class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-[#EADBC8] text-[#6E5D4F] hover:text-rose-600 font-bold text-base flex items-center justify-center transition">
+                    ✕
+                </button>
+            </div>
+
+            <!-- 탭 메뉴 -->
+            <div class="bg-[#FAF4E8] border-b border-[#EADBC8] px-5 pt-2.5 flex items-center gap-2 shrink-0">
+                <button id="tab-btn-assign" onclick="switchTeacherTab('assign')"
+                    class="px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-white text-orange-600 border-[#EADBC8]">
+                    🔗 ① 수업 배정 및 학생 링크 생성
+                </button>
+                <button id="tab-btn-monitor" onclick="switchTeacherTab('monitor')"
+                    class="px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-[#F3E9D8] text-[#6E5D4F] border-transparent hover:bg-white/60">
+                    📊 ② 학생 해결과정 모니터링
+                </button>
+            </div>
+
+            <!-- 탭 1: 수업 배정 및 학생 링크 생성 -->
+            <div id="teacher-panel-assign" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-[#FFFDF9] border border-[#EADBC8] rounded-2xl p-4 flex flex-col gap-3">
+                        <h4 class="font-jua text-lg text-[#3D352E] flex items-center gap-1.5">
+                            <span>1️⃣ 수업 범위 지정</span>
+                        </h4>
+                        <div>
+                            <label class="block text-xs font-bold text-[#6E5D4F] mb-1">학급 / 수업명</label>
+                            <input id="assign-class-input" type="text" value="3학년 2반 1교시" oninput="updateGeneratedStudentUrl()"
+                                placeholder="예: 3학년 2반 1교시"
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-orange-500 focus:outline-none text-sm font-bold text-[#3D352E]" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#6E5D4F] mb-1">도형 탐험 주제 선택</label>
+                            <select id="assign-topic-select" onchange="onAssignTopicChange()"
+                                class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-orange-500 focus:outline-none text-sm font-bold text-[#3D352E]">
+                            </select>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="text-xs font-bold text-[#6E5D4F]">허용할 단계 선택 (체크된 단계만 학생에게 노출)</label>
+                                <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                                    <button type="button" onclick="toggleAllAssignLevels(true)" class="text-orange-600 hover:underline">전체 선택</button>
+                                    <span class="text-slate-300">|</span>
+                                    <button type="button" onclick="toggleAllAssignLevels(false)" class="text-slate-500 hover:underline">전체 해제</button>
+                                </div>
+                            </div>
+                            <div id="assign-levels-box" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-white border border-[#EADBC8] rounded-xl p-3"></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#F6F4FF] border border-[#DCD6F7] rounded-2xl p-4 flex flex-col justify-between gap-3">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-jua text-lg text-[#3D352E]">2️⃣ 구글 시트 연동 & 학생 링크</h4>
+                                <span id="assign-code-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-600 text-white">
+                                    수업코드 #BRK-01
+                                </span>
+                            </div>
+                            <div class="bg-white border border-[#CFC7F0] rounded-xl p-2.5">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[11px] font-bold text-indigo-800">🌐 Google Apps Script 웹앱 URL (선택)</label>
+                                    <span id="gas-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">미연결 (로컬 저장)</span>
+                                </div>
+                                <input id="assign-gas-url" type="url" oninput="onGasUrlInput(this.value)"
+                                    placeholder="https://script.google.com/macros/s/.../exec"
+                                    class="w-full px-2.5 py-1.5 rounded-lg bg-[#FFFDF9] border border-[#DECDB6] focus:border-indigo-500 focus:outline-none text-xs font-mono text-slate-700" />
+                                <p class="text-[10px] text-[#7A6B5D] mt-1 leading-snug">
+                                    URL을 입력하면 생성되는 학생 링크에 자동 포함되어, 다른 기기 학생들의 풀이도 구글 시트와 교사 화면에 실시간 집계됩니다.
+                                </p>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-[#5C5470] mb-1">생성된 학생 전용 접속 URL</label>
+                                <textarea id="generated-student-url" rows="2" readonly
+                                    class="w-full p-2.5 rounded-xl bg-white border border-[#CFC7F0] text-xs font-mono text-slate-700 focus:outline-none resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                            <button onclick="copyGeneratedStudentUrl()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-jua text-base shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <span>📋</span> <span>학생 링크 복사</span>
+                            </button>
+                            <button onclick="previewStudentMode()"
+                                class="flex-1 py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-jua text-base shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                                <span>🎒</span> <span>학생 화면 미리보기</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 탭 2: 학생 해결과정 모니터링 -->
+            <div id="teacher-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <!-- 상단 요약 카드 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-[#FAF4E8] border border-[#EADBC8] rounded-2xl p-3">
+                        <div class="text-xs font-bold text-[#7A6B5D]">참여 학생 수</div>
+                        <div id="mon-stat-students" class="font-jua text-2xl text-[#3D352E] mt-0.5">0명</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-emerald-700">완료된 문항 기록</div>
+                        <div id="mon-stat-completed" class="font-jua text-2xl text-emerald-700 mt-0.5">0건 (0%)</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-amber-700">현재 풀이 중</div>
+                        <div id="mon-stat-inprogress" class="font-jua text-2xl text-amber-700 mt-0.5">0건</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+                        <div class="text-xs font-bold text-rose-700">🔴 도움 필요 (시도5+ / 힌트2+)</div>
+                        <div id="mon-stat-help" class="font-jua text-2xl text-rose-600 mt-0.5">0건</div>
+                    </div>
+                </div>
+
+                <!-- 필터 및 도구 바 -->
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FFFDF9] border border-[#EADBC8] rounded-2xl p-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="mon-filter-topic" onchange="renderMonitorDashboard()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white border border-[#DECDB6] text-xs font-bold text-[#3D352E]">
+                            <option value="all">전체 주제</option>
+                        </select>
+                        <select id="mon-filter-status" onchange="renderMonitorDashboard()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white border border-[#DECDB6] text-xs font-bold text-[#3D352E]">
+                            <option value="all">전체 상태</option>
+                            <option value="help">🔴 도움필요만</option>
+                            <option value="solving">🟡 풀이중만</option>
+                            <option value="done">🟢 완료만</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button id="btn-sync-gas" onclick="syncMonitorLogsFromGas(true)"
+                            class="hidden px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition active:scale-95">
+                            🔄 구글 시트 새로고침
+                        </button>
+                        <button onclick="generateSampleMonitorLogs()"
+                            class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold text-xs transition active:scale-95">
+                            🧪 샘플 학생 데이터 생성
+                        </button>
+                        <button onclick="exportMonitorLogsCsv()"
+                            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition active:scale-95">
+                            📥 CSV 엑셀 다운로드
+                        </button>
+                        <button onclick="clearMonitorLogs()"
+                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition active:scale-95">
+                            🗑️ 기록 초기화
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 풀이 과정 상세 테이블 -->
+                <div class="border border-[#EADBC8] rounded-2xl overflow-x-auto bg-white">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-[#FAF4E8] border-b border-[#EADBC8] text-[#5C4E42] font-bold">
+                                <th class="py-2.5 px-3">상태</th>
+                                <th class="py-2.5 px-3">학번 · 이름</th>
+                                <th class="py-2.5 px-3">수업명</th>
+                                <th class="py-2.5 px-3">주제 · 단계 · 문항</th>
+                                <th class="py-2.5 px-3 text-center">시도/배치</th>
+                                <th class="py-2.5 px-3 text-center">다시하기</th>
+                                <th class="py-2.5 px-3 text-center">힌트</th>
+                                <th class="py-2.5 px-3 text-center">소요시간</th>
+                                <th class="py-2.5 px-3">최근 활동</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mon-logs-tbody" class="divide-y divide-[#F2E8D9]"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        /* =========================================================================
+           1. 공통 상태 & 대시보드 9주제 정의
+           ========================================================================= */
+        let activeTopic = 'area';
+        const STORAGE_KEY = 'shape_explorer_progress_v1';
+        const LOGS_STORAGE_KEY = 'shape_explorer_logs_v1';
+        const GAS_URL_STORAGE_KEY = 'shape_explorer_gas_url_v1';
+
+        // 학생 잠금 모드 & 해결과정 모니터링 전역 상태
+        let sessionConfig = {
+            isStudentMode: false,
+            isPreview: false,
+            className: '자유 탐험',
+            assignedTopic: null,
+            allowedLevels: null, // number[] (0-based levelIdx) 또는 null
+            studentId: '',
+            studentName: '',
+            gasUrl: ''
+        };
+
+        let activeAttemptTracker = null;
+        let monitorPollTimer = null;
+        let monitorChannel = null;
+        try {
+            if (typeof BroadcastChannel !== 'undefined') {
+                monitorChannel = new BroadcastChannel('shape_explorer_monitor');
+                monitorChannel.onmessage = () => {
+                    if (!document.getElementById('teacher-modal').classList.contains('hidden')) {
+                        renderMonitorDashboard();
+                    }
+                };
+            }
+        } catch (e) {}
+
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            box.textContent = msg;
+            box.classList.remove('hidden');
+            clearTimeout(box._timer);
+            box._timer = setTimeout(() => box.classList.add('hidden'), 2200);
+        }
+
+        const TOPICS = [
+            { id: 'brick', num: 1, title: '창의력 블릭', sub: '어긋난 벽돌 조각으로 모양 채우기 (1~5단계)', icon: '🧱', ready: true, color: 'from-orange-400 to-amber-500' },
+            { id: 'sutile', num: 2, title: '수타일', sub: '1~10 길이의 수막대로 목표 도형 채우기 (1~6단계)', icon: '📏', ready: true, color: 'from-teal-400 to-emerald-500' },
+            { id: 'tetromino', num: 3, title: '테트로미노', sub: '4칸 조각 회전·뒤집기로 모양 완성하기 (1~4단계)', icon: '🟦', ready: true, color: 'from-indigo-400 to-blue-500' },
+            { id: 'pentomino', num: 4, title: '펜토미노', sub: '12가지 5칸 조각 조합 & 트리플 도전 (1~4단계)', icon: '🔷', ready: true, color: 'from-sky-400 to-cyan-500' },
+            { id: 'geoboard', num: 5, title: '기하판', sub: '점판에 고무줄 걸어 다각형 조건·넓이 완성하기 (1~4단계)', icon: '📌', ready: true, color: 'from-emerald-500 to-green-600' },
+            { id: 'mirror', num: 6, title: '거울 대칭', sub: '세로축 · 연속 접기 · 대각선 대칭 완성하기 (1~5단계)', icon: '🪞', ready: true, color: 'from-cyan-400 to-blue-500' },
+            { id: 'rotate', num: 7, title: '도형 돌리기', sub: '색칠 칸 · 다각형 · 연속 3단계 · 중심점 회전 (1~4단계)', icon: '🔄', ready: true, color: 'from-violet-400 to-purple-600' },
+            { id: 'congruent', num: 8, title: '합동도형', sub: '모양과 크기가 같은 합동 찾기 & 똑같이 나누기 (1~4단계)', icon: '🧩', ready: true, color: 'from-blue-500 to-indigo-600' },
+            { id: 'perimeter', num: 9, title: '도형의 둘레', sub: '사각·삼각·육각 단위 도형으로 둘레 구하고 만들기 (1~4단계)', icon: '⭕', ready: true, color: 'from-emerald-400 to-teal-600' },
+            { id: 'area', num: 10, title: '도형의 넓이', sub: '성냥개비 도형 넓이 세기 & 옮겨 만들기 (1~5단계)', icon: '📐', ready: true, color: 'from-rose-400 to-orange-500' },
+            { id: 'cube', num: 11, title: '쌓기나무', sub: '입체 개수 세기 · 층수 적기 · 위·앞·옆 모양과 직접 쌓기 (1~5단계)', icon: '🧊', ready: true, color: 'from-lime-500 to-green-600' },
+            { id: 'net', num: 12, title: '펼친그림', sub: '펼친 그림 접어 정육면체·직육면체 완성하기 (1~5단계)', icon: '📦', ready: true, color: 'from-amber-500 to-orange-600' }
+        ];
+
+        /* =========================================================================
+           2. [주제 1: 창의력 블릭] 기본 조각 및 반칸 패리티 정의
+           ========================================================================= */
+        const BRICK_PIECES = {
+            red: { id: 'red', name: '빨강', fill: '#EF4444', border: '#991B1B', cells: [[0.5, 0], [0, 1], [0.5, 2]] },
+            yellow: { id: 'yellow', name: '노랑', fill: '#FACC15', border: '#854D0E', cells: [[1, 0], [0.5, 1], [0, 2]] },
+            blue: { id: 'blue', name: '파랑', fill: '#38BDF8', border: '#075985', cells: [[0, 0], [0.5, 1], [1.5, 1]] },
+            green: { id: 'green', name: '초록', fill: '#4ADE80', border: '#166534', cells: [[0, 0], [1, 0], [2, 0]] },
+            purple: { id: 'purple', name: '보라', fill: '#A855F7', border: '#581C87', cells: [[0.5, 0], [0, 1], [1, 1]] }
+        };
+
+        // 짝수 행(y%2===0)은 정수 x, 홀수 행(y%2===1)은 .5 반칸 x여야 겹침 없는 벽돌 배열 성립
+        function isValidBrickParity(x, y) {
+            const ry = Math.round(y);
+            const twiceX = Math.round(x * 2);
+            return Math.abs(ry) % 2 === 0 ? (Math.abs(twiceX) % 2 === 0) : (Math.abs(twiceX) % 2 === 1);
+        }
+
+        /* =========================================================================
+           4-7. 진행 기록 저장/복원 (localStorage) & 해결 과정 Telemetry 추적
+           ========================================================================= */
+        function saveProgressToStorage() {
+            try {
+                const payload = {
+                    brick: Array.from(brickState.solvedSet),
+                    sutile: Array.from(suTileState.solvedSet),
+                    tetromino: Array.from(tetroState.solvedSet),
+                    pentomino: Array.from(pentoState.solvedSet),
+                    geoboard: Array.from(geoboardState.solvedSet),
+                    mirror: Array.from(mirrorState.solvedSet),
+                    rotate: Array.from(rotateState.solvedSet),
+                    congruent: Array.from(congruentState.solvedSet),
+                    perimeter: Array.from(perimeterState.solvedSet),
+                    area: Array.from(areaState.solvedSet),
+                    cube: Array.from(cubeState.solvedSet),
+                    net: Array.from(netState.solvedSet)
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function loadProgressFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (Array.isArray(data.brick)) brickState.solvedSet = new Set(data.brick);
+                if (Array.isArray(data.sutile)) suTileState.solvedSet = new Set(data.sutile);
+                if (Array.isArray(data.tetromino)) tetroState.solvedSet = new Set(data.tetromino);
+                if (Array.isArray(data.pentomino)) pentoState.solvedSet = new Set(data.pentomino);
+                if (Array.isArray(data.geoboard)) geoboardState.solvedSet = new Set(data.geoboard);
+                if (Array.isArray(data.mirror)) mirrorState.solvedSet = new Set(data.mirror);
+                if (Array.isArray(data.rotate)) rotateState.solvedSet = new Set(data.rotate);
+                if (Array.isArray(data.congruent)) congruentState.solvedSet = new Set(data.congruent);
+                if (Array.isArray(data.perimeter)) perimeterState.solvedSet = new Set(data.perimeter);
+                if (Array.isArray(data.area)) areaState.solvedSet = new Set(data.area);
+                if (Array.isArray(data.cube)) cubeState.solvedSet = new Set(data.cube);
+                if (Array.isArray(data.net)) netState.solvedSet = new Set(data.net);
+            } catch (e) {}
+        }
+
+        function loadMonitorLogs() {
+            try {
+                const raw = localStorage.getItem(LOGS_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveMonitorLogs(logs) {
+            try {
+                localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(logs));
+                if (monitorChannel) monitorChannel.postMessage({ type: 'logs_updated' });
+            } catch (e) {}
+        }
+
+        function getActiveGasUrl() {
+            if (sessionConfig.gasUrl) return sessionConfig.gasUrl;
+            try {
+                return localStorage.getItem(GAS_URL_STORAGE_KEY) || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function sendRecordToGas(record) {
+            const url = getActiveGasUrl();
+            if (!url || !url.startsWith('http')) return;
+            fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'upsert', record })
+            }).catch(() => {});
+        }
+
+        async function syncMonitorLogsFromGas(showFeedback = false) {
+            const url = getActiveGasUrl();
+            if (!url || !url.startsWith('http')) return;
+            try {
+                const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`);
+                const data = await res.json();
+                if (data && data.ok && Array.isArray(data.logs)) {
+                    saveMonitorLogs(data.logs);
+                    renderMonitorDashboard();
+                    if (showFeedback) showToast(`🔄 구글 시트에서 최신 기록 ${data.logs.length}건을 불러왔습니다.`);
+                }
+            } catch (e) {
+                if (showFeedback) showToast('⚠️ 구글 시트 연결을 확인해 주세요 (배포 권한: 모든 사용자).');
+            }
+        }
+
+        function formatNowTime() {
+            const d = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            const ss = String(d.getSeconds()).padStart(2, '0');
+            return `${hh}:${mm}:${ss}`;
+        }
+
+        function startAttemptTracking(topicId, lIdx, pIdx) {
+            const topicObj = TOPICS.find(t => t.id === topicId);
+            const levels = getTopicLevelsData(topicId);
+            const lvlObj = levels[lIdx];
+            const probObj = lvlObj ? lvlObj.problems[pIdx] : null;
+            if (!topicObj || !lvlObj || !probObj) return;
+
+            const sId = sessionConfig.studentId || '자유학습';
+            const sName = sessionConfig.studentName || '체험학생';
+            const key = `${sId}_${sName}|${sessionConfig.className}|${topicId}|${lIdx}|${pIdx}`;
+
+            const logs = loadMonitorLogs();
+            const existing = logs.find(item => item.key === key);
+
+            activeAttemptTracker = {
+                key,
+                studentId: sId,
+                studentName: sName,
+                className: sessionConfig.className || '자유 탐험',
+                topicId,
+                topicTitle: topicObj.title,
+                levelIdx: lIdx,
+                levelTitle: lvlObj.title,
+                problemIdx: pIdx,
+                problemNum: probObj.id,
+                status: existing && existing.status === 'done' ? 'done' : 'solving',
+                attempts: existing ? existing.attempts : 0,
+                resets: existing ? existing.resets : 0,
+                hints: existing ? existing.hints : 0,
+                elapsedSec: existing ? existing.elapsedSec : 0,
+                startedAt: Date.now(),
+                updatedAt: formatNowTime()
+            };
+            persistCurrentAttempt();
+        }
+
+        function persistCurrentAttempt() {
+            if (!activeAttemptTracker) return;
+            const now = Date.now();
+            const deltaSec = Math.floor((now - activeAttemptTracker.startedAt) / 1000);
+            if (deltaSec > 0) {
+                activeAttemptTracker.elapsedSec += deltaSec;
+                activeAttemptTracker.startedAt = now;
+            }
+            activeAttemptTracker.updatedAt = formatNowTime();
+
+            if (activeAttemptTracker.status !== 'done') {
+                if (activeAttemptTracker.attempts >= 5 || activeAttemptTracker.hints >= 2) {
+                    activeAttemptTracker.status = 'help';
+                } else {
+                    activeAttemptTracker.status = 'solving';
+                }
+            }
+
+            const logs = loadMonitorLogs();
+            const idx = logs.findIndex(item => item.key === activeAttemptTracker.key);
+            const record = { ...activeAttemptTracker };
+            delete record.startedAt;
+
+            if (idx !== -1) logs[idx] = record;
+            else logs.unshift(record);
+            saveMonitorLogs(logs);
+            sendRecordToGas(record);
+        }
+
+        function recordTelemetryEvent(eventType) {
+            if (!activeAttemptTracker) return;
+            if (eventType === 'attempt') activeAttemptTracker.attempts += 1;
+            else if (eventType === 'reset') activeAttemptTracker.resets += 1;
+            else if (eventType === 'hint') activeAttemptTracker.hints += 1;
+            else if (eventType === 'solved') {
+                activeAttemptTracker.attempts = Math.max(1, activeAttemptTracker.attempts + 1);
+                activeAttemptTracker.status = 'done';
+            }
+            persistCurrentAttempt();
+        }
+
+
+        const TOPIC_LEVEL_META = {
+            brick: [
+                { title: '1단계', desc: '주어진 3조각을 모두 사용하여 모양 완성하기', ruleBadge: '3조각 모두 사용', count: 12 },
+                { title: '2단계', desc: '주어진 4조각을 모두 사용하여 모양 완성하기', ruleBadge: '4조각 모두 사용', count: 12 },
+                { title: '3단계', desc: '주어진 5조각을 모두 사용하여 모양 완성하기', ruleBadge: '5조각 모두 사용', count: 12 },
+                { title: '4단계 (선택)', desc: '5조각 중 3조각을 골라 모양 완성하기', ruleBadge: '5개 중 3개 선택', count: 9 },
+                { title: '5단계 (선택)', desc: '5조각 중 4조각을 골라 모양 완성하기', ruleBadge: '5개 중 4개 선택', count: 9 }
+            ],
+            sutile: [
+                { title: '1단계', desc: '주어진 수막대 3개를 모두 사용하여 도형 채우기', ruleBadge: '3개 모두 사용', count: 12 },
+                { title: '2단계', desc: '주어진 수막대 4개를 모두 사용하여 도형 채우기', ruleBadge: '4개 모두 사용', count: 12 },
+                { title: '3단계 (선택)', desc: '제시된 5개 중 3개를 골라 도형 완성하기', ruleBadge: '5개 중 3개 선택', count: 6 },
+                { title: '4단계 (선택)', desc: '제시된 6개 중 4개를 골라 도형 완성하기', ruleBadge: '6개 중 4개 선택', count: 6 },
+                { title: '5단계 (1~10 자유선택)', desc: '1~10 수막대 중 정해진 개수만큼만 사용하여 완성하기', ruleBadge: '목표 개수 준수', count: 9 },
+                { title: '6단계 (쌍둥이 도전)', desc: '같은 모양을 서로 다른 막대 개수로 완성하기', ruleBadge: '쌍둥이 2가지 방법', count: 9 }
+            ],
+            tetromino: [
+                { title: '1단계', desc: '주어진 3조각을 돌리고 뒤집어 도형 완성 (12칸)', ruleBadge: '3조각 모두 사용', count: 12 },
+                { title: '2단계', desc: '주어진 4조각을 돌리고 뒤집어 도형 완성 (16칸)', ruleBadge: '4조각 모두 사용', count: 12 },
+                { title: '3단계', desc: '제시된 5조각 중 꼭 맞는 4조각 선택하기 (16칸)', ruleBadge: '5개 중 4개 선택', count: 12 },
+                { title: '4단계', desc: '같은 모양 조각들을 조합해 대칭·복합 도형 완성하기', ruleBadge: '같은 조각 조합', count: 6 }
+            ],
+            pentomino: [
+                { title: '1단계', desc: '주어진 3조각을 돌리고 뒤집어 도형 완성 (15칸)', ruleBadge: '3조각 모두 사용', count: 12 },
+                { title: '2단계', desc: '주어진 4조각을 돌리고 뒤집어 도형 완성 (20칸)', ruleBadge: '4조각 모두 사용', count: 12 },
+                { title: '3단계', desc: '주어진 5조각 중 꼭 맞는 4조각 선택하기 (20칸)', ruleBadge: '5개 중 4개 선택', count: 12 },
+                { title: '4단계 (트리플 도전)', desc: '12조각 중 서로 다른 2조각으로 같은 모양 3가지 방법으로 완성!', ruleBadge: '트리플 3가지 방법', count: 6 }
+            ],
+            geoboard: [
+                { title: '1단계', desc: '점판에 고무줄을 걸어 여러 가지 삼각형·사각형 만들기', ruleBadge: '삼각형·사각형 만들기 (12문항)', count: 12 },
+                { title: '2단계', desc: '제시된 변과 각도 조건에 맞는 사각형 완성하기', ruleBadge: '조건에 맞는 사각형 (12문항)', count: 12 },
+                { title: '3단계', desc: '대칭축을 기준으로 나머지 절반 고무줄 걸어 완성하기', ruleBadge: '대칭 모양 걸기 (12문항)', count: 12 },
+                { title: '4단계', desc: '제시된 넓이(칸 수)와 똑같은 다각형 만들기', ruleBadge: '넓이 맞춘 다각형 (12문항)', count: 12 }
+            ],
+            mirror: [
+                { title: '1단계', desc: '가운데 세로선을 따라 접었을 때 겹치는 칸 색칠하기 (8×6)', ruleBadge: '세로축 대칭 (12문항)', count: 12 },
+                { title: '2단계', desc: '번호 순서(① 가로 → ② 세로 → ③ 세로)대로 연속 접기 기초 (16×8)', ruleBadge: '연속 접기 기초 (6문항)', count: 6 },
+                { title: '3단계', desc: '기준 위치와 접는 방향이 바뀌는 고난도 연속 접기 (16×8)', ruleBadge: '연속 접기 심화 (8문항)', count: 8 },
+                { title: '4단계', desc: '대각선을 따라 접었을 때 겹치는 칸 색칠하기 (8×8)', ruleBadge: '대각선 대칭 기초 (12문항)', count: 12 },
+                { title: '5단계 (심화 · 빅퍼즐)', desc: '대각선 대칭 심화(8×8)와 대형 그림 대칭 완성하기(12×12 · 16×16)', ruleBadge: '대각선 심화 (14문항)', count: 14 }
+            ],
+            rotate: [
+                { title: '1단계', desc: '6×6 격자의 색칠된 모양을 화살표 방향과 각도만큼 돌려 오른쪽 격자에 색칠하세요', ruleBadge: '색칠 칸 돌리기 (8문항)', count: 8 },
+                { title: '2단계', desc: '6×6 모눈 위 다각형을 화살표 방향과 각도만큼 돌려 오른쪽 모눈의 격자점을 이어 그리세요', ruleBadge: '다각형 선분 돌리기 (8문항)', count: 8 },
+                { title: '3단계', desc: '원래 모양에서 출발해 ① 시계 90° → ② 시계 180° → ③ 시계 270° 세 격자판을 차례로 완성하세요', ruleBadge: '연속 3단계 돌리기 (2문항)', count: 2 },
+                { title: '4단계', desc: '큰 모눈 한가운데 회전의 중심(●)을 기준으로 지정된 각도와 방향만큼 돌린 모양을 그리세요', ruleBadge: '중심점 기준 돌리기 (6문항)', count: 6 }
+            ],
+            congruent: [
+                { title: '1단계', desc: '돌리고 뒤집어진 조각 중 주어진 도형과 합동인 조각 찾기', ruleBadge: '합동 조각 찾기 (12문항)', count: 12 },
+                { title: '2단계', desc: '점판 위에 주어진 도형과 모양과 크기가 같은 합동 도형 그리기', ruleBadge: '합동 도형 그리기 (12문항)', count: 12 },
+                { title: '3단계', desc: '격자 도형을 선 하나로 똑같은 2개의 합동 조각으로 나누기', ruleBadge: '2조각으로 나누기 (12문항)', count: 12 },
+                { title: '4단계', desc: '격자 도형을 모양과 크기가 같은 3~4개의 합동 조각으로 분할하기', ruleBadge: '3~4조각 분할하기 (12문항)', count: 12 }
+            ],
+            perimeter: [
+                { title: '1단계', desc: '정사각형 모양의 바깥 둘레 길이를 구하세요 (한 변 = 1)', ruleBadge: '정사각형 둘레 구하기 (12문항)', count: 12 },
+                { title: '2단계', desc: '정삼각형 · 정육각형 모양의 바깥 둘레 길이를 구하세요 (한 변 = 1)', ruleBadge: '삼각·육각 둘레 구하기 (12문항)', count: 12 },
+                { title: '3단계', desc: '주어진 도형에 분홍 조각 1개를 변끼리 붙여 목표 둘레를 만드세요', ruleBadge: '조각 1개 붙여 둘레 만들기 (16문항)', count: 16 },
+                { title: '4단계', desc: '같은 도형으로 같은 둘레 · 서로 다른 모양 2개를 한 화면에 완성하세요', ruleBadge: '같은 둘레 · 다른 모양 2개 (12문항)', count: 12 }
+            ],
+            area: [
+                { title: '1단계', desc: '작은 정사각형 1개의 넓이를 1이라 할 때, 성냥개비 모양의 넓이를 구하세요', ruleBadge: '정사각 넓이 구하기 (9문항)', count: 9 },
+                { title: '2단계', desc: '작은 정삼각형 1개의 넓이를 1이라 할 때, 성냥개비 모양의 넓이를 구하세요', ruleBadge: '정삼각 넓이 구하기 (12문항)', count: 12 },
+                { title: '3단계', desc: '성냥개비를 정해진 개수만큼 움직여 목표 넓이의 닫힌 모양을 만드세요', ruleBadge: '성냥개비 이동 - 사각 (6문항)', count: 6 },
+                { title: '4단계', desc: '정삼각형 모눈 위 성냥개비를 정해진 개수만큼 움직여 목표 넓이를 만드세요', ruleBadge: '성냥개비 이동 - 삼각 (8문항)', count: 8 },
+                { title: '5단계 (둘레·넓이 탐구)', desc: '같은 성냥개비 12개(둘레 12)로 서로 다른 넓이의 닫힌 도형을 만들어 보세요!', ruleBadge: '같은 둘레 · 다른 넓이 (3문항)', count: 3 }
+            ],
+            cube: [
+                { title: '1단계', desc: '쌓기나무로 쌓은 입체 모양을 보고 전체 쌓기나무 개수를 직접 입력하세요', ruleBadge: '쌓기나무 개수 세기 (12문항)', count: 12 },
+                { title: '2단계', desc: '입체 모양을 보고 위에서 본 모양(바닥 칸)에 쌓인 층수를 숫자로 직접 입력하세요', ruleBadge: '위에서 본 모양에 층수 적기 (12문항)', count: 12 },
+                { title: '3단계', desc: '입체 모양을 위 · 앞 · 옆(오른쪽)에서 바라본 모양을 각각 색칠하여 완성하세요', ruleBadge: '위·앞·옆에서 본 모양 그리기 (8문항)', count: 8 },
+                { title: '4단계', desc: '층수가 적힌 바닥 설계도를 보고 오른쪽 3D 판에 쌓기나무를 똑같이 쌓아 올리세요', ruleBadge: '설계도 보고 직접 쌓기 (8문항)', count: 8 },
+                { title: '5단계 (추론 쌓기)', desc: '위 · 앞 · 옆에서 본 모양 세 가지를 모두 만족하도록 쌓기나무를 직접 쌓아 올리세요!', ruleBadge: '위·앞·옆 모양 보고 추론해 쌓기 (8문항)', count: 8 }
+            ],
+            net: [
+                { title: '1단계', desc: '펼친 그림을 접었을 때 정육면체가 되는 전개도 찾기', ruleBadge: '정육면체 찾기 (12문항)', count: 12 },
+                { title: '2단계', desc: '전개도를 접었을 때 서로 마주 보는 면 찾기', ruleBadge: '마주 보는 면 (12문항)', count: 12 },
+                { title: '3단계', desc: '전개도 위의 무늬와 화살표의 올바른 방향 맞추기', ruleBadge: '무늬 방향 맞추기 (12문항)', count: 12 },
+                { title: '4단계', desc: '접었을 때 서로 만나는 꼭짓점과 모서리 찾기', ruleBadge: '만나는 꼭짓점 (12문항)', count: 12 },
+                { title: '5단계', desc: '직육면체 전개도의 빠진 면을 알맞게 채워 완성하기', ruleBadge: '빠진 면 채우기 (12문항)', count: 12 }
+            ]
+        };
+
+        let brickState = { levelIdx: 0, problemIdx: 0, selectedPieceId: null, pieceOrientations: {}, placedPieces: [], solvedSet: new Set() };
+        let suTileState = { levelIdx: 0, problemIdx: 0, selectedLen: null, rodDirections: {}, placedLeft: [], placedRight: [], solvedSet: new Set() };
+        let tetroState = { levelIdx: 0, problemIdx: 0, selectedSlotIdx: null, pieceOrientations: {}, placedPieces: [], solvedSet: new Set() };
+        let pentoState = { levelIdx: 0, problemIdx: 0, selectedPieceId: null, pieceOrientations: {}, placedPieces: [], placedBoards: [[], [], []], solvedSet: new Set() };
+        let geoboardState = { solvedSet: new Set() };
+        let mirrorState = { levelIdx: 0, problemIdx: 0, userCells: new Set(), hintStep: 0, isPainting: false, paintMode: 'add', solvedSet: new Set() };
+        let rotateState = { levelIdx: 0, problemIdx: 0, userCells: new Set(), isPainting: false, paintMode: 'add', userEdges: [new Set(), new Set(), new Set()], activeNode: null, showGhostHint: false, solvedSet: new Set() };
+        let congruentState = { solvedSet: new Set() };
+        let perimeterState = { levelIdx: 0, problemIdx: 0, countedEdges: new Set(), inputVal: '', attachedCell: null, builtBoards: [new Set(), new Set()], solvedSet: new Set() };
+        let areaState = { levelIdx: 0, problemIdx: 0, showAuxGrid: false, countedCells: new Set(), inputVal: '', initialEdges: new Set(), currentEdges: new Set(), holdingStick: false, solvedSet: new Set() };
+        let cubeState = { levelIdx: 0, problemIdx: 0, inputCount: '', showLayerHint: false, planInputs: [['', '', ''], ['', '', ''], ['', '', '']], userViews: { top: new Set(), front: new Set(), side: new Set() }, userGrid: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], solvedSet: new Set() };
+        let netState = { solvedSet: new Set() };
+
+        function getTopicLevelsData(topicId) {
+            if (topicId === 'brick' && typeof VERIFIED_BRICK_LEVELS !== 'undefined') return VERIFIED_BRICK_LEVELS;
+            if (topicId === 'sutile' && typeof VERIFIED_SUTILE_LEVELS !== 'undefined') return VERIFIED_SUTILE_LEVELS;
+            if (topicId === 'tetromino' && typeof VERIFIED_TETRO_LEVELS !== 'undefined') return VERIFIED_TETRO_LEVELS;
+            if (topicId === 'pentomino' && typeof VERIFIED_PENTO_LEVELS !== 'undefined') return VERIFIED_PENTO_LEVELS;
+            if (topicId === 'mirror' && typeof VERIFIED_MIRROR_LEVELS !== 'undefined') return VERIFIED_MIRROR_LEVELS;
+            if (topicId === 'rotate' && typeof VERIFIED_ROTATE_LEVELS !== 'undefined') return VERIFIED_ROTATE_LEVELS;
+            if (topicId === 'perimeter' && typeof PERIMETER_LEVELS !== 'undefined') return PERIMETER_LEVELS;
+            if (topicId === 'area' && typeof AREA_LEVELS !== 'undefined') return AREA_LEVELS;
+            if (topicId === 'cube' && typeof CUBE_LEVELS !== 'undefined') return CUBE_LEVELS;
+            return (TOPIC_LEVEL_META[topicId] || []).map(m => ({
+                title: m.title,
+                desc: m.desc,
+                ruleBadge: m.ruleBadge,
+                problems: Array.from({ length: m.count }, (_, idx) => ({ id: idx + 1 }))
+            }));
+        }
+
+        function getTotalProblemCount() {
+            if (sessionConfig.isStudentMode && sessionConfig.assignedTopic && Array.isArray(sessionConfig.allowedLevels)) {
+                const levels = getTopicLevelsData(sessionConfig.assignedTopic);
+                return sessionConfig.allowedLevels.reduce((acc, lIdx) => acc + (levels[lIdx] ? levels[lIdx].problems.length : 0), 0);
+            }
+            return Object.values(TOPIC_LEVEL_META).reduce((sum, lvls) => sum + lvls.reduce((a, l) => a + l.count, 0), 0);
+        }
+
+
+        function getTopicStateSolvedSet(topicId) {
+            if (topicId === 'brick') return brickState.solvedSet;
+            if (topicId === 'sutile') return suTileState.solvedSet;
+            if (topicId === 'tetromino') return tetroState.solvedSet;
+            if (topicId === 'pentomino') return pentoState.solvedSet;
+            if (topicId === 'geoboard') return geoboardState.solvedSet;
+            if (topicId === 'mirror') return mirrorState.solvedSet;
+            if (topicId === 'rotate') return rotateState.solvedSet;
+            if (topicId === 'congruent') return congruentState.solvedSet;
+            if (topicId === 'perimeter') return perimeterState.solvedSet;
+            if (topicId === 'area') return areaState.solvedSet;
+            if (topicId === 'cube') return cubeState.solvedSet;
+            return netState.solvedSet;
+        }
+
+        function updateGlobalSolvedHeader() {
+            let solved = 0;
+            if (sessionConfig.isStudentMode && sessionConfig.assignedTopic && Array.isArray(sessionConfig.allowedLevels)) {
+                const sSet = getTopicStateSolvedSet(sessionConfig.assignedTopic);
+                const allowedSet = new Set(sessionConfig.allowedLevels);
+                sSet.forEach(k => {
+                    const lIdx = Number(k.split('-')[0]);
+                    if (allowedSet.has(lIdx)) solved++;
+                });
+            } else {
+                solved = brickState.solvedSet.size + suTileState.solvedSet.size + tetroState.solvedSet.size + pentoState.solvedSet.size + geoboardState.solvedSet.size + mirrorState.solvedSet.size + rotateState.solvedSet.size + congruentState.solvedSet.size + perimeterState.solvedSet.size + areaState.solvedSet.size + cubeState.solvedSet.size + netState.solvedSet.size;
+            }
+            document.getElementById('header-solved-count').textContent = solved;
+            document.getElementById('header-total-count').textContent = getTotalProblemCount();
+            saveProgressToStorage();
+        }
+
+
+
+        function goMainHub() {
+            if (sessionConfig && sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 통합 메인으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = '../index.html';
+        }
+
+        function goHome() {
+            if (sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 메인 목록으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = 'home.html';
+        }
+
+        function openTopic(targetTopicId) {
+            if (targetTopicId === 'area') {
+                const topic = TOPICS.find(t => t.id === 'area');
+                document.getElementById('game-topic-badge').textContent = `주제 ${topic.num}`;
+                document.getElementById('game-topic-title').textContent = topic.title;
+                const startLevel = (sessionConfig.isStudentMode && Array.isArray(sessionConfig.allowedLevels) && sessionConfig.allowedLevels.length > 0)
+                    ? sessionConfig.allowedLevels[0] : 0;
+                loadAreaProblem(startLevel, 0);
+                return;
+            }
+            if (sessionConfig.isStudentMode && sessionConfig.assignedTopic && targetTopicId !== sessionConfig.assignedTopic) {
+                showToast('배정된 주제만 학습할 수 있습니다.');
+                return;
+            }
+            const tIdx = TOPICS.findIndex(t => t.id === targetTopicId);
+            if (tIdx !== -1) {
+                const params = new URLSearchParams(window.location.search);
+                const q = params.toString();
+                window.location.href = `topic${tIdx + 1}.html${q ? '?' + q : ''}`;
+            } else {
+                window.location.href = 'home.html';
+            }
+        }
+
+        function renderDashboard() {
+            updateGlobalSolvedHeader();
+        }
+
+
+        function getCellEdges(shape, cell) {
+            if (shape === 'sq') {
+                const [x, y] = cell;
+                return [
+                    { k: `h:${x},${y}`, x1: x, y1: y, x2: x + 1, y2: y },
+                    { k: `v:${x + 1},${y}`, x1: x + 1, y1: y, x2: x + 1, y2: y + 1 },
+                    { k: `h:${x},${y + 1}`, x1: x + 1, y1: y + 1, x2: x, y2: y + 1 },
+                    { k: `v:${x},${y}`, x1: x, y1: y + 1, x2: x, y2: y }
+                ];
+            } else if (shape === 'tri') {
+                const [c, r, p] = cell;
+                if (p === 0) {
+                    const vTop = [c + 1, r], vBL = [c, r + 1], vBR = [c + 1, r + 1];
+                    return [{ k: `L:${c},${r}`, p1: vTop, p2: vBL }, { k: `B:${c},${r + 1}`, p1: vBL, p2: vBR }, { k: `R:${c + 1},${r}`, p1: vBR, p2: vTop }];
+                } else {
+                    const vTL = [c, r], vTR = [c + 1, r], vBot = [c, r + 1];
+                    return [{ k: `B:${c},${r}`, p1: vTL, p2: vTR }, { k: `L:${c},${r}`, p1: vTR, p2: vBot }, { k: `R:${c},${r}`, p1: vBot, p2: vTL }];
+                }
+            } else {
+                const [q, r] = cell;
+                const cx = q * 1.5;
+                const cy = (r + (q & 1) * 0.5) * Math.sqrt(3);
+                const pts = [];
+                for (let i = 0; i < 6; i++) {
+                    const ang = (Math.PI / 3) * i;
+                    pts.push([Math.round((cx + Math.cos(ang)) * 1000) / 1000, Math.round((cy + Math.sin(ang)) * 1000) / 1000]);
+                }
+                const edges = [];
+                for (let i = 0; i < 6; i++) {
+                    const p1 = pts[i], p2 = pts[(i + 1) % 6];
+                    const a = `${p1[0]},${p1[1]}`, b = `${p2[0]},${p2[1]}`;
+                    edges.push({ k: a < b ? `${a}|${b}` : `${b}|${a}`, p1, p2 });
+                }
+                return edges;
+            }
+        }
+
+        function computeBoundaryEdges(shape, cells) {
+            const counts = new Map(), edgeObj = new Map();
+            cells.forEach(c => {
+                getCellEdges(shape, c).forEach(e => { counts.set(e.k, (counts.get(e.k) || 0) + 1); edgeObj.set(e.k, e); });
+            });
+            const boundary = [];
+            counts.forEach((cnt, k) => { if (cnt === 1) boundary.push(edgeObj.get(k)); });
+            return boundary;
+        }
+
+        /* =========================================================================
+           4-5. [주제 8: 도형의 넓이]
+           ========================================================================= */
+        function evaluateMatchstickPolygon(shape, edgesSet, cols, rows) {
+            if (edgesSet.size === 0) return { closed: false, area: 0, enclosedCells: [] };
+            const deg = new Map(), adj = new Map();
+            edgesSet.forEach(k => {
+                const [a, b] = k.split('|');
+                deg.set(a, (deg.get(a) || 0) + 1);
+                deg.set(b, (deg.get(b) || 0) + 1);
+                if (!adj.has(a)) adj.set(a, []);
+                if (!adj.has(b)) adj.set(b, []);
+                adj.get(a).push(b); adj.get(b).push(a);
+            });
+            for (const d of deg.values()) if (d !== 2 && d !== 4) return { closed: false, area: 0, enclosedCells: [] };
+            const vertices = Array.from(deg.keys());
+            const vis = new Set([vertices[0]]), q = [vertices[0]];
+            while (q.length > 0) {
+                const u = q.shift();
+                for (const v of adj.get(u)) if (!vis.has(v)) { vis.add(v); q.push(v); }
+            }
+            if (vis.size !== vertices.length) return { closed: false, area: 0, enclosedCells: [] };
+
+            if (shape === 'sq') {
+                const outside = new Set(), bq = [];
+                for (let y = -1; y <= rows; y++) for (let x = -1; x <= cols; x++) {
+                    if (x === -1 || x === cols || y === -1 || y === rows) { outside.add(`${x},${y}`); bq.push([x, y]); }
+                }
+                while (bq.length > 0) {
+                    const [cx, cy] = bq.shift();
+                    const dirs = [
+                        { nx: cx, ny: cy - 1, ek: `${cx},${cy}|${cx + 1},${cy}` },
+                        { nx: cx, ny: cy + 1, ek: `${cx},${cy + 1}|${cx + 1},${cy + 1}` },
+                        { nx: cx - 1, ny: cy, ek: `${cx},${cy}|${cx},${cy + 1}` },
+                        { nx: cx + 1, ny: cy, ek: `${cx + 1},${cy}|${cx + 1},${cy + 1}` }
+                    ];
+                    for (const d of dirs) {
+                        if (d.nx < -1 || d.nx > cols || d.ny < -1 || d.ny > rows) continue;
+                        const nk = `${d.nx},${d.ny}`;
+                        if (!outside.has(nk) && !edgesSet.has(d.ek)) { outside.add(nk); bq.push([d.nx, d.ny]); }
+                    }
+                }
+                const enclosed = [];
+                for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (!outside.has(`${x},${y}`)) enclosed.push([x, y]);
+                return { closed: enclosed.length > 0, area: enclosed.length, enclosedCells: enclosed };
+            } else {
+                const outside = new Set(), bq = [];
+                for (let r = -1; r <= rows; r++) for (let c = -1; c <= cols; c++) for (let p = 0; p <= 1; p++) {
+                    if (c === -1 || c === cols || r === -1 || r === rows) { const k = `${c},${r},${p}`; outside.add(k); bq.push([c, r, p]); }
+                }
+                function normTriEdgeKey(p1, p2) {
+                    const a = `${p1[0]},${p1[1]}`, b = `${p2[0]},${p2[1]}`;
+                    return a < b ? `${a}|${b}` : `${b}|${a}`;
+                }
+                while (bq.length > 0) {
+                    const [c, r, p] = bq.shift();
+                    const neighbors = p === 0
+                        ? [{ cell: [c - 1, r, 1], ek: normTriEdgeKey([c + 1, r], [c, r + 1]) }, { cell: [c, r + 1, 1], ek: normTriEdgeKey([c, r + 1], [c + 1, r + 1]) }, { cell: [c, r, 1], ek: normTriEdgeKey([c + 1, r + 1], [c + 1, r]) }]
+                        : [{ cell: [c, r - 1, 0], ek: normTriEdgeKey([c, r], [c + 1, r]) }, { cell: [c, r, 0], ek: normTriEdgeKey([c + 1, r], [c, r + 1]) }, { cell: [c - 1, r, 0], ek: normTriEdgeKey([c, r + 1], [c, r]) }];
+                    for (const nb of neighbors) {
+                        const [nc, nr, np] = nb.cell;
+                        if (nc < -1 || nc > cols || nr < -1 || nr > rows) continue;
+                        const nk = `${nc},${nr},${np}`;
+                        if (!outside.has(nk) && !edgesSet.has(nb.ek)) { outside.add(nk); bq.push(nb.cell); }
+                    }
+                }
+                const enclosed = [];
+                for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (let p = 0; p <= 1; p++) if (!outside.has(`${c},${r},${p}`)) enclosed.push([c, r, p]);
+                return { closed: enclosed.length > 0, area: enclosed.length, enclosedCells: enclosed };
+            }
+        }
+
+        function cellsToMatchstickEdgeKeys(shape, cells) {
+            return computeBoundaryEdges(shape, cells).map(e => {
+                if (shape === 'sq') {
+                    const a = `${e.x1},${e.y1}`, b = `${e.x2},${e.y2}`;
+                    return a < b ? `${a}|${b}` : `${b}|${a}`;
+                } else {
+                    const a = `${e.p1[0]},${e.p1[1]}`, b = `${e.p2[0]},${e.p2[1]}`;
+                    return a < b ? `${a}|${b}` : `${b}|${a}`;
+                }
+            });
+        }
+
+        const AREA_LEVELS = [
+            {
+                level: 1, title: '1단계', mode: 'countArea', shape: 'sq', desc: '작은 정사각형 1개의 넓이를 1이라 할 때, 성냥개비 모양의 넓이를 구하세요', ruleBadge: '정사각 넓이 구하기 (9문항)',
+                problems: [
+                    { cells: [[0,0],[1,0],[2,0]] }, { cells: [[1,0],[0,1],[1,1],[2,1]] }, { cells: [[0,0],[1,0],[2,0],[2,1],[2,2]] },
+                    { cells: [[0,0],[1,0],[0,1],[1,1]] }, { cells: [[0,0],[1,0],[2,0],[1,1],[2,1]] }, { cells: [[1,0],[0,1],[1,1],[2,1],[1,2]] },
+                    { cells: [[0,0],[1,0],[1,1],[2,1],[2,2]] }, { cells: [[0,0],[1,0],[2,0],[2,1]] }, { cells: [[0,0],[1,0],[2,0],[1,1],[0,2],[1,2],[2,2]] }
+                ]
+            },
+            {
+                level: 2, title: '2단계', mode: 'countArea', shape: 'tri', desc: '작은 정삼각형 1개의 넓이를 1이라 할 때, 성냥개비 모양의 넓이를 구하세요', ruleBadge: '정삼각 넓이 구하기 (12문항)',
+                problems: [
+                    { cells: [[0,0,0],[0,0,1]] }, { cells: [[0,0,0],[0,0,1],[1,0,0]] }, { cells: [[1,0,0],[0,1,0],[0,1,1],[1,1,0]] },
+                    { cells: [[0,0,1],[1,0,1],[0,1,0],[1,1,0]] }, { cells: [[1,0,0],[0,0,1],[1,0,1],[0,1,0],[1,1,0],[0,1,1]] }, { cells: [[0,0,1],[1,0,0],[1,0,1],[1,1,0],[0,1,1],[1,1,1]] },
+                    { cells: [[1,0,0],[0,0,1],[1,0,1],[0,1,0],[1,1,0]] }, { cells: [[1,0,0],[0,0,1],[1,0,1],[2,0,1]] }, { cells: [[0,0,0],[1,0,0],[0,0,1],[1,0,1],[2,0,1]] },
+                    { cells: [[1,0,0],[0,0,1],[1,0,1],[2,0,1],[0,1,0],[1,1,0],[2,1,0],[0,1,1],[1,1,1],[2,1,1],[0,2,0],[1,2,0]] }, { cells: [[1,0,0],[1,0,1],[2,0,1],[0,1,0],[1,1,0],[0,1,1]] }, { cells: [[1,0,0],[0,1,0],[0,1,1],[1,1,0],[0,2,0],[0,2,1],[1,2,0]] }
+                ]
+            },
+            {
+                level: 3, title: '3단계', mode: 'moveMatch', shape: 'sq', desc: '성냥개비를 정해진 개수만큼 움직여 목표 넓이의 닫힌 모양을 만드세요', ruleBadge: '성냥개비 이동 - 사각 (6문항)',
+                problems: [
+                    { cols: 4, rows: 3, moveCount: 2, targetArea: 3, label: '2개 움직여 넓이 3 만들기', initialCells: [[1,0],[2,0],[1,1],[2,1]] },
+                    { cols: 4, rows: 3, moveCount: 4, targetArea: 2, label: '4개 움직여 넓이 2 만들기', initialCells: [[1,0],[2,0],[1,1],[2,1]] },
+                    { cols: 5, rows: 4, moveCount: 2, targetArea: 4, label: '2개 움직여 넓이 4 만들기', initialCells: [[2,0],[3,0],[1,1],[2,1],[3,1]] },
+                    { cols: 5, rows: 4, moveCount: 3, targetArea: 3, label: '3개 움직여 넓이 3 만들기', initialCells: [[2,0],[3,0],[1,1],[2,1],[3,1]] },
+                    { cols: 5, rows: 4, moveCount: 5, targetArea: 9, label: '5개 움직여 넓이 9 만들기', initialCells: [[2,0],[1,1],[2,1],[1,2],[2,2],[3,2]] },
+                    { cols: 5, rows: 4, moveCount: 5, targetArea: 5, label: '5개 움직여 넓이 5 만들기', initialCells: [[2,0],[1,1],[2,1],[1,2],[2,2],[3,2]] }
+                ]
+            },
+            {
+                level: 4, title: '4단계', mode: 'moveMatch', shape: 'tri', desc: '정삼각형 모눈 위 성냥개비를 정해진 개수만큼 움직여 목표 넓이를 만드세요', ruleBadge: '성냥개비 이동 - 삼각 (8문항)',
+                problems: [
+                    { cols: 5, rows: 4, moveCount: 2, targetArea: 4, label: '왕관: 2개 움직여 넓이 4 만들기', initialCells: [[2,1,0],[1,1,1],[2,1,1],[3,1,1]] },
+                    { cols: 5, rows: 4, moveCount: 4, targetArea: 4, label: '왕관: 4개 움직여 넓이 4 만들기 (다른 모양)', initialCells: [[2,1,0],[1,1,1],[2,1,1],[3,1,1]] },
+                    { cols: 4, rows: 3, moveCount: 2, targetArea: 4, label: '정육각형: 2개 움직여 넓이 4 만들기', initialCells: [[2,0,0],[1,0,1],[2,0,1],[1,1,0],[2,1,0],[1,1,1]] },
+                    { cols: 4, rows: 3, moveCount: 3, targetArea: 3, label: '정육각형: 3개 움직여 넓이 3 만들기', initialCells: [[2,0,0],[1,0,1],[2,0,1],[1,1,0],[2,1,0],[1,1,1]] },
+                    { cols: 4, rows: 3, moveCount: 4, targetArea: 2, label: '정육각형: 4개 움직여 넓이 2 만들기', initialCells: [[2,0,0],[1,0,1],[2,0,1],[1,1,0],[2,1,0],[1,1,1]] },
+                    { cols: 4, rows: 3, moveCount: 2, targetArea: 7, label: '큰 정삼각형: 2개 움직여 넓이 7 만들기', initialCells: [[2,0,0],[1,1,0],[1,1,1],[2,1,0],[0,2,0],[0,2,1],[1,2,0],[1,2,1],[2,2,0]] },
+                    { cols: 4, rows: 3, moveCount: 4, targetArea: 5, label: '큰 정삼각형: 4개 움직여 넓이 5 만들기', initialCells: [[2,0,0],[1,1,0],[1,1,1],[2,1,0],[0,2,0],[0,2,1],[1,2,0],[1,2,1],[2,2,0]] },
+                    { cols: 4, rows: 3, moveCount: 6, targetArea: 3, label: '큰 정삼각형: 6개 움직여 넓이 3 만들기', initialCells: [[2,0,0],[1,1,0],[1,1,1],[2,1,0],[0,2,0],[0,2,1],[1,2,0],[1,2,1],[2,2,0]] }
+                ]
+            },
+            {
+                level: 5, title: '5단계 (둘레·넓이 탐구)', mode: 'moveMatch', shape: 'sq', desc: '같은 성냥개비 12개(둘레 12)로 서로 다른 넓이의 닫힌 도형을 만들어 보세요!', ruleBadge: '같은 둘레 · 다른 넓이 (3문항)',
+                problems: [
+                    { cols: 5, rows: 4, freeBuildCount: 12, targetArea: 5, label: '성냥개비 12개로 넓이 5 만들기 (십자·L자 등)', initialCells: [] },
+                    { cols: 5, rows: 4, freeBuildCount: 12, targetArea: 6, label: '성냥개비 12개로 넓이 6 만들기 (2×3 직사각 등)', initialCells: [] },
+                    { cols: 5, rows: 4, freeBuildCount: 12, targetArea: 9, label: '성냥개비 12개로 가장 큰 넓이 9 만들기!', initialCells: [] }
+                ]
+            }
+        ];
+
+        AREA_LEVELS.forEach(lvl => {
+            lvl.problems.forEach((p, idx) => {
+                p.id = idx + 1;
+                if (lvl.mode === 'countArea') { p.answer = p.cells.length; p.edgeKeys = cellsToMatchstickEdgeKeys(lvl.shape, p.cells); }
+                else { p.initialEdgeKeys = p.initialCells.length > 0 ? cellsToMatchstickEdgeKeys(lvl.shape, p.initialCells) : []; }
+            });
+        });
+
+
+        /* =========================================================================
+           8-5. [주제 8: 도형의 넓이] 게임 인터랙션
+           ========================================================================= */
+        function loadAreaProblem(lIdx, pIdx) {
+            areaState.levelIdx = lIdx; areaState.problemIdx = pIdx; areaState.countedCells = new Set(); areaState.inputVal = ''; areaState.holdingStick = false;
+            const lvl = AREA_LEVELS[lIdx], prob = lvl.problems[pIdx];
+            areaState.initialEdges = lvl.mode === 'moveMatch' ? new Set(prob.initialEdgeKeys || []) : new Set();
+            areaState.currentEdges = lvl.mode === 'moveMatch' ? new Set(prob.initialEdgeKeys || []) : new Set();
+            startAttemptTracking('area', lIdx, pIdx);
+            renderAllGameUI();
+        }
+        function toggleAreaAuxGrid() { areaState.showAuxGrid = !areaState.showAuxGrid; renderAllGameUI(); }
+        function toggleAreaCellCount(cellStr) {
+            if (areaState.countedCells.has(cellStr)) areaState.countedCells.delete(cellStr);
+            else areaState.countedCells.add(cellStr);
+            renderPuzzleBoard();
+        }
+        function checkAreaAnswer() {
+            const lvl = AREA_LEVELS[areaState.levelIdx], prob = lvl.problems[areaState.problemIdx];
+            if (lvl.mode === 'countArea') {
+                const val = Number(areaState.inputVal);
+                if (!areaState.inputVal || isNaN(val)) { showToast('먼저 도형의 넓이를 숫자로 입력해 주세요!'); return; }
+                recordTelemetryEvent('attempt');
+                if (val === prob.answer) {
+                    areaState.solvedSet.add(`${areaState.levelIdx}-${areaState.problemIdx}`);
+                    recordTelemetryEvent('solved');
+                    updateGlobalSolvedHeader();
+                    document.getElementById('modal-success-desc').textContent = `도형의 넓이 ${prob.answer}을 정확히 구했어요!`;
+                    document.getElementById('success-modal').classList.remove('hidden');
+                } else { showToast('아쉬워요! 도형 안쪽 칸을 터치하거나 [보조 점선 보기]를 눌러 세어보세요.'); }
+            }
+        }
+        function getMovedMatchstickCount() {
+            if (areaState.initialEdges.size === 0) return 0;
+            let removed = 0;
+            areaState.initialEdges.forEach(k => { if (!areaState.currentEdges.has(k)) removed++; });
+            return removed;
+        }
+        function toggleMatchstickEdge(edgeKey) {
+            const lvl = AREA_LEVELS[areaState.levelIdx], prob = lvl.problems[areaState.problemIdx];
+            const totalAllowed = prob.freeBuildCount || areaState.initialEdges.size;
+            if (areaState.currentEdges.has(edgeKey)) { areaState.currentEdges.delete(edgeKey); areaState.holdingStick = true; }
+            else {
+                if (areaState.currentEdges.size >= totalAllowed) { showToast(`성냥개비는 총 ${totalAllowed}개만 사용할 수 있어요!`); return; }
+                areaState.currentEdges.add(edgeKey);
+                areaState.holdingStick = areaState.currentEdges.size < totalAllowed;
+            }
+            recordTelemetryEvent('attempt');
+            renderAllGameUI();
+            if (areaState.currentEdges.size === totalAllowed) {
+                const evalRes = evaluateMatchstickPolygon(lvl.shape, areaState.currentEdges, prob.cols, prob.rows);
+                const moveOk = prob.freeBuildCount ? true : (getMovedMatchstickCount() === prob.moveCount);
+                if (evalRes.closed && evalRes.area === prob.targetArea && moveOk) {
+                    areaState.solvedSet.add(`${areaState.levelIdx}-${areaState.problemIdx}`);
+                    recordTelemetryEvent('solved');
+                    updateGlobalSolvedHeader();
+                    document.getElementById('modal-success-desc').textContent = prob.freeBuildCount ? `성냥개비 ${prob.freeBuildCount}개로 넓이 ${prob.targetArea}인 모양을 완성했어요!` : `성냥개비 ${prob.moveCount}개를 움직여 넓이 ${prob.targetArea}인 모양을 완성했어요!`;
+                    document.getElementById('success-modal').classList.remove('hidden');
+                }
+            }
+        }
+        function renderPuzzleBoard() {
+            const wrapper = document.getElementById('puzzle-board-wrapper');
+            const label = document.getElementById('board-problem-label');
+            const status = document.getElementById('status-banner');
+            const countCallout = document.getElementById('sutile-count-callout');
+            const sideAnswerPanel = document.getElementById('side-answer-panel');
+            countCallout.classList.add('hidden');
+            sideAnswerPanel.classList.add('hidden');
+            sideAnswerPanel.innerHTML = '';
+
+                const lvl = AREA_LEVELS[areaState.levelIdx], prob = lvl.problems[areaState.problemIdx];
+                label.textContent = `도형의 넓이 · ${lvl.title} 문제 ${prob.id}${prob.label ? ` (${prob.label})` : ''}`;
+                if (lvl.mode === 'countArea') {
+                    status.textContent = `안쪽 칸을 누르면 번호로 세어볼 수 있어요`;
+                    wrapper.innerHTML = renderAreaCountSvg(lvl.shape, prob);
+                    sideAnswerPanel.classList.remove('hidden');
+                    sideAnswerPanel.innerHTML = `<div class="bg-white border-2 border-rose-300 rounded-2xl p-4 shadow-sm flex flex-col items-center gap-2.5 min-w-[168px]"><span class="text-xs font-extrabold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">도형의 넓이</span><input id="side-area-input" type="number" inputmode="numeric" min="1" max="99" value="${areaState.inputVal}" oninput="areaState.inputVal = this.value" onkeydown="if(event.key==='Enter') checkAreaAnswer()" placeholder="숫자 입력" class="w-28 h-12 text-center font-jua text-2xl text-[#3D352E] bg-[#FFFDF9] border-2 border-rose-400 focus:border-rose-600 focus:outline-none rounded-xl shadow-inner" /><button onclick="checkAreaAnswer()" class="w-full py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-jua text-base shadow-xs transition active:scale-95">✅ 정답 확인</button></div>`;
+                } else {
+                    status.textContent = prob.freeBuildCount ? `모눈의 선분을 눌러 성냥개비 ${prob.freeBuildCount}개로 넓이 ${prob.targetArea}인 닫힌 도형을 만드세요` : `성냥개비를 눌러 집어 든 뒤 다른 빈 선분을 눌러 옮기세요 (${prob.moveCount}개 이동 → 넓이 ${prob.targetArea})`;
+                    wrapper.innerHTML = renderAreaMatchstickMoveSvg(lvl.shape, prob);
+                }
+        }
+
+        function getPolygonVertexPoints(shape, cell, unit) {
+            if (shape === 'sq') {
+                const [x, y] = cell;
+                return [[x * unit, y * unit], [(x + 1) * unit, y * unit], [(x + 1) * unit, (y + 1) * unit], [x * unit, (y + 1) * unit]];
+            } else if (shape === 'tri') {
+                const [c, r, p] = cell, H = unit * Math.sqrt(3) / 2;
+                const vx = (u, row) => (u + 0.5 * row) * unit, vy = (row) => row * H;
+                if (p === 0) return [[vx(c + 1, r), vy(r)], [vx(c, r + 1), vy(r + 1)], [vx(c + 1, r + 1), vy(r + 1)]];
+                return [[vx(c, r), vy(r)], [vx(c + 1, r), vy(r)], [vx(c, r + 1), vy(r + 1)]];
+            } else {
+                const [q, r] = cell, cx = q * 1.5 * unit, cy = (r + (q & 1) * 0.5) * Math.sqrt(3) * unit, pts = [];
+                for (let i = 0; i < 6; i++) { const ang = (Math.PI / 3) * i; pts.push([cx + unit * Math.cos(ang), cy + unit * Math.sin(ang)]); }
+                return pts;
+            }
+        }
+        function getEdgeScreenCoords(shape, edge, unit) {
+            if (shape === 'sq') return [edge.x1 * unit, edge.y1 * unit, edge.x2 * unit, edge.y2 * unit];
+            else if (shape === 'tri') { const H = unit * Math.sqrt(3) / 2; return [(edge.p1[0] + 0.5 * edge.p1[1]) * unit, edge.p1[1] * H, (edge.p2[0] + 0.5 * edge.p2[1]) * unit, edge.p2[1] * H]; }
+            return [edge.p1[0] * unit, edge.p1[1] * unit, edge.p2[0] * unit, edge.p2[1] * unit];
+        }
+        function renderAreaCountSvg(shape, prob) {
+            const unit = shape === 'sq' ? 62 : 76;
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            prob.cells.forEach(c => getPolygonVertexPoints(shape, c, unit).forEach(([px, py]) => {
+                if (px < minX) minX = px; if (py < minY) minY = py; if (px > maxX) maxX = px; if (py > maxY) maxY = py;
+            }));
+            const pad = 28, ox = pad - minX, oy = pad - minY, countedArr = Array.from(areaState.countedCells);
+            let svg = '';
+            prob.cells.forEach(c => {
+                const cStr = c.join(','), ptsArr = getPolygonVertexPoints(shape, c, unit).map(([px, py]) => [px + ox, py + oy]);
+                const pts = ptsArr.map(([px, py]) => `${px.toFixed(1)},${py.toFixed(1)}`).join(' '), idx = countedArr.indexOf(cStr), isCounted = idx !== -1;
+                svg += `<polygon points="${pts}" onclick="toggleAreaCellCount('${cStr}')" fill="${isCounted ? '#FEF3C7' : '#FFFDF9'}" stroke="${areaState.showAuxGrid ? '#94A3B8' : 'transparent'}" stroke-width="1.2" stroke-dasharray="${areaState.showAuxGrid ? '4,3' : 'none'}" class="cursor-pointer transition-colors hover:fill-amber-50/70"/>`;
+                if (isCounted) {
+                    const cx = ptsArr.reduce((s, p) => s + p[0], 0) / ptsArr.length, cy = ptsArr.reduce((s, p) => s + p[1], 0) / ptsArr.length;
+                    svg += `<circle cx="${cx}" cy="${cy}" r="11" fill="#F59E0B" class="pointer-events-none"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="bold" class="pointer-events-none">${idx + 1}</text>`;
+                }
+            });
+            computeBoundaryEdges(shape, prob.cells).forEach(e => {
+                const [x1, y1, x2, y2] = getEdgeScreenCoords(shape, e, unit), sx1 = x1 + ox, sy1 = y1 + oy, sx2 = x2 + ox, sy2 = y2 + oy, dx = sx2 - sx1, dy = sy2 - sy1;
+                svg += `<line x1="${sx1 + dx * 0.08}" y1="${sy1 + dy * 0.08}" x2="${sx2 - dx * 0.08}" y2="${sy2 - dy * 0.08}" stroke="#EAB308" stroke-width="5.5" stroke-linecap="round" class="pointer-events-none"/><circle cx="${sx2 - dx * 0.12}" cy="${sy2 - dy * 0.12}" r="4" fill="#EF4444" class="pointer-events-none"/>`;
+            });
+            return `<div class="bg-white border border-[#E6D8C5] rounded-2xl p-2 shadow-inner flex items-center justify-center"><svg width="${Math.ceil(maxX - minX + pad * 2)}" height="${Math.ceil(maxY - minY + pad * 2)}" class="overflow-visible select-none">${svg}</svg></div>`;
+        }
+        function renderAreaMatchstickMoveSvg(shape, prob) {
+            const unit = shape === 'sq' ? 56 : 68, allEdgesMap = new Map();
+            if (shape === 'sq') {
+                for (let y = 0; y < prob.rows; y++) for (let x = 0; x < prob.cols; x++) getCellEdges('sq', [x, y]).forEach(e => {
+                    const a = `${e.x1},${e.y1}`, b = `${e.x2},${e.y2}`, k = a < b ? `${a}|${b}` : `${b}|${a}`;
+                    if (!allEdgesMap.has(k)) allEdgesMap.set(k, { k, x1: e.x1 * unit, y1: e.y1 * unit, x2: e.x2 * unit, y2: e.y2 * unit });
+                });
+            } else {
+                const H = unit * Math.sqrt(3) / 2;
+                for (let r = 0; r < prob.rows; r++) for (let c = 0; c < prob.cols; c++) for (let p = 0; p <= 1; p++) getCellEdges('tri', [c, r, p]).forEach(e => {
+                    const a = `${e.p1[0]},${e.p1[1]}`, b = `${e.p2[0]},${e.p2[1]}`, k = a < b ? `${a}|${b}` : `${b}|${a}`;
+                    if (!allEdgesMap.has(k)) allEdgesMap.set(k, { k, x1: (e.p1[0] + 0.5 * e.p1[1]) * unit, y1: e.p1[1] * H, x2: (e.p2[0] + 0.5 * e.p2[1]) * unit, y2: e.p2[1] * H });
+                });
+            }
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            allEdgesMap.forEach(e => { minX = Math.min(minX, e.x1, e.x2); minY = Math.min(minY, e.y1, e.y2); maxX = Math.max(maxX, e.x1, e.x2); maxY = Math.max(maxY, e.y1, e.y2); });
+            const pad = 24, ox = pad - minX, oy = pad - minY;
+            let svg = '';
+            const evalRes = evaluateMatchstickPolygon(shape, areaState.currentEdges, prob.cols, prob.rows);
+            if (evalRes.closed) evalRes.enclosedCells.forEach(c => {
+                svg += `<polygon points="${getPolygonVertexPoints(shape, c, unit).map(([px, py]) => `${(px + ox).toFixed(1)},${(py + oy).toFixed(1)}`).join(' ')}" fill="#DCFCE7" fill-opacity="0.7" class="pointer-events-none"/>`;
+            });
+            allEdgesMap.forEach(e => {
+                const sx1 = e.x1 + ox, sy1 = e.y1 + oy, sx2 = e.x2 + ox, sy2 = e.y2 + oy, isActive = areaState.currentEdges.has(e.k), wasInitial = areaState.initialEdges.has(e.k);
+                svg += `<line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="#CBD5E1" stroke-width="1.3"/>`;
+                if (!isActive && wasInitial) svg += `<line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" stroke="#94A3B8" stroke-width="3" stroke-dasharray="4,4"/>`;
+                if (isActive) {
+                    const dx = sx2 - sx1, dy = sy2 - sy1;
+                    svg += `<line x1="${sx1 + dx * 0.08}" y1="${sy1 + dy * 0.08}" x2="${sx2 - dx * 0.08}" y2="${sy2 - dy * 0.08}" stroke="#EAB308" stroke-width="5.5" stroke-linecap="round" class="pointer-events-none"/><circle cx="${sx2 - dx * 0.12}" cy="${sy2 - dy * 0.12}" r="4" fill="#EF4444" class="pointer-events-none"/>`;
+                }
+                svg += `<line x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}" onclick="toggleMatchstickEdge('${e.k}')" stroke="transparent" stroke-width="18" class="cursor-pointer"/>`;
+            });
+            return `<div class="bg-white border border-[#E6D8C5] rounded-2xl p-2 shadow-inner flex items-center justify-center"><svg width="${Math.ceil(maxX - minX + pad * 2)}" height="${Math.ceil(maxY - minY + pad * 2)}" class="overflow-visible select-none">${svg}</svg></div>`;
+        }
+
+
+        /* =========================================================================
+           9. 공통 회전 / 뒤집기 / 힌트 / 초기화 컨트롤
+           ========================================================================= */
+        function rotateSelectedPiece() {
+            if (activeTopic === 'brick') { flipSelectedPiece('H'); return; }
+            if (activeTopic === 'sutile' && suTileState.selectedLen) {
+                const len = suTileState.selectedLen;
+                suTileState.rodDirections[len] = (suTileState.rodDirections[len] === 'H') ? 'V' : 'H';
+                renderAllGameUI();
+            } else if (activeTopic === 'tetromino' && tetroState.selectedSlotIdx !== null) {
+                const s = tetroState.selectedSlotIdx;
+                tetroState.pieceOrientations[s] = rotateTetro90(tetroState.pieceOrientations[s]);
+                renderAllGameUI();
+            } else if (activeTopic === 'pentomino' && pentoState.selectedPieceId) {
+                const pid = pentoState.selectedPieceId;
+                pentoState.pieceOrientations[pid] = rotateTetro90(pentoState.pieceOrientations[pid]);
+                renderAllGameUI();
+            }
+        }
+
+        function flipSelectedPiece(dir) {
+            if (activeTopic === 'brick' && brickState.selectedPieceId) {
+                const pid = brickState.selectedPieceId;
+                brickState.pieceOrientations[pid] = flipBrickCells(brickState.pieceOrientations[pid], dir);
+                renderAllGameUI();
+            } else if (activeTopic === 'sutile' && suTileState.selectedLen) {
+                const len = suTileState.selectedLen;
+                suTileState.rodDirections[len] = (suTileState.rodDirections[len] === 'H') ? 'V' : 'H';
+                renderAllGameUI();
+            } else if (activeTopic === 'tetromino' && tetroState.selectedSlotIdx !== null) {
+                const s = tetroState.selectedSlotIdx;
+                tetroState.pieceOrientations[s] = flipTetro(tetroState.pieceOrientations[s], dir);
+                renderAllGameUI();
+            } else if (activeTopic === 'pentomino' && pentoState.selectedPieceId) {
+                const pid = pentoState.selectedPieceId;
+                pentoState.pieceOrientations[pid] = flipTetro(pentoState.pieceOrientations[pid], dir);
+                renderAllGameUI();
+            }
+        }
+
+        function resetCurrentBoard() {
+            recordTelemetryEvent('reset');
+            if (activeTopic === 'brick') { brickState.placedPieces = []; brickState.selectedPieceId = null; }
+            else if (activeTopic === 'sutile') { suTileState.placedLeft = []; suTileState.placedRight = []; suTileState.selectedLen = null; }
+            else if (activeTopic === 'tetromino') { tetroState.placedPieces = []; tetroState.selectedSlotIdx = null; }
+            else if (activeTopic === 'pentomino') { pentoState.placedPieces = []; pentoState.placedBoards = [[], [], []]; pentoState.selectedPieceId = null; }
+            else if (activeTopic === 'mirror') { mirrorState.userCells = new Set(); mirrorState.hintStep = 0; }
+            else if (activeTopic === 'rotate') { rotateState.userCells = new Set(); rotateState.userEdges = [new Set(), new Set(), new Set()]; rotateState.activeNode = null; rotateState.showGhostHint = false; }
+            else if (activeTopic === 'perimeter') { perimeterState.countedEdges = new Set(); perimeterState.inputVal = ''; perimeterState.attachedCell = null; perimeterState.builtBoards = [new Set(), new Set()]; }
+            else if (activeTopic === 'area') { loadAreaProblem(areaState.levelIdx, areaState.problemIdx); return; }
+            else if (activeTopic === 'cube') { loadCubeProblem(cubeState.levelIdx, cubeState.problemIdx); return; }
+            renderAllGameUI();
+        }
+
+        function showHint() {
+            recordTelemetryEvent('hint');
+            if (activeTopic === 'brick') {
+                const prob = VERIFIED_BRICK_LEVELS[brickState.levelIdx].problems[brickState.problemIdx];
+                const nextSol = prob.solution.find(s => !brickState.placedPieces.some(p => p.pieceId === s.pieceId));
+                if (!nextSol) return;
+                brickState.pieceOrientations[nextSol.pieceId] = nextSol.cells;
+                brickState.selectedPieceId = nextSol.pieceId;
+                renderAllGameUI();
+                highlightHintCells(nextSol.cells.map(([dx, dy]) => `${Math.round((nextSol.ax + dx) * 2) / 2},${nextSol.ay + dy}`));
+            } else if (activeTopic === 'sutile') {
+                const prob = VERIFIED_SUTILE_LEVELS[suTileState.levelIdx].problems[suTileState.problemIdx];
+                const nextSol = (prob.solutionLeft || prob.solution).find(s => !suTileState.placedLeft.some(p => p.len === s.len));
+                if (!nextSol) return;
+                suTileState.rodDirections[nextSol.len] = nextSol.dir;
+                suTileState.selectedLen = nextSol.len;
+                renderAllGameUI();
+                highlightHintCells(getSuTileCells(nextSol.len, nextSol.dir).map(([dx, dy]) => `${nextSol.ax + dx},${nextSol.ay + dy}`));
+            } else if (activeTopic === 'tetromino') {
+                const prob = VERIFIED_TETRO_LEVELS[tetroState.levelIdx].problems[tetroState.problemIdx];
+                const nextSol = prob.solution.find(s => !tetroState.placedPieces.some(p => p.pieceId === s.pieceId && p.ax === s.ax && p.ay === s.ay));
+                if (!nextSol) return;
+                const slotIdx = prob.pieces.findIndex((pid, i) => pid === nextSol.pieceId && !tetroState.placedPieces.some(p => p.slotIdx === i));
+                if (slotIdx !== -1) {
+                    tetroState.pieceOrientations[slotIdx] = nextSol.cells;
+                    tetroState.selectedSlotIdx = slotIdx;
+                    renderAllGameUI();
+                    highlightHintCells(nextSol.cells.map(([dx, dy]) => `${nextSol.ax + dx},${nextSol.ay + dy}`));
+                }
+            } else if (activeTopic === 'pentomino') {
+                const prob = VERIFIED_PENTO_LEVELS[pentoState.levelIdx].problems[pentoState.problemIdx];
+                if (prob.isTriple) {
+                    const targetBoard = [0, 1, 2].find(b => pentoState.placedBoards[b].length < 2);
+                    if (targetBoard === undefined || !prob.solutions || !prob.solutions[targetBoard]) return;
+                    const nextSol = prob.solutions[targetBoard].find(s => !pentoState.placedBoards[targetBoard].some(p => p.pieceId === s.pieceId));
+                    if (!nextSol) return;
+                    pentoState.pieceOrientations[nextSol.pieceId] = nextSol.cells;
+                    pentoState.selectedPieceId = nextSol.pieceId;
+                    renderAllGameUI();
+                    highlightHintCells(nextSol.cells.map(([dx, dy]) => `${nextSol.ax + dx},${nextSol.ay + dy}`), String(targetBoard));
+                } else {
+                    const nextSol = prob.solution.find(s => !pentoState.placedPieces.some(p => p.pieceId === s.pieceId));
+                    if (!nextSol) return;
+                    pentoState.pieceOrientations[nextSol.pieceId] = nextSol.cells;
+                    pentoState.selectedPieceId = nextSol.pieceId;
+                    renderAllGameUI();
+                    highlightHintCells(nextSol.cells.map(([dx, dy]) => `${nextSol.ax + dx},${nextSol.ay + dy}`));
+                }
+            } else if (activeTopic === 'mirror') {
+                const prob = VERIFIED_MIRROR_LEVELS[mirrorState.levelIdx].problems[mirrorState.problemIdx];
+                if (prob.folds.length > 1) {
+                    mirrorState.hintStep = (mirrorState.hintStep % prob.folds.length) + 1;
+                    renderPuzzleBoard();
+                    showToast(`💡 ${mirrorState.hintStep}번째 접는 선(${prob.folds[mirrorState.hintStep - 1].label})까지 접힌 위치를 보여드려요!`);
+                    return;
+                } else {
+                    const missing = prob.targetAnswer.filter(([x, y]) => !mirrorState.userCells.has(`${x},${y}`));
+                    if (missing.length === 0) return;
+                    highlightHintCells(missing.slice(0, 3).map(([x, y]) => `${x},${y}`));
+                }
+            } else if (activeTopic === 'rotate') {
+                rotateState.showGhostHint = !rotateState.showGhostHint;
+                renderPuzzleBoard();
+                showToast(rotateState.showGhostHint ? '💡 회전한 도형의 반투명 점선 가이드(잔상)를 보드 위에 표시했어요!' : '회전 가이드를 숨겼어요.');
+                return;
+            } else if (activeTopic === 'perimeter') {
+                const lvl = PERIMETER_LEVELS[perimeterState.levelIdx], prob = lvl.problems[perimeterState.problemIdx];
+                if (lvl.mode === 'count') {
+                    const uncounted = prob.boundary.filter(e => !perimeterState.countedEdges.has(e.k));
+                    if (uncounted.length === 0) { showToast(`💡 바깥 변 ${prob.answer}개를 모두 세었어요!`); return; }
+                    uncounted.slice(0, 3).forEach(e => perimeterState.countedEdges.add(e.k));
+                    renderPuzzleBoard();
+                    showToast(`💡 바깥 변 ${perimeterState.countedEdges.size}개까지 번호를 표시했어요!`);
+                    return;
+                } else if (lvl.mode === 'attach1') {
+                    const validCand = prob.candidates.find(c => computeBoundaryEdges(prob.shape, [...prob.baseCells, c]).length === prob.targetPerim);
+                    if (validCand) { perimeterState.attachedCell = validCand.join(','); renderAllGameUI(); }
+                    return;
+                } else { showToast(`💡 타일을 길게 이으면 둘레가 커지고, 뭉쳐서 붙이면 둘레가 작아져요!`); return; }
+            } else if (activeTopic === 'area') {
+                const lvl = AREA_LEVELS[areaState.levelIdx], prob = lvl.problems[areaState.problemIdx];
+                if (lvl.mode === 'countArea') {
+                    areaState.showAuxGrid = true;
+                    prob.cells.filter(c => !areaState.countedCells.has(c.join(','))).slice(0, 2).forEach(c => areaState.countedCells.add(c.join(',')));
+                    renderAllGameUI();
+                    showToast(`💡 보조 점선을 켜고 단위 도형 ${areaState.countedCells.size}칸을 표시했어요!`);
+                    return;
+                } else { showToast(`💡 성냥개비를 옮겨 닫힌 다각형의 넓이를 ${prob.targetArea}칸으로 만들어 보세요!`); return; }
+            } else if (activeTopic === 'cube') {
+                const lvl = CUBE_LEVELS[cubeState.levelIdx];
+                const prob = lvl.problems[cubeState.problemIdx];
+                if (lvl.mode === 'countCubes' || lvl.mode === 'inputPlan') {
+                    cubeState.showLayerHint = !cubeState.showLayerHint;
+                    renderPuzzleBoard();
+                    showToast(cubeState.showLayerHint ? '💡 오른쪽에 층별 단면(1층·2층·3층) 분해도 힌트를 표시했어요!' : '층별 단면 힌트를 숨겼어요.');
+                    return;
+                } else if (lvl.mode === 'drawViews') {
+                    const v = prob.views;
+                    for (const key of ['top', 'front', 'side']) {
+                        const mat = v[key];
+                        for (let r = 0; r < mat.length; r++) {
+                            for (let c = 0; c < mat[0].length; c++) {
+                                if (mat[r][c] === 1 && !cubeState.userViews[key].has(`${r},${c}`)) {
+                                    cubeState.userViews[key].add(`${r},${c}`);
+                                    renderPuzzleBoard();
+                                    showToast(`💡 ${key === 'top' ? '위' : key === 'front' ? '앞' : '옆'}에서 본 모양의 한 칸을 채워드렸어요!`);
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                    return;
+                } else {
+                    for (let r = 0; r < 3; r++) {
+                        for (let c = 0; c < 3; c++) {
+                            if (cubeState.userGrid[r][c] !== prob.grid[r][c]) {
+                                cubeState.userGrid[r][c] = prob.grid[r][c];
+                                renderAllGameUI();
+                                checkCubeBuildAutoWin();
+                                showToast(`💡 (${r + 1}줄, ${c + 1}칸) 위치의 층수를 ${prob.grid[r][c]}층으로 맞춰드렸어요!`);
+                                return;
+                            }
+                        }
+                    }
+                    return;
+                }
+            }
+            showToast('💡 노란색 점선 위치에 선택한 조각을 놓아보세요!');
+        }
+
+        function highlightHintCells(keys, sideFilter = null) {
+            const keySet = new Set(keys);
+            const selector = sideFilter !== null ? `.target-slot[data-side="${sideFilter}"][data-coord]` : '.target-slot[data-coord]';
+            document.querySelectorAll(selector).forEach(el => { if (keySet.has(el.dataset.coord)) el.classList.add('hint-glow'); });
+        }
+
+        function closeSuccessModal() { document.getElementById('success-modal').classList.add('hidden'); }
+
+        function goNextProblem() {
+            closeSuccessModal();
+            if (activeTopic === 'brick') {
+                const lvl = VERIFIED_BRICK_LEVELS[brickState.levelIdx];
+                if (brickState.problemIdx + 1 < lvl.problems.length) loadBrickProblem(brickState.levelIdx, brickState.problemIdx + 1);
+                else if (brickState.levelIdx + 1 < VERIFIED_BRICK_LEVELS.length) loadBrickProblem(brickState.levelIdx + 1, 0);
+                else if (!sessionConfig.isStudentMode) goHome();
+            } else if (activeTopic === 'sutile') {
+                const lvl = VERIFIED_SUTILE_LEVELS[suTileState.levelIdx];
+                if (suTileState.problemIdx + 1 < lvl.problems.length) loadSuTileProblem(suTileState.levelIdx, suTileState.problemIdx + 1);
+                else if (suTileState.levelIdx + 1 < VERIFIED_SUTILE_LEVELS.length) loadSuTileProblem(suTileState.levelIdx + 1, 0);
+                else if (!sessionConfig.isStudentMode) goHome();
+            } else if (activeTopic === 'tetromino') {
+                const lvl = VERIFIED_TETRO_LEVELS[tetroState.levelIdx];
+                if (tetroState.problemIdx + 1 < lvl.problems.length) loadTetroProblem(tetroState.levelIdx, tetroState.problemIdx + 1);
+                else if (tetroState.levelIdx + 1 < VERIFIED_TETRO_LEVELS.length) loadTetroProblem(tetroState.levelIdx + 1, 0);
+                else if (!sessionConfig.isStudentMode) goHome();
+            } else if (activeTopic === 'pentomino') {
+                const lvl = VERIFIED_PENTO_LEVELS[pentoState.levelIdx];
+                if (pentoState.problemIdx + 1 < lvl.problems.length) loadPentoProblem(pentoState.levelIdx, pentoState.problemIdx + 1);
+                else if (pentoState.levelIdx + 1 < VERIFIED_PENTO_LEVELS.length) loadPentoProblem(pentoState.levelIdx + 1, 0);
+                else if (!sessionConfig.isStudentMode) goHome();
+            } else if (activeTopic === 'mirror') {
+                const lvl = VERIFIED_MIRROR_LEVELS[mirrorState.levelIdx];
+                if (mirrorState.problemIdx + 1 < lvl.problems.length) loadMirrorProblem(mirrorState.levelIdx, mirrorState.problemIdx + 1);
+                else if (mirrorState.levelIdx + 1 < VERIFIED_MIRROR_LEVELS.length) loadMirrorProblem(mirrorState.levelIdx + 1, 0);
+                else if (!sessionConfig.isStudentMode) goHome();
+            } else if (activeTopic === 'rotate') {
+                const lvl = VERIFIED_ROTATE_LEVELS[rotateState.levelIdx];
+                if (rotateState.problemIdx + 1 < lvl.problems.length) loadRotateProblem(rotateState.levelIdx, rotateState.problemIdx + 1);
+                else if (rotateState.levelIdx + 1 < VERIFIED_ROTATE_LEVELS.length) loadRotateProblem(rotateState.levelIdx + 1, 0);
+                else if (!sessionConfig.isStudentMode) goHome();
+            } else if (activeTopic === 'perimeter') {
+                const lvl = PERIMETER_LEVELS[perimeterState.levelIdx];
+                if (perimeterState.problemIdx + 1 < lvl.problems.length) loadPerimeterProblem(perimeterState.levelIdx, perimeterState.problemIdx + 1);
+                else if (perimeterState.levelIdx + 1 < PERIMETER_LEVELS.length) loadPerimeterProblem(perimeterState.levelIdx + 1, 0);
+                else if (!sessionConfig.isStudentMode) goHome();
+            } else if (activeTopic === 'area') {
+                const lvl = AREA_LEVELS[areaState.levelIdx];
+                if (areaState.problemIdx + 1 < lvl.problems.length) loadAreaProblem(areaState.levelIdx, areaState.problemIdx + 1);
+                else if (areaState.levelIdx + 1 < AREA_LEVELS.length) loadAreaProblem(areaState.levelIdx + 1, 0);
+                else if (!sessionConfig.isStudentMode) goHome();
+            } else if (activeTopic === 'cube') {
+                const lvl = CUBE_LEVELS[cubeState.levelIdx];
+                if (cubeState.problemIdx + 1 < lvl.problems.length) loadCubeProblem(cubeState.levelIdx, cubeState.problemIdx + 1);
+                else if (cubeState.levelIdx + 1 < CUBE_LEVELS.length) loadCubeProblem(cubeState.levelIdx + 1, 0);
+                else if (!sessionConfig.isStudentMode) goHome();
+            }
+        }
+
+        function renderAllGameUI() {
+            renderLevelAndProblemTabs();
+            updateControlButtons();
+            renderPiecesTray();
+            renderPuzzleBoard();
+        }
+
+        function updateControlButtons() {
+            const btnRot = document.getElementById('btn-rotate-cw');
+            const btnH = document.getElementById('btn-flip-h');
+            const btnV = document.getElementById('btn-flip-v');
+            const btnMirrorCheck = document.getElementById('btn-mirror-check');
+            const btnRotateCheck = document.getElementById('btn-rotate-check');
+            const btnAreaGrid = document.getElementById('btn-area-grid-toggle');
+            const btnCubeCheck = document.getElementById('btn-cube-check');
+            [btnRot, btnH, btnV, btnMirrorCheck, btnRotateCheck, btnAreaGrid, btnCubeCheck].forEach(b => {
+                if (b) b.classList.add('hidden');
+            });
+
+            if (activeTopic === 'brick') {
+                const hasSel = !!brickState.selectedPieceId;
+                btnH.classList.remove('hidden'); btnV.classList.remove('hidden');
+                btnH.disabled = !hasSel; btnV.disabled = !hasSel;
+            } else if (activeTopic === 'sutile') {
+                btnRot.classList.remove('hidden'); btnRot.disabled = !suTileState.selectedLen;
+            } else if (activeTopic === 'tetromino') {
+                const hasSel = tetroState.selectedSlotIdx !== null;
+                btnRot.classList.remove('hidden'); btnH.classList.remove('hidden'); btnV.classList.remove('hidden');
+                btnRot.disabled = !hasSel; btnH.disabled = !hasSel; btnV.disabled = !hasSel;
+            } else if (activeTopic === 'pentomino') {
+                const hasSel = !!pentoState.selectedPieceId;
+                btnRot.classList.remove('hidden'); btnH.classList.remove('hidden'); btnV.classList.remove('hidden');
+                btnRot.disabled = !hasSel; btnH.disabled = !hasSel; btnV.disabled = !hasSel;
+            } else if (activeTopic === 'mirror') {
+                btnMirrorCheck.classList.remove('hidden');
+            } else if (activeTopic === 'rotate') {
+                btnRotateCheck.classList.remove('hidden');
+            } else if (activeTopic === 'area') {
+                if (AREA_LEVELS[areaState.levelIdx].mode === 'countArea') {
+                    btnAreaGrid.classList.remove('hidden');
+                    document.getElementById('btn-area-grid-label').textContent = areaState.showAuxGrid ? '보조 점선 숨기기' : '보조 점선 보기';
+                }
+            } else if (activeTopic === 'cube') {
+                const mode = CUBE_LEVELS[cubeState.levelIdx].mode;
+                if (mode !== 'countCubes') btnCubeCheck.classList.remove('hidden');
+            }
+        }
+
+        function renderLevelAndProblemTabs() {
+            let levels, curL, curP, solvedSet, loadFnName;
+            if (activeTopic === 'brick') { levels = VERIFIED_BRICK_LEVELS; curL = brickState.levelIdx; curP = brickState.problemIdx; solvedSet = brickState.solvedSet; loadFnName = 'loadBrickProblem'; }
+            else if (activeTopic === 'sutile') { levels = VERIFIED_SUTILE_LEVELS; curL = suTileState.levelIdx; curP = suTileState.problemIdx; solvedSet = suTileState.solvedSet; loadFnName = 'loadSuTileProblem'; }
+            else if (activeTopic === 'tetromino') { levels = VERIFIED_TETRO_LEVELS; curL = tetroState.levelIdx; curP = tetroState.problemIdx; solvedSet = tetroState.solvedSet; loadFnName = 'loadTetroProblem'; }
+            else if (activeTopic === 'pentomino') { levels = VERIFIED_PENTO_LEVELS; curL = pentoState.levelIdx; curP = pentoState.problemIdx; solvedSet = pentoState.solvedSet; loadFnName = 'loadPentoProblem'; }
+            else if (activeTopic === 'mirror') { levels = VERIFIED_MIRROR_LEVELS; curL = mirrorState.levelIdx; curP = mirrorState.problemIdx; solvedSet = mirrorState.solvedSet; loadFnName = 'loadMirrorProblem'; }
+            else if (activeTopic === 'rotate') { levels = VERIFIED_ROTATE_LEVELS; curL = rotateState.levelIdx; curP = rotateState.problemIdx; solvedSet = rotateState.solvedSet; loadFnName = 'loadRotateProblem'; }
+            else if (activeTopic === 'perimeter') { levels = PERIMETER_LEVELS; curL = perimeterState.levelIdx; curP = perimeterState.problemIdx; solvedSet = perimeterState.solvedSet; loadFnName = 'loadPerimeterProblem'; }
+            else if (activeTopic === 'area') { levels = AREA_LEVELS; curL = areaState.levelIdx; curP = areaState.problemIdx; solvedSet = areaState.solvedSet; loadFnName = 'loadAreaProblem'; }
+            else { levels = CUBE_LEVELS; curL = cubeState.levelIdx; curP = cubeState.problemIdx; solvedSet = cubeState.solvedSet; loadFnName = 'loadCubeProblem'; }
+
+            const allowedLevels = (sessionConfig.isStudentMode && Array.isArray(sessionConfig.allowedLevels))
+                ? sessionConfig.allowedLevels
+                : levels.map((_, idx) => idx);
+
+            document.getElementById('level-tabs').innerHTML = allowedLevels.map(idx => {
+                const lvl = levels[idx];
+                if (!lvl) return '';
+                const active = idx === curL;
+                return `<button onclick="${loadFnName}(${idx}, 0)" class="px-2.5 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition ${active ? 'bg-orange-500 text-white shadow-2xs' : 'text-[#6E5D4F] hover:bg-white/70'}">${lvl.title}</button>`;
+            }).join('');
+
+            const curLevel = levels[curL];
+            const solvedInLevel = curLevel.problems.filter((_, idx) => solvedSet.has(`${curL}-${idx}`)).length;
+            document.getElementById('level-rule-badge').textContent = curLevel.ruleBadge;
+            document.getElementById('level-progress-text').textContent = `${solvedInLevel} / ${curLevel.problems.length} 완료`;
+            document.getElementById('stage-desc-label').textContent = `${curLevel.title}:`;
+
+            document.getElementById('problem-tabs').innerHTML = curLevel.problems.map((prob, idx) => {
+                const active = idx === curP, solved = solvedSet.has(`${curL}-${idx}`);
+                return `<button onclick="${loadFnName}(${curL}, ${idx})" class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl text-xs font-bold shrink-0 flex items-center justify-center border transition ${active ? 'bg-orange-500 text-white border-orange-600 shadow-xs scale-105' : solved ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-[#FFFDF9] text-[#6E5D4F] border-[#E5D7C3] hover:bg-orange-50'}">${solved && !active ? '✓' : prob.id}</button>`;
+            }).join('');
+        }
+
+        function renderPiecesTray() {
+            const tray = document.getElementById('pieces-tray'), instr = document.getElementById('tray-instruction');
+            if (activeTopic === 'brick') {
+                const prob = VERIFIED_BRICK_LEVELS[brickState.levelIdx].problems[brickState.problemIdx];
+                instr.className = 'text-xs font-bold text-[#5C5470] bg-white px-2.5 py-1 rounded-lg border border-[#E2DDF8] shrink-0';
+                instr.textContent = prob.requiredCount < prob.pieces.length ? `5개 중 ${prob.requiredCount}개 선택` : `주어진 ${prob.pieces.length}조각`;
+                tray.innerHTML = prob.pieces.map(pid => {
+                    const p = BRICK_PIECES[pid], cells = brickState.pieceOrientations[pid] || p.cells;
+                    const isUsed = brickState.placedPieces.some(pl => pl.pieceId === pid), isSel = brickState.selectedPieceId === pid;
+                    const maxX = Math.max(...cells.map(c => c[0])), maxY = Math.max(...cells.map(c => c[1])), cw = 20, ch = 13;
+                    const cellsHtml = cells.map(([x, y]) => `<div class="brick-cell absolute" style="left:${x*cw+2}px; top:${y*ch+2}px; width:${cw-1}px; height:${ch-1}px; background:${p.fill}; border-color:${p.border};"></div>`).join('');
+                    return `<div onclick="selectBrickPiece('${pid}')" onpointerdown="startDrag(event, 'brick', '${pid}')" class="piece-card bg-white border-2 border-[#DCD6F7] rounded-xl px-2.5 py-1.5 flex items-center justify-center cursor-grab active:cursor-grabbing ${isUsed ? 'used-piece' : ''} ${isSel ? 'selected-piece' : ''}">
+                        <div class="relative pointer-events-none" style="width:${(maxX+1)*cw+4}px; height:${(maxY+1)*ch+4}px;">${cellsHtml}</div>
+                    </div>`;
+                }).join('');
+            } else if (activeTopic === 'sutile') {
+                const prob = VERIFIED_SUTILE_LEVELS[suTileState.levelIdx].problems[suTileState.problemIdx];
+                instr.className = prob.isTwin || prob.rods.length === 10 ? 'text-xs font-extrabold text-white bg-rose-500 px-3 py-1 rounded-lg shadow-2xs shrink-0' : 'text-xs font-bold text-[#5C5470] bg-white px-2.5 py-1 rounded-lg border border-[#E2DDF8] shrink-0';
+                instr.textContent = prob.isTwin ? `왼쪽 ${prob.leftCount}개 · 오른쪽 ${prob.rightCount}개` : (prob.rods.length === 10 ? `1~10 중 ${prob.requiredCount}개 사용` : (prob.requiredCount < prob.rods.length ? `${prob.rods.length}개 중 ${prob.requiredCount}개 사용` : `주어진 ${prob.rods.length}개 모두 사용`));
+                const unit = prob.rods.length === 10 ? 13 : 16;
+                tray.innerHTML = prob.rods.map(len => {
+                    const col = SUTILE_COLORS[len], isUsed = !prob.isTwin && suTileState.placedLeft.some(p => p.len === len), isSel = suTileState.selectedLen === len, dir = suTileState.rodDirections[len] || 'H';
+                    let segs = '';
+                    for (let i = 0; i < len; i++) segs += `<div class="flex items-center justify-center font-bold text-[10px] border-r last:border-r-0 border-black/20" style="width:${unit}px; height:${unit}px; color:${col.text};">${i === 0 ? len : ''}</div>`;
+                    return `<div onclick="selectSuTileRod(${len})" onpointerdown="startDrag(event, 'sutile', ${len})" class="piece-card bg-white border-2 border-[#DCD6F7] rounded-xl px-2 py-1.5 flex items-center gap-1 cursor-grab active:cursor-grabbing ${isUsed ? 'used-piece' : ''} ${isSel ? 'selected-piece' : ''}">
+                        <div class="sutile-cell flex overflow-hidden pointer-events-none" style="background:${col.fill}; border-color:${col.border};">${segs}</div>
+                        ${isSel ? `<span class="text-[10px] font-bold text-orange-600 pointer-events-none">${dir === 'H' ? '가로' : '세로'}</span>` : ''}
+                    </div>`;
+                }).join('');
+            } else if (activeTopic === 'tetromino') {
+                const prob = VERIFIED_TETRO_LEVELS[tetroState.levelIdx].problems[tetroState.problemIdx];
+                instr.className = 'text-xs font-bold text-[#5C5470] bg-white px-2.5 py-1 rounded-lg border border-[#E2DDF8] shrink-0';
+                instr.textContent = prob.requiredCount < prob.pieces.length ? `5개 중 ${prob.requiredCount}개 선택` : `주어진 ${prob.pieces.length}조각`;
+                tray.innerHTML = prob.pieces.map((pid, slotIdx) => {
+                    const p = TETRO_PIECES[pid], cells = tetroState.pieceOrientations[slotIdx] || p.cells;
+                    const isUsed = tetroState.placedPieces.some(pl => pl.slotIdx === slotIdx), isSel = tetroState.selectedSlotIdx === slotIdx;
+                    const maxX = Math.max(...cells.map(c => c[0])), maxY = Math.max(...cells.map(c => c[1])), sz = 14;
+                    const cellsHtml = cells.map(([x, y]) => `<div class="tetro-cell absolute" style="left:${x*sz+1}px; top:${y*sz+1}px; width:${sz-1}px; height:${sz-1}px; background:${p.fill}; border-color:${p.border};"></div>`).join('');
+                    return `<div onclick="selectTetroSlot(${slotIdx})" onpointerdown="startDrag(event, 'tetromino', ${slotIdx})" class="piece-card bg-white border-2 border-[#DCD6F7] rounded-xl px-2.5 py-1.5 flex items-center justify-center cursor-grab active:cursor-grabbing ${isUsed ? 'used-piece' : ''} ${isSel ? 'selected-piece' : ''}">
+                        <div class="relative pointer-events-none" style="width:${(maxX+1)*sz+2}px; height:${(maxY+1)*sz+2}px;">${cellsHtml}</div>
+                    </div>`;
+                }).join('');
+            } else if (activeTopic === 'pentomino') {
+                const prob = VERIFIED_PENTO_LEVELS[pentoState.levelIdx].problems[pentoState.problemIdx];
+                instr.className = prob.isTriple ? 'text-xs font-extrabold text-white bg-sky-600 px-3 py-1 rounded-lg shadow-2xs shrink-0' : 'text-xs font-bold text-[#5C5470] bg-white px-2.5 py-1 rounded-lg border border-[#E2DDF8] shrink-0';
+                instr.textContent = prob.isTriple ? '12조각 중 서로 다른 2개씩 × 3방법' : (prob.requiredCount < prob.pieces.length ? `${prob.pieces.length}개 중 ${prob.requiredCount}개 선택` : `주어진 ${prob.pieces.length}조각 모두 사용`);
+                const sz = prob.isTriple ? 10 : 13;
+                tray.innerHTML = prob.pieces.map(pid => {
+                    const p = PENTO_PIECES[pid], cells = pentoState.pieceOrientations[pid] || p.cells;
+                    const isUsed = !prob.isTriple && pentoState.placedPieces.some(pl => pl.pieceId === pid), isSel = pentoState.selectedPieceId === pid;
+                    const maxX = Math.max(...cells.map(c => c[0])), maxY = Math.max(...cells.map(c => c[1]));
+                    const cellsHtml = cells.map(([x, y]) => `<div class="pento-cell absolute" style="left:${x*sz+1}px; top:${y*sz+1}px; width:${sz-1}px; height:${sz-1}px; background:${p.fill}; border-color:${p.border};"></div>`).join('');
+                    return `<div onclick="selectPentoPiece('${pid}')" onpointerdown="startDrag(event, 'pentomino', '${pid}')" class="piece-card bg-white border-2 border-[#DCD6F7] rounded-xl px-2 py-1 flex flex-col items-center justify-center gap-0.5 cursor-grab active:cursor-grabbing ${isUsed ? 'used-piece' : ''} ${isSel ? 'selected-piece' : ''}">
+                        <div class="relative pointer-events-none" style="width:${(maxX+1)*sz+2}px; height:${(maxY+1)*sz+2}px;">${cellsHtml}</div>
+                        <span class="text-[9px] font-bold text-[#6E5D4F] leading-none pointer-events-none">${pid}</span>
+                    </div>`;
+                }).join('');
+            } else if (activeTopic === 'mirror') {
+                const prob = VERIFIED_MIRROR_LEVELS[mirrorState.levelIdx].problems[mirrorState.problemIdx];
+                instr.className = 'text-xs font-extrabold text-white bg-cyan-600 px-3 py-1 rounded-lg shadow-2xs shrink-0';
+                instr.textContent = prob.folds.length > 1 ? '접는 순서: ① → ② → ③' : '칸 터치·드래그로 색칠하기';
+                const foldBadges = prob.folds.map(f => {
+                    const desc = f.type === 'v' ? '세로선 접기' : f.type === 'h' ? '가로선 접기' : f.type === 'diag_tl_br' ? '대각선(↖↘) 접기' : '대각선(↙↗) 접기';
+                    return `<span class="inline-flex items-center gap-1 bg-white border border-cyan-200 text-cyan-800 px-2.5 py-1 rounded-lg text-xs font-bold shadow-2xs"><span class="w-4 h-4 rounded-full bg-cyan-600 text-white text-[10px] flex items-center justify-center">${f.label}</span><span>${desc}</span></span>`;
+                }).join('<span class="text-cyan-500 font-bold text-xs">→</span>');
+                tray.innerHTML = `<div class="flex items-center gap-1.5 flex-wrap justify-center">${foldBadges}${prob.isExample ? '<span class="text-[11px] font-bold text-amber-700 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">✨ 1번 예시 가이드</span>' : ''}</div>`;
+            } else if (activeTopic === 'rotate') {
+                const prob = VERIFIED_ROTATE_LEVELS[rotateState.levelIdx].problems[rotateState.problemIdx];
+                instr.className = 'text-xs font-extrabold text-white bg-violet-600 px-3 py-1 rounded-lg shadow-2xs shrink-0';
+                if (prob.mode === 'cells') {
+                    instr.textContent = '색칠 칸 돌리기';
+                    tray.innerHTML = `<span class="px-3 py-1 rounded-xl bg-white border border-violet-200 text-xs font-bold text-violet-800">회전 규칙: <strong class="text-violet-600">${prob.dir === 'cw' ? '시계방향 ↻' : '반시계방향 ↺'} ${prob.deg}°</strong></span>`;
+                } else if (prob.mode === 'polySingle') {
+                    instr.textContent = '다각형 선분 돌리기';
+                    tray.innerHTML = `<span class="px-3 py-1 rounded-xl bg-white border border-violet-200 text-xs font-bold text-violet-800">회전 규칙: <strong class="text-violet-600">${prob.dir === 'cw' ? '시계방향 ↻' : '반시계방향 ↺'} ${prob.deg}°</strong></span>`;
+                } else if (prob.mode === 'polyChain') {
+                    instr.textContent = '연속 3단계 회전';
+                    tray.innerHTML = `<div class="flex items-center gap-1.5 flex-wrap justify-center"><span class="px-2.5 py-1 rounded-lg bg-white border border-violet-200 text-xs font-bold text-violet-800">① 시계 90°</span><span class="text-violet-500 font-bold text-xs">→</span><span class="px-2.5 py-1 rounded-lg bg-white border border-violet-200 text-xs font-bold text-violet-800">② 시계 180°</span><span class="text-violet-500 font-bold text-xs">→</span><span class="px-2.5 py-1 rounded-lg bg-white border border-violet-200 text-xs font-bold text-violet-800">③ 시계 270°</span></div>`;
+                } else {
+                    instr.textContent = '중심점(●) 기준 회전';
+                    tray.innerHTML = `<span class="px-3 py-1 rounded-xl bg-white border border-violet-200 text-xs font-bold text-violet-800">가운데 점(●) 기준 <strong class="text-violet-600">${prob.dir === 'cw' ? '시계방향 ↻' : '반시계방향 ↺'} ${prob.deg}°</strong></span>`;
+                }
+            } else if (activeTopic === 'perimeter') {
+                const lvl = PERIMETER_LEVELS[perimeterState.levelIdx], prob = lvl.problems[perimeterState.problemIdx];
+                if (lvl.mode === 'count') {
+                    instr.className = 'text-xs font-extrabold text-white bg-emerald-600 px-3 py-1 rounded-lg shadow-2xs shrink-0';
+                    instr.textContent = '바깥 둘레 길이 구하기';
+                    tray.innerHTML = `<span class="text-xs font-bold text-[#5C5470]">도형의 바깥 테두리 변의 수를 세어 오른쪽 입력칸에 적어보세요!</span>`;
+                } else if (lvl.mode === 'attach1') {
+                    instr.className = 'text-xs font-extrabold text-white bg-emerald-600 px-3 py-1 rounded-lg shadow-2xs shrink-0';
+                    instr.textContent = `목표 둘레: ${prob.targetPerim}`;
+                    const curCells = perimeterState.attachedCell ? [...prob.baseCells, perimeterState.attachedCell.split(',').map(Number)] : prob.baseCells;
+                    const curPerim = computeBoundaryEdges(prob.shape, curCells).length;
+                    tray.innerHTML = `<span class="px-3 py-1 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-800">기본 둘레: ${prob.baseBoundary.length} → 목표 <strong class="text-rose-600">${prob.targetPerim}</strong> (현재 ${curPerim})</span>`;
+                } else {
+                    instr.className = 'text-xs font-extrabold text-white bg-emerald-600 px-3 py-1 rounded-lg shadow-2xs shrink-0';
+                    instr.textContent = `목표 둘레: ${prob.targetPerim}`;
+                    const shapeName = prob.shape === 'sq' ? '정사각형' : prob.shape === 'tri' ? '정삼각형' : '정육각형';
+                    tray.innerHTML = `<span class="px-3 py-1 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-800">각 판마다 ${shapeName} <strong>${prob.exactTiles}개</strong>로 둘레 <strong>${prob.targetPerim}</strong> 만들기</span>`;
+                }
+            } else if (activeTopic === 'area') {
+                const lvl = AREA_LEVELS[areaState.levelIdx], prob = lvl.problems[areaState.problemIdx];
+                if (lvl.mode === 'countArea') {
+                    instr.className = 'text-xs font-extrabold text-white bg-rose-500 px-3 py-1 rounded-lg shadow-2xs shrink-0';
+                    instr.textContent = '도형의 넓이 구하기';
+                    tray.innerHTML = `<span class="text-xs font-bold text-[#5C5470]">도형 안쪽에 들어가는 단위 도형의 개수를 세어 오른쪽 입력칸에 적어보세요!</span>`;
+                } else {
+                    instr.className = 'text-xs font-extrabold text-white bg-rose-500 px-3 py-1 rounded-lg shadow-2xs shrink-0';
+                    instr.textContent = `목표 넓이: ${prob.targetArea}`;
+                    const evalRes = evaluateMatchstickPolygon(lvl.shape, areaState.currentEdges, prob.cols, prob.rows);
+                    const statusBadge = prob.freeBuildCount ? `성냥개비: ${areaState.currentEdges.size} / ${prob.freeBuildCount}개` : `이동: ${getMovedMatchstickCount()} / ${prob.moveCount}개`;
+                    tray.innerHTML = `<div class="flex items-center gap-2 flex-wrap justify-center"><span class="px-3 py-1 rounded-xl bg-white border border-rose-200 text-xs font-bold text-rose-800">${statusBadge}</span><span class="px-3 py-1 rounded-xl font-bold text-xs ${evalRes.closed && evalRes.area === prob.targetArea ? 'bg-emerald-600 text-white' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${evalRes.closed ? `현재 닫힌 넓이: ${evalRes.area}` : '아직 열린 모양'}</span></div>`;
+                }
+            } else if (activeTopic === 'cube') {
+                const lvl = CUBE_LEVELS[cubeState.levelIdx];
+                instr.className = 'text-xs font-extrabold text-white bg-lime-600 px-3 py-1 rounded-lg shadow-2xs shrink-0';
+                if (lvl.mode === 'countCubes') {
+                    instr.textContent = '쌓기나무 개수 세기';
+                    tray.innerHTML = `<span class="text-xs font-bold text-[#5C5470]">보이지 않는 아래층 쌓기나무까지 모두 세어 오른쪽 입력칸에 적어보세요!</span>`;
+                } else if (lvl.mode === 'inputPlan') {
+                    instr.textContent = '바닥 설계도에 층수 입력';
+                    tray.innerHTML = `<span class="text-xs font-bold text-[#5C5470]">오른쪽 위에서 본 모양 각 칸에 쌓인 층수(숫자)를 직접 입력하세요!</span>`;
+                } else if (lvl.mode === 'drawViews') {
+                    instr.textContent = '위·앞·옆 모양 색칠하기';
+                    tray.innerHTML = `<span class="text-xs font-bold text-[#5C5470]">위 · 앞 · 옆 방향에서 보이는 칸을 눌러 각각 완성하세요!</span>`;
+                } else if (lvl.mode === 'buildFromPlan') {
+                    instr.textContent = '설계도 보고 직접 쌓기';
+                    tray.innerHTML = `<span class="text-xs font-bold text-[#5C5470]">칸을 누를 때마다 1층씩 쌓이고, 4층에서 한 번 더 누르면 비워져요!</span>`;
+                } else {
+                    instr.textContent = '위·앞·옆 모양 보고 추론 쌓기';
+                    const curTotal = cubeState.userGrid.flat().reduce((a, b) => a + b, 0);
+                    tray.innerHTML = `<span class="px-3 py-1 rounded-xl bg-white border border-lime-300 text-xs font-bold text-lime-800">현재 쌓은 개수: <strong>${curTotal}개</strong> (세 방향 모양을 모두 맞추세요)</span>`;
+                }
+            }
+        }
+
+        /* =========================================================================
+           11. 포인터 드래그 앤 드롭
+           ========================================================================= */
+        let dragContext = null;
+
+        function startDrag(e, topic, key) {
+            if (e.button !== undefined && e.button !== 0) return;
+            if (topic === 'brick') { if (brickState.placedPieces.some(p => p.pieceId === key)) return; brickState.selectedPieceId = key; }
+            else if (topic === 'sutile') { const prob = VERIFIED_SUTILE_LEVELS[suTileState.levelIdx].problems[suTileState.problemIdx]; if (!prob.isTwin && suTileState.placedLeft.some(p => p.len === key)) return; suTileState.selectedLen = key; }
+            else if (topic === 'tetromino') { if (tetroState.placedPieces.some(p => p.slotIdx === key)) return; tetroState.selectedSlotIdx = key; }
+            else if (topic === 'pentomino') { const prob = VERIFIED_PENTO_LEVELS[pentoState.levelIdx].problems[pentoState.problemIdx]; if (!prob.isTriple && pentoState.placedPieces.some(p => p.pieceId === key)) return; pentoState.selectedPieceId = key; }
+
+            const ghost = document.getElementById('drag-ghost');
+            let cells = [], fill = '#F97316', border = '#9A3412', cw = 28, ch = 28;
+            if (topic === 'brick') { const bp = BRICK_PIECES[key]; cells = brickState.pieceOrientations[key] || bp.cells; fill = bp.fill; border = bp.border; cw = 48; ch = 31; }
+            else if (topic === 'sutile') { const col = SUTILE_COLORS[key]; cells = getSuTileCells(key, suTileState.rodDirections[key] || 'H'); fill = col.fill; border = col.border; cw = 42; ch = 42; }
+            else if (topic === 'tetromino') { const pid = VERIFIED_TETRO_LEVELS[tetroState.levelIdx].problems[tetroState.problemIdx].pieces[key], tp = TETRO_PIECES[pid]; cells = tetroState.pieceOrientations[key] || tp.cells; fill = tp.fill; border = tp.border; cw = 45; ch = 45; }
+            else if (topic === 'pentomino') { const pp = PENTO_PIECES[key]; cells = pentoState.pieceOrientations[key] || pp.cells; fill = pp.fill; border = pp.border; cw = 42; ch = 42; }
+
+            const maxX = Math.max(...cells.map(c => c[0])), maxY = Math.max(...cells.map(c => c[1]));
+            ghost.style.width = `${(maxX + 1) * cw}px`; ghost.style.height = `${(maxY + 1) * ch}px`;
+            ghost.innerHTML = cells.map(([x, y]) => `<div class="absolute rounded-md border-2" style="left:${x*cw}px; top:${y*ch}px; width:${cw-1}px; height:${ch-1}px; background:${fill}; border-color:${border};"></div>`).join('');
+            const anchor = cells[0];
+            dragContext = { topic, key, cells, offsetX: (anchor[0] + 0.5) * cw, offsetY: (anchor[1] + 0.5) * ch, startX: e.clientX, startY: e.clientY, moved: false, hoverSlot: null };
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            if (!dragContext) return;
+            const dist = Math.hypot(e.clientX - dragContext.startX, e.clientY - dragContext.startY);
+            if (dist < 5 && !dragContext.moved) return;
+            if (!dragContext.moved) { dragContext.moved = true; renderAllGameUI(); }
+            const ghost = document.getElementById('drag-ghost');
+            ghost.style.display = 'block';
+            ghost.style.left = `${e.clientX - dragContext.offsetX}px`;
+            ghost.style.top = `${e.clientY - dragContext.offsetY}px`;
+            document.querySelectorAll('.target-slot').forEach(el => el.classList.remove('preview-valid', 'preview-invalid'));
+            ghost.style.display = 'none';
+            const under = document.elementFromPoint(e.clientX, e.clientY);
+            ghost.style.display = 'block';
+            const slotEl = under ? under.closest('.target-slot[data-coord]') : null;
+            dragContext.hoverSlot = slotEl;
+            if (slotEl) {
+                const [tx, ty] = slotEl.dataset.coord.split(',').map(Number), side = slotEl.dataset.side || 'left', anchor = dragContext.cells[0];
+                const ax = Math.round((tx - anchor[0]) * 2) / 2, ay = ty - anchor[1];
+                let valid = false;
+                if (dragContext.topic === 'brick') valid = canPlaceBrickCells(dragContext.cells, ax, ay);
+                else if (dragContext.topic === 'sutile') valid = canPlaceSuTileCells(dragContext.cells, ax, ay, side);
+                else if (dragContext.topic === 'tetromino') valid = canPlaceTetroCells(dragContext.cells, ax, ay);
+                else if (dragContext.topic === 'pentomino') valid = canPlacePentoCells(dragContext.cells, ax, ay, Number(side));
+                const previewSet = new Set(dragContext.cells.map(([dx, dy]) => `${Math.round((ax + dx) * 2) / 2},${ay + dy}`));
+                document.querySelectorAll(`.target-slot${slotEl.dataset.side !== undefined ? `[data-side="${side}"]` : ''}[data-coord]`).forEach(el => {
+                    if (previewSet.has(el.dataset.coord)) el.classList.add(valid ? 'preview-valid' : 'preview-invalid');
+                });
+            }
+        });
+
+        window.addEventListener('pointerup', (e) => {
+            if (mirrorState.isPainting) mirrorState.isPainting = false;
+            if (rotateState.isPainting) rotateState.isPainting = false;
+            if (!dragContext) return;
+            document.getElementById('drag-ghost').style.display = 'none';
+            document.querySelectorAll('.target-slot').forEach(el => el.classList.remove('preview-valid', 'preview-invalid'));
+            if (dragContext.moved && dragContext.hoverSlot) {
+                const slotEl = dragContext.hoverSlot, [tx, ty] = slotEl.dataset.coord.split(',').map(Number), side = slotEl.dataset.side || 'left', anchor = dragContext.cells[0];
+                const ax = Math.round((tx - anchor[0]) * 2) / 2, ay = ty - anchor[1];
+                if (dragContext.topic === 'brick' && canPlaceBrickCells(dragContext.cells, ax, ay)) {
+                    const prob = VERIFIED_BRICK_LEVELS[brickState.levelIdx].problems[brickState.problemIdx];
+                    if (brickState.placedPieces.length < prob.requiredCount) {
+                        brickState.placedPieces.push({ pieceId: dragContext.key, cells: dragContext.cells, ax, ay });
+                        recordTelemetryEvent('attempt');
+                        const remain = prob.pieces.find(id => !brickState.placedPieces.some(p => p.pieceId === id));
+                        brickState.selectedPieceId = (brickState.placedPieces.length < prob.requiredCount) ? (remain || null) : null;
+                        renderAllGameUI(); checkBrickWin();
+                    }
+                } else if (dragContext.topic === 'sutile' && canPlaceSuTileCells(dragContext.cells, ax, ay, side)) {
+                    const prob = VERIFIED_SUTILE_LEVELS[suTileState.levelIdx].problems[suTileState.problemIdx];
+                    const placedList = side === 'right' ? suTileState.placedRight : suTileState.placedLeft;
+                    const maxRods = prob.isTwin ? (side === 'right' ? prob.rightCount : prob.leftCount) : prob.requiredCount;
+                    if (!placedList.some(p => p.len === dragContext.key) && placedList.length < maxRods) {
+                        placedList.push({ len: dragContext.key, dir: suTileState.rodDirections[dragContext.key] || 'H', ax, ay });
+                        recordTelemetryEvent('attempt');
+                        if (!prob.isTwin && placedList.length >= maxRods) suTileState.selectedLen = null;
+                        renderAllGameUI(); checkSuTileWin();
+                    }
+                } else if (dragContext.topic === 'tetromino' && canPlaceTetroCells(dragContext.cells, ax, ay)) {
+                    const prob = VERIFIED_TETRO_LEVELS[tetroState.levelIdx].problems[tetroState.problemIdx];
+                    if (tetroState.placedPieces.length < prob.requiredCount) {
+                        tetroState.placedPieces.push({ slotIdx: dragContext.key, pieceId: prob.pieces[dragContext.key], cells: dragContext.cells, ax, ay });
+                        recordTelemetryEvent('attempt');
+                        const nextSlot = prob.pieces.findIndex((_, i) => !tetroState.placedPieces.some(p => p.slotIdx === i));
+                        tetroState.selectedSlotIdx = (tetroState.placedPieces.length < prob.requiredCount && nextSlot !== -1) ? nextSlot : null;
+                        renderAllGameUI(); checkTetroWin();
+                    }
+                } else if (dragContext.topic === 'pentomino') {
+                    const boardIdx = Number(side);
+                    if (canPlacePentoCells(dragContext.cells, ax, ay, boardIdx)) {
+                        const prob = VERIFIED_PENTO_LEVELS[pentoState.levelIdx].problems[pentoState.problemIdx];
+                        const placedList = prob.isTriple ? pentoState.placedBoards[boardIdx] : pentoState.placedPieces;
+                        const maxPieces = prob.isTriple ? 2 : prob.requiredCount;
+                        if (!placedList.some(p => p.pieceId === dragContext.key) && placedList.length < maxPieces) {
+                            placedList.push({ pieceId: dragContext.key, cells: dragContext.cells, ax, ay });
+                            recordTelemetryEvent('attempt');
+                            if (!prob.isTriple) {
+                                const remain = prob.pieces.find(id => !pentoState.placedPieces.some(p => p.pieceId === id));
+                                pentoState.selectedPieceId = (pentoState.placedPieces.length < maxPieces) ? (remain || null) : null;
+                            }
+                            renderAllGameUI(); checkPentoWin();
+                        }
+                    }
+                }
+            }
+            dragContext = null;
+        });
+
+        /* =========================================================================
+           12. 교사 관리 센터 · 학생 잠금 모드 · 모니터링 대시보드 로직
+           ========================================================================= */
+        function initTeacherModalSelectors() {
+            const topicSel = document.getElementById('assign-topic-select');
+            const filterSel = document.getElementById('mon-filter-topic');
+            const gasInput = document.getElementById('assign-gas-url');
+            if (topicSel && topicSel.options.length === 0) {
+                topicSel.innerHTML = TOPICS.map(t => `<option value="${t.id}">${t.num}. ${t.title}</option>`).join('');
+            }
+            if (filterSel && filterSel.options.length <= 1) {
+                filterSel.innerHTML = `<option value="all">전체 주제</option>` + TOPICS.map(t => `<option value="${t.id}">${t.num}. ${t.title}</option>`).join('');
+            }
+            if (gasInput) {
+                const savedUrl = getActiveGasUrl();
+                gasInput.value = savedUrl;
+                updateGasBadgeUI(savedUrl);
+            }
+            onAssignTopicChange();
+        }
+
+        function updateGasBadgeUI(url) {
+            const badge = document.getElementById('gas-status-badge');
+            const syncBtn = document.getElementById('btn-sync-gas');
+            const valid = url && url.startsWith('https://script.google.com/');
+            if (badge) {
+                badge.textContent = valid ? '🟢 시트 연동됨' : '미연결 (로컬 저장)';
+                badge.className = valid
+                    ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
+                    : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+            }
+            if (syncBtn) {
+                if (valid) syncBtn.classList.remove('hidden');
+                else syncBtn.classList.add('hidden');
+            }
+        }
+
+        function onGasUrlInput(val) {
+            const trimmed = val.trim();
+            sessionConfig.gasUrl = trimmed;
+            try { localStorage.setItem(GAS_URL_STORAGE_KEY, trimmed); } catch (e) {}
+            updateGasBadgeUI(trimmed);
+            updateGeneratedStudentUrl();
+        }
+
+        function openTeacherModal(tabName = 'assign') {
+            initTeacherModalSelectors();
+            document.getElementById('teacher-modal').classList.remove('hidden');
+            switchTeacherTab(tabName);
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacher-modal').classList.add('hidden');
+            if (monitorPollTimer) {
+                clearInterval(monitorPollTimer);
+                monitorPollTimer = null;
+            }
+        }
+
+        function switchTeacherTab(tabName) {
+            const btnAssign = document.getElementById('tab-btn-assign');
+            const btnMonitor = document.getElementById('tab-btn-monitor');
+            const panelAssign = document.getElementById('teacher-panel-assign');
+            const panelMonitor = document.getElementById('teacher-panel-monitor');
+
+            if (monitorPollTimer) {
+                clearInterval(monitorPollTimer);
+                monitorPollTimer = null;
+            }
+
+            if (tabName === 'assign') {
+                btnAssign.className = 'px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-white text-orange-600 border-[#EADBC8]';
+                btnMonitor.className = 'px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-[#F3E9D8] text-[#6E5D4F] border-transparent hover:bg-white/60';
+                panelAssign.classList.remove('hidden');
+                panelMonitor.classList.add('hidden');
+                updateGeneratedStudentUrl();
+            } else {
+                btnMonitor.className = 'px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-white text-orange-600 border-[#EADBC8]';
+                btnAssign.className = 'px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-[#F3E9D8] text-[#6E5D4F] border-transparent hover:bg-white/60';
+                panelMonitor.classList.remove('hidden');
+                panelAssign.classList.add('hidden');
+                renderMonitorDashboard();
+                if (getActiveGasUrl()) {
+                    syncMonitorLogsFromGas(false);
+                    monitorPollTimer = setInterval(() => syncMonitorLogsFromGas(false), 6000);
+                }
+            }
+        }
+
+        function onAssignTopicChange() {
+            const topicId = document.getElementById('assign-topic-select').value;
+            const levels = getTopicLevelsData(topicId);
+            const box = document.getElementById('assign-levels-box');
+            box.innerHTML = levels.map((lvl, idx) => `
+                <label class="flex items-center gap-2 p-2 rounded-lg border border-[#EFE5D5] hover:bg-orange-50/60 cursor-pointer select-none">
+                    <input type="checkbox" value="${idx}" checked onchange="updateGeneratedStudentUrl()"
+                        class="assign-level-chk w-4 h-4 accent-orange-500 rounded cursor-pointer" />
+                    <div class="text-xs">
+                        <div class="font-bold text-[#3D352E]">${lvl.title}</div>
+                        <div class="text-[10px] text-[#8C7B6B]">${lvl.problems.length}문항 · ${lvl.ruleBadge}</div>
+                    </div>
+                </label>
+            `).join('');
+            updateGeneratedStudentUrl();
+        }
+
+        function toggleAllAssignLevels(checked) {
+            document.querySelectorAll('.assign-level-chk').forEach(chk => { chk.checked = checked; });
+            updateGeneratedStudentUrl();
+        }
+
+        function getSelectedAssignConfig() {
+            const className = document.getElementById('assign-class-input').value.trim() || '도형 탐험 수업';
+            const topicId = document.getElementById('assign-topic-select').value;
+            const levels = Array.from(document.querySelectorAll('.assign-level-chk:checked')).map(el => Number(el.value));
+            return { className, topicId, levels };
+        }
+
+        function updateGeneratedStudentUrl() {
+            const { className, topicId, levels } = getSelectedAssignConfig();
+            const tIdx = TOPICS.findIndex(t => t.id === topicId);
+            const curUrl = window.location.href.split('?')[0].split('#')[0];
+            const baseUrl = curUrl.replace(/[^/]*$/, `topic${tIdx >= 0 ? tIdx + 1 : 1}.html`);
+            const params = new URLSearchParams();
+            params.set('mode', 'student');
+            params.set('class', className);
+            params.set('topic', topicId);
+            params.set('levels', levels.length > 0 ? levels.join(',') : '0');
+
+            const gasUrl = getActiveGasUrl();
+            if (gasUrl && gasUrl.startsWith('http')) {
+                params.set('gas', gasUrl);
+            }
+
+            const fullUrl = `${baseUrl}?${params.toString()}`;
+            document.getElementById('generated-student-url').value = fullUrl;
+
+            const codePrefix = topicId.slice(0, 3).toUpperCase();
+            const codeSteps = (levels.length > 0 ? levels.map(i => i + 1).join('') : '1');
+            document.getElementById('assign-code-badge').textContent = `수업코드 #${codePrefix}-${codeSteps}`;
+        }
+
+        function copyGeneratedStudentUrl() {
+            const { levels } = getSelectedAssignConfig();
+            if (levels.length === 0) {
+                showToast('⚠️ 최소 1개 이상의 단계를 선택해 주세요!');
+                return;
+            }
+            const textarea = document.getElementById('generated-student-url');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('📋 학생 전용 잠금 링크가 복사되었습니다! 학급 게시판에 붙여넣어 주세요.');
+            } catch (e) {
+                showToast('링크 창을 선택해 Ctrl+C로 복사해 주세요.');
+            }
+        }
+
+        function previewStudentMode() {
+            const { className, topicId, levels } = getSelectedAssignConfig();
+            if (levels.length === 0) {
+                showToast('⚠️ 미리보기할 단계를 최소 1개 선택해 주세요!');
+                return;
+            }
+            closeTeacherModal();
+            activateStudentMode({
+                className,
+                topicId,
+                allowedLevels: levels,
+                isPreview: true
+            });
+        }
+
+        function exitStudentPreview() {
+            const savedGasUrl = getActiveGasUrl();
+            sessionConfig = {
+                isStudentMode: false,
+                isPreview: false,
+                className: '자유 탐험',
+                assignedTopic: null,
+                allowedLevels: null,
+                studentId: '',
+                studentName: '',
+                gasUrl: savedGasUrl
+            };
+            document.getElementById('btn-exit-preview').classList.add('hidden');
+            document.getElementById('btn-teacher-center').classList.remove('hidden');
+            document.getElementById('student-profile-badge').classList.add('hidden');
+            document.getElementById('btn-go-home').classList.remove('hidden');
+            document.getElementById('student-entry-modal').classList.add('hidden');
+            updateGlobalSolvedHeader();
+            goHome();
+            showToast('👩‍🏫 교사 관리 모드로 복귀했습니다.');
+        }
+
+        function activateStudentMode({ className, topicId, allowedLevels, isPreview, gasUrl }) {
+            const topicObj = TOPICS.find(t => t.id === topicId) || TOPICS[0];
+            const validLevels = Array.isArray(allowedLevels) && allowedLevels.length > 0 ? allowedLevels : [0];
+
+            sessionConfig = {
+                isStudentMode: true,
+                isPreview: !!isPreview,
+                className: className || '도형 탐험 수업',
+                assignedTopic: topicObj.id,
+                allowedLevels: validLevels,
+                studentId: '',
+                studentName: '',
+                gasUrl: gasUrl || getActiveGasUrl()
+            };
+
+            document.getElementById('btn-teacher-center').classList.add('hidden');
+            document.getElementById('btn-go-home').classList.add('hidden');
+            const dashEl = document.getElementById('dashboard-view'); if (dashEl) dashEl.classList.add('hidden');
+
+            if (isPreview) {
+                document.getElementById('btn-exit-preview').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-exit-preview').classList.add('hidden');
+            }
+
+            const levelsData = getTopicLevelsData(topicObj.id);
+            const levelNames = validLevels.map(i => levelsData[i] ? levelsData[i].title : `${i + 1}단계`).join(', ');
+            document.getElementById('entry-class-badge').textContent = sessionConfig.className;
+            document.getElementById('entry-assigned-summary').textContent = `${topicObj.title} (${levelNames})`;
+
+            if (isPreview) {
+                document.getElementById('student-id-input').value = '미리보기';
+                document.getElementById('student-name-input').value = '테스트학생';
+            }
+            document.getElementById('student-entry-modal').classList.remove('hidden');
+            updateGlobalSolvedHeader();
+        }
+
+        function submitStudentEntry() {
+            const sId = document.getElementById('student-id-input').value.trim();
+            const sName = document.getElementById('student-name-input').value.trim();
+            if (!sId || !sName) {
+                showToast('학번과 이름을 모두 입력해 주세요!');
+                return;
+            }
+            sessionConfig.studentId = sId;
+            sessionConfig.studentName = sName;
+
+            const badge = document.getElementById('student-profile-badge');
+            badge.textContent = `🎒 ${sId} ${sName}`;
+            badge.classList.remove('hidden');
+
+            document.getElementById('student-entry-modal').classList.add('hidden');
+            openTopic(sessionConfig.assignedTopic);
+        }
+
+        function renderMonitorDashboard() {
+            const logs = loadMonitorLogs();
+            const filterTopic = document.getElementById('mon-filter-topic').value;
+            const filterStatus = document.getElementById('mon-filter-status').value;
+
+            const uniqueStudents = new Set(logs.map(l => `${l.studentId}_${l.studentName}`));
+            const totalDone = logs.filter(l => l.status === 'done').length;
+            const totalSolving = logs.filter(l => l.status === 'solving').length;
+            const totalHelp = logs.filter(l => l.status === 'help').length;
+            const doneRate = logs.length > 0 ? Math.round((totalDone / logs.length) * 100) : 0;
+
+            document.getElementById('mon-stat-students').textContent = `${uniqueStudents.size}명`;
+            document.getElementById('mon-stat-completed').textContent = `${totalDone}건 (${doneRate}%)`;
+            document.getElementById('mon-stat-inprogress').textContent = `${totalSolving}건`;
+            document.getElementById('mon-stat-help').textContent = `${totalHelp}건`;
+
+            const filtered = logs.filter(item => {
+                if (filterTopic !== 'all' && item.topicId !== filterTopic) return false;
+                if (filterStatus !== 'all' && item.status !== filterStatus) return false;
+                return true;
+            });
+
+            const tbody = document.getElementById('mon-logs-tbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-[#8C7B6B] font-medium">
+                    아직 기록된 학생 풀이 데이터가 없습니다. 학생 화면에서 문제를 풀거나 상단의 <strong>[🧪 샘플 학생 데이터 생성]</strong> 버튼을 눌러보세요!
+                </td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => {
+                let statusBadge = '';
+                if (item.status === 'done') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🟢 완료</span>`;
+                } else if (item.status === 'help') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold animate-pulse">🔴 도움필요</span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 풀이중</span>`;
+                }
+
+                const min = Math.floor((item.elapsedSec || 0) / 60);
+                const sec = (item.elapsedSec || 0) % 60;
+                const timeText = min > 0 ? `${min}분 ${sec}초` : `${sec}초`;
+
+                return `<tr class="hover:bg-[#FFFDF9] ${item.status === 'help' ? 'bg-rose-50/35' : ''}">
+                    <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
+                    <td class="py-2.5 px-3 font-bold text-[#3D352E] whitespace-nowrap">${item.studentId} ${item.studentName}</td>
+                    <td class="py-2.5 px-3 text-[#6E5D4F] whitespace-nowrap">${item.className}</td>
+                    <td class="py-2.5 px-3 font-bold text-[#3D352E] whitespace-nowrap">${item.topicTitle} · ${item.levelTitle} · ${item.problemNum}번</td>
+                    <td class="py-2.5 px-3 text-center font-bold ${item.attempts >= 5 ? 'text-rose-600' : 'text-[#3D352E]'}">${item.attempts}회</td>
+                    <td class="py-2.5 px-3 text-center text-[#6E5D4F]">${item.resets}회</td>
+                    <td class="py-2.5 px-3 text-center font-bold ${item.hints >= 2 ? 'text-amber-700' : 'text-[#6E5D4F]'}">${item.hints}회</td>
+                    <td class="py-2.5 px-3 text-center text-[#6E5D4F] whitespace-nowrap">${timeText}</td>
+                    <td class="py-2.5 px-3 text-[#8C7B6B] whitespace-nowrap">${item.updatedAt || '-'}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function generateSampleMonitorLogs() {
+            const samples = [
+                { key: '3학년 2반 1번_강서준|3학년 2반 1교시|brick|0|0', studentId: '3학년 2반 1번', studentName: '강서준', className: '3학년 2반 1교시', topicId: 'brick', topicTitle: '창의력 블릭', levelIdx: 0, levelTitle: '1단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 3, resets: 0, hints: 0, elapsedSec: 42, updatedAt: formatNowTime() },
+                { key: '3학년 2반 1번_강서준|3학년 2반 1교시|brick|0|1', studentId: '3학년 2반 1번', studentName: '강서준', className: '3학년 2반 1교시', topicId: 'brick', topicTitle: '창의력 블릭', levelIdx: 0, levelTitle: '1단계', problemIdx: 1, problemNum: 2, status: 'solving', attempts: 2, resets: 0, hints: 0, elapsedSec: 25, updatedAt: formatNowTime() },
+                { key: '3학년 2반 4번_김지아|3학년 2반 1교시|brick|0|2', studentId: '3학년 2반 4번', studentName: '김지아', className: '3학년 2반 1교시', topicId: 'brick', topicTitle: '창의력 블릭', levelIdx: 0, levelTitle: '1단계', problemIdx: 2, problemNum: 3, status: 'help', attempts: 8, resets: 2, hints: 2, elapsedSec: 135, updatedAt: formatNowTime() },
+                { key: '3학년 2반 7번_박도윤|3학년 2반 1교시|sutile|1|0', studentId: '3학년 2반 7번', studentName: '박도윤', className: '3학년 2반 1교시', topicId: 'sutile', topicTitle: '수타일', levelIdx: 1, levelTitle: '2단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 4, resets: 1, hints: 1, elapsedSec: 68, updatedAt: formatNowTime() },
+                { key: '3학년 2반 11번_이수빈|3학년 2반 1교시|tetromino|0|3', studentId: '3학년 2반 11번', studentName: '이수빈', className: '3학년 2반 1교시', topicId: 'tetromino', topicTitle: '테트로미노', levelIdx: 0, levelTitle: '1단계', problemIdx: 3, problemNum: 4, status: 'help', attempts: 6, resets: 1, hints: 2, elapsedSec: 112, updatedAt: formatNowTime() },
+                { key: '3학년 2반 15번_최하은|3학년 2반 1교시|cube|2|0', studentId: '3학년 2반 15번', studentName: '최하은', className: '3학년 2반 1교시', topicId: 'cube', topicTitle: '쌓기나무', levelIdx: 2, levelTitle: '3단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 1, resets: 0, hints: 0, elapsedSec: 34, updatedAt: formatNowTime() }
+            ];
+            const existing = loadMonitorLogs();
+            const map = new Map(existing.map(item => [item.key, item]));
+            samples.forEach(s => map.set(s.key, s));
+            saveMonitorLogs(Array.from(map.values()));
+            renderMonitorDashboard();
+            showToast('🧪 5명의 샘플 학생 해결 과정 데이터가 추가되었습니다.');
+        }
+
+        function exportMonitorLogsCsv() {
+            const logs = loadMonitorLogs();
+            if (logs.length === 0) {
+                showToast('다운로드할 풀이 기록이 없습니다.');
+                return;
+            }
+            const header = ['상태', '학번', '이름', '수업명', '주제', '단계', '문항번호', '시도횟수', '다시하기횟수', '힌트사용횟수', '소요시간(초)', '최근활동시각'];
+            const statusMap = { done: '완료', solving: '풀이중', help: '도움필요' };
+            const rows = logs.map(l => [
+                statusMap[l.status] || l.status,
+                `"${l.studentId}"`,
+                `"${l.studentName}"`,
+                `"${l.className}"`,
+                `"${l.topicTitle}"`,
+                `"${l.levelTitle}"`,
+                l.problemNum,
+                l.attempts,
+                l.resets,
+                l.hints,
+                l.elapsedSec,
+                `"${l.updatedAt}"`
+            ].join(','));
+
+            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `도형탐험대_해결과정_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('📥 CSV 파일 다운로드가 시작되었습니다.');
+        }
+
+        function clearMonitorLogs() {
+            saveMonitorLogs([]);
+            const url = getActiveGasUrl();
+            if (url && url.startsWith('http')) {
+                fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'clear' })
+                }).catch(() => {});
+            }
+            renderMonitorDashboard();
+            showToast('🗑️ 모니터링 기록이 초기화되었습니다.');
+        }
+
+        window.addEventListener('resize', () => {
+            renderAllGameUI();
+        });
+
+        setInterval(() => {
+            if (activeAttemptTracker && activeAttemptTracker.status !== 'done') {
+                persistCurrentAttempt();
+            }
+        }, 5000);
+
+        window.onload = function () {
+            loadProgressFromStorage();
+            initTeacherModalSelectors();
+
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('mode') === 'student') {
+                const className = params.get('class') || '도형 탐험 수업';
+                const topicId = params.get('topic') || 'area';
+                const gasParam = params.get('gas') || '';
+                const levelsRaw = params.get('levels');
+                const allowedLevels = levelsRaw
+                    ? levelsRaw.split(',').map(v => Number(v)).filter(n => !isNaN(n) && n >= 0)
+                    : [0];
+                const isPreview = params.get('preview') === '1';
+                const sid = params.get('sid') || '';
+                const sname = params.get('sname') || '';
+
+                if (sid && sname) {
+                    sessionConfig = {
+                        isStudentMode: true,
+                        isPreview,
+                        className,
+                        assignedTopic: 'area',
+                        allowedLevels,
+                        studentId: sid,
+                        studentName: sname,
+                        gasUrl: gasParam || getActiveGasUrl()
+                    };
+                    document.getElementById('btn-teacher-center').classList.add('hidden');
+                    document.getElementById('btn-go-home').classList.add('hidden');
+                    if (isPreview) document.getElementById('btn-exit-preview').classList.remove('hidden');
+                    const badge = document.getElementById('student-profile-badge');
+                    badge.textContent = `🎒 ${sid} ${sname}`;
+                    badge.classList.remove('hidden');
+                    updateGlobalSolvedHeader();
+                    openTopic('area');
+                } else {
+                    activateStudentMode({
+                        className,
+                        topicId: 'area',
+                        allowedLevels,
+                        isPreview,
+                        gasUrl: gasParam
+                    });
+                }
+            } else {
+                updateGlobalSolvedHeader();
+                openTopic('area');
+            }
+        };
+    </script>
+</body>
+</html>
