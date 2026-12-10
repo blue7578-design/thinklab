@@ -920,14 +920,39 @@
             saveProgressToStorage();
         }
 
+        function openTopic(topicId) {
+            activeTopic = topicId || 'brick';
+            const topicObj = TOPICS.find(t => t.id === activeTopic) || TOPICS[0];
+            document.getElementById('game-topic-badge').textContent = `주제 ${topicObj.num}`;
+            document.getElementById('game-topic-title').textContent = topicObj.title;
+
+            const startLevel = (sessionConfig.isStudentMode && Array.isArray(sessionConfig.allowedLevels) && sessionConfig.allowedLevels.length > 0)
+                ? sessionConfig.allowedLevels[0]
+                : 0;
+            loadBrickProblem(startLevel, 0);
+        }
+
+        function goMainHub() {
+            if (sessionConfig.isStudentMode) {
+                showToast('선생님이 배정한 수업 화면에서는 메인 목록으로 이동할 수 없어요!');
+                return;
+            }
+            window.location.href = 'index.html';
+        }
+
         function goHome() {
             if (sessionConfig.isStudentMode) {
                 showToast('선생님이 배정한 수업 화면에서는 메인 목록으로 이동할 수 없어요!');
                 return;
             }
-            document.getElementById('game-view').classList.add('hidden');
-            document.getElementById('dashboard-view').classList.remove('hidden');
-            renderDashboard();
+            const dashEl = document.getElementById('dashboard-view');
+            if (dashEl) {
+                document.getElementById('game-view').classList.add('hidden');
+                dashEl.classList.remove('hidden');
+                if (typeof renderDashboard === 'function') renderDashboard();
+            } else {
+                window.location.href = 'index.html';
+            }
         }
 
         // 정규화 시에도 짝수/홀수 행의 반칸 어긋남 위상을 보존
@@ -949,9 +974,19 @@
         }
 
         function flipBrickCells(cells, dir) {
-            const maxX = Math.max(...cells.map(c => c[0]));
-            const maxY = Math.max(...cells.map(c => c[1]));
-            return normBrickCells(cells.map(([x, y]) => dir === 'H' ? [maxX - x, y] : [x, maxY - y]));
+            if (dir === 'H') {
+                const maxX = Math.max(...cells.map(c => c[0]));
+                const pivot = Math.ceil(maxX);
+                return normBrickCells(cells.map(([x, y]) => [Math.round((pivot - x) * 2) / 2, y]));
+            } else {
+                const maxY = Math.max(...cells.map(c => c[1]));
+                const flipped = cells.map(([x, y]) => {
+                    const ny = maxY - y;
+                    const nx = (maxY % 2 !== 0) ? x + 0.5 : x;
+                    return [Math.round(nx * 2) / 2, ny];
+                });
+                return normBrickCells(flipped);
+            }
         }
 
         function getBrickVariants(baseCells) {
