@@ -359,10 +359,8 @@
     }
 
     function openTopicWorkspace(topicId) {
-      if (topicId >= 1 && topicId <= 8) {
+      if (topicId >= 1 && topicId <= 12) {
         window.location.href = `topic${topicId}.html`;
-      } else {
-        showToast(`주제 ${topicId}번은 다음 단계에서 복구될 예정입니다.`);
       }
     }
 

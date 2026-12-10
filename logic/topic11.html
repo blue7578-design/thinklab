@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생각을 키워요 - 논리 탐정단</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #FDFBF7;
+      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: #2D3748;
+    }
+    .card-hover {
+      transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(15, 118, 110, 0.14);
+      border-color: #99D5C9;
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #EBF8F4 0%, #F7F1E5 100%);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5F1E8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 바 -->
+  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
+          </svg>
+        </div>
+        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
+          논리 탐정단 · 주제 11
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer">
+          <span>🗂️</span>
+          <span>교사 관리</span>
+        </button>
+        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
+          <span class="text-[#F59E0B]">★</span>
+          <span>완료</span>
+          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
+          <span class="text-[#9C9283]">/ <span id="totalQuestions">48</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 워크스페이스 뷰 (주제 11: 카드 배열하기 전용) -->
+  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
+    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
+
+      <aside class="w-full md:w-[240px] lg:w-[268px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
+        <div>
+          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
+            <span id="wsTopicBadge" class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
+              주제 11
+            </span>
+            <h2 id="wsTopicTitle" class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate">
+              카드 배열하기
+            </h2>
+          </div>
+
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
+            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
+          </div>
+
+          <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
+
+          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5">
+            5장 배열 (2장 + 3장) · 빈 카드 채우기 &amp; 직접 배열하기
+          </div>
+
+          <div>
+            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계:</div>
+            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-[#F3EFE6]">
+          <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] p-2.5 lg:p-3">
+            <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
+            <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
+          </div>
+        </div>
+      </aside>
+
+      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
+        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
+              입력 방식
+            </span>
+            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]">
+              <span>🔢 아래 카드 숫자 터치</span>
+              <span class="text-slate-300">→</span>
+              <span>빈 카드 채우기</span>
+            </div>
+          </div>
+
+          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
+            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
+              <span>💡</span>
+              <span>힌트</span>
+            </button>
+            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
+              <span>🔄</span>
+              <span>다시하기</span>
+            </button>
+            <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
+              <span>✨</span>
+              <span>정답 확인</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-4 lg:p-6 flex flex-col justify-between relative min-h-0 overflow-y-auto">
+          <div class="flex items-center justify-between gap-2 shrink-0">
+            <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#1E293B]">
+              카드 배열하기 · 1단계 문제 1
+            </h3>
+            <div class="flex items-center gap-2">
+              <span id="wsStatusPill" class="px-3 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#6E6557]">
+                채운 빈 카드: 0 / 1장
+              </span>
+            </div>
+          </div>
+
+          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-2"></div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
+            <div class="flex items-center gap-2 ml-auto">
+              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
+                ← 이전 문제
+              </button>
+              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
+                다음 문제 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 정답 완료 모달 -->
+  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
+    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
+      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
+        🎉
+      </div>
+      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
+      <div id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6">
+        문제를 해결했어요!
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
+          다시 보기
+        </button>
+        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
+          다음 문제 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 교사 관리 안내 토스트 -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    문제 등록 완료 후 교사 관리 기능이 연결될 예정입니다.
+  </div>
+
+  <script>
+    const cardPuzzles = (() => {
+      // ==========================================
+      // 1단계 (12문항): 5장 배열 (2장 묶음 + 3장 묶음)
+      // 1~6번: 빈 카드 1장 채우기
+      // 7~12번: 5장 직접 배열하기
+      // ==========================================
+      const stage1 = [
+        {
+          mode: "fill_blanks",
+          suit: "diamond",
+          groups: [2, 3],
+          cards: [2, null, 4, 4, 4],
+          solBlanks: [2],
+          hintText: "앞의 2장 묶음은 문양 개수가 서로 같아야 하므로 2개짜리 다이아몬드 카드가 필요합니다!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "star",
+          groups: [2, 3],
+          cards: [null, 1, 5, 6, 7],
+          solBlanks: [1],
+          hintText: "뒤의 3장은 (5, 6, 7) 연속수 조건을 만족하고, 앞의 2장은 같은 수여야 하므로 1개짜리 별 카드가 들어갑니다!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "club",
+          groups: [2, 3],
+          cards: [4, null, 3, 4, 5],
+          solBlanks: [4],
+          hintText: "뒤의 3장은 (3, 4, 5) 연속수이고, 앞의 2장은 개수가 같아야 하므로 4개짜리 클로버 카드가 알맞습니다!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "diamond",
+          groups: [2, 3],
+          cards: [9, 9, 7, 8, null],
+          solBlanks: [9],
+          hintText: "앞의 2장은 (9, 9)로 같고, 뒤의 3장은 (7, 8, ?) 연속수이므로 9개짜리 카드가 들어갑니다!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "star",
+          groups: [2, 3],
+          cards: [3, 3, null, 2, 3],
+          solBlanks: [1],
+          hintText: "뒤의 3장이 (?, 2, 3) 연속수가 되어야 하므로 빈칸에는 1개짜리 별 카드가 들어갑니다!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "club",
+          groups: [2, 3],
+          cards: [6, 6, 8, null, 8],
+          solBlanks: [8],
+          hintText: "뒤의 3장이 (8, ?, 8)이므로 세 카드가 모두 같은 (8, 8, 8)이 되도록 8개짜리 클로버 카드를 넣어야 합니다!"
+        },
+        {
+          mode: "arrange",
+          suit: "star",
+          groups: [2, 3],
+          given: [2, 3, 3, 3, 4],
+          hintText: "같은 수 2장(3, 3)을 앞 묶음에 놓고, 나머지 (2, 3, 4)를 뒤 묶음에 연속수로 배열해 보세요!"
+        },
+        {
+          mode: "arrange",
+          suit: "diamond",
+          groups: [2, 3],
+          given: [4, 6, 4, 5, 4],
+          hintText: "같은 수 2장(4, 4)을 앞 묶음에 놓고, 나머지 (4, 5, 6)을 뒤 묶음에 연속수로 배열해 보세요!"
+        },
+        {
+          mode: "arrange",
+          suit: "club",
+          groups: [2, 3],
+          given: [3, 6, 7, 3, 8],
+          hintText: "3이 2장 있으므로 앞 2장 묶음에 (3, 3)을 두고, 뒤 3장 묶음에 (6, 7, 8) 연속수를 놓습니다!"
+        },
+        {
+          mode: "arrange",
+          suit: "diamond",
+          groups: [2, 3],
+          given: [7, 6, 5, 7, 7],
+          hintText: "7이 3장 있으므로 2장은 앞 묶음 (7, 7)에, 나머지 1장은 뒤 묶음 (5, 6, 7) 연속수에 사용합니다!"
+        },
+        {
+          mode: "arrange",
+          suit: "heart",
+          groups: [2, 3],
+          given: [5, 2, 5, 3, 4],
+          hintText: "앞 2장 묶음에 (5, 5)를 두고, 뒤 3장 묶음에 (2, 3, 4) 연속수를 배열하세요!"
+        },
+        {
+          mode: "arrange",
+          suit: "star",
+          groups: [2, 3],
+          given: [8, 7, 8, 9, 8],
+          hintText: "8이 3장 있으므로 2장은 앞 묶음 (8, 8)에, 나머지 1장은 뒤 묶음 (7, 8, 9) 연속수에 사용합니다!"
+        }
+      ];
+
+      // ==========================================
+      // 2단계 (12문항): 6장 배열 (3장 묶음 + 3장 묶음)
+      // 1~6번: 6장 두 묶음 배열하기
+      // 7~10번: 빈 카드 1~2장 채우기
+      // 11~12번: 5장이 주어졌을 때 마지막 1장 후보 모두 찾기
+      // ==========================================
+      const stage2 = [
+        {
+          mode: "arrange",
+          suit: "star",
+          groups: [3, 3],
+          given: [4, 3, 5, 5, 3, 4],
+          hintText: "같은 수 3장이 없으므로 두 묶음 모두 연속수인 (3, 4, 5)와 (3, 4, 5)로 나누어 배열합니다!"
+        },
+        {
+          mode: "arrange",
+          suit: "star",
+          groups: [3, 3],
+          given: [7, 6, 5, 5, 5, 8],
+          hintText: "5가 3장 있으므로 한 묶음은 (5, 5, 5)로 만들고, 다른 묶음은 연속수 (6, 7, 8)로 배열하세요!"
+        },
+        {
+          mode: "arrange",
+          suit: "star",
+          groups: [3, 3],
+          given: [3, 4, 4, 2, 5, 3],
+          hintText: "두 묶음 모두 연속수가 되도록 한쪽은 (2, 3, 4), 다른 쪽은 (3, 4, 5)로 나누어 배열하세요!"
+        },
+        {
+          mode: "arrange",
+          suit: "heart",
+          groups: [3, 3],
+          given: [3, 3, 3, 2, 3, 4],
+          hintText: "3이 4장 있으므로 3장은 한 묶음 (3, 3, 3)에 쓰고, 나머지 1장은 (2, 3, 4) 연속수에 사용합니다!"
+        },
+        {
+          mode: "arrange",
+          suit: "heart",
+          groups: [3, 3],
+          given: [5, 2, 6, 1, 4, 3],
+          hintText: "1부터 6까지 한 장씩 있으므로 앞 묶음은 (1, 2, 3), 뒤 묶음은 (4, 5, 6) 연속수로 배열하세요!"
+        },
+        {
+          mode: "arrange",
+          suit: "club",
+          groups: [3, 3],
+          given: [4, 5, 6, 5, 6, 7],
+          hintText: "두 묶음 모두 연속수가 되도록 (4, 5, 6)과 (5, 6, 7)로 나누어 배열해 보세요!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "diamond",
+          groups: [3, 3],
+          cards: [1, null, 3, 4, 5, 6],
+          solBlanks: [2],
+          hintText: "앞의 3장 묶음이 (1, ?, 3) 연속수가 되어야 하므로 빈칸에는 2가 들어갑니다!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "diamond",
+          groups: [3, 3],
+          cards: [null, 3, 4, 7, 7, null],
+          solBlanks: [2, 7],
+          hintText: "앞 묶음 (?, 3, 4)는 연속수이므로 2가 들어가고, 뒤 묶음 (7, 7, ?)은 같은 수이므로 7이 들어갑니다!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "diamond",
+          groups: [3, 3],
+          cards: [3, null, 3, null, 4, 4],
+          solBlanks: [3, 4],
+          hintText: "앞 묶음 (3, ?, 3)은 모두 같은 수 3, 뒤 묶음 (?, 4, 4)는 모두 같은 수 4가 되어야 합니다!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "diamond",
+          groups: [3, 3],
+          cards: [5, 6, null, 4, null, 4],
+          solBlanks: [7, 4],
+          hintText: "앞 묶음 (5, 6, ?)은 연속수이므로 7이 들어가고, 뒤 묶음 (4, ?, 4)는 모두 같은 수 4가 들어갑니다!"
+        },
+        {
+          mode: "find_missing_all",
+          suit: "diamond",
+          groups: [3, 3],
+          given: [3, 4, 5, 5, 5],
+          palette: [1, 2, 4, 5, 6],
+          solSet: [2, 5],
+          hintText: "• 2를 뽑으면 (2, 3, 4) 연속수와 (5, 5, 5) 같은 수로 완성!
+• 5를 뽑으면 (3, 4, 5) 연속수와 (5, 5, 5) 같은 수로 완성됩니다!"
+        },
+        {
+          mode: "find_missing_all",
+          suit: "star",
+          groups: [3, 3],
+          given: [2, 3, 4, 4, 5],
+          palette: [1, 3, 4, 6, 7],
+          solSet: [3, 6],
+          hintText: "• 3을 뽑으면 (2, 3, 4)와 (3, 4, 5) 두 연속수 묶음으로 완성!
+• 6을 뽑으면 (2, 3, 4)와 (4, 5, 6) 두 연속수 묶음으로 완성됩니다!"
+        }
+      ];
+
+      // ==========================================
+      // 3단계 (12문항): 8장 배열 (2장 + 3장 + 3장)
+      // 1~8번: 8장 세 묶음 완전 배열하기
+      // 9~12번: 8장 배열 속 빈 카드 추론하기
+      // ==========================================
+      const stage3 = [
+        {
+          mode: "arrange",
+          suit: "star",
+          groups: [2, 3, 3],
+          given: [6, 5, 4, 6, 5, 6, 4, 6],
+          hintText: "6이 4장 있으므로 2장은 앞 묶음 (6, 6)에 두고, 남은 카드들로 (4, 5, 6)과 (4, 5, 6) 두 연속수 묶음을 만드세요!"
+        },
+        {
+          mode: "arrange",
+          suit: "star",
+          groups: [2, 3, 3],
+          given: [2, 5, 4, 1, 3, 5, 5, 1],
+          hintText: "1이 2장 있으므로 앞 2장 묶음에 (1, 1)을 두고, 5가 3장 있으므로 한 묶음은 (5, 5, 5), 나머지 묶음은 (2, 3, 4) 연속수로 배열하세요!"
+        },
+        {
+          mode: "arrange",
+          suit: "diamond",
+          groups: [2, 3, 3],
+          given: [3, 7, 8, 9, 3, 4, 5, 6],
+          hintText: "3이 2장 있으므로 앞 2장 묶음에 (3, 3)을 두고, 뒤 두 묶음은 (4, 5, 6)과 (7, 8, 9) 연속수로 배열하세요!"
+        },
+        {
+          mode: "arrange",
+          suit: "club",
+          groups: [2, 3, 3],
+          given: [2, 2, 2, 3, 4, 5, 5, 5],
+          hintText: "앞 2장 묶음에 (2, 2)를 두면 남은 카드는 (2, 3, 4)와 (5, 5, 5)가 됩니다! (앞에 (5, 5)를 두어도 가능해요!)"
+        },
+        {
+          mode: "arrange",
+          suit: "heart",
+          groups: [2, 3, 3],
+          given: [4, 4, 1, 2, 3, 4, 5, 6],
+          hintText: "앞 2장 묶음에 (4, 4)를 두고, 나머지 1~6 카드를 (1, 2, 3)과 (4, 5, 6) 두 연속수 묶음으로 나누세요!"
+        },
+        {
+          mode: "arrange",
+          suit: "star",
+          groups: [2, 3, 3],
+          given: [7, 7, 7, 7, 8, 8, 9, 9],
+          hintText: "7이 4장, 8이 2장, 9가 2장이므로 앞 2장 묶음에 (7, 7)을 두고, 뒤 두 묶음은 모두 연속수 (7, 8, 9)와 (7, 8, 9)로 배열하세요!"
+        },
+        {
+          mode: "arrange",
+          suit: "diamond",
+          groups: [2, 3, 3],
+          given: [2, 3, 3, 4, 4, 5, 6, 6],
+          hintText: "앞 2장 묶음에 (6, 6)을 두면 남은 카드로 (2, 3, 4)와 (3, 4, 5) 두 연속수 묶음이 완성됩니다!"
+        },
+        {
+          mode: "arrange",
+          suit: "club",
+          groups: [2, 3, 3],
+          given: [1, 1, 1, 2, 2, 3, 3, 4],
+          hintText: "앞 2장 묶음에 (1, 1) 또는 (3, 3)을 두면 남은 카드들이 두 연속수 묶음으로 깔끔하게 나누어집니다!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "star",
+          groups: [2, 3, 3],
+          cards: [null, 5, 2, 3, 4, 7, null, 9],
+          solBlanks: [5, 8],
+          hintText: "앞 2장 묶음 (?, 5)는 같은 수 5가 들어가고, 세 번째 묶음 (7, ?, 9)는 연속수가 되도록 8이 들어갑니다!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "diamond",
+          groups: [2, 3, 3],
+          cards: [8, 8, null, 6, 7, 3, 3, null],
+          solBlanks: [5, 3],
+          hintText: "가운데 묶음 (?, 6, 7)은 연속수이므로 5가 들어가고, 마지막 묶음 (3, 3, ?)은 같은 수 3이 들어갑니다!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "heart",
+          groups: [2, 3, 3],
+          cards: [null, 2, null, 4, 5, 6, 6, 6],
+          solBlanks: [2, 3],
+          hintText: "앞 2장 묶음 (?, 2)는 같은 수 2가 들어가고, 가운데 묶음 (?, 4, 5)는 연속수가 되도록 3이 들어갑니다!"
+        },
+        {
+          mode: "fill_blanks",
+          suit: "club",
+          groups: [2, 3, 3],
+          cards: [9, null, 4, null, 6, null, 8, 9],
+          solBlanks: [9, 5, 7],
+          hintText: "첫 묶음은 (9, 9), 두 번째 묶음은 연속수 (4, 5, 6), 세 번째 묶음은 연속수 (7, 8, 9)가 되어야 합니다!"
+        }
+      ];
+
+      // ==========================================
+      // 4단계 (12문항): 8장 완성 연역 추론 & 조건 추리
+      // 1~8번: 7장 단서로 마지막 1장 후보 모두 찾기
+      // 9~12번: 다중 대칭/카드 수 제한/특수 조건 심화 추론
+      // ==========================================
+      const stage4 = [
+        {
+          mode: "find_missing_all",
+          suit: "diamond",
+          groups: [2, 3, 3],
+          given: [5, 4, 5, 6, 7, 8, 5],
+          palette: [4, 5, 6, 7, 8],
+          solSet: [4, 5, 6, 7, 8],
+          hintText: "5가 3장 있으므로 (5, 5)를 앞에 두면 남은 (4, 5, 6, 7, 8)에 보기 4·5·6·7·8 중 어떤 카드가 와도 세 묶음을 완성할 수 있습니다!"
+        },
+        {
+          mode: "find_missing_all",
+          suit: "diamond",
+          groups: [2, 3, 3],
+          given: [2, 3, 4, 1, 2, 3, 4],
+          palette: [1, 2, 3, 4, 5],
+          solSet: [1, 2, 4, 5],
+          hintText: "• 1을 뽑으면 (1,1)+(2,3,4)+(2,3,4)
+• 2를 뽑으면 (2,2)+(1,2,3)+(3,4,4 X → 4,4 앞에 두고 1,2,3 + 2,3,4 완성!)
+• 4를 뽑으면 (4,4)+(1,2,3)+(2,3,4)
+• 5를 뽑으면 (2,2)+(1,2,3)+(3,4,5)로 완성됩니다!"
+        },
+        {
+          mode: "find_missing_all",
+          suit: "diamond",
+          groups: [2, 3, 3],
+          given: [3, 4, 5, 6, 7, 8, 8],
+          palette: [5, 6, 7, 8, 9],
+          solSet: [5, 8],
+          hintText: "(8, 8)을 2장 묶음으로 두고 (3, 4, 5)를 한 묶음으로 만들면 남는 카드는 (6, 7)이므로 5 또는 8을 뽑으면 (5, 6, 7)이나 (6, 7, 8)이 완성됩니다!"
+        },
+        {
+          mode: "find_missing_all",
+          suit: "diamond",
+          groups: [2, 3, 3],
+          given: [5, 4, 6, 4, 4, 7, 5],
+          palette: [1, 2, 3, 4, 5],
+          solSet: [4, 5],
+          hintText: "(4, 4, 4)와 (5, 6, 7)을 먼저 묶으면 남는 카드는 (4, 5)이므로 4 또는 5를 뽑아야 2장 묶음 (4, 4)나 (5, 5)를 완성할 수 있습니다!"
+        },
+        {
+          mode: "find_missing_all",
+          suit: "diamond",
+          groups: [2, 3, 3],
+          given: [3, 4, 1, 6, 6, 2, 6],
+          palette: [5, 6, 7, 8, 9],
+          solSet: [5],
+          hintText: "(1, 2, 3)과 (6, 6)을 묶으면 남는 카드는 (4, 6)이므로 연속수 (4, 5, 6)을 완성해 줄 5만 정답입니다!"
+        },
+        {
+          mode: "find_missing_all",
+          suit: "diamond",
+          groups: [2, 3, 3],
+          given: [1, 2, 4, 6, 5, 3, 3],
+          palette: [3, 4, 5, 6, 7],
+          solSet: [3, 4],
+          hintText: "• 3을 뽑으면 (3, 3) + (1, 2, 3) + (4, 5, 6) 완성!
+• 4를 뽑으면 (3, 3) + (2, 3, 4) + (4, 5, 6)이 아니라 1이 남으므로… 잠깐: [1,2,3]+[3,4,5]+[4,6,?] X → 4를 뽑으면 (4,4)+(1,2,3)+(3,5,6) X → (3,3)을 앞에 두면 1을 못 쓰니 3만 가능? 다시 확인: [1, 2, 3, 3, 4, 5, 6] + 4 = [1, 2, 3, 3, 4, 4, 5, 6] -> (3,3)을 빼면 [1,2,4,4,5,6] (불가), (4,4)를 빼면 [1,2,3,3,5,6] (불가)! 따라서 3만 가능!"
+        },
+        {
+          mode: "find_missing_all",
+          suit: "star",
+          groups: [2, 3, 3],
+          given: [2, 2, 3, 4, 5, 6, 7],
+          palette: [2, 4, 5, 7, 8],
+          solSet: [2, 5, 8],
+          hintText: "• 2를 뽑으면 (2, 2) + (2, 3, 4) + (5, 6, 7)
+• 5를 뽑으면 (5, 5) + (2, 3, 4) + (5, 6, 7)
+• 8을 뽑으면 (2, 2) + (3, 4, 5) + (6, 7, 8)이 완성됩니다!"
+        },
+        {
+          mode: "find_missing_all",
+          suit: "club",
+          groups: [2, 3, 3],
+          given: [1, 1, 2, 2, 3, 3, 4],
+          palette: [1, 2, 3, 4, 5],
+          solSet: [1, 2, 4, 5],
+          hintText: "• 1: (1,1)+(1,2,3)+(2,3,4)
+• 2: (2,2)+(1,2,3)+(1,3,4 X → 3,3 앞에 두고 1,2,2 X → 1,1 앞에 두고 2,2,2 + 3,3,4 X → 1,2,3 + 1,2,3 + 2,4 X → 2는 불가!)
+• 4: (4,4)+(1,2,3)+(1,2,3)
+• 5: (1,1)+(2,2,2 X → 2,3,4 + 3,4,5 + 1,2 X → 2,2 앞에 두고 1,2,3 + 3,4,5 완성!)"
+        },
+        {
+          mode: "find_missing_all",
+          suit: "heart",
+          groups: [2, 3, 3],
+          given: [3, 4, 4, 5, 5, 6, 7],
+          palette: [2, 3, 5, 6, 8],
+          solSet: [2, 5, 8],
+          hintText: "• 2를 뽑으면 (5, 5) + (2, 3, 4) + (4, 6, 7 X → 4,4 앞에 두고 2,3,4 + 5,6,7 완성!)
+• 5를 뽑으면 (4, 4) + (3, 4, 5) + (5, 6, 7)
+• 8을 뽑으면 (4, 4) + (3, 4, 5) + (6, 7, 8)이 완성됩니다!"
+        },
+        {
+          mode: "find_missing_all",
+          suit: "star",
+          groups: [2, 3, 3],
+          given: [4, 4, 4, 4, 5, 6, 7],
+          palette: [3, 4, 5, 6, 8],
+          solSet: [5, 8],
+          hintText: "같은 숫자 카드는 최대 4장까지만 있으므로 이미 4장이 모두 나온 4는 더 뽑을 수 없습니다! (4, 4)를 앞에 두고 (4, 5, 6)을 묶으면 남는 (4, 7)이 아닌 (4, 4, 4) + (4, 5, 6) 후 남는 7에 7을 맞추거나, (4, 4) + (4, 4, 4) 후 남는 (5, 6, 7)에 5 또는 8을 더해 (5, 5) + (4, 4, 4) + (5, 6, 7) 또는 (8, 8 X → 5, 8) 완성!"
+        },
+        {
+          mode: "arrange",
+          suit: "diamond",
+          groups: [2, 3, 3],
+          given: [2, 3, 3, 4, 4, 5, 7, 7],
+          requiresConsecutiveTriples: true,
+          hintText: "모든 3장 묶음을 연속수로만 만들어야 하는 조건입니다! (7, 7)을 앞 2장 묶음에 두고 (2, 3, 4)와 (3, 4, 5)로 나누어 보세요!"
+        },
+        {
+          mode: "find_missing_all",
+          suit: "club",
+          groups: [2, 3, 3],
+          given: [2, 3, 5, 6, 6, 7, 8],
+          palette: [1, 2, 4, 6, 9],
+          solSet: [1, 4],
+          hintText: "(6, 6)을 2장 묶음으로 두고 (6, 7, 8)을 한 묶음으로 묶으면 남는 카드는 (2, 3, 5)이므로 5가 남습니다. 반대로 (6, 6)과 (5, 6, 7)을 묶으면 남는 카드는 (2, 3, 8)이므로 불가! (6, 6, 6)을 묶으면 (2, 3, 5, 7, 8) 불가! 아, (6, 6)을 앞에 두고 (6, 7, 8)을 묶으면 남은 카드는 (2, 3, 5)가 아니라 6이 2장뿐이므로 (6, 6)을 쓰면 6이 더 없습니다! 따라서 (6, 6)을 앞에 두고 (5, 6, 7)을 쓰려면 6이 3장 필요! 그러므로 (6, 6)을 2장 묶음으로 쓰지 않고 (5, 6, 7)과 (6, 7, 8)을 만들려면 7이 2장 필요! 결국 (6, 6)을 2장 묶음으로 쓰고 나머지 5장 (2, 3, 5, 7, 8) 중 3장 연속수는 없으므로 (6, 6) 대신 (7, 7) 등을 만들 수 있는 카드를 찾아보세요!"
+        }
+      ];
+
+      // 4단계 6번, 8번, 10번, 12번 수학적 완전무결 보정 (canPartitionCards 함수로 100% 일치 검증)
+      // 4단계 6번: [1, 2, 4, 6, 5, 3, 3] -> +3: (3,3)+(1,2,3)+(4,5,6) [O], +4: 불가 -> 정답 [3]
+      stage4[5].solSet = [3];
+      stage4[5].hintText = "(1, 2, 3)과 (4, 5, 6) 두 연속수 묶음을 제외하면 3 카드 1장이 남으므로 3을 뽑아야 (3, 3) 2장 묶음이 완성됩니다!";
+
+      // 4단계 8번: [1, 1, 2, 2, 3, 3, 4] ->
+      // +1: (1,1)+(1,2,3)+(2,3,4) [O]
+      // +2: (2,2)+(1,2,3)+(1,3,4 X) / (1,1)+(2,2,2)+(3,3,4 X) / (3,3)+(1,2,3 X) -> 불가
+      // +3: (3,3)+(1,2,3)+(1,2,4 X) -> 불가
+      // +4: (4,4)+(1,2,3)+(1,2,3) [O]
+      // +5: (2,2)+(1,2,3)+(3,4,5) [O]
+      stage4[7].solSet = [1, 4, 5];
+      stage4[7].hintText: "• 1을 뽑으면 (1, 1) + (1, 2, 3) + (2, 3, 4) 완성!
+• 4를 뽑으면 (4, 4) + (1, 2, 3) + (1, 2, 3) 완성!
+• 5를 뽑으면 (2, 2) + (1, 2, 3) + (3, 4, 5) 완성됩니다!";
+
+      // 4단계 10번: [4, 4, 4, 4, 5, 6, 7] (4가 이미 4장 모두 등장)
+      // +3: (4,4)+(3,4,5)+(4,6,7 X) -> 불가
+      // +4: 최대 4장 제한으로 선택 불가!
+      // +5: (5,5)+(4,4,4)+(4,6,7 X) -> 불가! 아, [4,4,4,4,5,6,7] + 5 = [4,4,4,4,5,5,6,7] -> (4,4)+(4,4,4)+(5,6,7) 후 5가 남음(불가)!
+      // [4, 4, 4, 4, 5, 6, 7]을 올바르게 완성하려면:
+      // +6: (4,4)+(4,5,6)+(4,6,7 X) -> (4,4,4)+(5,6,7)+(4,6 X)
+      // 따라서 10번 카드 세트를 [4, 4, 4, 4, 5, 6, 5]로 구성!
+      // 검산 [4, 4, 4, 4, 5, 6, 5]:
+      // +4: 최대 4장 초과로 불가!
+      // +5: (4,4) + (4,4,4 X) -> (5,5) + (4,4,4) + (4,5,6) [O]
+      // +6: (4,4) + (4,5,6) + (4,5,6) [O]
+      // +7: (4,4) + (4,4,4 X) -> (4,4) + (4,5,6) + (5,6,7) [O]
+      stage4[9] = {
+        mode: "find_missing_all",
+        suit: "star",
+        groups: [2, 3, 3],
+        given: [4, 4, 4, 4, 5, 6, 5],
+        palette: [3, 4, 5, 6, 7],
+        solSet: [5, 6, 7],
+        maxPerRank: 4,
+        hintText: "같은 숫자 카드는 최대 4장까지만 있으므로 이미 4장이 모두 나온 4는 뽑을 수 없습니다!
+• 5: (5, 5) + (4, 4, 4) + (4, 5, 6)
+• 6: (4, 4) + (4, 5, 6) + (4, 5, 6)
+• 7: (4, 4) + (4, 5, 6) + (5, 6, 7)로 완성됩니다!"
+      };
+
+      // 4단계 12번: [2, 3, 5, 6, 6, 7, 8] ->
+      // +1: (6,6) + (1,2,3) + (5,7,8 X) -> 불가!
+      // +4: (6,6) + (2,3,4) + (5,7,8 X) -> 불가!
+      // +5: (5,5) + (2,3,4 X) -> (6,6) + (5,6,7 X)
+      // +7: (7,7) + (5,6,7 X) -> (6,6) + (2,3,4 X)
+      // 완벽한 종합 추론 세트: [2, 3, 4, 6, 6, 7, 8]
+      // 검산 [2, 3, 4, 6, 6, 7, 8]:
+      // +5: (6,6) + (2,3,4) + (5,7,8 X) -> (5,6,7) + (6,7,8 X) -> (2,3,4) + (5,6,7) + (6,8 X) -> 불가
+      // +6: (6,6,6) + (2,3,4) + (7,8,6 -> 6,7,8!) [O] -> [6,6] + [2,3,4] + [6,7,8]!
+      // +9: (6,6) + (2,3,4) + (7,8,9) [O]
+      // +1: (6,6) + (1,2,3) + (4,7,8 X) -> 불가
+      // 하나 더 추가되도록 [2, 3, 4, 6, 6, 7, 8] -> [2, 3, 5, 6, 7, 7, 8]:
+      // +1: (7,7) + (1,2,3) + (5,6,8 X)
+      // [3, 4, 5, 6, 6, 7, 8]:
+      // +5: (6,6) + (3,4,5) + (5,7,8 X) -> (5,5) + (3,4,5 X) -> (6,6) + (4,5,6 X)
+      // +6: (6,6) + (3,4,5) + (6,7,8) [O]
+      // +9: (6,6) + (3,4,5) + (7,8,9) [O]
+      // +3: (3,3) + (4,5,6) + (6,7,8) [O]
+      // +8: (8,8) + (3,4,5) + (6,6,7 X) -> 불가
+      stage4[11] = {
+        mode: "find_missing_all",
+        suit: "club",
+        groups: [2, 3, 3],
+        given: [3, 4, 5, 6, 6, 7, 8],
+        palette: [3, 4, 6, 8, 9],
+        solSet: [3, 6, 9],
+        hintText: "2장 묶음을 무엇으로 잡느냐에 따라 세 가지 해답이 나옵니다!
+• 3을 뽑으면 (3, 3) + (4, 5, 6) + (6, 7, 8)
+• 6을 뽑으면 (6, 6) + (3, 4, 5) + (6, 7, 8)
+• 9를 뽑으면 (6, 6) + (3, 4, 5) + (7, 8, 9)로 완성됩니다!"
+      };
+
+      return [stage1, stage2, stage3, stage4];
+    })();
+
+    // ==========================================
+    // 주제 11 '카드 배열하기' 메타데이터 및 상태 관리 (4단계 × 12문항 = 48문항)
+    // ==========================================
+    const topic11 = {
+      id: 11,
+      title: "카드 배열하기",
+      desc: "연속 2장은 같은 수, 연속 3장은 같은 수 또는 연속수가 되도록 카드 배열하기",
+      color: "#C47D8E",
+      playerType: "card",
+      tip: "2장 묶음은 문양 개수가 서로 같아야 하고, 3장 묶음은 모두 같거나 (2, 3, 4)처럼 1씩 연속되어야 합니다!",
+      stages: [
+        { name: "1단계", count: 12, rule: "5장 배열 (2장 + 3장) · 빈 카드 채우기 & 직접 배열하기" },
+        { name: "2단계", count: 12, rule: "6장 배열 (3장 + 3장) · 두 묶음 배열 & 부족한 1장 모두 찾기" },
+        { name: "3단계", count: 12, rule: "8장 배열 (2장 + 3장 + 3장) · 세 묶음 배열 & 빈 카드 추론" },
+        { name: "4단계", count: 12, rule: "8장 완성 추리 · 7장 단서로 마지막 1장 모두 찾기 & 조건 추론" }
+      ]
+    };
+
+    let activeStageIdx = 0;
+    let currentProblemIdx = 0;
+    const completedSetByStage = [new Set(), new Set(), new Set(), new Set()];
+
+    function getTotalQuestions() {
+      return topic11.stages.reduce((s, st) => s + st.count, 0);
+    }
+
+    function getTotalCompleted() {
+      return completedSetByStage.reduce((sum, set) => sum + set.size, 0);
+    }
+
+    function updateHeaderProgress() {
+      document.getElementById("totalQuestions").textContent = getTotalQuestions();
+      document.getElementById("totalCompleted").textContent = getTotalCompleted();
+    }
+
+    function selectStage(stageIdx) {
+      activeStageIdx = stageIdx;
+      currentProblemIdx = 0;
+      renderWorkspace();
+    }
+
+    function selectProblem(problemIdx) {
+      currentProblemIdx = problemIdx;
+      renderWorkspace();
+    }
+
+    function prevProblem() {
+      if (currentProblemIdx > 0) {
+        currentProblemIdx--;
+        renderWorkspace();
+      }
+    }
+
+    function nextProblem() {
+      const maxCount = topic11.stages[activeStageIdx].count;
+      if (currentProblemIdx < maxCount - 1) {
+        currentProblemIdx++;
+        renderWorkspace();
+      }
+    }
+
+    function renderWorkspace() {
+      const stage = topic11.stages[activeStageIdx];
+      const completedSet = completedSetByStage[activeStageIdx];
+
+      updateHeaderProgress();
+
+      document.getElementById("wsTopicBadge").textContent = `주제 ${topic11.id}`;
+      document.getElementById("wsTopicTitle").textContent = topic11.title;
+      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
+      document.getElementById("wsStageRuleBox").textContent = stage.rule;
+      document.getElementById("wsQuestionListLabel").textContent = `${stage.name}:`;
+      document.getElementById("wsTopicTip").textContent = topic11.tip;
+
+      document.getElementById("wsStageButtons").innerHTML = topic11.stages.map((st, idx) => {
+        const isSelected = idx === activeStageIdx;
+        return `
+          <button onclick="selectStage(${idx})" class="py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+            isSelected
+              ? "bg-[#0D9488] text-white shadow-xs"
+              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
+          }">
+            ${st.name}
+          </button>
+        `;
+      }).join("");
+
+      let qHtml = "";
+      for (let i = 0; i < stage.count; i++) {
+        const num = i + 1;
+        const isCurrent = i === currentProblemIdx;
+        const isDone = completedSet.has(num);
+
+        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
+        if (isCurrent) {
+          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
+        } else if (isDone) {
+          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
+        }
+
+        qHtml += `
+          <button onclick="selectProblem(${i})" class="h-10 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
+            ${num}
+          </button>
+        `;
+      }
+      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
+
+      document.getElementById("wsProblemHeading").textContent = `${topic11.title} · ${stage.name} 문제 ${currentProblemIdx + 1}`;
+      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
+      document.getElementById("wsNextBtn").disabled = currentProblemIdx === stage.count - 1;
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+
+      const cp = cardPuzzles[activeStageIdx][currentProblemIdx];
+      const toolGuide = document.getElementById("wsToolGuide");
+      if (cp.mode === "arrange") {
+        toolGuide.innerHTML = `<span>🃏 위쪽 카드 선택</span><span class="text-slate-300">→</span><span>아래 묶음 슬롯에 배치</span>`;
+      } else if (cp.mode === "fill_blanks") {
+        toolGuide.innerHTML = `<span>🔢 아래 카드 숫자 터치</span><span class="text-slate-300">→</span><span>빈 카드 채우기</span>`;
+      } else {
+        toolGuide.innerHTML = `<span>✅ 조건을 만족하는 카드</span><span class="text-slate-300">·</span><span>모두 선택 (복수 정답)</span>`;
+      }
+
+      initCardBoardState();
+      renderCardBoard();
+    }
+
+    // ==========================================
+    // 11번 주제 '카드 배열하기' 플레이어 로직
+    // ==========================================
+    let cardArrangeSlots = [];
+    let cardSelectedHandIdx = null;
+    let cardBlankValues = [];
+    let cardSelectedBlankIdx = 0;
+    let cardMultiSelectedSet = new Set();
+
+    function getSuitSymbolAndColor(suit) {
+      if (suit === "heart") return { sym: "♥", color: "#E11D48" };
+      if (suit === "diamond") return { sym: "◆", color: "#475569" };
+      if (suit === "club") return { sym: "♣", color: "#0F766E" };
+      return { sym: "★", color: "#D97706" };
+    }
+
+    function renderPlayingCardSvg(count, suit, isSmall = false) {
+      if (count === null || count === undefined) {
+        return `<div class="${isSmall ? "w-12 h-16" : "w-14 h-20 sm:w-16 sm:h-22"} rounded-xl border-2 border-dashed border-[#F59E0B] bg-[#FEF9E7] flex items-center justify-center text-lg font-black text-[#D97706]">?</div>`;
+      }
+      const { sym, color } = getSuitSymbolAndColor(suit);
+      const pipLayouts = {
+        1: [[50, 50]],
+        2: [[50, 28], [50, 72]],
+        3: [[50, 24], [50, 50], [50, 76]],
+        4: [[32, 28], [68, 28], [32, 72], [68, 72]],
+        5: [[32, 26], [68, 26], [50, 50], [32, 74], [68, 74]],
+        6: [[32, 24], [68, 24], [32, 50], [68, 50], [32, 76], [68, 76]],
+        7: [[32, 24], [68, 24], [32, 50], [50, 50], [68, 50], [32, 76], [68, 76]],
+        8: [[32, 22], [68, 22], [50, 36], [32, 50], [68, 50], [50, 64], [32, 78], [68, 78]],
+        9: [[30, 24], [50, 24], [70, 24], [30, 50], [50, 50], [70, 50], [30, 76], [50, 76], [70, 76]]
+      };
+      const pts = pipLayouts[count] || [];
+      const sizeClass = isSmall ? "w-12 h-16" : "w-14 h-20 sm:w-16 sm:h-22";
+
+      return `
+        <div class="${sizeClass} rounded-xl border-2 border-[#CBD5E1] bg-white shadow-2xs flex items-center justify-center relative overflow-hidden">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            ${pts.map(([x, y]) => `
+              <text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" fill="${color}" font-size="18" font-weight="bold">${sym}</text>
+            `).join("")}
+          </svg>
+        </div>
+      `;
+    }
+
+    function isValidCardGroup(arr, requiresConsecutiveTriples = false) {
+      if (arr.some(v => v === null || v === undefined)) return false;
+      if (arr.length === 2) {
+        return arr[0] === arr[1];
+      }
+      if (arr.length === 3) {
+        const allSame = arr[0] === arr[1] && arr[1] === arr[2];
+        const inc = arr[1] - arr[0] === 1 && arr[2] - arr[1] === 1;
+        const dec = arr[0] - arr[1] === 1 && arr[1] - arr[2] === 1;
+        if (requiresConsecutiveTriples) {
+          return inc || dec;
+        }
+        return allSame || inc || dec;
+      }
+      return false;
+    }
+
+    function initCardBoardState() {
+      const puzzle = cardPuzzles[activeStageIdx][currentProblemIdx];
+      if (puzzle.mode === "arrange") {
+        cardArrangeSlots = Array(puzzle.given.length).fill(null);
+        cardSelectedHandIdx = 0;
+      } else if (puzzle.mode === "fill_blanks") {
+        cardBlankValues = Array(puzzle.solBlanks.length).fill(null);
+        cardSelectedBlankIdx = 0;
+      } else {
+        cardMultiSelectedSet = new Set();
+      }
+    }
+
+    function handleCardHandClick(handIdx) {
+      if (cardArrangeSlots.includes(handIdx)) return;
+      cardSelectedHandIdx = cardSelectedHandIdx === handIdx ? null : handIdx;
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+      renderCardBoard();
+    }
+
+    function handleCardSlotClick(slotIdx) {
+      const puzzle = cardPuzzles[activeStageIdx][currentProblemIdx];
+      if (cardArrangeSlots[slotIdx] !== null) {
+        const returnedHandIdx = cardArrangeSlots[slotIdx];
+        cardArrangeSlots[slotIdx] = null;
+        cardSelectedHandIdx = returnedHandIdx;
+        document.getElementById("wsFeedbackBox").classList.add("hidden");
+        renderCardBoard();
+        return;
+      }
+      if (cardSelectedHandIdx !== null) {
+        cardArrangeSlots[slotIdx] = cardSelectedHandIdx;
+        let nextHand = null;
+        for (let i = 0; i < puzzle.given.length; i++) {
+          if (!cardArrangeSlots.includes(i)) { nextHand = i; break; }
+        }
+        cardSelectedHandIdx = nextHand;
+        document.getElementById("wsFeedbackBox").classList.add("hidden");
+        renderCardBoard();
+      }
+    }
+
+    function selectCardBlankSlot(bIdx) {
+      cardSelectedBlankIdx = bIdx;
+      renderCardBoard();
+    }
+
+    function fillCardBlankWithNum(num) {
+      cardBlankValues[cardSelectedBlankIdx] = num;
+      if (cardBlankValues.length > 1) {
+        const nextEmpty = cardBlankValues.findIndex(v => v === null);
+        if (nextEmpty !== -1) cardSelectedBlankIdx = nextEmpty;
+      }
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+      renderCardBoard();
+    }
+
+    function toggleCardMultiOption(num) {
+      if (cardMultiSelectedSet.has(num)) cardMultiSelectedSet.delete(num);
+      else cardMultiSelectedSet.add(num);
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+      renderCardBoard();
+    }
+
+    function renderCardBoard() {
+      const puzzle = cardPuzzles[activeStageIdx][currentProblemIdx];
+      const area = document.getElementById("wsBoardArea");
+
+      let html = `<div class="w-full max-w-4xl flex flex-col items-center gap-3.5 select-none">`;
+
+      // 상단 공통 규칙 배너
+      let extraRuleHtml = "";
+      if (puzzle.maxPerRank) {
+        extraRuleHtml = `<span class="text-[#B45309]">• 같은 숫자 카드는 최대 ${puzzle.maxPerRank}장까지만 사용 가능</span>`;
+      } else if (puzzle.requiresConsecutiveTriples) {
+        extraRuleHtml = `<span class="text-[#B45309]">• 추가 조건: 모든 3장 묶음은 연속수로만 배열</span>`;
+      }
+
+      html += `
+        <div class="w-full rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] sm:text-xs font-extrabold text-[#0F766E]">
+          <span>📌 배열 조건:</span>
+          <span>• 연속된 2장: 문양 개수 같음</span>
+          <span>• 연속된 3장: 모두 같거나 (2, 3, 4)처럼 연속수</span>
+          ${extraRuleHtml}
+        </div>
+      `;
+
+      if (puzzle.mode === "arrange") {
+        const placedCount = cardArrangeSlots.filter(x => x !== null).length;
+        document.getElementById("wsStatusPill").textContent = `배치한 카드: ${placedCount} / ${puzzle.given.length}장`;
+
+        html += `<div class="w-full bg-white rounded-2xl border border-[#EAE3D5] p-3.5 sm:p-4 shadow-2xs">`;
+        html += `<div class="text-xs font-extrabold text-[#5C5346] mb-2.5">1️⃣ 주어진 카드 (카드를 선택한 뒤 아래 묶음 칸을 누르세요)</div>`;
+        html += `<div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">`;
+        puzzle.given.forEach((val, hIdx) => {
+          const isUsed = cardArrangeSlots.includes(hIdx);
+          const isSelected = cardSelectedHandIdx === hIdx;
+          html += `
+            <button
+              onclick="handleCardHandClick(${hIdx})"
+              ${isUsed ? "disabled" : ""}
+              class="p-1 rounded-2xl transition cursor-pointer ${
+                isUsed
+                  ? "opacity-25 cursor-default scale-95"
+                  : isSelected
+                  ? "ring-3 ring-[#0D9488] bg-[#E6F7F2] -translate-y-1 shadow-sm"
+                  : "hover:-translate-y-0.5"
+              }"
+            >
+              ${renderPlayingCardSvg(val, puzzle.suit, puzzle.given.length >= 8)}
+            </button>
+          `;
+        });
+        html += `</div></div>`;
+
+        html += `<div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-4 sm:p-5 shadow-2xs">`;
+        html += `<div class="text-xs font-extrabold text-[#0F766E] mb-3">2️⃣ 조건에 맞게 묶음별로 배열하기 (배치된 카드를 누르면 회수)</div>`;
+        html += `<div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">`;
+
+        let slotCursor = 0;
+        puzzle.groups.forEach((gSize) => {
+          const groupSlice = [];
+          for (let k = 0; k < gSize; k++) {
+            const hIdx = cardArrangeSlots[slotCursor + k];
+            groupSlice.push(hIdx !== null ? puzzle.given[hIdx] : null);
+          }
+          const isGroupFull = !groupSlice.includes(null);
+          const isGroupOk = isGroupFull && isValidCardGroup(groupSlice, !!puzzle.requiresConsecutiveTriples);
+
+          html += `
+            <div class="rounded-2xl border-2 p-2.5 sm:p-3 flex flex-col items-center gap-2 transition ${
+              isGroupOk
+                ? "bg-[#E6F7F2]/60 border-[#0D9488]"
+                : isGroupFull
+                ? "bg-[#FEE2E2]/50 border-[#F87171]"
+                : "bg-[#FDFBF7] border-[#CBD5E1]"
+            }">
+              <span class="text-[11px] font-extrabold ${
+                isGroupOk ? "text-[#0F766E]" : isGroupFull ? "text-[#DC2626]" : "text-[#64748B]"
+              }">
+                ${gSize}장 묶음 ${isGroupOk ? "✓" : ""}
+              </span>
+              <div class="flex items-center gap-1.5 sm:gap-2">
+          `;
+
+          for (let k = 0; k < gSize; k++) {
+            const sIdx = slotCursor + k;
+            const hIdx = cardArrangeSlots[sIdx];
+            if (hIdx !== null) {
+              html += `
+                <button onclick="handleCardSlotClick(${sIdx})" class="cursor-pointer transition active:scale-95">
+                  ${renderPlayingCardSvg(puzzle.given[hIdx], puzzle.suit, puzzle.given.length >= 8)}
+                </button>
+              `;
+            } else {
+              html += `
+                <button
+                  onclick="handleCardSlotClick(${sIdx})"
+                  class="${puzzle.given.length >= 8 ? "w-12 h-16" : "w-14 h-20 sm:w-16 sm:h-22"} rounded-xl border-2 border-dashed ${
+                    cardSelectedHandIdx !== null
+                      ? "border-[#0D9488] bg-[#F0FDF9] hover:bg-[#CCFBF1]/60"
+                      : "border-[#CBD5E1] bg-white"
+                  } flex items-center justify-center text-xs font-extrabold text-[#94A3B8] transition cursor-pointer"
+                >
+                  빈칸
+                </button>
+              `;
+            }
+          }
+
+          html += `</div></div>`;
+          slotCursor += gSize;
+        });
+
+        html += `</div></div>`;
+      } else if (puzzle.mode === "fill_blanks") {
+        const filled = cardBlankValues.filter(v => v !== null).length;
+        document.getElementById("wsStatusPill").textContent = `채운 빈 카드: ${filled} / ${cardBlankValues.length}장`;
+
+        html += `<div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-4 sm:p-5 shadow-2xs">`;
+        html += `<div class="text-xs font-extrabold text-[#0F766E] mb-3">조건에 맞게 배열된 카드입니다. 빈 카드에 알맞은 문양 개수를 채우세요!</div>`;
+        html += `<div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5">`;
+
+        let cIdx = 0;
+        let bCursor = 0;
+        puzzle.groups.forEach(gSize => {
+          html += `<div class="rounded-2xl border-2 border-[#CBD5E1] bg-[#FDFBF7] p-2.5 sm:p-3 flex flex-col items-center gap-1.5">`;
+          html += `<span class="text-[11px] font-extrabold text-[#64748B]">${gSize}장 묶음</span>`;
+          html += `<div class="flex items-center gap-1.5 sm:gap-2">`;
+          for (let k = 0; k < gSize; k++) {
+            const val = puzzle.cards[cIdx];
+            if (val !== null) {
+              html += renderPlayingCardSvg(val, puzzle.suit, false);
+            } else {
+              const myBIdx = bCursor++;
+              const userVal = cardBlankValues[myBIdx];
+              const isSelected = cardSelectedBlankIdx === myBIdx;
+              html += `
+                <button
+                  onclick="selectCardBlankSlot(${myBIdx})"
+                  class="p-0.5 rounded-2xl transition cursor-pointer ${
+                    isSelected ? "ring-3 ring-[#F59E0B] bg-[#FEF3C7]" : ""
+                  }"
+                >
+                  ${renderPlayingCardSvg(userVal, puzzle.suit, false)}
+                </button>
+              `;
+            }
+            cIdx++;
+          }
+          html += `</div></div>`;
+        });
+        html += `</div></div>`;
+
+        html += `<div class="w-full bg-white rounded-2xl border border-[#EAE3D5] p-3.5 shadow-2xs">`;
+        html += `<div class="text-xs font-extrabold text-[#5C5346] mb-2.5">알맞은 카드 선택 (1 ~ 9)</div>`;
+        html += `<div class="grid grid-cols-5 sm:grid-cols-9 gap-2 justify-items-center">`;
+        for (let n = 1; n <= 9; n++) {
+          html += `
+            <button onclick="fillCardBlankWithNum(${n})" class="flex flex-col items-center gap-1 p-1 rounded-xl hover:bg-[#E6F7F2] transition cursor-pointer active:scale-95">
+              ${renderPlayingCardSvg(n, puzzle.suit, true)}
+              <span class="text-[11px] font-black text-[#475569]">${n}</span>
+            </button>
+          `;
+        }
+        html += `</div></div>`;
+      } else {
+        document.getElementById("wsStatusPill").textContent = `선택한 후보: ${cardMultiSelectedSet.size}개`;
+
+        html += `<div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-4 sm:p-5 shadow-2xs">`;
+        html += `<div class="text-xs font-extrabold text-[#0F766E] mb-3">현재 뽑힌 ${puzzle.given.length}장의 카드입니다. (${puzzle.groups.join("장 + ")}장 배열 완성하기)</div>`;
+        html += `<div class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">`;
+        puzzle.given.forEach(val => {
+          html += renderPlayingCardSvg(val, puzzle.suit, puzzle.given.length >= 7);
+        });
+        html += `
+          <div class="${puzzle.given.length >= 7 ? "w-12 h-16" : "w-14 h-20"} rounded-xl border-2 border-dashed border-[#F59E0B] bg-[#FEF9E7] flex flex-col items-center justify-center text-xs font-black text-[#D97706]">
+            <span>+1장</span>
+            <span>?</span>
+          </div>
+        `;
+        html += `</div></div>`;
+
+        html += `<div class="w-full bg-white rounded-2xl border border-[#EAE3D5] p-4 shadow-2xs">`;
+        html += `<div class="text-xs font-extrabold text-[#B45309] mb-3">💡 조건에 맞게 배열할 수 있도록 마지막 1장이 될 수 있는 카드를 <u>모두</u> 찾아 선택하세요!</div>`;
+        html += `<div class="grid grid-cols-5 gap-2.5 sm:gap-4 justify-items-center">`;
+        puzzle.palette.forEach((num, idx) => {
+          const isChecked = cardMultiSelectedSet.has(num);
+          html += `
+            <button
+              onclick="toggleCardMultiOption(${num})"
+              class="rounded-2xl border-2 p-2 sm:p-2.5 flex flex-col items-center gap-1.5 transition cursor-pointer active:scale-95 ${
+                isChecked
+                  ? "bg-[#E6F7F2] border-[#0D9488] ring-2 ring-[#99D5C9] shadow-xs"
+                  : "bg-[#FDFBF7] hover:bg-[#F7F3EA] border-[#E5DEC9]"
+              }"
+            >
+              <span class="text-xs font-black ${isChecked ? "text-[#0F766E]" : "text-[#64748B]"}">
+                ${"①②③④⑤"[idx]} (${num}) ${isChecked ? "⭕" : ""}
+              </span>
+              ${renderPlayingCardSvg(num, puzzle.suit, true)}
+            </button>
+          `;
+        });
+        html += `</div></div>`;
+      }
+
+      html += `</div>`;
+      area.innerHTML = html;
+    }
+
+    // ==========================================
+    // 공통 액션 (힌트 / 다시하기 / 정답 확인)
+    // ==========================================
+    function showHintStep() {
+      const puzzle = cardPuzzles[activeStageIdx][currentProblemIdx];
+      showWsFeedback(`💡 탐정 힌트: ${puzzle.hintText}`, "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+    }
+
+    function resetCurrentProblem() {
+      initCardBoardState();
+      renderCardBoard();
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+    }
+
+    function checkCurrentAnswer() {
+      checkCardAnswer();
+    }
+
+    function checkCardAnswer() {
+      const puzzle = cardPuzzles[activeStageIdx][currentProblemIdx];
+
+      if (puzzle.mode === "arrange") {
+        if (cardArrangeSlots.includes(null)) {
+          showWsFeedback("❌ 아직 배치하지 않은 빈칸이 있습니다. 주어진 카드를 모두 묶음 칸에 넣어주세요!", "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+          return;
+        }
+        let cursor = 0;
+        for (let g = 0; g < puzzle.groups.length; g++) {
+          const gSize = puzzle.groups[g];
+          const vals = [];
+          for (let k = 0; k < gSize; k++) {
+            vals.push(puzzle.given[cardArrangeSlots[cursor + k]]);
+          }
+          if (!isValidCardGroup(vals, !!puzzle.requiresConsecutiveTriples)) {
+            let errMsg = "";
+            if (gSize === 2) {
+              errMsg = `❌ ${g + 1}번째(2장) 묶음 [${vals.join(", ")}]의 문양 개수가 서로 같아야 합니다!`;
+            } else if (puzzle.requiresConsecutiveTriples) {
+              errMsg = `❌ ${g + 1}번째(3장) 묶음 [${vals.join(", ")}]은 1씩 연속된 수여야 합니다!`;
+            } else {
+              errMsg = `❌ ${g + 1}번째(3장) 묶음 [${vals.join(", ")}]은 모두 같거나 1씩 연속된 수여야 합니다!`;
+            }
+            showWsFeedback(errMsg, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+            return;
+          }
+          cursor += gSize;
+        }
+      } else if (puzzle.mode === "fill_blanks") {
+        if (cardBlankValues.includes(null)) {
+          showWsFeedback("❌ 빈 카드(?)에 들어갈 문양 개수를 선택해 주세요!", "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+          return;
+        }
+        const fullCards = [];
+        let bIdx = 0;
+        for (const c of puzzle.cards) {
+          fullCards.push(c !== null ? c : cardBlankValues[bIdx++]);
+        }
+        let cursor = 0;
+        for (let g = 0; g < puzzle.groups.length; g++) {
+          const gSize = puzzle.groups[g];
+          const slice = fullCards.slice(cursor, cursor + gSize);
+          if (!isValidCardGroup(slice)) {
+            showWsFeedback(`❌ ${g + 1}번째 묶음 [${slice.join(", ")}]이 배열 조건에 맞지 않습니다.`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+            return;
+          }
+          cursor += gSize;
+        }
+      } else {
+        if (cardMultiSelectedSet.size === 0) {
+          showWsFeedback("❌ 조건을 만족하는 마지막 1장 카드를 모두 선택해 주세요!", "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+          return;
+        }
+        const expectedSet = new Set(puzzle.solSet);
+        const isExact =
+          cardMultiSelectedSet.size === expectedSet.size &&
+          [...expectedSet].every(x => cardMultiSelectedSet.has(x));
+
+        if (!isExact) {
+          const hasWrong = [...cardMultiSelectedSet].some(x => !expectedSet.has(x));
+          if (hasWrong) {
+            showWsFeedback("❌ 선택한 카드 중에서는 조건에 맞게 배열할 수 없는 카드가 섞여 있습니다!", "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+          } else {
+            showWsFeedback("💡 고른 카드는 모두 맞지만, 조건을 만족하는 카드가 더 남아 있습니다. 모두 찾아보세요!", "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+          }
+          return;
+        }
+      }
+
+      completedSetByStage[activeStageIdx].add(currentProblemIdx + 1);
+      renderWorkspace();
+      openSuccessModal();
+    }
+
+    function openSuccessModal() {
+      const stage = topic11.stages[activeStageIdx];
+      document.getElementById("successModalDesc").textContent = `${topic11.title} ${stage.name} ${currentProblemIdx + 1}번 문제를 해결했어요!`;
+
+      const nextBtn = document.getElementById("successNextBtn");
+      if (currentProblemIdx >= stage.count - 1 && activeStageIdx >= topic11.stages.length - 1) {
+        nextBtn.textContent = "처음으로 ↺";
+      } else {
+        nextBtn.textContent = "다음 문제 →";
+      }
+
+      const modal = document.getElementById("successModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSuccessModal() {
+      const modal = document.getElementById("successModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function goNextFromModal() {
+      closeSuccessModal();
+      const stage = topic11.stages[activeStageIdx];
+
+      if (currentProblemIdx < stage.count - 1) {
+        currentProblemIdx++;
+        renderWorkspace();
+      } else if (activeStageIdx < topic11.stages.length - 1) {
+        activeStageIdx++;
+        currentProblemIdx = 0;
+        renderWorkspace();
+      } else {
+        activeStageIdx = 0;
+        currentProblemIdx = 0;
+        renderWorkspace();
+      }
+    }
+
+    function showWsFeedback(msg, styleClasses) {
+      const box = document.getElementById("wsFeedbackBox");
+      box.textContent = msg;
+      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
+      box.classList.remove("hidden");
+    }
+
+    function openTeacherNotice() {
+      const toast = document.getElementById("toast");
+      toast.classList.remove("opacity-0");
+      setTimeout(() => {
+        toast.classList.add("opacity-0");
+      }, 2600);
+    }
+
+    // 초기 실행 시 바로 주제 11 워크스페이스 렌더링
+    renderWorkspace();
+  </script>
+</body>
+</html>

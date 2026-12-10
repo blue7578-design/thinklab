@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>생각을 키워요 - 논리 탐정단</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #FDFBF7;
+      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: #2D3748;
+    }
+    .card-hover {
+      transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(15, 118, 110, 0.14);
+      border-color: #99D5C9;
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #EBF8F4 0%, #F7F1E5 100%);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5F1E8;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 네비게이션 바 -->
+  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
+          </svg>
+        </div>
+        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
+          논리 탐정단 · 주제 10
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer">
+          <span>🗂️</span>
+          <span>교사 관리</span>
+        </button>
+        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
+          <span class="text-[#F59E0B]">★</span>
+          <span>완료</span>
+          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
+          <span class="text-[#9C9283]">/ <span id="totalQuestions">48</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 워크스페이스 뷰 (주제 10: 규칙 찾기 전용) -->
+  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
+    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
+
+      <aside class="w-full md:w-[240px] lg:w-[268px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
+        <div>
+          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
+            <span id="wsTopicBadge" class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
+              주제 10
+            </span>
+            <h2 id="wsTopicTitle" class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate">
+              규칙 찾기
+            </h2>
+          </div>
+
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
+            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
+          </div>
+
+          <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
+
+          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5">
+            조건에 맞는 것 찾기 · A→B 관계를 C→?에 유추 적용 + 이유 설명
+          </div>
+
+          <div>
+            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계:</div>
+            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-[#F3EFE6]">
+          <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] p-2.5 lg:p-3">
+            <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
+            <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
+          </div>
+        </div>
+      </aside>
+
+      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
+        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
+              입력 방식
+            </span>
+            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]">
+              <span>🖼️ 알맞은 그림 터치</span>
+              <span class="text-slate-300">+</span>
+              <span>✏️ 고른 이유 입력</span>
+            </div>
+          </div>
+
+          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
+            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
+              <span>💡</span>
+              <span>힌트</span>
+            </button>
+            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
+              <span>🔄</span>
+              <span>다시하기</span>
+            </button>
+            <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
+              <span>✨</span>
+              <span>정답 확인</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-4 lg:p-6 flex flex-col justify-between relative min-h-0 overflow-y-auto">
+          <div class="flex items-center justify-between gap-2 shrink-0">
+            <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#1E293B]">
+              규칙 찾기 · 1단계 문제 1
+            </h3>
+            <div class="flex items-center gap-2">
+              <span id="wsStatusPill" class="px-3 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#6E6557]">
+                그림 선택 대기 중 (0/2)
+              </span>
+            </div>
+          </div>
+
+          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-2"></div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
+            <div class="flex items-center gap-2 ml-auto">
+              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
+                ← 이전 문제
+              </button>
+              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
+                다음 문제 →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 정답 완료 모달 -->
+  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
+    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
+      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
+        🎉
+      </div>
+      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
+      <div id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6">
+        문제를 해결했어요!
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
+          다시 보기
+        </button>
+        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
+          다음 문제 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 교사 관리 안내 토스트 -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    문제 등록 완료 후 교사 관리 기능이 연결될 예정입니다.
+  </div>
+
+  <script>
+    const patternPuzzles = (() => {
+      function pSvg(inner, vb = "0 0 80 80") {
+        return `<svg viewBox="${vb}" class="w-14 h-14 sm:w-16 sm:h-16">${inner}</svg>`;
+      }
+
+      // ==========================================
+      // 1단계: 공통점 알아보기 (초3~4 기초 · 12문항)
+      // ==========================================
+      const stage1 = [
+        {
+          mode: "common",
+          given: [
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#1E293B" stroke-width="2"/><circle cx="40" cy="40" r="13" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,16 61,52 19,52" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,16 63,33 54,59 26,59 17,33" fill="none" stroke="#1E293B" stroke-width="2"/>`)
+          ],
+          options: [
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,17 46,32 62,33 50,43 54,59 40,50 26,59 30,43 18,33 34,32" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,14 63,27 63,53 40,66 17,53 17,27" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,26 52,33 52,47 40,54 28,47 28,33" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="19" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,12 47,29 66,30 52,42 56,60 40,50 24,60 28,42 14,30 33,29" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,16 66,62 14,62" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="27,39 53,39 40,62" fill="none" stroke="#1E293B" stroke-width="2"/>`)
+          ],
+          answer: 0,
+          hintText: "가장 바깥쪽 테두리가 모두 '큰 원(동그라미)'으로 이루어진 그림입니다."
+        },
+        {
+          mode: "common",
+          given: [
+            pSvg(`<circle cx="40" cy="40" r="22" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,16 64,60 16,60" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,16 64,34 55,62 25,62 16,34" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,16 62,28 62,52 40,64 18,52 18,28" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>`)
+          ],
+          options: [
+            pSvg(`<rect x="18" y="18" width="44" height="44" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,16 64,40 40,64 16,40" fill="#E2E8F0" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,16 62,28 62,52 40,64 18,52 18,28" fill="#1E293B" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,14 48,32 67,34 52,46 57,65 40,54 23,65 28,46 13,34 32,32" fill="none" stroke="#1E293B" stroke-width="2"/>`)
+          ],
+          answer: 1,
+          hintText: "안쪽이 연한 회색으로 칠해진 정다각형(또는 원) 도형입니다."
+        },
+        {
+          mode: "common",
+          given: [
+            pSvg(`<polygon points="40,16 64,62 16,62" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,16 40,62 16,62" fill="#1E293B"/>`),
+            pSvg(`<rect x="18" y="18" width="44" height="44" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="18,62 62,18 62,62" fill="#1E293B"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#1E293B" stroke-width="2"/><path d="M40,18 A22,22 0 0,1 40,62 Z" fill="#1E293B"/>`),
+            pSvg(`<rect x="18" y="18" width="44" height="44" fill="none" stroke="#1E293B" stroke-width="2"/><rect x="40" y="18" width="22" height="44" fill="#1E293B"/>`)
+          ],
+          options: [
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#1E293B" stroke-width="2"/><path d="M40,40 L21,29 A22,22 0 0,0 21,51 Z" fill="#1E293B"/>`),
+            pSvg(`<polygon points="20,40 60,20 60,60" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="20,40 40,30 40,50" fill="#1E293B"/>`),
+            pSvg(`<rect x="18" y="18" width="44" height="44" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="18,18 40,18 18,40" fill="#1E293B"/>`),
+            pSvg(`<polygon points="22,18 58,18 46,40 58,62 22,62 34,40" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="34,40 46,40 58,62 22,62" fill="#1E293B"/>`)
+          ],
+          answer: 3,
+          hintText: "전체 도형 넓이의 정확히 '절반(1/2)'만 검은색으로 색칠되어 있습니다."
+        },
+        {
+          mode: "common",
+          given: [
+            pSvg(`<polygon points="40,16 64,62 16,62" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="16" x2="40" y2="62" stroke="#1E293B" stroke-width="1.8"/><line x1="28" y1="39" x2="52" y2="39" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<rect x="18" y="18" width="44" height="44" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="18" y1="18" x2="62" y2="62" stroke="#1E293B" stroke-width="1.8"/><line x1="62" y1="18" x2="18" y2="62" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="18" x2="40" y2="62" stroke="#1E293B" stroke-width="1.8"/><line x1="18" y1="40" x2="62" y2="40" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="40,16 62,29 62,53 40,66 18,53 18,29" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="16" x2="40" y2="66" stroke="#1E293B" stroke-width="1.8"/><line x1="18" y1="41" x2="62" y2="41" stroke="#1E293B" stroke-width="1.8"/>`)
+          ],
+          options: [
+            pSvg(`<polygon points="40,16 64,40 40,64 16,40" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="16" x2="40" y2="64" stroke="#1E293B" stroke-width="1.8"/><line x1="16" y1="40" x2="64" y2="40" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<rect x="18" y="18" width="44" height="44" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="18" y1="18" x2="62" y2="62" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="18" x2="40" y2="62" stroke="#1E293B" stroke-width="1.8"/><line x1="18" y1="32" x2="62" y2="32" stroke="#1E293B" stroke-width="1.8"/><line x1="18" y1="48" x2="62" y2="48" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="40,16 64,34 55,62 25,62 16,34" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="16" x2="25" y2="62" stroke="#1E293B" stroke-width="1.8"/>`)
+          ],
+          answer: 0,
+          hintText: "도형 내부가 2개의 선분으로 나뉘어 정확히 '4개의 조각(영역)'으로 분할된 그림입니다."
+        },
+        {
+          mode: "common",
+          given: [
+            pSvg(`<rect x="18" y="18" width="44" height="44" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,26 44,36 55,37 47,44 49,55 40,49 31,55 33,44 25,37 36,36" fill="#64748B" stroke="#1E293B" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="40,14 66,62 14,62" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,32 44,41 54,42 46,48 48,57 40,52 32,57 34,48 26,42 36,41" fill="#64748B" stroke="#1E293B" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="40,14 66,40 40,66 14,40" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,27 44,36 53,37 46,43 48,52 40,47 32,52 34,43 27,37 36,36" fill="#64748B" stroke="#1E293B" stroke-width="1.5"/>`),
+            pSvg(`<circle cx="40" cy="40" r="23" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,26 44,36 55,37 47,44 49,55 40,49 31,55 33,44 25,37 36,36" fill="#64748B" stroke="#1E293B" stroke-width="1.5"/>`)
+          ],
+          options: [
+            pSvg(`<polygon points="40,14 48,32 67,34 52,46 57,65 40,54 23,65 28,46 13,34 32,32" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,14 65,33 55,63 25,63 15,33" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,28 44,37 54,38 46,44 48,54 40,48 32,54 34,44 26,38 36,37" fill="#64748B" stroke="#1E293B" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="40,14 63,27 63,53 40,66 17,53 17,27" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,27 44,36 53,37 46,43 48,52 40,47 32,52 34,43 27,37 36,36" fill="none" stroke="#1E293B" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="40,14 48,32 67,34 52,46 57,65 40,54 23,65 28,46 13,34 32,32" fill="none" stroke="#1E293B" stroke-width="2"/><circle cx="40" cy="42" r="9" fill="#64748B" stroke="#1E293B" stroke-width="1.5"/>`)
+          ],
+          answer: 1,
+          hintText: "다각형이나 원의 안쪽에 '회색으로 색칠된 작은 별'이 들어 있는 그림입니다."
+        },
+        {
+          mode: "common",
+          given: [
+            pSvg(`<rect x="36" y="14" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="36" y="28" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="22" y="42" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="36" y="42" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<rect x="33" y="24" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="19" y="38" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="33" y="38" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="47" y="38" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<rect x="24" y="14" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="38" y="14" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="38" y="28" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="38" y="42" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<rect x="26" y="26" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="40" y="26" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="26" y="40" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="40" y="40" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/>`)
+          ],
+          options: [
+            pSvg(`<rect x="34" y="16" width="12" height="12" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="22" y="28" width="12" height="12" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="34" y="28" width="12" height="12" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="46" y="28" width="12" height="12" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="34" y="40" width="12" height="12" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<rect x="24" y="22" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="24" y="36" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="38" y="36" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<rect x="19" y="22" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="33" y="22" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="47" y="22" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="33" y="36" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="33" y="50" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<rect x="34" y="12" width="12" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="34" y="26" width="12" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="34" y="40" width="12" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="34" y="54" width="12" height="14" fill="none" stroke="#1E293B" stroke-width="1.8"/>`)
+          ],
+          answer: 3,
+          hintText: "모두 작은 정사각형 '4칸'이 변을 맞대어 이어진 도형(테트로미노)입니다."
+        },
+        {
+          mode: "common",
+          given: [
+            pSvg(`<polygon points="40,12 52,32 28,32" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="28,32 40,52 16,52" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="52,32 64,52 40,52" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="28,32 52,32 40,52" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="16,52 40,52 28,72" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="40,52 64,52 52,72" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="34,12 46,32 22,32" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="22,32 46,32 34,52" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="46,32 58,52 34,52" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="34,52 46,72 22,72" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="58,52 70,72 46,72" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="34,52 58,52 46,72" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="24,14 36,34 12,34" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="12,34 36,34 24,54" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="36,34 48,54 24,54" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="36,34 60,34 48,54" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="60,34 72,54 48,54" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="48,54 72,54 60,74" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="40,18 52,38 28,38" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="28,38 40,58 16,58" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="52,38 64,58 40,58" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="28,38 52,38 40,58" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="4,38 28,38 16,58" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="52,38 76,38 64,58" fill="none" stroke="#1E293B" stroke-width="1.8"/>`)
+          ],
+          options: [
+            pSvg(`<polygon points="10,20 34,20 22,40" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="46,20 70,20 58,40" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="46,20 58,40 34,40" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="22,40 46,40 34,60" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="46,40 58,60 34,60" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="22,40 34,60 10,60" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="16,14 40,14 28,34" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="40,14 52,34 28,34" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="28,34 52,34 40,54" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="28,34 40,54 16,54" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="52,34 64,54 40,54" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="40,16 52,36 28,36" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="28,36 40,56 16,56" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="52,36 64,56 40,56" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="28,36 52,36 40,56" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="28,20 52,20 40,40" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="28,20 40,40 16,40" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="52,20 64,40 40,40" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="16,40 40,40 28,60" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="40,40 64,40 52,60" fill="none" stroke="#1E293B" stroke-width="1.8"/>`)
+          ],
+          answer: 0,
+          hintText: "모두 작은 정삼각형 '6개'가 모여 이루어진 도형(헥시아몬드)입니다!"
+        },
+        {
+          mode: "common",
+          given: [
+            pSvg(`<polygon points="40,16 64,40 40,64 16,40" fill="none" stroke="#7C3AED" stroke-width="2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#7C3AED" stroke-width="2"/>`),
+            pSvg(`<polygon points="24,18 56,18 40,40 56,62 24,62 40,40" fill="none" stroke="#7C3AED" stroke-width="2"/>`),
+            pSvg(`<rect x="22" y="18" width="36" height="44" fill="none" stroke="#7C3AED" stroke-width="2"/><line x1="22" y1="40" x2="58" y2="40" stroke="#7C3AED" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="27" r="13" fill="none" stroke="#7C3AED" stroke-width="2"/><circle cx="40" cy="53" r="13" fill="none" stroke="#7C3AED" stroke-width="2"/>`)
+          ],
+          options: [
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#7C3AED" stroke-width="2"/><polyline points="40,18 40,40 62,40" fill="none" stroke="#7C3AED" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,16 64,62 16,62" fill="none" stroke="#7C3AED" stroke-width="2"/><line x1="28" y1="39" x2="52" y2="39" stroke="#7C3AED" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,14 62,36 18,36" fill="none" stroke="#7C3AED" stroke-width="2"/><polygon points="40,66 62,44 18,44" fill="none" stroke="#7C3AED" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#7C3AED" stroke-width="2"/><line x1="40" y1="18" x2="40" y2="62" stroke="#7C3AED" stroke-width="2"/>`)
+          ],
+          answer: 3,
+          hintText: "모두 합동(크기와 모양이 똑같은) 도형 '2조각'으로 나뉘어 있습니다."
+        },
+        {
+          mode: "common",
+          given: [
+            pSvg(`<line x1="28" y1="20" x2="28" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="46" y1="20" x2="46" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="54" y1="20" x2="54" y2="60" stroke="#0F766E" stroke-width="2"/><circle cx="34" cy="42" r="2.8" fill="#0F766E"/><circle cx="41" cy="42" r="2.8" fill="#0F766E"/><circle cx="60" cy="42" r="2.8" fill="#0F766E"/>`),
+            pSvg(`<line x1="22" y1="20" x2="22" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="30" y1="20" x2="30" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="52" y1="20" x2="52" y2="60" stroke="#0F766E" stroke-width="2"/><circle cx="37" cy="42" r="2.8" fill="#0F766E"/><circle cx="45" cy="42" r="2.8" fill="#0F766E"/><circle cx="59" cy="42" r="2.8" fill="#0F766E"/>`),
+            pSvg(`<line x1="46" y1="20" x2="46" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="54" y1="20" x2="54" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="62" y1="20" x2="62" y2="60" stroke="#0F766E" stroke-width="2"/><circle cx="24" cy="42" r="2.8" fill="#0F766E"/><circle cx="32" cy="42" r="2.8" fill="#0F766E"/><circle cx="40" cy="42" r="2.8" fill="#0F766E"/>`),
+            pSvg(`<line x1="22" y1="20" x2="22" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="38" y1="20" x2="38" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="54" y1="20" x2="54" y2="60" stroke="#0F766E" stroke-width="2"/><circle cx="28" cy="42" r="2.8" fill="#0F766E"/><circle cx="46" cy="42" r="2.8" fill="#0F766E"/><circle cx="61" cy="42" r="2.8" fill="#0F766E"/>`)
+          ],
+          options: [
+            pSvg(`<line x1="22" y1="20" x2="22" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="48" y1="20" x2="48" y2="60" stroke="#0F766E" stroke-width="2"/><circle cx="31" cy="42" r="2.8" fill="#0F766E"/><circle cx="40" cy="42" r="2.8" fill="#0F766E"/><circle cx="56" cy="42" r="2.8" fill="#0F766E"/>`),
+            pSvg(`<line x1="22" y1="20" x2="22" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="30" y1="20" x2="30" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="50" y1="20" x2="50" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="58" y1="20" x2="58" y2="60" stroke="#0F766E" stroke-width="2"/><circle cx="37" cy="42" r="2.8" fill="#0F766E"/><circle cx="44" cy="42" r="2.8" fill="#0F766E"/>`),
+            pSvg(`<line x1="22" y1="20" x2="22" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="30" y1="20" x2="30" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="44" y1="20" x2="44" y2="60" stroke="#0F766E" stroke-width="2"/><circle cx="37" cy="42" r="2.8" fill="#0F766E"/><circle cx="51" cy="42" r="2.8" fill="#0F766E"/><circle cx="59" cy="42" r="2.8" fill="#0F766E"/>`),
+            pSvg(`<line x1="22" y1="20" x2="22" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="36" y1="20" x2="36" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="44" y1="20" x2="44" y2="60" stroke="#0F766E" stroke-width="2"/><line x1="52" y1="20" x2="52" y2="60" stroke="#0F766E" stroke-width="2"/><circle cx="29" cy="42" r="2.8" fill="#0F766E"/><circle cx="60" cy="42" r="2.8" fill="#0F766E"/>`)
+          ],
+          answer: 2,
+          hintText: "모두 세로선 '3개'와 초록색 점 '3개'로 이루어진 그림입니다."
+        },
+        {
+          mode: "common",
+          given: [
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="#FEF08A" stroke="#0F766E" stroke-width="2"/><polygon points="40,16 64,40 40,64 16,40" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="#FEF08A" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="40" r="18" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="#FEF08A" stroke="#0F766E" stroke-width="2"/><polygon points="48,16 32,64 16,64" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="#FEF08A" stroke="#0F766E" stroke-width="2"/><polygon points="40,22 58,36 51,58 29,58 22,36" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>`)
+          ],
+          options: [
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="#FEF08A" stroke="#0F766E" stroke-width="2"/><polygon points="16,16 64,16 40,64" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="40" r="18" fill="#FEF08A" stroke="#0F766E" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="#FEF08A" stroke="#0F766E" stroke-width="2"/><rect x="28" y="28" width="24" height="24" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="#FEF08A" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="40" r="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>`)
+          ],
+          answer: 0,
+          hintText: "노란색 정사각형 안에 하얀색 도형이 바깥 사각형의 변에 맞닿아 들어 있는 그림입니다."
+        },
+        {
+          mode: "common",
+          given: [
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#4F46E5" stroke-width="2"/><polyline points="40,22 40,40 58,40" fill="none" stroke="#4F46E5" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#4F46E5" stroke-width="2"/><polyline points="22,40 40,40 40,58" fill="none" stroke="#4F46E5" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#4F46E5" stroke-width="2"/><polyline points="40,58 40,40 22,40" fill="none" stroke="#4F46E5" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#4F46E5" stroke-width="2"/><polyline points="58,40 40,40 40,22" fill="none" stroke="#4F46E5" stroke-width="2"/>`)
+          ],
+          options: [
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#4F46E5" stroke-width="2"/><polyline points="32,24 40,40 40,22" fill="none" stroke="#4F46E5" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#4F46E5" stroke-width="2"/><polyline points="22,40 40,40 52,28" fill="none" stroke="#4F46E5" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#4F46E5" stroke-width="2"/><polyline points="27,53 40,40 53,53" fill="none" stroke="#4F46E5" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#4F46E5" stroke-width="2"/><polyline points="40,22 40,40 28,52" fill="none" stroke="#4F46E5" stroke-width="2"/>`)
+          ],
+          answer: 2,
+          hintText: "원 안의 두 반지름(시계 바늘)이 이루는 각이 모두 '90도(직각)'입니다."
+        },
+        {
+          mode: "common",
+          given: [
+            pSvg(`<rect x="18" y="18" width="44" height="44" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="28" cy="28" r="3.5" fill="#0F766E"/><circle cx="52" cy="52" r="3.5" fill="#0F766E"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="28" cy="40" r="3.5" fill="#0F766E"/><circle cx="52" cy="40" r="3.5" fill="#0F766E"/>`),
+            pSvg(`<polygon points="40,14 66,40 40,66 14,40" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="26" r="3.5" fill="#0F766E"/><circle cx="40" cy="54" r="3.5" fill="#0F766E"/>`),
+            pSvg(`<polygon points="40,16 62,29 62,53 40,66 18,53 18,29" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="52" cy="33" r="3.5" fill="#0F766E"/><circle cx="28" cy="49" r="3.5" fill="#0F766E"/>`)
+          ],
+          options: [
+            pSvg(`<rect x="18" y="18" width="44" height="44" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="28" cy="28" r="3.5" fill="#0F766E"/><circle cx="52" cy="28" r="3.5" fill="#0F766E"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="40" r="3.5" fill="#0F766E"/><circle cx="52" cy="40" r="3.5" fill="#0F766E"/>`),
+            pSvg(`<rect x="18" y="18" width="44" height="44" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="52" cy="28" r="3.5" fill="#0F766E"/><circle cx="28" cy="52" r="3.5" fill="#0F766E"/>`),
+            pSvg(`<polygon points="40,16 64,62 16,62" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="28" r="3.5" fill="#0F766E"/><circle cx="28" cy="54" r="3.5" fill="#0F766E"/>`)
+          ],
+          answer: 2,
+          hintText: "도형의 한가운데를 중심으로 '180도 점대칭(서로 정반대 위치)'에 점 2개가 놓인 그림입니다."
+        }
+      ];
+
+      // ==========================================
+      // 2단계: 변하는 규칙 알아보기 ① (초3~4 순차 변화 · 12문항)
+      // ==========================================
+      const stage2 = [
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#1E293B" stroke-width="1.8"/><circle cx="23" cy="30" r="3" fill="none" stroke="#1E293B" stroke-width="1.6"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#1E293B" stroke-width="1.8"/><circle cx="56" cy="24" r="3" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="56" cy="56" r="3" fill="none" stroke="#1E293B" stroke-width="1.6"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#1E293B" stroke-width="1.8"/><circle cx="23" cy="24" r="3" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="23" cy="33" r="3" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="23" cy="42" r="3" fill="none" stroke="#1E293B" stroke-width="1.6"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#1E293B" stroke-width="1.8"/><circle cx="56" cy="24" r="3" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="56" cy="33" r="3" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="56" cy="42" r="3" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="56" cy="51" r="3" fill="none" stroke="#1E293B" stroke-width="1.6"/>`)
+          ],
+          options: [
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#1E293B" stroke-width="1.8"/><circle cx="56" cy="22" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="56" cy="31" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="56" cy="40" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="56" cy="49" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="56" cy="58" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#1E293B" stroke-width="1.8"/><circle cx="23" cy="22" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="23" cy="31" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="23" cy="40" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="23" cy="49" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="23" cy="58" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#1E293B" stroke-width="1.8"/><circle cx="48" cy="35" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="56" cy="35" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="52" cy="42" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="48" cy="49" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="56" cy="49" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#1E293B" stroke-width="1.8"/><circle cx="23" cy="25" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="23" cy="35" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="23" cy="45" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/><circle cx="23" cy="55" r="2.8" fill="none" stroke="#1E293B" stroke-width="1.6"/>`)
+          ],
+          answer: 1,
+          hintText: "점이 왼쪽(1개) → 오른쪽(2개) → 왼쪽(3개) → 오른쪽(4개) → 왼쪽(5개) 순서로 번갈아 이동하며 1개씩 늘어납니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<polygon points="40,16 64,62 16,62" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,16 64,62 16,62" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="16" x2="40" y2="62" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<rect x="18" y="18" width="44" height="44" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<rect x="18" y="18" width="44" height="44" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="18" x2="40" y2="62" stroke="#1E293B" stroke-width="2"/>`)
+          ],
+          options: [
+            pSvg(`<polygon points="40,16 64,34 55,62 25,62 16,34" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="16" x2="40" y2="62" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,16 62,29 62,53 40,66 18,53 18,29" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,16 64,34 55,62 25,62 16,34" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,16 62,29 62,53 40,66 18,53 18,29" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="29" y1="22" x2="51" y2="60" stroke="#1E293B" stroke-width="2"/>`)
+          ],
+          answer: 2,
+          hintText: "삼각형(2번) → 사각형(2번) 다음에는 '오각형(분할선 없는 첫 번째 모양)'이 올 차례입니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<polygon points="40,16 64,34 55,62 25,62 16,34" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="11" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="67" cy="34" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="57" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="23" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="13" cy="34" r="4" fill="#0D9488" stroke="#0F766E" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="40,16 64,34 55,62 25,62 16,34" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="11" r="4" fill="#0D9488" stroke="#0F766E" stroke-width="1.8"/><circle cx="67" cy="34" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="57" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="23" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="13" cy="34" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="40,16 64,34 55,62 25,62 16,34" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="11" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="67" cy="34" r="4" fill="#0D9488" stroke="#0F766E" stroke-width="1.8"/><circle cx="57" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="23" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="13" cy="34" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="40,16 64,34 55,62 25,62 16,34" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="11" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="67" cy="34" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="57" cy="65" r="4" fill="#0D9488" stroke="#0F766E" stroke-width="1.8"/><circle cx="23" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="13" cy="34" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/>`)
+          ],
+          options: [
+            pSvg(`<polygon points="40,16 64,34 55,62 25,62 16,34" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="11" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="67" cy="34" r="4" fill="#0D9488" stroke="#0F766E" stroke-width="1.8"/><circle cx="57" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="23" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="13" cy="34" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="40,16 64,34 55,62 25,62 16,34" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="11" r="4" fill="#0D9488" stroke="#0F766E" stroke-width="1.8"/><circle cx="67" cy="34" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="57" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="23" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="13" cy="34" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="40,16 64,34 55,62 25,62 16,34" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="11" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="67" cy="34" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="57" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="23" cy="65" r="4" fill="#0D9488" stroke="#0F766E" stroke-width="1.8"/><circle cx="13" cy="34" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="40,16 64,34 55,62 25,62 16,34" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="11" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="67" cy="34" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="57" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="23" cy="65" r="4" fill="#99F6E4" stroke="#0F766E" stroke-width="1.8"/><circle cx="13" cy="34" r="4" fill="#0D9488" stroke="#0F766E" stroke-width="1.8"/>`)
+          ],
+          answer: 2,
+          hintText: "진한 청록색 구슬이 오각형 꼭짓점을 따라 '시계 방향'으로 한 칸씩 이동합니다."
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<polygon points="40,14 48,32 67,34 52,46 57,65 40,54 23,65 28,46 13,34 32,32" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="40" cy="24" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="29" cy="52" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="51" cy="52" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,14 48,32 67,34 52,46 57,65 40,54 23,65 28,46 13,34 32,32" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="24" cy="36" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="40" cy="24" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="51" cy="52" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,14 48,32 67,34 52,46 57,65 40,54 23,65 28,46 13,34 32,32" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="24" cy="36" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="56" cy="36" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="51" cy="52" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,14 48,32 67,34 52,46 57,65 40,54 23,65 28,46 13,34 32,32" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="24" cy="36" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="56" cy="36" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="29" cy="52" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/>`)
+          ],
+          options: [
+            pSvg(`<polygon points="40,14 48,32 67,34 52,46 57,65 40,54 23,65 28,46 13,34 32,32" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="24" cy="36" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="56" cy="36" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="51" cy="52" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,14 48,32 67,34 52,46 57,65 40,54 23,65 28,46 13,34 32,32" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="40" cy="24" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="56" cy="36" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="29" cy="52" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,14 48,32 67,34 52,46 57,65 40,54 23,65 28,46 13,34 32,32" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="24" cy="36" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="40" cy="24" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="51" cy="52" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,14 48,32 67,34 52,46 57,65 40,54 23,65 28,46 13,34 32,32" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="40" cy="24" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="29" cy="52" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/><circle cx="51" cy="52" r="3" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.6"/>`)
+          ],
+          answer: 1,
+          hintText: "별 안의 동그라미 3개가 꼭짓점을 따라 '시계 방향'으로 한 칸씩 이동하므로, 5번째에는 위 · 오른쪽 위 · 왼쪽 아래에 놓인 ②번이 옵니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<polygon points="40,16 62,28 62,52 40,64 18,52 18,28" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="30" cy="30" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="40" cy="30" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="50" cy="30" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="30" cy="40" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="40" cy="40" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="50" cy="40" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="30" cy="50" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="40" cy="50" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="50" cy="50" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/>`),
+            pSvg(`<polygon points="40,16 62,28 62,52 40,64 18,52 18,28" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="34" cy="30" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="46" cy="30" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="30" cy="40" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="40" cy="40" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="50" cy="40" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="34" cy="50" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="46" cy="50" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/>`),
+            pSvg(`<polygon points="40,16 62,28 62,52 40,64 18,52 18,28" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="32" cy="31" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="48" cy="31" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="40" cy="40" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="32" cy="49" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="48" cy="49" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/>`),
+            pSvg(`<polygon points="40,16 62,28 62,52 40,64 18,52 18,28" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="48" cy="31" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="40" cy="40" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/><circle cx="32" cy="49" r="2.3" fill="none" stroke="#DC2626" stroke-width="1.4"/>`)
+          ],
+          options: [
+            pSvg(`<polygon points="40,16 62,28 62,52 40,64 18,52 18,28" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="40" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,16 62,28 62,52 40,64 18,52 18,28" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="34" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="46" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,16 62,28 62,52 40,64 18,52 18,28" fill="none" stroke="#DC2626" stroke-width="1.8"/>`),
+            pSvg(`<polygon points="40,16 62,28 62,52 40,64 18,52 18,28" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="40" cy="33" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="46" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="46" cy="46" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/>`)
+          ],
+          answer: 0,
+          hintText: "육각형 안의 빨간 점 개수가 9개 → 7개 → 5개 → 3개 → 1개로 2개씩 줄어듭니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="26" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="26" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="26" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="36" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="44" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="26" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/>`)
+          ],
+          options: [
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="26" cy="28" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="36" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="44" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="52" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="48" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="26" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="48" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="48" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="26" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="34" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="28" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="36" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="44" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="52" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#DC2626" stroke-width="1.8"/><circle cx="26" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="26" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="24" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="32" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="40" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="48" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/><circle cx="56" cy="56" r="2.5" fill="none" stroke="#DC2626" stroke-width="1.6"/>`)
+          ],
+          answer: 2,
+          hintText: "전체 10개 점 중 왼쪽 안쪽 줄의 점이 1개씩 줄어들어 오른쪽 끝 줄로 1개씩 옮겨갑니다."
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#2563EB" stroke-width="1.8"/><polygon points="40,14 51,20.5 51,33.5 40,40 29,33.5 29,20.5" fill="#FBCFE8" stroke="#64748B" stroke-width="1.2"/><polygon points="40,27 51,33.5 51,46.5 40,53 29,46.5 29,33.5" fill="#93C5FD" stroke="#64748B" stroke-width="1.2"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#2563EB" stroke-width="1.8"/><polygon points="51,20.5 62,27 62,40 51,46.5 40,40 40,27" fill="#FBCFE8" stroke="#64748B" stroke-width="1.2"/><polygon points="40,27 51,33.5 51,46.5 40,53 29,46.5 29,33.5" fill="#93C5FD" stroke="#64748B" stroke-width="1.2"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#2563EB" stroke-width="1.8"/><polygon points="51,33.5 62,40 62,53 51,59.5 40,53 40,40" fill="#FBCFE8" stroke="#64748B" stroke-width="1.2"/><polygon points="40,27 51,33.5 51,46.5 40,53 29,46.5 29,33.5" fill="#93C5FD" stroke="#64748B" stroke-width="1.2"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#2563EB" stroke-width="1.8"/><polygon points="40,40 51,46.5 51,59.5 40,66 29,59.5 29,46.5" fill="#FBCFE8" stroke="#64748B" stroke-width="1.2"/><polygon points="40,27 51,33.5 51,46.5 40,53 29,46.5 29,33.5" fill="#93C5FD" stroke="#64748B" stroke-width="1.2"/>`)
+          ],
+          options: [
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#2563EB" stroke-width="1.8"/><polygon points="51,33.5 62,40 62,53 51,59.5 40,53 40,40" fill="#FBCFE8" stroke="#64748B" stroke-width="1.2"/><polygon points="40,27 51,33.5 51,46.5 40,53 29,46.5 29,33.5" fill="#93C5FD" stroke="#64748B" stroke-width="1.2"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#2563EB" stroke-width="1.8"/><polygon points="29,20.5 40,27 40,40 29,46.5 18,40 18,27" fill="#FBCFE8" stroke="#64748B" stroke-width="1.2"/><polygon points="40,27 51,33.5 51,46.5 40,53 29,46.5 29,33.5" fill="#93C5FD" stroke="#64748B" stroke-width="1.2"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#2563EB" stroke-width="1.8"/><polygon points="29,33.5 40,40 40,53 29,59.5 18,53 18,40" fill="#FBCFE8" stroke="#64748B" stroke-width="1.2"/><polygon points="40,27 51,33.5 51,46.5 40,53 29,46.5 29,33.5" fill="#93C5FD" stroke="#64748B" stroke-width="1.2"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#2563EB" stroke-width="1.8"/><polygon points="40,40 51,46.5 51,59.5 40,66 29,59.5 29,46.5" fill="#FBCFE8" stroke="#64748B" stroke-width="1.2"/><polygon points="40,27 51,33.5 51,46.5 40,53 29,46.5 29,33.5" fill="#93C5FD" stroke="#64748B" stroke-width="1.2"/>`)
+          ],
+          answer: 2,
+          hintText: "파란색 가운데 육각형 주위를 따라 분홍색 꽃잎이 '시계 방향(12시 → 2시 → 4시 → 6시 → 8시)'으로 회전합니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><line x1="34" y1="40" x2="46" y2="40" stroke="#1E293B" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><line x1="34" y1="36" x2="46" y2="36" stroke="#1E293B" stroke-width="1.6"/><line x1="34" y1="44" x2="46" y2="44" stroke="#1E293B" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="33" y="33" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="33" y="33" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.6"/><rect x="27" y="27" width="26" height="26" fill="none" stroke="#1E293B" stroke-width="1.6"/>`)
+          ],
+          options: [
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="33" y="33" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.6"/><rect x="27" y="27" width="26" height="26" fill="none" stroke="#1E293B" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="33" y="33" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.6"/><rect x="27" y="27" width="26" height="26" fill="none" stroke="#1E293B" stroke-width="1.6"/><line x1="36" y1="40" x2="44" y2="40" stroke="#1E293B" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="33" y="33" width="14" height="14" fill="none" stroke="#1E293B" stroke-width="1.6"/><rect x="27" y="27" width="26" height="26" fill="none" stroke="#1E293B" stroke-width="1.6"/><line x1="36" y1="38" x2="44" y2="38" stroke="#1E293B" stroke-width="1.6"/><line x1="36" y1="42" x2="44" y2="42" stroke="#1E293B" stroke-width="1.6"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><rect x="35" y="35" width="10" height="10" fill="none" stroke="#1E293B" stroke-width="1.6"/><rect x="30" y="30" width="20" height="20" fill="none" stroke="#1E293B" stroke-width="1.6"/><rect x="25" y="25" width="30" height="30" fill="none" stroke="#1E293B" stroke-width="1.6"/>`)
+          ],
+          answer: 3,
+          hintText: "가로선 1개 → 2개 → 작은 사각형 1개 → 2겹 사각형 → 3겹 동심 사각형으로 차례대로 겹이 늘어납니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#15803D" stroke-width="1.8"/><line x1="40" y1="16" x2="40" y2="64" stroke="#15803D" stroke-width="1.2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#15803D" stroke-width="1.2"/><line x1="23" y1="23" x2="57" y2="57" stroke="#15803D" stroke-width="1.2"/><line x1="57" y1="23" x2="23" y2="57" stroke="#15803D" stroke-width="1.2"/><circle cx="34" cy="27" r="2.8" fill="#DC2626"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#15803D" stroke-width="1.8"/><line x1="40" y1="16" x2="40" y2="64" stroke="#15803D" stroke-width="1.2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#15803D" stroke-width="1.2"/><line x1="23" y1="23" x2="57" y2="57" stroke="#15803D" stroke-width="1.2"/><line x1="57" y1="23" x2="23" y2="57" stroke="#15803D" stroke-width="1.2"/><circle cx="46" cy="27" r="2.8" fill="#DC2626"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#15803D" stroke-width="1.8"/><line x1="40" y1="16" x2="40" y2="64" stroke="#15803D" stroke-width="1.2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#15803D" stroke-width="1.2"/><line x1="23" y1="23" x2="57" y2="57" stroke="#15803D" stroke-width="1.2"/><line x1="57" y1="23" x2="23" y2="57" stroke="#15803D" stroke-width="1.2"/><circle cx="53" cy="34" r="2.8" fill="#DC2626"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#15803D" stroke-width="1.8"/><line x1="40" y1="16" x2="40" y2="64" stroke="#15803D" stroke-width="1.2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#15803D" stroke-width="1.2"/><line x1="23" y1="23" x2="57" y2="57" stroke="#15803D" stroke-width="1.2"/><line x1="57" y1="23" x2="23" y2="57" stroke="#15803D" stroke-width="1.2"/><circle cx="53" cy="46" r="2.8" fill="#DC2626"/>`)
+          ],
+          options: [
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#15803D" stroke-width="1.8"/><line x1="40" y1="16" x2="40" y2="64" stroke="#15803D" stroke-width="1.2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#15803D" stroke-width="1.2"/><line x1="23" y1="23" x2="57" y2="57" stroke="#15803D" stroke-width="1.2"/><line x1="57" y1="23" x2="23" y2="57" stroke="#15803D" stroke-width="1.2"/><circle cx="34" cy="53" r="2.8" fill="#DC2626"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#15803D" stroke-width="1.8"/><line x1="40" y1="16" x2="40" y2="64" stroke="#15803D" stroke-width="1.2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#15803D" stroke-width="1.2"/><line x1="23" y1="23" x2="57" y2="57" stroke="#15803D" stroke-width="1.2"/><line x1="57" y1="23" x2="23" y2="57" stroke="#15803D" stroke-width="1.2"/><circle cx="46" cy="53" r="2.8" fill="#DC2626"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#15803D" stroke-width="1.8"/><line x1="40" y1="16" x2="40" y2="64" stroke="#15803D" stroke-width="1.2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#15803D" stroke-width="1.2"/><line x1="23" y1="23" x2="57" y2="57" stroke="#15803D" stroke-width="1.2"/><line x1="57" y1="23" x2="23" y2="57" stroke="#15803D" stroke-width="1.2"/><circle cx="27" cy="46" r="2.8" fill="#DC2626"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#15803D" stroke-width="1.8"/><line x1="40" y1="16" x2="40" y2="64" stroke="#15803D" stroke-width="1.2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#15803D" stroke-width="1.2"/><line x1="23" y1="23" x2="57" y2="57" stroke="#15803D" stroke-width="1.2"/><line x1="57" y1="23" x2="23" y2="57" stroke="#15803D" stroke-width="1.2"/><circle cx="27" cy="34" r="2.8" fill="#DC2626"/>`)
+          ],
+          answer: 1,
+          hintText: "8등분 원판 안의 빨간 점이 '시계 방향'으로 한 칸씩 이동하여 5번째에는 아래 오른쪽 칸(②)에 위치합니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="28" cy="28" r="6" fill="none" stroke="#0F766E" stroke-width="1.5"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="52" cy="28" r="6" fill="none" stroke="#0F766E" stroke-width="1.5"/><circle cx="52" cy="28" r="2.2" fill="#DC2626"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="52" cy="52" r="6" fill="none" stroke="#0F766E" stroke-width="1.5"/><circle cx="52" cy="52" r="2.2" fill="#DC2626"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="52" cy="28" r="6" fill="none" stroke="#0F766E" stroke-width="1.5"/><circle cx="52" cy="28" r="2.2" fill="#DC2626"/>`)
+          ],
+          options: [
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="28" cy="28" r="6" fill="none" stroke="#0F766E" stroke-width="1.5"/><circle cx="28" cy="28" r="2.2" fill="#DC2626"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="28" cy="52" r="6" fill="none" stroke="#0F766E" stroke-width="1.5"/><circle cx="28" cy="52" r="2.2" fill="#DC2626"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="28" cy="28" r="6" fill="none" stroke="#0F766E" stroke-width="1.5"/>`),
+            pSvg(`<rect x="16" y="16" width="48" height="48" fill="none" stroke="#0F766E" stroke-width="1.8"/><circle cx="52" cy="52" r="6" fill="none" stroke="#0F766E" stroke-width="1.5"/>`)
+          ],
+          answer: 0,
+          hintText: "과녁 모양이 왼쪽 위 → 오른쪽 위 → 오른쪽 아래 → 오른쪽 위 → 왼쪽 위(①)로 대칭 순서대로 되돌아가며 가운데 빨간 점이 생깁니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<line x1="40" y1="20" x2="40" y2="60" stroke="#EC4899" stroke-width="1.5"/><line x1="20" y1="40" x2="60" y2="40" stroke="#EC4899" stroke-width="1.5"/><line x1="26" y1="26" x2="54" y2="54" stroke="#EC4899" stroke-width="1.5"/><line x1="54" y1="26" x2="26" y2="54" stroke="#EC4899" stroke-width="1.5"/><circle cx="40" cy="20" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="54" cy="26" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="26" cy="54" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/>`),
+            pSvg(`<line x1="40" y1="20" x2="40" y2="60" stroke="#EC4899" stroke-width="1.5"/><line x1="20" y1="40" x2="60" y2="40" stroke="#EC4899" stroke-width="1.5"/><line x1="26" y1="26" x2="54" y2="54" stroke="#EC4899" stroke-width="1.5"/><line x1="54" y1="26" x2="26" y2="54" stroke="#EC4899" stroke-width="1.5"/><circle cx="40" cy="20" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="54" cy="26" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="60" cy="40" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="54" cy="54" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/>`),
+            pSvg(`<line x1="40" y1="20" x2="40" y2="60" stroke="#EC4899" stroke-width="1.5"/><line x1="20" y1="40" x2="60" y2="40" stroke="#EC4899" stroke-width="1.5"/><line x1="26" y1="26" x2="54" y2="54" stroke="#EC4899" stroke-width="1.5"/><line x1="54" y1="26" x2="26" y2="54" stroke="#EC4899" stroke-width="1.5"/><circle cx="40" cy="20" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="54" cy="26" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="60" cy="40" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="54" cy="54" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="40" cy="60" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/>`),
+            pSvg(`<line x1="40" y1="20" x2="40" y2="60" stroke="#EC4899" stroke-width="1.5"/><line x1="20" y1="40" x2="60" y2="40" stroke="#EC4899" stroke-width="1.5"/><line x1="26" y1="26" x2="54" y2="54" stroke="#EC4899" stroke-width="1.5"/><line x1="54" y1="26" x2="26" y2="54" stroke="#EC4899" stroke-width="1.5"/><circle cx="40" cy="20" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="54" cy="26" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="60" cy="40" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="54" cy="54" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="40" cy="60" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="26" cy="54" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/>`)
+          ],
+          options: [
+            pSvg(`<line x1="40" y1="20" x2="40" y2="60" stroke="#EC4899" stroke-width="1.5"/><line x1="20" y1="40" x2="60" y2="40" stroke="#EC4899" stroke-width="1.5"/><line x1="26" y1="26" x2="54" y2="54" stroke="#EC4899" stroke-width="1.5"/><line x1="54" y1="26" x2="26" y2="54" stroke="#EC4899" stroke-width="1.5"/><circle cx="40" cy="20" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="54" cy="26" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="60" cy="40" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="54" cy="54" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="40" cy="60" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="26" cy="54" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="20" cy="40" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/>`),
+            pSvg(`<line x1="40" y1="20" x2="40" y2="60" stroke="#EC4899" stroke-width="1.5"/><line x1="20" y1="40" x2="60" y2="40" stroke="#EC4899" stroke-width="1.5"/><line x1="26" y1="26" x2="54" y2="54" stroke="#EC4899" stroke-width="1.5"/><line x1="54" y1="26" x2="26" y2="54" stroke="#EC4899" stroke-width="1.5"/><circle cx="40" cy="20" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="54" cy="26" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="60" cy="40" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/>`),
+            pSvg(`<line x1="40" y1="20" x2="40" y2="60" stroke="#EC4899" stroke-width="1.5"/><line x1="20" y1="40" x2="60" y2="40" stroke="#EC4899" stroke-width="1.5"/><line x1="26" y1="26" x2="54" y2="54" stroke="#EC4899" stroke-width="1.5"/><line x1="54" y1="26" x2="26" y2="54" stroke="#EC4899" stroke-width="1.5"/><circle cx="40" cy="20" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="54" cy="26" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="60" cy="40" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="54" cy="54" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="40" cy="60" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="26" cy="54" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="20" cy="40" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="26" cy="26" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/>`),
+            pSvg(`<line x1="40" y1="20" x2="40" y2="60" stroke="#EC4899" stroke-width="1.5"/><line x1="20" y1="40" x2="60" y2="40" stroke="#EC4899" stroke-width="1.5"/><line x1="26" y1="26" x2="54" y2="54" stroke="#EC4899" stroke-width="1.5"/><line x1="54" y1="26" x2="26" y2="54" stroke="#EC4899" stroke-width="1.5"/><circle cx="40" cy="20" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/><circle cx="26" cy="26" r="3" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.4"/>`)
+          ],
+          answer: 0,
+          hintText: "분홍 구슬이 시계 방향으로 1개씩 늘어나며(3개 → 4개 → 5개 → 6개 → 7개) 왼쪽(9시) 선 끝에 구슬이 추가됩니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<rect x="24" y="18" width="24" height="44" fill="none" stroke="#EC4899" stroke-width="1.8"/><circle cx="53" cy="30" r="4.5" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.5"/>`),
+            pSvg(`<rect x="24" y="18" width="24" height="44" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.8"/><circle cx="36" cy="28" r="4.5" fill="#FFFFFF" stroke="#EC4899" stroke-width="1.5"/>`),
+            pSvg(`<rect x="24" y="18" width="24" height="44" fill="none" stroke="#EC4899" stroke-width="1.8"/><circle cx="53" cy="52" r="4.5" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.5"/>`),
+            pSvg(`<rect x="24" y="18" width="24" height="44" fill="none" stroke="#EC4899" stroke-width="1.8"/><circle cx="42" cy="54" r="4.5" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.5"/>`)
+          ],
+          options: [
+            pSvg(`<rect x="24" y="18" width="24" height="44" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.8"/><circle cx="36" cy="48" r="4.5" fill="#FFFFFF" stroke="#EC4899" stroke-width="1.5"/>`),
+            pSvg(`<rect x="24" y="18" width="24" height="44" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.8"/><circle cx="53" cy="40" r="4.5" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.5"/>`),
+            pSvg(`<rect x="24" y="18" width="24" height="44" fill="none" stroke="#EC4899" stroke-width="1.8"/><circle cx="36" cy="26" r="4.5" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.5"/>`),
+            pSvg(`<rect x="24" y="18" width="24" height="44" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.8"/><circle cx="36" cy="26" r="4.5" fill="#FFFFFF" stroke="#EC4899" stroke-width="1.5"/>`)
+          ],
+          answer: 2,
+          hintText: "작은 원이 직사각형 둘레를 따라 '시계 방향'으로 한 칸씩 이동해 5번째에는 위쪽 변 안쪽에 위치합니다!"
+        }
+      ];
+
+      // ==========================================
+      // 3단계: 변하는 규칙 알아보기 ② (초5~6 복합·누적 규칙 · 12문항)
+      // ==========================================
+      const stage3 = [
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<polygon points="24,20 33,38 15,38" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="50,20 59,38 41,38" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="50,20 68,20 59,38" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="15,38 33,38 24,56" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="33,38 41,56 24,56" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="33,38 59,38 41,56" fill="none" stroke="#64748B" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="15,20 33,20 24,38" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="33,20 41,38 24,38" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="58,20 67,38 49,38" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="24,38 41,38 33,56" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="41,38 49,56 33,56" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="41,38 67,38 49,56" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="24,20 33,38 15,38" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="50,20 59,38 41,38" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="50,20 68,20 59,38" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="15,38 33,38 24,56" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/><polygon points="33,38 41,56 24,56" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="33,38 59,38 41,56" fill="none" stroke="#64748B" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="15,20 33,20 24,38" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="33,20 41,38 24,38" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="58,20 67,38 49,38" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="24,38 41,38 33,56" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/><polygon points="41,38 49,56 33,56" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="41,38 67,38 49,56" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/>`)
+          ],
+          options: [
+            pSvg(`<polygon points="24,20 33,38 15,38" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="50,20 59,38 41,38" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="50,20 68,20 59,38" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="15,38 33,38 24,56" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="33,38 41,56 24,56" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/><polygon points="33,38 59,38 41,56" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="15,20 33,20 24,38" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="33,20 41,38 24,38" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/><polygon points="58,20 67,38 49,38" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="24,38 41,38 33,56" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="41,38 49,56 33,56" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/><polygon points="41,38 67,38 49,56" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="24,20 33,38 15,38" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="50,20 59,38 41,38" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="50,20 68,20 59,38" fill="none" stroke="#64748B" stroke-width="1.5"/><polygon points="15,38 33,38 24,56" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/><polygon points="33,38 41,56 24,56" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="33,38 59,38 41,56" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="15,20 33,20 24,38" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/><polygon points="33,20 41,38 24,38" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="58,20 67,38 49,38" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="24,38 41,38 33,56" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/><polygon points="41,38 49,56 33,56" fill="#FBCFE8" stroke="#64748B" stroke-width="1.5"/><polygon points="41,38 67,38 49,56" fill="#EAB308" stroke="#64748B" stroke-width="1.5"/>`)
+          ],
+          answer: 2,
+          hintText: "도형의 윗날개가 왼쪽↔오른쪽으로 번갈아 바뀌면서 색칠된 삼각형 칸이 1개 → 2개 → 3개 → 4개 → 5개로 1칸씩 늘어납니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="40,21 41.5,24.5 45,25 42.5,27.5 43,31 40,29 37,31 37.5,27.5 35,25 38.5,24.5" fill="none" stroke="#1E293B" stroke-width="1.3"/><polygon points="40,35 41.5,38.5 45,39 42.5,41.5 43,45 40,43 37,45 37.5,41.5 35,39 38.5,38.5" fill="none" stroke="#1E293B" stroke-width="1.3"/><polygon points="40,49 41.5,52.5 45,53 42.5,55.5 43,59 40,57 37,59 37.5,55.5 35,53 38.5,52.5" fill="none" stroke="#1E293B" stroke-width="1.3"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="40,27 45,33 40,39 35,33" fill="none" stroke="#1E293B" stroke-width="1.4"/><polygon points="40,41 45,47 40,53 35,47" fill="none" stroke="#1E293B" stroke-width="1.4"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="40,34 41.8,38.2 46,38.8 43,41.8 43.6,46 40,44 36.4,46 37,41.8 34,38.8 38.2,38.2" fill="none" stroke="#1E293B" stroke-width="1.4"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="31,34 36,40 31,46 26,40" fill="none" stroke="#1E293B" stroke-width="1.4"/><polygon points="49,34 54,40 49,46 44,40" fill="none" stroke="#1E293B" stroke-width="1.4"/>`)
+          ],
+          options: [
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="27,35 28.5,38.5 32,39 29.5,41.5 30,45 27,43 24,45 24.5,41.5 22,39 25.5,38.5" fill="none" stroke="#1E293B" stroke-width="1.3"/><polygon points="40,35 41.5,38.5 45,39 42.5,41.5 43,45 40,43 37,45 37.5,41.5 35,39 38.5,38.5" fill="none" stroke="#1E293B" stroke-width="1.3"/><polygon points="53,35 54.5,38.5 58,39 55.5,41.5 56,45 53,43 50,45 50.5,41.5 48,39 51.5,38.5" fill="none" stroke="#1E293B" stroke-width="1.3"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="31,34 36,40 31,46 26,40" fill="none" stroke="#1E293B" stroke-width="1.4"/><polygon points="49,34 54,40 49,46 44,40" fill="none" stroke="#1E293B" stroke-width="1.4"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="40,21 41.5,24.5 45,25 42.5,27.5 43,31 40,29 37,31 37.5,27.5 35,25 38.5,24.5" fill="none" stroke="#1E293B" stroke-width="1.3"/><polygon points="40,35 41.5,38.5 45,39 42.5,41.5 43,45 40,43 37,45 37.5,41.5 35,39 38.5,38.5" fill="none" stroke="#1E293B" stroke-width="1.3"/><polygon points="40,49 41.5,52.5 45,53 42.5,55.5 43,59 40,57 37,59 37.5,55.5 35,53 38.5,52.5" fill="none" stroke="#1E293B" stroke-width="1.3"/>`),
+            pSvg(`<polygon points="40,14 62,27 62,53 40,66 18,53 18,27" fill="none" stroke="#1E293B" stroke-width="1.8"/><polygon points="40,17 41.3,20 44.5,20.5 42.2,22.8 42.7,26 40,24.3 37.3,26 37.8,22.8 35.5,20.5 38.7,20" fill="none" stroke="#1E293B" stroke-width="1.2"/><polygon points="40,29 41.3,32 44.5,32.5 42.2,34.8 42.7,38 40,36.3 37.3,38 37.8,34.8 35.5,32.5 38.7,32" fill="none" stroke="#1E293B" stroke-width="1.2"/><polygon points="40,41 41.3,44 44.5,44.5 42.2,46.8 42.7,50 40,48.3 37.3,50 37.8,46.8 35.5,44.5 38.7,44" fill="none" stroke="#1E293B" stroke-width="1.2"/><polygon points="40,53 41.3,56 44.5,56.5 42.2,58.8 42.7,62 40,60.3 37.3,62 37.8,58.8 35.5,56.5 38.7,56" fill="none" stroke="#1E293B" stroke-width="1.2"/>`)
+          ],
+          answer: 2,
+          hintText: "(육각형+별3개) → (원+마름모2개) → (육각형+별1개) → (원+마름모2개) → (육각형+세로 별3개)의 좌우 대칭 순서입니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#0F766E" stroke-width="2"/><line x1="40" y1="16" x2="40" y2="64" stroke="#0F766E" stroke-width="1.5"/><line x1="16" y1="40" x2="64" y2="40" stroke="#0F766E" stroke-width="1.5"/><circle cx="31" cy="31" r="2.8" fill="#84CC16"/><circle cx="49" cy="31" r="2.8" fill="#84CC16"/><circle cx="31" cy="49" r="2.8" fill="#84CC16"/><circle cx="49" cy="49" r="2.8" fill="#84CC16"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#0F766E" stroke-width="2"/><line x1="40" y1="16" x2="40" y2="64" stroke="#0F766E" stroke-width="1.5"/><circle cx="28" cy="28" r="2.8" fill="#84CC16"/><circle cx="25" cy="40" r="2.8" fill="#84CC16"/><circle cx="28" cy="52" r="2.8" fill="#84CC16"/><circle cx="52" cy="28" r="2.8" fill="#84CC16"/><circle cx="55" cy="40" r="2.8" fill="#84CC16"/><circle cx="52" cy="52" r="2.8" fill="#84CC16"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#0F766E" stroke-width="2"/><line x1="23" y1="57" x2="57" y2="23" stroke="#0F766E" stroke-width="1.5"/><circle cx="30" cy="30" r="2.8" fill="#84CC16"/><circle cx="36" cy="36" r="2.8" fill="#84CC16"/><circle cx="44" cy="44" r="2.8" fill="#84CC16"/><circle cx="50" cy="50" r="2.8" fill="#84CC16"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#0F766E" stroke-width="2"/><circle cx="40" cy="24" r="2.8" fill="#84CC16"/><circle cx="51" cy="29" r="2.8" fill="#84CC16"/><circle cx="56" cy="40" r="2.8" fill="#84CC16"/><circle cx="51" cy="51" r="2.8" fill="#84CC16"/><circle cx="40" cy="56" r="2.8" fill="#84CC16"/><circle cx="29" cy="51" r="2.8" fill="#84CC16"/><circle cx="24" cy="40" r="2.8" fill="#84CC16"/><circle cx="29" cy="29" r="2.8" fill="#84CC16"/>`)
+          ],
+          options: [
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#0F766E" stroke-width="2"/><line x1="23" y1="23" x2="57" y2="57" stroke="#0F766E" stroke-width="1.5"/><circle cx="48" cy="32" r="2.8" fill="#84CC16"/><circle cx="32" cy="48" r="2.8" fill="#84CC16"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#0F766E" stroke-width="2"/><line x1="23" y1="23" x2="57" y2="57" stroke="#0F766E" stroke-width="1.5"/><circle cx="46" cy="28" r="2.8" fill="#84CC16"/><circle cx="52" cy="34" r="2.8" fill="#84CC16"/><circle cx="28" cy="46" r="2.8" fill="#84CC16"/><circle cx="34" cy="52" r="2.8" fill="#84CC16"/><circle cx="40" cy="40" r="2.8" fill="#84CC16"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#0F766E" stroke-width="2"/><line x1="23" y1="57" x2="57" y2="23" stroke="#0F766E" stroke-width="1.5"/><circle cx="33" cy="33" r="2.8" fill="#84CC16"/><circle cx="47" cy="47" r="2.8" fill="#84CC16"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#0F766E" stroke-width="2"/><line x1="16" y1="34" x2="64" y2="34" stroke="#0F766E" stroke-width="1.5"/><circle cx="40" cy="44" r="2.8" fill="#84CC16"/><circle cx="40" cy="54" r="2.8" fill="#84CC16"/>`)
+          ],
+          answer: 2,
+          hintText: "원 안의 초록 점 개수가 (4개 → 6개 → 4개 → 8개 → 2개)처럼 분할 영역 수의 배수 규칙으로 변합니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<polygon points="28,20 46,20 58,40 46,60 28,60 40,40" fill="none" stroke="#0F766E" stroke-width="1.8"/><line x1="40" y1="20" x2="40" y2="60" stroke="#0F766E" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="32,20 56,20 48,60 24,60" fill="none" stroke="#0F766E" stroke-width="1.8"/><line x1="44" y1="20" x2="36" y2="60" stroke="#0F766E" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="24,20 56,20 24,60" fill="none" stroke="#0F766E" stroke-width="1.8"/><line x1="24" y1="36" x2="43" y2="36" stroke="#0F766E" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="26,22 54,22 40,40 54,58 26,58 40,40" fill="none" stroke="#0F766E" stroke-width="1.8"/>`)
+          ],
+          options: [
+            pSvg(`<polygon points="44,20 44,60 24,60 24,40 44,40" fill="none" stroke="#0F766E" stroke-width="1.8"/><line x1="24" y1="40" x2="44" y2="20" stroke="#0F766E" stroke-width="1.5"/>`),
+            pSvg(`<polyline points="24,22 32,58 40,22 48,58 56,22" fill="none" stroke="#0F766E" stroke-width="1.8"/><line x1="24" y1="22" x2="56" y2="22" stroke="#0F766E" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="40,20 58,60 22,60" fill="none" stroke="#0F766E" stroke-width="1.8"/><line x1="31" y1="40" x2="49" y2="40" stroke="#0F766E" stroke-width="1.5"/>`),
+            pSvg(`<polygon points="22,22 58,22 40,60" fill="none" stroke="#0F766E" stroke-width="1.8"/><line x1="40" y1="22" x2="40" y2="60" stroke="#0F766E" stroke-width="1.5"/>`)
+          ],
+          answer: 1,
+          hintText: "변의 개수와 내부 교차 분할선이 단계별로 변하면서 5번째에는 W자 윗변이 연결된 ②번 모양이 옵니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<line x1="28" y1="22" x2="28" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="40" y1="22" x2="40" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="52" y1="22" x2="52" y2="58" stroke="#84CC16" stroke-width="2"/>`),
+            pSvg(`<line x1="24" y1="22" x2="24" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="35" y1="22" x2="35" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="46" y1="22" x2="46" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="57" y1="22" x2="57" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="18" y1="40" x2="62" y2="40" stroke="#84CC16" stroke-width="2"/>`),
+            pSvg(`<line x1="20" y1="22" x2="20" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="30" y1="22" x2="30" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="40" y1="22" x2="40" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="50" y1="22" x2="50" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="60" y1="22" x2="60" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="16" y1="40" x2="52" y2="40" stroke="#84CC16" stroke-width="2"/>`),
+            pSvg(`<line x1="28" y1="22" x2="28" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="40" y1="22" x2="40" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="52" y1="22" x2="52" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="20" y1="34" x2="60" y2="34" stroke="#84CC16" stroke-width="2"/><line x1="20" y1="46" x2="60" y2="46" stroke="#84CC16" stroke-width="2"/>`)
+          ],
+          options: [
+            pSvg(`<line x1="28" y1="22" x2="28" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="40" y1="22" x2="40" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="52" y1="22" x2="52" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="20" y1="40" x2="60" y2="40" stroke="#84CC16" stroke-width="2"/>`),
+            pSvg(`<line x1="24" y1="22" x2="24" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="35" y1="22" x2="35" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="46" y1="22" x2="46" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="57" y1="22" x2="57" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="18" y1="34" x2="62" y2="34" stroke="#84CC16" stroke-width="2"/><line x1="18" y1="46" x2="62" y2="46" stroke="#84CC16" stroke-width="2"/>`),
+            pSvg(`<line x1="20" y1="22" x2="20" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="30" y1="22" x2="30" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="40" y1="22" x2="40" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="50" y1="22" x2="50" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="60" y1="22" x2="60" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="16" y1="34" x2="64" y2="34" stroke="#84CC16" stroke-width="2"/><line x1="16" y1="46" x2="64" y2="46" stroke="#84CC16" stroke-width="2"/>`),
+            pSvg(`<line x1="34" y1="22" x2="34" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="46" y1="22" x2="46" y2="58" stroke="#84CC16" stroke-width="2"/><line x1="20" y1="34" x2="60" y2="34" stroke="#84CC16" stroke-width="2"/><line x1="20" y1="46" x2="60" y2="46" stroke="#84CC16" stroke-width="2"/>`)
+          ],
+          answer: 2,
+          hintText: "가로선과 세로선이 서로 만나는 교차점의 개수가 0개 → 4개 → 5개 → 6개 → 10개로 규칙적으로 변합니다."
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<rect x="26" y="18" width="28" height="44" fill="none" stroke="#0284C7" stroke-width="1.6"/><circle cx="40" cy="26" r="3" fill="#CBD5E1" stroke="#0284C7" stroke-width="1.3"/><circle cx="40" cy="36" r="3" fill="#CBD5E1" stroke="#0284C7" stroke-width="1.3"/><rect x="33" y="45" width="14" height="8" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.3"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#0284C7" stroke-width="1.6"/><circle cx="40" cy="27" r="3" fill="#CBD5E1" stroke="#0284C7" stroke-width="1.3"/><rect x="27" y="37" width="7" height="14" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.3"/><rect x="46" y="37" width="7" height="14" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.3"/>`),
+            pSvg(`<rect x="20" y="20" width="40" height="40" fill="none" stroke="#0284C7" stroke-width="1.6"/><circle cx="32" cy="31" r="3" fill="#CBD5E1" stroke="#0284C7" stroke-width="1.3"/><rect x="42" y="26" width="8" height="12" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.3"/><rect x="28" y="44" width="12" height="8" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.3"/><circle cx="48" cy="48" r="3" fill="#CBD5E1" stroke="#0284C7" stroke-width="1.3"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#0284C7" stroke-width="1.6"/><circle cx="40" cy="40" r="14" fill="none" stroke="#0284C7" stroke-width="1.5"/><rect x="36" y="33" width="8" height="14" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.3"/>`)
+          ],
+          options: [
+            pSvg(`<rect x="22" y="22" width="36" height="36" fill="none" stroke="#0284C7" stroke-width="1.6"/><rect x="29" y="28" width="7" height="12" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.3"/><rect x="44" y="28" width="7" height="12" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.3"/><circle cx="40" cy="49" r="3.5" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.3"/>`),
+            pSvg(`<rect x="22" y="22" width="36" height="36" fill="none" stroke="#0284C7" stroke-width="1.6"/><rect x="29" y="29" width="22" height="22" fill="none" stroke="#0284C7" stroke-width="1.5"/><circle cx="40" cy="40" r="5" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.3"/>`),
+            pSvg(`<polygon points="40,18 62,60 18,60" fill="none" stroke="#0284C7" stroke-width="1.6"/><circle cx="40" cy="36" r="3" fill="#CBD5E1" stroke="#0284C7" stroke-width="1.3"/><rect x="33" y="46" width="14" height="8" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.3"/>`),
+            pSvg(`<polygon points="40,16 62,28 62,52 40,64 18,52 18,28" fill="none" stroke="#0284C7" stroke-width="1.6"/><polygon points="40,26 52,33 52,47 40,54 28,47 28,33" fill="none" stroke="#0284C7" stroke-width="1.5"/><polygon points="40,34 46,45 34,45" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.3"/>`)
+          ],
+          answer: 1,
+          hintText: "바깥 도형이 (사각형 → 원 → 사각형 → 원 → 사각형)으로 번갈아 나타나고, 동심 테두리 안쪽에 작은 색칠 도형이 들어 있는 ②번이 알맞습니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<rect x="22" y="28" width="20" height="24" fill="none" stroke="#0284C7" stroke-width="1.6"/><rect x="42" y="34" width="14" height="14" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.4"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#0284C7" stroke-width="1.6"/><line x1="40" y1="18" x2="40" y2="40" stroke="#0284C7" stroke-width="1.5"/><line x1="18" y1="40" x2="40" y2="40" stroke="#0284C7" stroke-width="1.5"/><path d="M18,40 A22,22 0 0,1 40,18 L40,40 Z" fill="#FBCFE8"/>`),
+            pSvg(`<rect x="20" y="20" width="40" height="40" fill="none" stroke="#0284C7" stroke-width="1.6"/><rect x="38" y="48" width="22" height="12" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.4"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#0284C7" stroke-width="1.6"/><circle cx="40" cy="40" r="8" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.4"/>`)
+          ],
+          options: [
+            pSvg(`<rect x="20" y="42" width="14" height="14" fill="none" stroke="#0284C7" stroke-width="1.6"/><rect x="34" y="24" width="26" height="32" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.4"/>`),
+            pSvg(`<circle cx="44" cy="44" r="16" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.6"/><circle cx="32" cy="26" r="6" fill="none" stroke="#0284C7" stroke-width="1.4"/>`),
+            pSvg(`<rect x="20" y="20" width="40" height="40" fill="none" stroke="#0284C7" stroke-width="1.6"/><polygon points="20,60 60,20 60,60" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.4"/>`),
+            pSvg(`<rect x="20" y="22" width="40" height="36" fill="none" stroke="#0284C7" stroke-width="1.6"/><polygon points="20,22 60,22 40,40" fill="#FBCFE8" stroke="#0284C7" stroke-width="1.4"/>`)
+          ],
+          answer: 3,
+          hintText: "큰 도형이 (사각형 → 원 → 사각형 → 원 → 사각형)으로 교차하고, 전체 면적의 일부분(1/4 조각)만 분홍색으로 칠해진 ④번이 알맞습니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<path d="M28,42 H34 C34,26 46,26 46,42 H52" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`),
+            pSvg(`<path d="M22,40 H28 C28,24 40,24 40,40 C40,56 52,56 52,40 H58" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`),
+            pSvg(`<path d="M14,38 H20 L27,54 L34,38 C34,22 46,22 46,38 C46,54 58,54 58,38 H66" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`),
+            pSvg(`<path d="M22,40 H28 C28,56 40,56 40,40 L46,24 L52,40 H58" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`)
+          ],
+          options: [
+            pSvg(`<path d="M14,42 H20 L27,58 L34,42 L40,26 L46,42 L53,26 L60,42 H66" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`),
+            pSvg(`<path d="M14,40 H20 L27,24 L34,40 C34,56 46,56 46,40 L53,56 L60,40 H66" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`),
+            pSvg(`<path d="M14,38 H20 C20,22 32,22 32,38 C32,54 44,54 44,38 C44,54 56,54 56,38 H66" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`),
+            pSvg(`<path d="M14,42 H20 L27,26 L34,42 L41,58 L48,42 C48,26 60,26 60,42 H66" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`)
+          ],
+          answer: 3,
+          hintText: "봉우리 개수가 1개 → 2개 → 3개 → 2개 → 3개로 변하면서, 세 번째 봉우리는 양끝이 뾰족하고 가운데만 반대 방향인 모양입니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<line x1="16" y1="36" x2="64" y2="36" stroke="#F59E0B" stroke-width="2"/><circle cx="25" cy="44" r="3" fill="#F59E0B"/><circle cx="35" cy="44" r="3" fill="#F59E0B"/><circle cx="45" cy="44" r="3" fill="#F59E0B"/><circle cx="55" cy="44" r="3" fill="#F59E0B"/>`),
+            pSvg(`<line x1="16" y1="36" x2="64" y2="36" stroke="#F59E0B" stroke-width="2"/><circle cx="35" cy="44" r="3" fill="#F59E0B"/><circle cx="45" cy="44" r="3" fill="#F59E0B"/>`),
+            pSvg(`<line x1="16" y1="32" x2="64" y2="32" stroke="#F59E0B" stroke-width="2"/><line x1="16" y1="38" x2="64" y2="38" stroke="#F59E0B" stroke-width="2"/><circle cx="40" cy="46" r="3" fill="#F59E0B"/>`),
+            pSvg(`<line x1="16" y1="28" x2="64" y2="28" stroke="#F59E0B" stroke-width="2"/><line x1="16" y1="34" x2="64" y2="34" stroke="#F59E0B" stroke-width="2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#F59E0B" stroke-width="2"/><circle cx="35" cy="48" r="3" fill="#F59E0B"/><circle cx="45" cy="48" r="3" fill="#F59E0B"/>`)
+          ],
+          options: [
+            pSvg(`<line x1="16" y1="36" x2="64" y2="36" stroke="#F59E0B" stroke-width="2"/><circle cx="35" cy="28" r="3" fill="#F59E0B"/><circle cx="45" cy="28" r="3" fill="#F59E0B"/>`),
+            pSvg(`<line x1="16" y1="28" x2="64" y2="28" stroke="#F59E0B" stroke-width="2"/><line x1="16" y1="34" x2="64" y2="34" stroke="#F59E0B" stroke-width="2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#F59E0B" stroke-width="2"/><circle cx="25" cy="48" r="3" fill="#F59E0B"/><circle cx="35" cy="48" r="3" fill="#F59E0B"/><circle cx="45" cy="48" r="3" fill="#F59E0B"/><circle cx="55" cy="48" r="3" fill="#F59E0B"/>`),
+            pSvg(`<line x1="16" y1="34" x2="64" y2="34" stroke="#F59E0B" stroke-width="2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#F59E0B" stroke-width="2"/><circle cx="30" cy="26" r="3" fill="#F59E0B"/><circle cx="40" cy="26" r="3" fill="#F59E0B"/><circle cx="50" cy="26" r="3" fill="#F59E0B"/>`),
+            pSvg(`<line x1="16" y1="28" x2="64" y2="28" stroke="#F59E0B" stroke-width="2"/><line x1="16" y1="34" x2="64" y2="34" stroke="#F59E0B" stroke-width="2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#F59E0B" stroke-width="2"/><circle cx="40" cy="48" r="3" fill="#F59E0B"/>`)
+          ],
+          answer: 1,
+          hintText: "가로선 아래에 주황색 점이 놓여 있으며, (가로선 1줄+점4개) → (1줄+점2개) → (2줄+점1개) → (3줄+점2개) → (3줄+점4개) 대칭 순서입니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<path d="M47,26 C33,22 33,38 40,40 C47,42 47,58 33,54" fill="none" stroke="#8B5CF6" stroke-width="4" stroke-linecap="round"/><line x1="40" y1="15" x2="40" y2="23" stroke="#8B5CF6" stroke-width="2"/>`),
+            pSvg(`<path d="M54,47 C58,33 42,33 40,40 C38,47 22,47 26,33" fill="none" stroke="#8B5CF6" stroke-width="4" stroke-linecap="round"/><line x1="57" y1="40" x2="65" y2="40" stroke="#8B5CF6" stroke-width="2"/>`),
+            pSvg(`<path d="M26,47 C22,33 38,33 40,40 C42,47 58,47 54,33" fill="none" stroke="#8B5CF6" stroke-width="4" stroke-linecap="round"/><line x1="15" y1="40" x2="23" y2="40" stroke="#8B5CF6" stroke-width="2"/>`),
+            pSvg(`<path d="M47,26 C33,22 33,38 40,40 C47,42 47,58 33,54" fill="none" stroke="#8B5CF6" stroke-width="4" stroke-linecap="round"/><line x1="40" y1="57" x2="40" y2="65" stroke="#8B5CF6" stroke-width="2"/>`)
+          ],
+          options: [
+            pSvg(`<path d="M33,26 C47,22 47,38 40,40 C33,42 33,58 47,54" fill="none" stroke="#8B5CF6" stroke-width="4" stroke-linecap="round"/><line x1="40" y1="15" x2="40" y2="23" stroke="#8B5CF6" stroke-width="2"/><line x1="40" y1="57" x2="40" y2="65" stroke="#8B5CF6" stroke-width="2"/>`),
+            pSvg(`<path d="M26,33 C22,47 38,47 40,40 C42,33 58,33 54,47" fill="none" stroke="#8B5CF6" stroke-width="4" stroke-linecap="round"/><line x1="57" y1="40" x2="65" y2="40" stroke="#8B5CF6" stroke-width="2"/>`),
+            pSvg(`<path d="M47,26 C33,22 33,38 40,40 C47,42 47,58 33,54" fill="none" stroke="#8B5CF6" stroke-width="4" stroke-linecap="round"/><line x1="40" y1="15" x2="40" y2="23" stroke="#8B5CF6" stroke-width="2"/>`),
+            pSvg(`<path d="M26,33 C22,47 38,47 40,40 C42,33 58,33 54,47" fill="none" stroke="#8B5CF6" stroke-width="4" stroke-linecap="round"/><line x1="15" y1="40" x2="23" y2="40" stroke="#8B5CF6" stroke-width="2"/>`)
+          ],
+          answer: 1,
+          hintText: "바깥 꼭지(짧은 선분)가 '위 → 오른쪽 → 왼쪽 → 아래 → 오른쪽(②)' 순서로 이동하며 곡선이 뒤집힙니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#64748B" stroke-width="1.8"/><circle cx="49" cy="26" r="3" fill="#FBCFE8" stroke="#64748B" stroke-width="1.8"/><circle cx="55" cy="34" r="3" fill="none" stroke="#64748B" stroke-width="1.8"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#64748B" stroke-width="1.8"/><circle cx="55" cy="43" r="3" fill="#FBCFE8" stroke="#64748B" stroke-width="1.8"/><circle cx="51" cy="51" r="3" fill="none" stroke="#64748B" stroke-width="1.8"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#64748B" stroke-width="1.8"/><circle cx="31" cy="24" r="3" fill="#FBCFE8" stroke="#64748B" stroke-width="1.8"/><circle cx="52" cy="49" r="3" fill="none" stroke="#64748B" stroke-width="1.8"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#64748B" stroke-width="1.8"/><circle cx="22" cy="35" r="3" fill="#FBCFE8" stroke="#64748B" stroke-width="1.8"/><circle cx="40" cy="58" r="3" fill="none" stroke="#64748B" stroke-width="1.8"/>`)
+          ],
+          options: [
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#64748B" stroke-width="1.8"/><circle cx="22" cy="42" r="3" fill="#FBCFE8" stroke="#64748B" stroke-width="1.8"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#64748B" stroke-width="1.8"/><circle cx="56" cy="36" r="3" fill="none" stroke="#64748B" stroke-width="1.8"/><circle cx="53" cy="48" r="3" fill="#FBCFE8" stroke="#64748B" stroke-width="1.8"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#64748B" stroke-width="1.8"/><circle cx="23" cy="35" r="3" fill="none" stroke="#64748B" stroke-width="1.8"/><circle cx="51" cy="52" r="3" fill="#FBCFE8" stroke="#64748B" stroke-width="1.8"/>`),
+            pSvg(`<circle cx="40" cy="40" r="24" fill="none" stroke="#64748B" stroke-width="1.8"/><circle cx="44" cy="56" r="3" fill="none" stroke="#64748B" stroke-width="1.8"/><circle cx="56" cy="44" r="3" fill="#FBCFE8" stroke="#64748B" stroke-width="1.8"/>`)
+          ],
+          answer: 3,
+          hintText: "분홍 구슬은 반시계 방향으로 크게 이동하고, 하얀 구슬은 시계 방향으로 조금씩 이동해 오른쪽 아래에서 만납니다!"
+        },
+        {
+          mode: "sequence",
+          given: [
+            pSvg(`<line x1="40" y1="16" x2="40" y2="66" stroke="#65A30D" stroke-width="2"/><line x1="40" y1="58" x2="28" y2="48" stroke="#65A30D" stroke-width="2"/><circle cx="26" cy="46" r="3" fill="#EA580C"/><line x1="40" y1="52" x2="52" y2="42" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="40" r="3" fill="#EA580C"/>`),
+            pSvg(`<line x1="40" y1="16" x2="40" y2="66" stroke="#65A30D" stroke-width="2"/><line x1="40" y1="58" x2="28" y2="48" stroke="#65A30D" stroke-width="2"/><circle cx="26" cy="46" r="3" fill="#EA580C"/><line x1="40" y1="48" x2="28" y2="38" stroke="#65A30D" stroke-width="2"/><circle cx="26" cy="36" r="3" fill="#EA580C"/><line x1="40" y1="54" x2="52" y2="44" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="42" r="3" fill="#EA580C"/><line x1="40" y1="44" x2="52" y2="34" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="32" r="3" fill="#EA580C"/>`),
+            pSvg(`<line x1="40" y1="16" x2="40" y2="66" stroke="#65A30D" stroke-width="2"/><line x1="40" y1="58" x2="28" y2="48" stroke="#65A30D" stroke-width="2"/><circle cx="26" cy="46" r="3" fill="#EA580C"/><line x1="40" y1="38" x2="28" y2="28" stroke="#65A30D" stroke-width="2"/><circle cx="26" cy="26" r="3" fill="#EA580C"/><line x1="40" y1="56" x2="52" y2="46" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="44" r="3" fill="#EA580C"/><line x1="40" y1="46" x2="52" y2="36" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="34" r="3" fill="#EA580C"/>`),
+            pSvg(`<line x1="40" y1="16" x2="40" y2="66" stroke="#65A30D" stroke-width="2"/><line x1="40" y1="60" x2="28" y2="50" stroke="#65A30D" stroke-width="2"/><circle cx="26" cy="48" r="2.8" fill="#EA580C"/><line x1="40" y1="50" x2="28" y2="40" stroke="#65A30D" stroke-width="2"/><circle cx="26" cy="38" r="2.8" fill="#EA580C"/><line x1="40" y1="40" x2="28" y2="30" stroke="#65A30D" stroke-width="2"/><circle cx="26" cy="28" r="2.8" fill="#EA580C"/><line x1="40" y1="54" x2="52" y2="44" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="42" r="2.8" fill="#EA580C"/><line x1="40" y1="42" x2="52" y2="32" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="30" r="2.8" fill="#EA580C"/><line x1="40" y1="30" x2="52" y2="20" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="18" r="2.8" fill="#EA580C"/>`)
+          ],
+          options: [
+            pSvg(`<line x1="40" y1="16" x2="40" y2="66" stroke="#65A30D" stroke-width="2"/><line x1="40" y1="58" x2="28" y2="48" stroke="#65A30D" stroke-width="2"/><circle cx="26" cy="46" r="3" fill="#EA580C"/><line x1="40" y1="54" x2="52" y2="44" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="42" r="3" fill="#EA580C"/><line x1="40" y1="44" x2="52" y2="34" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="32" r="3" fill="#EA580C"/>`),
+            pSvg(`<line x1="40" y1="16" x2="40" y2="66" stroke="#65A30D" stroke-width="2"/><line x1="40" y1="56" x2="52" y2="46" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="44" r="3" fill="#EA580C"/><line x1="40" y1="46" x2="52" y2="36" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="34" r="3" fill="#EA580C"/>`),
+            pSvg(`<line x1="40" y1="16" x2="40" y2="66" stroke="#65A30D" stroke-width="2"/><line x1="40" y1="58" x2="28" y2="48" stroke="#65A30D" stroke-width="2"/><circle cx="26" cy="46" r="3" fill="#EA580C"/><line x1="40" y1="54" x2="52" y2="44" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="42" r="3" fill="#EA580C"/><line x1="40" y1="44" x2="52" y2="34" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="32" r="3" fill="#EA580C"/><line x1="40" y1="34" x2="52" y2="24" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="22" r="3" fill="#EA580C"/>`),
+            pSvg(`<line x1="40" y1="16" x2="40" y2="66" stroke="#65A30D" stroke-width="2"/><line x1="40" y1="58" x2="28" y2="48" stroke="#65A30D" stroke-width="2"/><circle cx="26" cy="46" r="3" fill="#EA580C"/><line x1="40" y1="38" x2="28" y2="28" stroke="#65A30D" stroke-width="2"/><circle cx="26" cy="26" r="3" fill="#EA580C"/><line x1="40" y1="56" x2="52" y2="46" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="44" r="3" fill="#EA580C"/><line x1="40" y1="46" x2="52" y2="36" stroke="#65A30D" stroke-width="2"/><circle cx="54" cy="34" r="3" fill="#EA580C"/>`)
+          ],
+          answer: 2,
+          hintText: "줄기의 왼쪽 가지 열매 2개가 오른쪽 가지로 옮겨가며 왼쪽 1개 · 오른쪽 3개(총 4개)로 균형을 이루는 ③번이 알맞습니다!"
+        }
+      ];
+
+      // ==========================================
+      // 4단계: 조건에 맞는 것 찾기 · 유추 (초5~6 심화 · 12문항 - PDF 7p 원본 완벽 재현)
+      // ==========================================
+      const stage4 = [
+        {
+          mode: "analogy",
+          exA: pSvg(`<rect x="26" y="16" width="28" height="24" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="22" y1="48" x2="58" y2="48" stroke="#1E293B" stroke-width="2"/><line x1="22" y1="56" x2="58" y2="56" stroke="#1E293B" stroke-width="2"/>`),
+          exB: pSvg(`<rect x="26" y="16" width="28" height="24" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="40" x2="40" y2="64" stroke="#1E293B" stroke-width="2"/><line x1="24" y1="50" x2="56" y2="50" stroke="#1E293B" stroke-width="2"/><line x1="24" y1="58" x2="56" y2="58" stroke="#1E293B" stroke-width="2"/>`),
+          probC: pSvg(`<circle cx="40" cy="28" r="14" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="22" y1="50" x2="58" y2="50" stroke="#1E293B" stroke-width="2"/><line x1="22" y1="58" x2="58" y2="58" stroke="#1E293B" stroke-width="2"/>`),
+          options: [
+            pSvg(`<line x1="22" y1="22" x2="58" y2="22" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="22" x2="40" y2="36" stroke="#1E293B" stroke-width="2"/><circle cx="40" cy="50" r="14" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<line x1="22" y1="22" x2="58" y2="22" stroke="#1E293B" stroke-width="2"/><line x1="22" y1="30" x2="58" y2="30" stroke="#1E293B" stroke-width="2"/><circle cx="40" cy="50" r="14" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="28" r="14" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="22" y1="50" x2="58" y2="50" stroke="#1E293B" stroke-width="2"/><line x1="22" y1="58" x2="58" y2="58" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="28" r="14" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="42" x2="40" y2="64" stroke="#1E293B" stroke-width="2"/><line x1="22" y1="50" x2="58" y2="50" stroke="#1E293B" stroke-width="2"/><line x1="22" y1="58" x2="58" y2="58" stroke="#1E293B" stroke-width="2"/>`)
+          ],
+          answer: 3,
+          hintText: "위쪽 도형 아래로 세로 줄기(기둥)가 새로 내려와 아래 두 가로선을 관통하는 규칙입니다!"
+        },
+        {
+          mode: "analogy",
+          exA: pSvg(`<circle cx="40" cy="34" r="16" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="22" y1="58" x2="58" y2="58" stroke="#1E293B" stroke-width="2"/>`),
+          exB: pSvg(`<circle cx="40" cy="40" r="18" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+          probC: pSvg(`<rect x="26" y="20" width="28" height="28" fill="none" stroke="#1E293B" stroke-width="2"/><path d="M18,54 Q40,66 62,54" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+          options: [
+            pSvg(`<rect x="26" y="20" width="28" height="28" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="22" y1="58" x2="58" y2="58" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<circle cx="40" cy="40" r="18" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<rect x="24" y="24" width="32" height="32" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<path d="M18,26 Q40,14 62,26" fill="none" stroke="#1E293B" stroke-width="2"/><rect x="26" y="34" width="28" height="28" fill="none" stroke="#1E293B" stroke-width="2"/>`)
+          ],
+          answer: 2,
+          hintText: "A → B에서 아래쪽 받침 선분이 사라지고 위쪽 도형만 가운데로 크게 남습니다."
+        },
+        {
+          mode: "analogy",
+          exA: pSvg(`<polygon points="40,16 64,62 16,62" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="16" x2="40" y2="62" stroke="#1E293B" stroke-width="2"/><line x1="28" y1="40" x2="40" y2="40" stroke="#1E293B" stroke-width="2"/>`),
+          exB: pSvg(`<polygon points="40,64 64,18 16,18" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="64" x2="40" y2="18" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="40" x2="52" y2="40" stroke="#1E293B" stroke-width="2"/>`),
+          probC: pSvg(`<polyline points="24,62 24,22 56,22 56,34" fill="none" stroke="#1E293B" stroke-width="2.2"/>`),
+          options: [
+            pSvg(`<polyline points="24,50 24,62 56,62 56,22" fill="none" stroke="#1E293B" stroke-width="2.2"/>`),
+            pSvg(`<polyline points="24,62 24,22 56,22 56,62" fill="none" stroke="#1E293B" stroke-width="2.2"/>`),
+            pSvg(`<polyline points="24,22 24,62 56,62 56,50" fill="none" stroke="#1E293B" stroke-width="2.2"/>`),
+            pSvg(`<polyline points="24,34 24,22 56,22 56,62" fill="none" stroke="#1E293B" stroke-width="2.2"/>`)
+          ],
+          answer: 2,
+          hintText: "A → B는 그림 전체를 '180도 회전(또는 상하+좌우 반전)'시킨 모양입니다!"
+        },
+        {
+          mode: "analogy",
+          exA: pSvg(`<line x1="36" y1="16" x2="36" y2="54" stroke="#1E293B" stroke-width="2"/><polygon points="36,16 54,32 36,38" fill="none" stroke="#1E293B" stroke-width="2"/><circle cx="32" cy="58" r="5" fill="#1E293B"/>`),
+          exB: pSvg(`<line x1="22" y1="40" x2="62" y2="40" stroke="#1E293B" stroke-width="2"/><path d="M40,40 A14,14 0 0,0 60,40" fill="none" stroke="#1E293B" stroke-width="2"/><circle cx="18" cy="36" r="5" fill="#1E293B"/>`),
+          probC: pSvg(`<polyline points="22,30 22,18 32,26 32,48 48,48 48,58" fill="none" stroke="#1E293B" stroke-width="2"/><rect x="44" y="58" width="8" height="8" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+          options: [
+            pSvg(`<polyline points="50,22 62,22 54,32 32,32 32,48 22,48" fill="none" stroke="#1E293B" stroke-width="2"/><rect x="14" y="44" width="8" height="8" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<polyline points="30,22 18,22 26,32 48,32 48,48 58,48" fill="none" stroke="#1E293B" stroke-width="2"/><rect x="58" y="44" width="8" height="8" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<polyline points="30,58 18,58 26,48 48,48 48,32 58,32" fill="none" stroke="#1E293B" stroke-width="2"/><rect x="58" y="28" width="8" height="8" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<polyline points="50,58 62,58 54,48 32,48 32,32 22,32" fill="none" stroke="#1E293B" stroke-width="2"/><rect x="14" y="28" width="8" height="8" fill="none" stroke="#1E293B" stroke-width="1.8"/>`)
+          ],
+          answer: 0,
+          hintText: "그림 전체를 '시계 방향으로 90도 회전'시킨 모양으로, 맨 아래 작은 사각형이 왼쪽 아래 끝으로 이동합니다!"
+        },
+        {
+          mode: "analogy",
+          exA: pSvg(`<line x1="16" y1="40" x2="36" y2="40" stroke="#1E293B" stroke-width="2"/><polyline points="56,22 36,22 36,58 56,58" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+          exB: pSvg(`<line x1="40" y1="16" x2="40" y2="34" stroke="#1E293B" stroke-width="2"/><rect x="22" y="34" width="36" height="24" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+          probC: pSvg(`<line x1="40" y1="16" x2="40" y2="34" stroke="#1E293B" stroke-width="2"/><path d="M22,56 A18,18 0 0,1 58,56" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+          options: [
+            pSvg(`<line x1="40" y1="16" x2="40" y2="34" stroke="#1E293B" stroke-width="2"/><path d="M22,52 A18,18 0 0,1 58,52 Z" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<line x1="16" y1="40" x2="34" y2="40" stroke="#1E293B" stroke-width="2"/><circle cx="48" cy="40" r="14" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<line x1="40" y1="16" x2="40" y2="32" stroke="#1E293B" stroke-width="2"/><circle cx="40" cy="46" r="14" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<line x1="46" y1="40" x2="64" y2="40" stroke="#1E293B" stroke-width="2"/><circle cx="32" cy="40" r="14" fill="none" stroke="#1E293B" stroke-width="2"/>`)
+          ],
+          answer: 2,
+          hintText: "열려 있던 도형(ㄷ자 → 닫힌 사각형)이 완전히 닫힌 도형(반원 아치 → 닫힌 원)으로 바뀝니다!"
+        },
+        {
+          mode: "analogy",
+          exA: pSvg(`<line x1="40" y1="16" x2="40" y2="64" stroke="#1E293B" stroke-width="2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#1E293B" stroke-width="2"/><rect x="40" y="40" width="16" height="16" fill="#475569"/>`),
+          exB: pSvg(`<line x1="40" y1="16" x2="40" y2="64" stroke="#1E293B" stroke-width="2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#1E293B" stroke-width="2"/><rect x="45" y="45" width="8" height="8" fill="#475569"/>`),
+          probC: pSvg(`<line x1="40" y1="16" x2="40" y2="64" stroke="#1E293B" stroke-width="2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#1E293B" stroke-width="2"/><circle cx="32" cy="32" r="7" fill="#475569"/>`),
+          options: [
+            pSvg(`<line x1="20" y1="20" x2="60" y2="60" stroke="#1E293B" stroke-width="2"/><line x1="60" y1="20" x2="20" y2="60" stroke="#1E293B" stroke-width="2"/><circle cx="54" cy="40" r="3.5" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<line x1="40" y1="16" x2="40" y2="64" stroke="#1E293B" stroke-width="2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#1E293B" stroke-width="2"/><circle cx="31" cy="31" r="3.5" fill="#475569"/>`),
+            pSvg(`<line x1="40" y1="16" x2="40" y2="64" stroke="#1E293B" stroke-width="2"/><line x1="16" y1="40" x2="64" y2="40" stroke="#1E293B" stroke-width="2"/><circle cx="49" cy="31" r="4" fill="none" stroke="#1E293B" stroke-width="1.8"/>`),
+            pSvg(`<line x1="20" y1="20" x2="60" y2="60" stroke="#1E293B" stroke-width="2"/><line x1="60" y1="20" x2="20" y2="60" stroke="#1E293B" stroke-width="2"/><circle cx="54" cy="40" r="3.5" fill="#475569"/>`)
+          ],
+          answer: 1,
+          hintText: "십자(+) 선분은 그대로 유지되고, 같은 사분면 안의 색칠된 도형 크기만 절반으로 작아집니다!"
+        },
+        {
+          mode: "analogy",
+          exA: pSvg(`<path d="M22,22 Q40,42 58,22" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="32" x2="40" y2="62" stroke="#1E293B" stroke-width="2"/>`),
+          exB: pSvg(`<line x1="40" y1="20" x2="40" y2="60" stroke="#1E293B" stroke-width="2"/><path d="M22,36 Q40,14 58,36" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+          probC: pSvg(`<polyline points="24,22 40,38 56,22" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="38" x2="40" y2="64" stroke="#1E293B" stroke-width="2"/>`),
+          options: [
+            pSvg(`<line x1="40" y1="18" x2="40" y2="44" stroke="#1E293B" stroke-width="2"/><polyline points="24,60 40,44 56,60" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<line x1="40" y1="20" x2="40" y2="62" stroke="#1E293B" stroke-width="2"/><polyline points="24,36 40,20 56,36" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<path d="M22,36 Q40,14 58,36" fill="none" stroke="#1E293B" stroke-width="2"/><line x1="40" y1="24" x2="40" y2="62" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<line x1="40" y1="18" x2="40" y2="60" stroke="#1E293B" stroke-width="2"/><polyline points="24,44 40,60 56,44" fill="none" stroke="#1E293B" stroke-width="2"/>`)
+          ],
+          answer: 1,
+          hintText: "위쪽으로 벌어진 모양(U → ∩ 우산 모양)이 위아래로 뒤집히면서 기둥의 맨 꼭대기 끝으로 올라갑니다!"
+        },
+        {
+          mode: "analogy",
+          exA: pSvg(`<polygon points="24,18 56,18 40,42" fill="none" stroke="#1E293B" stroke-width="2"/><path d="M24,44 A16,16 0 0,0 56,44 Z" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+          exB: pSvg(`<path d="M26,38 A14,14 0 0,1 54,38 Z" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="40,38 54,62 26,62" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+          probC: pSvg(`<polygon points="40,14 56,26 50,42 30,42 24,26" fill="none" stroke="#1E293B" stroke-width="2"/><rect x="22" y="42" width="36" height="20" rx="10" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+          options: [
+            pSvg(`<rect x="24" y="18" width="32" height="18" rx="9" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="26,36 54,36 48,58 32,58" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="24,18 56,18 40,42" fill="none" stroke="#1E293B" stroke-width="2"/><path d="M24,44 A16,16 0 0,0 56,44 Z" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<rect x="22" y="18" width="36" height="20" rx="10" fill="none" stroke="#1E293B" stroke-width="2"/><polygon points="30,38 50,38 56,54 40,66 24,54" fill="none" stroke="#1E293B" stroke-width="2"/>`),
+            pSvg(`<polygon points="40,14 56,26 50,42 30,42 24,26" fill="none" stroke="#1E293B" stroke-width="2"/><rect x="22" y="42" width="36" height="20" rx="10" fill="none" stroke="#1E293B" stroke-width="2"/>`)
+          ],
+          answer: 2,
+          hintText: "위·아래 두 도형이 서로 자리를 바꾸면서 위아래로 뒤집힌(상하 반전) 모양입니다!"
+        },
+        {
+          mode: "analogy",
+          exA: pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#64748B" stroke-width="2"/><line x1="18" y1="40" x2="62" y2="40" stroke="#64748B" stroke-width="2"/><line x1="40" y1="40" x2="40" y2="62" stroke="#64748B" stroke-width="2"/><path d="M18,40 A22,22 0 0,1 40,18 L40,40 Z" fill="#64748B"/>`),
+          exB: pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#64748B" stroke-width="2"/><line x1="18" y1="40" x2="62" y2="40" stroke="#64748B" stroke-width="2"/><line x1="40" y1="18" x2="40" y2="62" stroke="#64748B" stroke-width="2"/><path d="M18,40 A22,22 0 0,0 40,62 L40,40 Z" fill="#64748B"/>`),
+          probC: pSvg(`<rect x="20" y="20" width="40" height="40" fill="none" stroke="#64748B" stroke-width="2"/><line x1="40" y1="20" x2="40" y2="60" stroke="#64748B" stroke-width="2"/><line x1="20" y1="40" x2="40" y2="40" stroke="#64748B" stroke-width="2"/><rect x="40" y="40" width="20" height="20" fill="#64748B"/>`),
+          options: [
+            pSvg(`<rect x="20" y="20" width="40" height="40" fill="none" stroke="#64748B" stroke-width="2"/><line x1="20" y1="40" x2="60" y2="40" stroke="#64748B" stroke-width="2"/><line x1="40" y1="20" x2="40" y2="40" stroke="#64748B" stroke-width="2"/><rect x="20" y="20" width="20" height="20" fill="#64748B"/>`),
+            pSvg(`<rect x="20" y="20" width="40" height="40" fill="none" stroke="#64748B" stroke-width="2"/><line x1="20" y1="40" x2="60" y2="40" stroke="#64748B" stroke-width="2"/><rect x="20" y="20" width="40" height="20" fill="#64748B"/>`),
+            pSvg(`<rect x="20" y="20" width="40" height="40" fill="none" stroke="#64748B" stroke-width="2"/><line x1="40" y1="20" x2="40" y2="60" stroke="#64748B" stroke-width="2"/><line x1="40" y1="40" x2="60" y2="40" stroke="#64748B" stroke-width="2"/><rect x="20" y="40" width="20" height="20" fill="#64748B"/>`),
+            pSvg(`<rect x="20" y="20" width="40" height="40" fill="none" stroke="#64748B" stroke-width="2"/><line x1="20" y1="20" x2="60" y2="60" stroke="#64748B" stroke-width="2"/><polygon points="20,60 60,60 60,20" fill="#64748B"/>`)
+          ],
+          answer: 2,
+          hintText: "도형 전체가 시계 방향으로 90도 회전(또는 좌우 대칭)하여 오른쪽 아래 색칠 칸이 왼쪽 아래로 이동하고 가로선도 오른쪽으로 뻗습니다!"
+        },
+        {
+          mode: "analogy",
+          exA: pSvg(`<circle cx="40" cy="40" r="22" fill="none" stroke="#64748B" stroke-width="2"/><rect x="31" y="31" width="18" height="18" fill="#64748B"/>`),
+          exB: pSvg(`<rect x="18" y="18" width="44" height="44" fill="#64748B"/><circle cx="40" cy="40" r="9" fill="#FFFFFF"/>`),
+          probC: pSvg(`<polygon points="40,18 64,32 64,48 40,62 16,48 16,32" fill="#64748B"/><circle cx="40" cy="40" r="10" fill="#FFFFFF"/>`),
+          options: [
+            pSvg(`<ellipse cx="40" cy="40" rx="26" ry="18" fill="none" stroke="#64748B" stroke-width="2"/><polygon points="40,30 49,35 49,45 40,50 31,45 31,35" fill="#64748B"/>`),
+            pSvg(`<circle cx="40" cy="40" r="22" fill="#64748B"/><polygon points="40,29 51,37 47,50 33,50 29,37" fill="#FFFFFF"/>`),
+            pSvg(`<ellipse cx="40" cy="40" rx="26" ry="18" fill="#64748B"/><polygon points="40,30 49,35 49,45 40,50 31,45 31,35" fill="#FFFFFF"/>`),
+            pSvg(`<ellipse cx="40" cy="40" rx="26" ry="18" fill="none" stroke="#64748B" stroke-width="2"/><polygon points="40,29 51,37 47,50 33,50 29,37" fill="#64748B"/>`)
+          ],
+          answer: 0,
+          hintText: "바깥 도형과 안쪽 도형의 크기가 서로 뒤바뀌고, 색칠(하양 ↔ 회색)도 반대로 바뀝니다!"
+        },
+        {
+          mode: "analogy",
+          exA: pSvg(`<line x1="40" y1="16" x2="40" y2="64" stroke="#64748B" stroke-width="1.8"/><line x1="16" y1="40" x2="64" y2="40" stroke="#64748B" stroke-width="1.8"/><polygon points="40,12 43,19 50,20 45,25 46,32 40,28 34,32 35,25 30,20 37,19" fill="#64748B"/><circle cx="40" cy="60" r="5" fill="#94A3B8"/><polygon points="16,34 22,40 16,46 10,40" fill="#94A3B8"/><polygon points="62,34 68,40 62,46 56,40" fill="#94A3B8"/>`),
+          exB: pSvg(`<line x1="40" y1="16" x2="40" y2="64" stroke="#64748B" stroke-width="1.8"/><line x1="16" y1="40" x2="64" y2="40" stroke="#64748B" stroke-width="1.8"/><circle cx="40" cy="18" r="5" fill="#94A3B8"/><polygon points="40,52 43,59 50,60 45,65 46,72 40,68 34,72 35,65 30,60 37,59" fill="#64748B"/><polygon points="16,34 22,40 16,46 10,40" fill="#94A3B8"/><polygon points="62,34 68,40 62,46 56,40" fill="#94A3B8"/>`),
+          probC: pSvg(`<line x1="22" y1="22" x2="58" y2="58" stroke="#64748B" stroke-width="1.8"/><line x1="58" y1="22" x2="22" y2="58" stroke="#64748B" stroke-width="1.8"/><circle cx="22" cy="58" r="5" fill="#94A3B8"/><polygon points="58,52 61,58 67,59 63,63 64,69 58,66 52,69 53,63 49,59 55,58" fill="#64748B"/><polygon points="18,18 26,18 26,26 18,26" fill="#94A3B8"/><polygon points="54,18 62,18 62,26 54,26" fill="#94A3B8"/>`),
+          options: [
+            pSvg(`<line x1="40" y1="16" x2="40" y2="64" stroke="#64748B" stroke-width="1.8"/><line x1="16" y1="40" x2="64" y2="40" stroke="#64748B" stroke-width="1.8"/><polygon points="40,12 43,19 50,20 45,25 46,32 40,28 34,32 35,25 30,20 37,19" fill="#64748B"/><circle cx="60" cy="40" r="5" fill="#94A3B8"/><polygon points="40,56 46,62 40,68 34,62" fill="#94A3B8"/>`),
+            pSvg(`<line x1="22" y1="22" x2="58" y2="58" stroke="#64748B" stroke-width="1.8"/><line x1="58" y1="22" x2="22" y2="58" stroke="#64748B" stroke-width="1.8"/><circle cx="58" cy="22" r="5" fill="#94A3B8"/><polygon points="22,52 25,58 31,59 27,63 28,69 22,66 16,69 17,63 13,59 19,58" fill="#64748B"/><polygon points="18,18 26,18 26,26 18,26" fill="#94A3B8"/><polygon points="54,54 62,54 62,62 54,62" fill="#94A3B8"/>`),
+            pSvg(`<line x1="22" y1="22" x2="58" y2="58" stroke="#64748B" stroke-width="1.8"/><line x1="58" y1="22" x2="22" y2="58" stroke="#64748B" stroke-width="1.8"/><circle cx="22" cy="58" r="5" fill="#94A3B8"/><polygon points="22,14 25,20 31,21 27,25 28,31 22,28 16,31 17,25 13,21 19,20" fill="#64748B"/><polygon points="54,54 62,54 62,62 54,62" fill="#94A3B8"/><polygon points="54,18 62,18 62,26 54,26" fill="#94A3B8"/>`),
+            pSvg(`<line x1="40" y1="16" x2="40" y2="64" stroke="#64748B" stroke-width="1.8"/><line x1="16" y1="40" x2="64" y2="40" stroke="#64748B" stroke-width="1.8"/><circle cx="40" cy="18" r="5" fill="#94A3B8"/><polygon points="40,52 43,59 50,60 45,65 46,72 40,68 34,72 35,65 30,60 37,59" fill="#64748B"/>`)
+          ],
+          answer: 2,
+          hintText: "별(★)과 그 대각선 반대편 끝에 있던 사각형(■)이 서로 자리를 맞바꾸어 왼쪽 위에 별, 오른쪽 아래에 사각형이 옵니다!"
+        },
+        {
+          mode: "analogy",
+          exA: pSvg(`<polyline points="24,20 24,56 44,24 44,60" fill="none" stroke="#64748B" stroke-width="2"/><line x1="16" y1="20" x2="24" y2="20" stroke="#64748B" stroke-width="2"/>`),
+          exB: pSvg(`<polyline points="30,60 30,24 52,56 52,20" fill="none" stroke="#64748B" stroke-width="2"/><line x1="20" y1="60" x2="40" y2="60" stroke="#64748B" stroke-width="2"/>`),
+          probC: pSvg(`<polyline points="26,18 26,54 48,54 48,40 34,40 34,28 48,28 48,20 56,28" fill="none" stroke="#64748B" stroke-width="2"/><path d="M26,54 A7,7 0 0,0 26,68 Z" fill="#64748B"/>`),
+          options: [
+            pSvg(`<polyline points="26,66 26,30 48,30 48,44 34,44 34,56 48,56 48,64 56,56" fill="none" stroke="#64748B" stroke-width="2"/><path d="M26,16 A7,7 0 0,0 26,30 Z" fill="#64748B"/>`),
+            pSvg(`<polyline points="54,66 54,30 32,30 32,44 46,44 46,56 32,56 32,64 24,56" fill="none" stroke="#64748B" stroke-width="2"/><path d="M54,16 A7,7 0 0,1 54,30 Z" fill="#64748B"/>`),
+            pSvg(`<polyline points="54,18 54,54 32,54 32,40 46,40 46,28 32,28 32,20 24,28" fill="none" stroke="#64748B" stroke-width="2"/><path d="M54,54 A7,7 0 0,1 54,68 Z" fill="#64748B"/>`),
+            pSvg(`<polyline points="26,18 26,54 48,54 48,40 34,40 34,28 48,28 48,20 56,28" fill="none" stroke="#64748B" stroke-width="2"/><path d="M26,54 A7,7 0 0,0 26,68 Z" fill="#64748B"/>`)
+          ],
+          answer: 0,
+          hintText: "그림 전체를 '위아래로 뒤집은(상하 반전)' 모양으로, 왼쪽 아래 반원이 왼쪽 위로 올라가고 오른쪽 꺾임도 아래로 향합니다!"
+        }
+      ];
+
+      return [stage4, stage1, stage2, stage3];
+    })();
+
+    // ==========================================
+    // 주제 10 '규칙 찾기' 메타데이터 및 상태 관리 (4단계 × 12문항 = 총 48문항)
+    // ==========================================
+    const topic10 = {
+      id: 10,
+      title: "규칙 찾기",
+      desc: "도형과 기하 그림의 공통점·변화 규칙·유추 관계를 찾아내고 이유를 설명하기",
+      color: "#7E8BB6",
+      playerType: "pattern",
+      tip: "1단계는 A→B 관계를 C→?에 유추 적용하고, 2단계는 4개 그림의 공통점, 3·4단계는 1→2→3→4 순서대로 변하는 규칙을 살펴보세요!",
+      stages: [
+        { name: "1단계", count: 12, rule: "조건에 맞는 것 찾기 · A→B 관계를 C→?에 유추 적용 + 이유 설명" },
+        { name: "2단계", count: 12, rule: "공통점 알아보기 · 4개 그림의 숨은 공통 성질 찾기 + 이유 설명" },
+        { name: "3단계", count: 12, rule: "변하는 규칙 알아보기 ① · 순서대로 변하는 5번째 그림 추론 + 이유 설명" },
+        { name: "4단계", count: 12, rule: "변하는 규칙 알아보기 ② · 복합·누적 변화 규칙 추론 + 이유 설명" }
+      ]
+    };
+
+    let activeStageIdx = 0;
+    let currentProblemIdx = 0;
+    const completedSetByStage = [new Set(), new Set(), new Set(), new Set()];
+
+    function getTotalQuestions() {
+      return topic10.stages.reduce((s, st) => s + st.count, 0);
+    }
+
+    function getTotalCompleted() {
+      return completedSetByStage.reduce((sum, set) => sum + set.size, 0);
+    }
+
+    function updateHeaderProgress() {
+      document.getElementById("totalQuestions").textContent = getTotalQuestions();
+      document.getElementById("totalCompleted").textContent = getTotalCompleted();
+    }
+
+    function selectStage(stageIdx) {
+      activeStageIdx = stageIdx;
+      currentProblemIdx = 0;
+      renderWorkspace();
+    }
+
+    function selectProblem(problemIdx) {
+      currentProblemIdx = problemIdx;
+      renderWorkspace();
+    }
+
+    function prevProblem() {
+      if (currentProblemIdx > 0) {
+        currentProblemIdx--;
+        renderWorkspace();
+      }
+    }
+
+    function nextProblem() {
+      const maxCount = topic10.stages[activeStageIdx].count;
+      if (currentProblemIdx < maxCount - 1) {
+        currentProblemIdx++;
+        renderWorkspace();
+      }
+    }
+
+    function renderWorkspace() {
+      const stage = topic10.stages[activeStageIdx];
+      const completedSet = completedSetByStage[activeStageIdx];
+
+      updateHeaderProgress();
+
+      document.getElementById("wsTopicBadge").textContent = `주제 ${topic10.id}`;
+      document.getElementById("wsTopicTitle").textContent = topic10.title;
+      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
+      document.getElementById("wsStageRuleBox").textContent = stage.rule;
+      document.getElementById("wsQuestionListLabel").textContent = `${stage.name}:`;
+      document.getElementById("wsTopicTip").textContent = topic10.tip;
+
+      document.getElementById("wsStageButtons").innerHTML = topic10.stages.map((st, idx) => {
+        const isSelected = idx === activeStageIdx;
+        return `
+          <button onclick="selectStage(${idx})" class="py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+            isSelected
+              ? "bg-[#0D9488] text-white shadow-xs"
+              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
+          }">
+            ${st.name}
+          </button>
+        `;
+      }).join("");
+
+      let qHtml = "";
+      for (let i = 0; i < stage.count; i++) {
+        const num = i + 1;
+        const isCurrent = i === currentProblemIdx;
+        const isDone = completedSet.has(num);
+
+        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
+        if (isCurrent) {
+          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
+        } else if (isDone) {
+          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
+        }
+
+        qHtml += `
+          <button onclick="selectProblem(${i})" class="h-10 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
+            ${num}
+          </button>
+        `;
+      }
+      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
+
+      document.getElementById("wsProblemHeading").textContent = `${topic10.title} · ${stage.name} 문제 ${currentProblemIdx + 1}`;
+      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
+      document.getElementById("wsNextBtn").disabled = currentProblemIdx === stage.count - 1;
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+
+      initPatternBoardState();
+      renderPatternBoard();
+    }
+
+    // ==========================================
+    // 10번 주제 '규칙 찾기' 플레이어 로직 (SVG 도형 추리 + 고른 이유 입력창)
+    // ==========================================
+    let patternAnswersState = [null];
+    let patternSelectedBlank = 0;
+    let patternReasonText = "";
+    const patternReasonMap = {};
+
+    function getPatternProblemKey() {
+      return `${activeStageIdx}_${currentProblemIdx}`;
+    }
+
+    function initPatternBoardState() {
+      patternAnswersState = [null];
+      patternSelectedBlank = 0;
+      patternReasonText = patternReasonMap[getPatternProblemKey()] || "";
+    }
+
+    function selectPatternOption(optIdx) {
+      patternAnswersState[0] = patternAnswersState[0] === optIdx ? null : optIdx;
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+      renderPatternBoard();
+    }
+
+    function handlePatternReasonInput(val) {
+      patternReasonText = val;
+      patternReasonMap[getPatternProblemKey()] = val;
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+      const pill = document.getElementById("wsStatusPill");
+      if (pill) {
+        const hasChoice = patternAnswersState[0] !== null;
+        const hasReason = patternReasonText.trim().length >= 2;
+        pill.textContent = hasChoice && hasReason
+          ? "선택 + 이유 입력 완료 ✓"
+          : hasChoice
+          ? "이유 입력 대기 중 (1/2)"
+          : "그림 선택 대기 중 (0/2)";
+      }
+    }
+
+    function appendReasonChip(chipText) {
+      const textarea = document.getElementById("patternReasonTextarea");
+      if (!textarea) return;
+      const cur = textarea.value.trim();
+      const nextVal = cur.length > 0 ? `${cur} ${chipText}` : chipText;
+      textarea.value = nextVal;
+      handlePatternReasonInput(nextVal);
+      textarea.focus();
+    }
+
+    function renderPatternBoard() {
+      const puzzle = patternPuzzles[activeStageIdx][currentProblemIdx];
+      const area = document.getElementById("wsBoardArea");
+      const chosenIdx = patternAnswersState[0];
+      const hasChoice = chosenIdx !== null;
+      const hasReason = patternReasonText.trim().length >= 2;
+
+      document.getElementById("wsStatusPill").textContent =
+        hasChoice && hasReason
+          ? "선택 + 이유 입력 완료 ✓"
+          : hasChoice
+          ? "이유 입력 대기 중 (1/2)"
+          : "그림 선택 대기 중 (0/2)";
+
+      let html = `<div class="w-full max-w-3xl flex flex-col items-center gap-3.5 select-none">`;
+
+      if (puzzle.mode === "common") {
+        html += `
+          <div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-4 sm:p-5 shadow-2xs">
+            <div class="text-xs font-extrabold text-[#0F766E] mb-3 flex items-center gap-1.5">
+              <span>🔍</span>
+              <span>주어진 4개의 그림과 공통점이 있는 그림을 하나 찾아 빈칸에 넣으세요</span>
+            </div>
+            <div class="grid grid-cols-5 gap-2 sm:gap-3 items-center">
+              ${puzzle.given.map(svg => `
+                <div class="aspect-square rounded-2xl border-2 border-[#CBD5E1] bg-[#FDFBF7] flex items-center justify-center p-1.5">
+                  ${svg}
+                </div>
+              `).join("")}
+              <div class="aspect-square rounded-2xl border-2 border-dashed ${
+                hasChoice ? "border-[#0D9488] bg-[#E6F7F2]/60" : "border-[#F59E0B] bg-[#FEF9E7]"
+              } flex flex-col items-center justify-center p-1.5 relative">
+                ${
+                  hasChoice
+                    ? `${puzzle.options[chosenIdx]}<span class="absolute top-1 right-1.5 text-[10px] font-black text-[#0F766E]">${"①②③④"[chosenIdx]}</span>`
+                    : `<span class="text-xl font-black text-[#D97706]">?</span><span class="text-[10px] font-bold text-[#B45309]">빈칸</span>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (puzzle.mode === "sequence") {
+        html += `
+          <div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-4 sm:p-5 shadow-2xs">
+            <div class="text-xs font-extrabold text-[#0F766E] mb-3 flex items-center gap-1.5">
+              <span>🔄</span>
+              <span>그림이 변하는 규칙을 찾아 5번째 빈칸에 들어갈 그림을 고르세요</span>
+            </div>
+            <div class="grid grid-cols-5 gap-2 sm:gap-3 items-center">
+              ${puzzle.given.map((svg, idx) => `
+                <div class="aspect-square rounded-2xl border-2 border-[#CBD5E1] bg-[#FDFBF7] flex flex-col items-center justify-center p-1.5 relative">
+                  <span class="absolute top-1 left-2 text-[10px] font-extrabold text-[#94A3B8]">${idx + 1}</span>
+                  ${svg}
+                </div>
+              `).join("")}
+              <div class="aspect-square rounded-2xl border-2 border-dashed ${
+                hasChoice ? "border-[#0D9488] bg-[#E6F7F2]/60" : "border-[#F59E0B] bg-[#FEF9E7]"
+              } flex flex-col items-center justify-center p-1.5 relative">
+                <span class="absolute top-1 left-2 text-[10px] font-extrabold text-[#D97706]">5</span>
+                ${
+                  hasChoice
+                    ? `${puzzle.options[chosenIdx]}<span class="absolute top-1 right-1.5 text-[10px] font-black text-[#0F766E]">${"①②③④"[chosenIdx]}</span>`
+                    : `<span class="text-xl font-black text-[#D97706]">?</span>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-4 sm:p-5 shadow-2xs">
+            <div class="text-xs font-extrabold text-[#0F766E] mb-3 flex items-center gap-1.5">
+              <span>🧩</span>
+              <span>위쪽 보기 그림의 변하는 관계를 보고, 아래쪽 ?에 알맞은 그림을 고르세요</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-[#F4F9F7] border-2 border-[#99D5C9] p-3 flex flex-col items-center">
+                <span class="text-[11px] font-extrabold text-[#0F766E] mb-2">보기 관계</span>
+                <div class="flex items-center justify-center gap-3">
+                  <div class="w-20 h-20 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center">${puzzle.exA}</div>
+                  <span class="text-lg font-black text-[#0D9488]">→</span>
+                  <div class="w-20 h-20 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center">${puzzle.exB}</div>
+                </div>
+              </div>
+              <div class="rounded-2xl bg-[#FEF9E7]/70 border-2 border-[#FDE68A] p-3 flex flex-col items-center">
+                <span class="text-[11px] font-extrabold text-[#B45309] mb-2">문제 유추</span>
+                <div class="flex items-center justify-center gap-3">
+                  <div class="w-20 h-20 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center">${puzzle.probC}</div>
+                  <span class="text-lg font-black text-[#D97706]">→</span>
+                  <div class="w-20 h-20 rounded-xl border-2 border-dashed ${
+                    hasChoice ? "border-[#0D9488] bg-[#E6F7F2]" : "border-[#F59E0B] bg-white"
+                  } flex items-center justify-center relative">
+                    ${
+                      hasChoice
+                        ? `${puzzle.options[chosenIdx]}<span class="absolute top-1 right-1.5 text-[10px] font-black text-[#0F766E]">${"①②③④"[chosenIdx]}</span>`
+                        : `<span class="text-xl font-black text-[#D97706]">?</span>`
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      html += `<div class="w-full bg-white rounded-2xl border border-[#EAE3D5] p-3 sm:p-4 shadow-2xs">`;
+      html += `<div class="text-[11px] font-extrabold text-[#5C5346] mb-2">1️⃣ 보기 선택 (터치하여 빈칸에 넣기)</div>`;
+      html += `<div class="grid grid-cols-4 gap-2.5">`;
+      puzzle.options.forEach((optSvg, optIdx) => {
+        const isSelected = chosenIdx === optIdx;
+        html += `
+          <button
+            onclick="selectPatternOption(${optIdx})"
+            class="rounded-2xl border-2 p-2.5 flex flex-col items-center justify-center gap-1 transition cursor-pointer active:scale-95 ${
+              isSelected
+                ? "bg-[#E6F7F2] border-[#0D9488] ring-2 ring-[#99D5C9] shadow-xs"
+                : "bg-[#FDFBF7] hover:bg-[#F7F3EA] border-[#E5DEC9]"
+            }"
+          >
+            <span class="text-xs font-black ${isSelected ? "text-[#0F766E]" : "text-[#64748B]"}">${"①②③④"[optIdx]}</span>
+            ${optSvg}
+          </button>
+        `;
+      });
+      html += `</div></div>`;
+
+      const quickChips = puzzle.mode === "common"
+        ? ["바깥 모양이 같아서", "안쪽 도형 특징 때문에", "색칠된 부분이 같아서", "선·점 개수가 같아서"]
+        : puzzle.mode === "sequence"
+        ? ["개수가 1개씩 변해서", "시계 방향으로 회전해서", "위치가 한 칸씩 이동해서", "선분이 추가되어서"]
+        : ["위아래(상하)가 뒤집혀서", "90도·180도 회전해서", "색칠과 크기가 반대로 바뀌어서", "선·점이 대칭 이동해서"];
+
+      html += `
+        <div class="w-full bg-white rounded-2xl border border-[#EAE3D5] p-3.5 sm:p-4 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+            <label for="patternReasonTextarea" class="text-xs font-extrabold text-[#0F766E] flex items-center gap-1.5">
+              <span>✏️</span>
+              <span>2️⃣ 고른 이유(공통점·규칙) 설명하기</span>
+            </label>
+            <span class="text-[10px] font-bold text-[#94A3B8]">이유를 적어야 정답 확인이 완료됩니다</span>
+          </div>
+          <textarea
+            id="patternReasonTextarea"
+            rows="2"
+            oninput="handlePatternReasonInput(this.value)"
+            placeholder="왜 이 그림을 골랐는지 발견한 규칙이나 공통점을 적어 보세요! (예: 도형이 시계 방향으로 90도씩 회전합니다)"
+            class="w-full rounded-xl border border-[#CBD5E1] focus:border-[#0D9488] focus:ring-2 focus:ring-[#99D5C9]/50 bg-[#FDFBF7] px-3 py-2 text-xs sm:text-sm text-[#1E293B] placeholder-[#94A3B8] outline-none resize-none transition"
+          >${patternReasonText}</textarea>
+          <div class="mt-2 flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-bold text-[#7C7265]">빠른 힌트 단어:</span>
+            ${quickChips.map(chip => `
+              <button
+                type="button"
+                onclick="appendReasonChip('${chip}')"
+                class="px-2 py-0.5 rounded-lg bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-[11px] font-bold text-[#5C5346] transition cursor-pointer"
+              >
+                + ${chip}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      html += `</div>`;
+      area.innerHTML = html;
+    }
+
+    // ==========================================
+    // 공통 액션 (힌트 / 다시하기 / 정답 확인)
+    // ==========================================
+    function showHintStep() {
+      const puzzle = patternPuzzles[activeStageIdx][currentProblemIdx];
+      showWsFeedback(`💡 탐정 힌트: ${puzzle.hintText}`, "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+    }
+
+    function resetCurrentProblem() {
+      patternReasonMap[getPatternProblemKey()] = "";
+      initPatternBoardState();
+      renderPatternBoard();
+      document.getElementById("wsFeedbackBox").classList.add("hidden");
+    }
+
+    function checkCurrentAnswer() {
+      const puzzle = patternPuzzles[activeStageIdx][currentProblemIdx];
+      const chosenIdx = patternAnswersState[0];
+      if (chosenIdx === null) {
+        showWsFeedback("❌ 먼저 빈칸(?)에 들어갈 그림 보기를 하나 선택해 주세요.", "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+        return;
+      }
+      if (chosenIdx !== puzzle.answer) {
+        showWsFeedback("❌ 선택한 그림이 공통점·변화 규칙과 맞지 않습니다. 도형의 모양, 색칠, 회전, 개수를 다시 살펴보세요!", "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
+        return;
+      }
+      if (patternReasonText.trim().length < 2) {
+        showWsFeedback("✏️ 정답 그림을 잘 찾았어요! 아래 입력창에 고른 이유(공통점이나 규칙)를 간단히 적어 주세요.", "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+        const textarea = document.getElementById("patternReasonTextarea");
+        if (textarea) textarea.focus();
+        return;
+      }
+
+      completedSetByStage[activeStageIdx].add(currentProblemIdx + 1);
+      renderWorkspace();
+      openSuccessModal();
+    }
+
+    function openSuccessModal() {
+      const stage = topic10.stages[activeStageIdx];
+      const descEl = document.getElementById("successModalDesc");
+      const puzzle = patternPuzzles[activeStageIdx][currentProblemIdx];
+      const userReason = patternReasonText.trim();
+
+      descEl.innerHTML = `
+        <span class="block mb-2.5">${topic10.title} ${stage.name} ${currentProblemIdx + 1}번 문제를 해결했어요!</span>
+        <div class="text-left rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] p-3 text-xs space-y-1.5">
+          <div><span class="font-extrabold text-[#0F766E]">✏️ 내가 적은 이유:</span> <span class="text-[#1E293B]">${userReason}</span></div>
+          <div class="pt-1.5 border-t border-[#DCECE6]"><span class="font-extrabold text-[#B45309]">💡 탐정 핵심 해설:</span> <span class="text-[#52606D]">${puzzle.hintText}</span></div>
+        </div>
+      `;
+
+      const nextBtn = document.getElementById("successNextBtn");
+      if (currentProblemIdx >= stage.count - 1 && activeStageIdx >= topic10.stages.length - 1) {
+        nextBtn.textContent = "처음으로 ↺";
+      } else {
+        nextBtn.textContent = "다음 문제 →";
+      }
+
+      const modal = document.getElementById("successModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeSuccessModal() {
+      const modal = document.getElementById("successModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function goNextFromModal() {
+      closeSuccessModal();
+      const stage = topic10.stages[activeStageIdx];
+
+      if (currentProblemIdx < stage.count - 1) {
+        currentProblemIdx++;
+        renderWorkspace();
+      } else if (activeStageIdx < topic10.stages.length - 1) {
+        activeStageIdx++;
+        currentProblemIdx = 0;
+        renderWorkspace();
+      } else {
+        activeStageIdx = 0;
+        currentProblemIdx = 0;
+        renderWorkspace();
+      }
+    }
+
+    function showWsFeedback(msg, styleClasses) {
+      const box = document.getElementById("wsFeedbackBox");
+      box.textContent = msg;
+      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
+      box.classList.remove("hidden");
+    }
+
+    function openTeacherNotice() {
+      const toast = document.getElementById("toast");
+      toast.classList.remove("opacity-0");
+      setTimeout(() => {
+        toast.classList.add("opacity-0");
+      }, 2600);
+    }
+
+    // 초기 실행 시 바로 주제 10 워크스페이스 렌더링
+    renderWorkspace();
+  </script>
+</body>
+</html>
