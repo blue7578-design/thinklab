@@ -62,7 +62,7 @@
                 <div class="flex items-center gap-2 bg-[#F7F3EA] border border-[#E5DEC9] px-3.5 py-1.5 rounded-full">
                     <span class="text-sm">🏆</span>
                     <span class="text-xs sm:text-sm font-bold text-[#6E5D4F]">
-                        전체 누적 완료 <span id="global-total-solved" class="text-[#C86D3B] font-extrabold">0</span> / <span id="global-total-count">911</span>
+                        전체 누적 완료 <span id="global-total-solved" class="text-[#C86D3B] font-extrabold">0</span> / <span id="global-total-count">1487</span>
                     </span>
                 </div>
             </div>
@@ -194,7 +194,7 @@
                             🕵️
                         </div>
                         <span id="logic-status-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#E6F4F0] text-[#286B5E] border border-[#C5E3DC]">
-                            연결 준비
+                            12개 주제 · 576문항
                         </span>
                     </div>
 
@@ -210,13 +210,14 @@
                         <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EDF7F4] text-[#286B5E]">조건 표 추리</span>
                         <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EDF7F4] text-[#286B5E]">참·거짓 판별</span>
                         <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EDF7F4] text-[#286B5E]">순서·위치 추론</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EDF7F4] text-[#286B5E]">+9개 주제</span>
                     </div>
                 </div>
 
                 <div class="pt-4 border-t border-[#E6F2EE] space-y-2.5">
                     <div class="flex items-center justify-between text-xs font-bold">
                         <span class="text-[#7A6B5D]">나의 수사 진도</span>
-                        <span id="logic-progress-text" class="text-[#2E7A6C] font-extrabold">폴더 연결 대기</span>
+                        <span id="logic-progress-text" class="text-[#2E7A6C] font-extrabold">0 / 576 (0%)</span>
                     </div>
                     <div class="w-full h-2.5 rounded-full bg-[#EDF7F4] overflow-hidden">
                         <div id="logic-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#459687] to-[#2E7A6C] transition-all duration-300" style="width: 0%"></div>
@@ -482,6 +483,7 @@
 
         const SHAPE_TOTAL = 371;
         const MATH_TOTAL = 540;
+        const LOGIC_TOTAL = 576;
 
         function showToast(msg) {
             const box = document.getElementById('toast-box');
@@ -525,7 +527,7 @@
         function getLogicSolvedCount() {
             try {
                 const raw = localStorage.getItem(LOGIC_STORAGE_KEY);
-                if (!raw) return null;
+                if (!raw) return 0;
                 const data = JSON.parse(raw);
                 let sum = 0;
                 Object.values(data).forEach(val => {
@@ -534,7 +536,7 @@
                 });
                 return sum;
             } catch (e) {
-                return null;
+                return 0;
             }
         }
 
@@ -550,14 +552,12 @@
             document.getElementById('math-progress-bar').style.width = `${mathPct}%`;
 
             const logicSolved = getLogicSolvedCount();
-            let totalSolved = shapeSolved + mathSolved;
-            let totalCount = SHAPE_TOTAL + MATH_TOTAL;
+            const logicPct = Math.min(100, Math.round((logicSolved / LOGIC_TOTAL) * 100));
+            document.getElementById('logic-progress-text').textContent = `${logicSolved} / ${LOGIC_TOTAL} (${logicPct}%)`;
+            document.getElementById('logic-progress-bar').style.width = `${logicPct}%`;
 
-            if (logicSolved !== null) {
-                totalSolved += logicSolved;
-                document.getElementById('logic-progress-text').textContent = `${logicSolved} 문항 완료`;
-                document.getElementById('logic-status-badge').textContent = '학습 가능';
-            }
+            const totalSolved = shapeSolved + mathSolved + logicSolved;
+            const totalCount = SHAPE_TOTAL + MATH_TOTAL + LOGIC_TOTAL;
 
             document.getElementById('global-total-solved').textContent = totalSolved;
             document.getElementById('global-total-count').textContent = totalCount;
@@ -924,7 +924,8 @@
                 `"${l.topicTitle}"`, `"${l.levelTitle}"`, l.problemNum,
                 l.attempts, l.resets, l.hints, l.elapsedSec, `"${l.updatedAt}"`
             ].join(','));
-            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
+            const csvContent = '﻿' + [header.join(','), ...rows].join('
+');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
