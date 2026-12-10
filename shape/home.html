@@ -86,7 +86,7 @@
                     <span class="text-[#F59E0B]">★</span>
                     <span>완료</span>
                     <span id="header-solved-count" class="text-[#C86D3B] font-extrabold">0</span>
-                    <span class="text-[#9C9283]">/ <span id="header-total-count">371</span></span>
+                    <span class="text-[#9C9283]">/ <span id="header-total-count">527</span></span>
                 </div>
             </div>
         </div>
@@ -138,7 +138,7 @@
                 <span class="text-lg">📐</span>
                 <h2 class="text-lg font-extrabold text-[#1E293B]">도형 탐험 주제 목록</h2>
                 <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#EFECE4] text-[#6E6557]">
-                    총 9개 주제
+                    총 12개 주제
                 </span>
             </div>
             <p class="text-xs font-medium text-[#7C7265]">
@@ -383,7 +383,7 @@
 
     <script>
         /* =========================================================================
-           1. 공통 상태 & 대시보드 9주제 정의 (톤다운 아이콘 배경색 & 깔끔한 라인 SVG)
+           1. 공통 상태 & 대시보드 12주제 정의 (톤다운 아이콘 배경색 & 깔끔한 라인 SVG)
            ========================================================================= */
         let activeTopic = 'brick';
         const STORAGE_KEY = 'shape_explorer_progress_v1';
@@ -461,8 +461,17 @@
                 svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5V4z"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="9" x2="9" y2="15"/><line x1="15" y1="9" x2="15" y2="15"/></svg>`
             },
             {
-                id: 'mirror',
+                id: 'geoboard',
                 num: 5,
+                title: '기하판',
+                sub: '점판에 고무줄 걸어 다각형 조건·넓이 완성하기 (1~4단계)',
+                ready: true,
+                iconBg: '#7C9885', // 톤다운 포레스트 세이지
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="1.3" fill="currentColor"/><circle cx="12" cy="6" r="1.3" fill="currentColor"/><circle cx="18" cy="6" r="1.3" fill="currentColor"/><circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/><circle cx="6" cy="18" r="1.3" fill="currentColor"/><circle cx="12" cy="18" r="1.3" fill="currentColor"/><circle cx="18" cy="18" r="1.3" fill="currentColor"/><polygon points="12 6 18 18 6 18"/></svg>`
+            },
+            {
+                id: 'mirror',
+                num: 6,
                 title: '거울 대칭',
                 sub: '세로축 · 연속 접기 · 대각선 대칭 완성하기 (1~5단계)',
                 ready: true,
@@ -471,7 +480,7 @@
             },
             {
                 id: 'rotate',
-                num: 6,
+                num: 7,
                 title: '도형 돌리기',
                 sub: '색칠 칸 · 다각형 · 연속 3단계 · 중심점 회전 (1~4단계)',
                 ready: true,
@@ -479,8 +488,17 @@
                 svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>`
             },
             {
+                id: 'congruent',
+                num: 8,
+                title: '합동도형',
+                sub: '모양과 크기가 같은 합동 찾기 & 똑같이 나누기 (1~4단계)',
+                ready: true,
+                iconBg: '#6F869B', // 톤다운 스틸 인디고
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="4 6 11 6 11 11 8 11 8 18 4 18"/><polygon points="13 6 17 6 17 13 20 13 20 18 13 18"/></svg>`
+            },
+            {
                 id: 'perimeter',
-                num: 7,
+                num: 9,
                 title: '도형의 둘레',
                 sub: '사각·삼각·육각 단위 도형으로 둘레 구하고 만들기 (1~4단계)',
                 ready: true,
@@ -489,7 +507,7 @@
             },
             {
                 id: 'area',
-                num: 8,
+                num: 10,
                 title: '도형의 넓이',
                 sub: '성냥개비 도형 넓이 세기 & 옮겨 만들기 (1~5단계)',
                 ready: true,
@@ -498,12 +516,21 @@
             },
             {
                 id: 'cube',
-                num: 9,
+                num: 11,
                 title: '쌓기나무',
                 sub: '입체 개수 세기 · 층수 적기 · 위·앞·옆 모양과 직접 쌓기 (1~5단계)',
                 ready: true,
                 iconBg: '#9B856E', // 톤다운 웜 토프 브라운
                 svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`
+            },
+            {
+                id: 'net',
+                num: 12,
+                title: '펼친그림',
+                sub: '펼친 그림 접어 정육면체·직육면체 완성하기 (1~5단계)',
+                ready: true,
+                iconBg: '#B37A68', // 톤다운 웜 시에나
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5"/><rect x="3" y="8" width="6" height="5"/><rect x="9" y="8" width="6" height="5"/><rect x="15" y="8" width="6" height="5"/><rect x="9" y="13" width="6" height="5"/><rect x="9" y="18" width="6" height="3"/></svg>`
             }
         ];
 
@@ -517,11 +544,14 @@
                     sutile: Array.from(suTileState.solvedSet),
                     tetromino: Array.from(tetroState.solvedSet),
                     pentomino: Array.from(pentoState.solvedSet),
+                    geoboard: Array.from(geoboardState.solvedSet),
                     mirror: Array.from(mirrorState.solvedSet),
                     rotate: Array.from(rotateState.solvedSet),
+                    congruent: Array.from(congruentState.solvedSet),
                     perimeter: Array.from(perimeterState.solvedSet),
                     area: Array.from(areaState.solvedSet),
-                    cube: Array.from(cubeState.solvedSet)
+                    cube: Array.from(cubeState.solvedSet),
+                    net: Array.from(netState.solvedSet)
                 };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
             } catch (e) {}
@@ -536,11 +566,14 @@
                 if (Array.isArray(data.sutile)) suTileState.solvedSet = new Set(data.sutile);
                 if (Array.isArray(data.tetromino)) tetroState.solvedSet = new Set(data.tetromino);
                 if (Array.isArray(data.pentomino)) pentoState.solvedSet = new Set(data.pentomino);
+                if (Array.isArray(data.geoboard)) geoboardState.solvedSet = new Set(data.geoboard);
                 if (Array.isArray(data.mirror)) mirrorState.solvedSet = new Set(data.mirror);
                 if (Array.isArray(data.rotate)) rotateState.solvedSet = new Set(data.rotate);
+                if (Array.isArray(data.congruent)) congruentState.solvedSet = new Set(data.congruent);
                 if (Array.isArray(data.perimeter)) perimeterState.solvedSet = new Set(data.perimeter);
                 if (Array.isArray(data.area)) areaState.solvedSet = new Set(data.area);
                 if (Array.isArray(data.cube)) cubeState.solvedSet = new Set(data.cube);
+                if (Array.isArray(data.net)) netState.solvedSet = new Set(data.net);
             } catch (e) {}
         }
 
@@ -621,6 +654,12 @@
                 { title: '3단계', desc: '주어진 5조각 중 꼭 맞는 4조각 선택하기 (20칸)', ruleBadge: '5개 중 4개 선택', count: 12 },
                 { title: '4단계 (트리플 도전)', desc: '12조각 중 서로 다른 2조각으로 같은 모양 3가지 방법으로 완성!', ruleBadge: '트리플 3가지 방법', count: 6 }
             ],
+            geoboard: [
+                { title: '1단계', desc: '점판에 고무줄을 걸어 여러 가지 삼각형·사각형 만들기', ruleBadge: '삼각형·사각형 만들기 (12문항)', count: 12 },
+                { title: '2단계', desc: '제시된 변과 각도 조건에 맞는 사각형 완성하기', ruleBadge: '조건에 맞는 사각형 (12문항)', count: 12 },
+                { title: '3단계', desc: '대칭축을 기준으로 나머지 절반 고무줄 걸어 완성하기', ruleBadge: '대칭 모양 걸기 (12문항)', count: 12 },
+                { title: '4단계', desc: '제시된 넓이(칸 수)와 똑같은 다각형 만들기', ruleBadge: '넓이 맞춘 다각형 (12문항)', count: 12 }
+            ],
             mirror: [
                 { title: '1단계', desc: '가운데 세로선을 따라 접었을 때 겹치는 칸 색칠하기 (8×6)', ruleBadge: '세로축 대칭 (12문항)', count: 12 },
                 { title: '2단계', desc: '번호 순서(① 가로 → ② 세로 → ③ 세로)대로 연속 접기 기초 (16×8)', ruleBadge: '연속 접기 기초 (6문항)', count: 6 },
@@ -633,6 +672,12 @@
                 { title: '2단계', desc: '6×6 모눈 위 다각형을 화살표 방향과 각도만큼 돌려 오른쪽 모눈의 격자점을 이어 그리세요', ruleBadge: '다각형 선분 돌리기 (8문항)', count: 8 },
                 { title: '3단계', desc: '원래 모양에서 출발해 ① 시계 90° → ② 시계 180° → ③ 시계 270° 세 격자판을 차례로 완성하세요', ruleBadge: '연속 3단계 돌리기 (2문항)', count: 2 },
                 { title: '4단계', desc: '큰 모눈 한가운데 회전의 중심(●)을 기준으로 지정된 각도와 방향만큼 돌린 모양을 그리세요', ruleBadge: '중심점 기준 돌리기 (6문항)', count: 6 }
+            ],
+            congruent: [
+                { title: '1단계', desc: '돌리고 뒤집어진 조각 중 주어진 도형과 합동인 조각 찾기', ruleBadge: '합동 조각 찾기 (12문항)', count: 12 },
+                { title: '2단계', desc: '점판 위에 주어진 도형과 모양과 크기가 같은 합동 도형 그리기', ruleBadge: '합동 도형 그리기 (12문항)', count: 12 },
+                { title: '3단계', desc: '격자 도형을 선 하나로 똑같은 2개의 합동 조각으로 나누기', ruleBadge: '2조각으로 나누기 (12문항)', count: 12 },
+                { title: '4단계', desc: '격자 도형을 모양과 크기가 같은 3~4개의 합동 조각으로 분할하기', ruleBadge: '3~4조각 분할하기 (12문항)', count: 12 }
             ],
             perimeter: [
                 { title: '1단계', desc: '정사각형 모양의 바깥 둘레 길이를 구하세요 (한 변 = 1)', ruleBadge: '정사각형 둘레 구하기 (12문항)', count: 12 },
@@ -653,6 +698,13 @@
                 { title: '3단계', desc: '입체 모양을 위 · 앞 · 옆(오른쪽)에서 바라본 모양을 각각 색칠하여 완성하세요', ruleBadge: '위·앞·옆에서 본 모양 그리기 (8문항)', count: 8 },
                 { title: '4단계', desc: '층수가 적힌 바닥 설계도를 보고 오른쪽 3D 판에 쌓기나무를 똑같이 쌓아 올리세요', ruleBadge: '설계도 보고 직접 쌓기 (8문항)', count: 8 },
                 { title: '5단계 (추론 쌓기)', desc: '위 · 앞 · 옆에서 본 모양 세 가지를 모두 만족하도록 쌓기나무를 직접 쌓아 올리세요!', ruleBadge: '위·앞·옆 모양 보고 추론해 쌓기 (8문항)', count: 8 }
+            ],
+            net: [
+                { title: '1단계', desc: '펼친 그림을 접었을 때 정육면체가 되는 전개도 찾기', ruleBadge: '정육면체 찾기 (12문항)', count: 12 },
+                { title: '2단계', desc: '전개도를 접었을 때 서로 마주 보는 면 찾기', ruleBadge: '마주 보는 면 (12문항)', count: 12 },
+                { title: '3단계', desc: '전개도 위의 무늬와 화살표의 올바른 방향 맞추기', ruleBadge: '무늬 방향 맞추기 (12문항)', count: 12 },
+                { title: '4단계', desc: '접었을 때 서로 만나는 꼭짓점과 모서리 찾기', ruleBadge: '만나는 꼭짓점 (12문항)', count: 12 },
+                { title: '5단계', desc: '직육면체 전개도의 빠진 면을 알맞게 채워 완성하기', ruleBadge: '빠진 면 채우기 (12문항)', count: 12 }
             ]
         };
 
@@ -660,11 +712,14 @@
         let suTileState = { solvedSet: new Set() };
         let tetroState = { solvedSet: new Set() };
         let pentoState = { solvedSet: new Set() };
+        let geoboardState = { solvedSet: new Set() };
         let mirrorState = { solvedSet: new Set() };
         let rotateState = { solvedSet: new Set() };
+        let congruentState = { solvedSet: new Set() };
         let perimeterState = { solvedSet: new Set() };
         let areaState = { solvedSet: new Set() };
         let cubeState = { solvedSet: new Set() };
+        let netState = { solvedSet: new Set() };
 
         function getTopicLevelsData(topicId) {
             return (TOPIC_LEVEL_META[topicId] || []).map(m => ({
@@ -688,11 +743,14 @@
             if (topicId === 'sutile') return suTileState.solvedSet;
             if (topicId === 'tetromino') return tetroState.solvedSet;
             if (topicId === 'pentomino') return pentoState.solvedSet;
+            if (topicId === 'geoboard') return geoboardState.solvedSet;
             if (topicId === 'mirror') return mirrorState.solvedSet;
             if (topicId === 'rotate') return rotateState.solvedSet;
+            if (topicId === 'congruent') return congruentState.solvedSet;
             if (topicId === 'perimeter') return perimeterState.solvedSet;
             if (topicId === 'area') return areaState.solvedSet;
-            return cubeState.solvedSet;
+            if (topicId === 'cube') return cubeState.solvedSet;
+            return netState.solvedSet;
         }
 
         function updateGlobalSolvedHeader() {
@@ -705,7 +763,7 @@
                     if (allowedSet.has(lIdx)) solved++;
                 });
             } else {
-                solved = brickState.solvedSet.size + suTileState.solvedSet.size + tetroState.solvedSet.size + pentoState.solvedSet.size + mirrorState.solvedSet.size + rotateState.solvedSet.size + perimeterState.solvedSet.size + areaState.solvedSet.size + cubeState.solvedSet.size;
+                solved = brickState.solvedSet.size + suTileState.solvedSet.size + tetroState.solvedSet.size + pentoState.solvedSet.size + geoboardState.solvedSet.size + mirrorState.solvedSet.size + rotateState.solvedSet.size + congruentState.solvedSet.size + perimeterState.solvedSet.size + areaState.solvedSet.size + cubeState.solvedSet.size + netState.solvedSet.size;
             }
             document.getElementById('header-solved-count').textContent = solved;
             document.getElementById('header-total-count').textContent = getTotalProblemCount();
