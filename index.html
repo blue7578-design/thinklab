@@ -62,7 +62,7 @@
                 <div class="flex items-center gap-2 bg-[#F7F3EA] border border-[#E5DEC9] px-3.5 py-1.5 rounded-full">
                     <span class="text-sm">🏆</span>
                     <span class="text-xs sm:text-sm font-bold text-[#6E5D4F]">
-                        전체 누적 완료 <span id="global-total-solved" class="text-[#C86D3B] font-extrabold">0</span> / <span id="global-total-count">1487</span>
+                        전체 누적 완료 <span id="global-total-solved" class="text-[#C86D3B] font-extrabold">0</span> / <span id="global-total-count">1620</span>
                     </span>
                 </div>
             </div>
@@ -97,16 +97,16 @@
         <!-- 3개 시리즈 선택 카드 그리드 -->
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-            <!-- 1. 도형 탐험대 (톤다운 오렌지 · 베이지) -->
-            <div onclick="location.href='shape/home.html'"
-                 class="series-card bg-white rounded-3xl border-2 border-[#EADBC8] hover:border-[#D48A5E] hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
+            <!-- 1. 도형 탐험대 (12개 주제) -->
+            <a href="./shape/home.html"
+               class="series-card block no-underline bg-white rounded-3xl border-2 border-[#EADBC8] hover:border-[#D48A5E] hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
                 <div class="space-y-4">
                     <div class="flex items-center justify-between">
                         <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#D17B49] to-[#B86132] text-white flex items-center justify-center text-3xl shadow-xs">
                             🧩
                         </div>
                         <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#FBECE2] text-[#9E4E24] border border-[#EED3C1]">
-                            9개 주제 · 371문항
+                            12개 주제 · 504문항
                         </span>
                     </div>
 
@@ -114,7 +114,7 @@
                         <p class="text-xs font-bold text-[#B86132] mb-0.5">공간지각 · 기하 탐구</p>
                         <h3 class="font-jua text-2xl sm:text-3xl text-[#3D352E]">도형 탐험대</h3>
                         <p class="text-xs sm:text-sm text-[#7A6B5D] mt-2 leading-relaxed">
-                            블릭, 수타일, 테트로미노·펜토미노, 거울 대칭, 도형 돌리기, 둘레·넓이, 쌓기나무까지 손으로 움직이며 익히는 도형 퍼즐!
+                            블릭, 수타일, 테트로미노·펜토미노, 거울 대칭, 도형 돌리기, 둘레·넓이, 쌓기나무, 전개도와 입체도형까지 손으로 움직이며 익히는 도형 퍼즐!
                         </p>
                     </div>
 
@@ -122,14 +122,14 @@
                         <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">창의력 블릭</span>
                         <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">거울 대칭</span>
                         <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">쌓기나무</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">+6개 주제</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">+9개 주제</span>
                     </div>
                 </div>
 
                 <div class="pt-4 border-t border-[#F2E8D9] space-y-2.5">
                     <div class="flex items-center justify-between text-xs font-bold">
                         <span class="text-[#7A6B5D]">나의 탐험 진도</span>
-                        <span id="shape-progress-text" class="text-[#B86132] font-extrabold">0 / 371 (0%)</span>
+                        <span id="shape-progress-text" class="text-[#B86132] font-extrabold">0 / 504 (0%)</span>
                     </div>
                     <div class="w-full h-2.5 rounded-full bg-[#F7F1E7] overflow-hidden">
                         <div id="shape-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#D17B49] to-[#B86132] transition-all duration-300" style="width: 0%"></div>
@@ -139,11 +139,11 @@
                         <span>→</span>
                     </div>
                 </div>
-            </div>
+            </a>
 
-            <!-- 2. 수리 연구소 (톤다운 라벤더 · 베이지) -->
-            <div onclick="location.href='math/home.html'"
-                 class="series-card bg-white rounded-3xl border-2 border-[#E2D6F3] hover:border-[#A484DC] hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
+            <!-- 2. 수리 연구소 -->
+            <a href="./math/home.html"
+               class="series-card block no-underline bg-white rounded-3xl border-2 border-[#E2D6F3] hover:border-[#A484DC] hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
                 <div class="space-y-4">
                     <div class="flex items-center justify-between">
                         <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8B68D6] to-[#6E4EB2] text-white flex items-center justify-center text-3xl shadow-xs">
@@ -183,11 +183,11 @@
                         <span>→</span>
                     </div>
                 </div>
-            </div>
+            </a>
 
-            <!-- 3. 논리 탐정단 (톤다운 세이지 민트 · 베이지) -->
-            <div onclick="openLogicSeries()"
-                 class="series-card bg-white rounded-3xl border-2 border-[#D2E6E1] hover:border-[#6FB3A5] hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
+            <!-- 3. 논리 탐정단 -->
+            <a href="./logic/home.html"
+               class="series-card block no-underline bg-white rounded-3xl border-2 border-[#D2E6E1] hover:border-[#6FB3A5] hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
                 <div class="space-y-4">
                     <div class="flex items-center justify-between">
                         <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#459687] to-[#2E7A6C] text-white flex items-center justify-center text-3xl shadow-xs">
@@ -227,7 +227,7 @@
                         <span>→</span>
                     </div>
                 </div>
-            </div>
+            </a>
 
         </section>
 
@@ -275,12 +275,12 @@
     <div id="hub-teacher-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
         <div class="bg-white border-2 border-[#EADBC8] rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
             <!-- 헤더 -->
-            <div class="bg-gradient-to-r from-[#FBF2E6] via-[#F5F0FC] to-[#F7EFE2] border-b border-[#EADBC8] px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+            <div class="bg-gradient-to-r from-[#FBF2E6] via-[#F5F0FC] to-[#EAF5F2] border-b border-[#EADBC8] px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">🏫</span>
                     <div>
                         <h3 class="font-jua text-xl sm:text-2xl text-[#3D352E] leading-tight">통합 교무실 · 수업 관리 센터</h3>
-                        <p class="text-xs text-[#7A6B5D]">도형 탐험대 · 수리 연구소 전체 수업 배정 및 학생 해결과정을 통합 관리합니다</p>
+                        <p class="text-xs text-[#7A6B5D]">도형 탐험대 · 수리 연구소 · 논리 탐정단 전체 수업 배정 및 학생 해결과정을 통합 관리합니다</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeHubTeacherModal()"
@@ -317,8 +317,9 @@
                                 <label class="block text-xs font-bold text-[#6E5D4F] mb-1">시리즈 선택</label>
                                 <select id="hub-series-select" onchange="onHubSeriesChange()"
                                     class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-[#C86D3B] focus:outline-none text-sm font-bold text-[#3D352E]">
-                                    <option value="shape">🧩 도형 탐험대</option>
-                                    <option value="math">🔬 수리 연구소</option>
+                                    <option value="shape">🧩 도형 탐험대 (12주제)</option>
+                                    <option value="math">🔬 수리 연구소 (12주제)</option>
+                                    <option value="logic">🕵️ 논리 탐정단 (12주제)</option>
                                 </select>
                             </div>
                             <div>
@@ -358,7 +359,7 @@
                                     placeholder="https://script.google.com/macros/s/.../exec"
                                     class="w-full px-2.5 py-1.5 rounded-lg bg-[#FDFBF7] border border-[#DECDB6] focus:border-[#68649C] focus:outline-none text-xs font-mono text-slate-700" />
                                 <p class="text-[10px] text-[#7A6B5D] mt-1 leading-snug">
-                                    여기에 구글 시트 URL을 한 번 입력하면 <strong>도형 탐험대와 수리 연구소 전체에 자동 저장·적용</strong>됩니다.
+                                    여기에 구글 시트 URL을 한 번 입력하면 <strong>도형 탐험대·수리 연구소·논리 탐정단 전체에 자동 저장·적용</strong>됩니다.
                                 </p>
                             </div>
                             <div>
@@ -392,7 +393,7 @@
                             비밀번호 저장
                         </button>
                     </div>
-                    <span class="text-[11px] font-semibold text-[#7A6B5D]">※ 변경된 비밀번호는 도형 탐험대·수리 연구소 교사 관리에도 동일하게 적용됩니다.</span>
+                    <span class="text-[11px] font-semibold text-[#7A6B5D]">※ 변경된 비밀번호는 모든 시리즈의 교사 관리에 동일하게 적용됩니다.</span>
                 </div>
             </div>
 
@@ -424,6 +425,7 @@
                             <option value="all">전체 시리즈</option>
                             <option value="shape">🧩 도형 탐험대</option>
                             <option value="math">🔬 수리 연구소</option>
+                            <option value="logic">🕵️ 논리 탐정단</option>
                         </select>
                         <select id="hub-mon-filter-status" onchange="renderHubMonitorDashboard()"
                             class="px-2.5 py-1.5 rounded-xl bg-white border border-[#DECDB6] text-xs font-bold text-[#3D352E]">
@@ -481,7 +483,7 @@
         const MATH_STORAGE_KEY = 'math_lab_platform_v5_225_grade3';
         const LOGIC_STORAGE_KEY = 'logic_detective_progress_v1';
 
-        const SHAPE_TOTAL = 371;
+        const SHAPE_TOTAL = 504;
         const MATH_TOTAL = 540;
         const LOGIC_TOTAL = 576;
 
@@ -563,21 +565,12 @@
             document.getElementById('global-total-count').textContent = totalCount;
         }
 
-        async function openLogicSeries() {
-            try {
-                const res = await fetch('logic/home.html', { method: 'HEAD' });
-                if (res.ok) {
-                    window.location.href = 'logic/home.html';
-                    return;
-                }
-            } catch (e) {}
-            window.location.href = 'logic/home.html';
-        }
-
         const SHAPE_LOGS_KEY = 'shape_explorer_logs_v1';
         const MATH_LOGS_KEY = 'math_lab_logs_v1';
+        const LOGIC_LOGS_KEY = 'logic_detective_logs_v1';
         const SHAPE_GAS_KEY = 'shape_explorer_gas_url_v1';
         const MATH_GAS_KEY = 'math_lab_gas_url_v1';
+        const LOGIC_GAS_KEY = 'logic_detective_gas_url_v1';
         const UNIFIED_PWD_KEY = 'thinking_series_teacher_pwd_v1';
         const DEFAULT_PWD = '1234';
 
@@ -594,7 +587,10 @@
                     { id: 'rotate', file: 'topic6.html', title: '6. 도형 돌리기', levels: ['1단계 (색칠 칸)', '2단계 (다각형)', '3단계 (연속 3단계)', '4단계 (중심점)'] },
                     { id: 'perimeter', file: 'topic7.html', title: '7. 도형의 둘레', levels: ['1단계 (정사각)', '2단계 (삼각·육각)', '3단계 (조각 붙이기)', '4단계 (다른 모양)'] },
                     { id: 'area', file: 'topic8.html', title: '8. 도형의 넓이', levels: ['1단계 (사각 넓이)', '2단계 (삼각 넓이)', '3단계 (성냥 사각)', '4단계 (성냥 삼각)', '5단계 (탐구)'] },
-                    { id: 'cube', file: 'topic9.html', title: '9. 쌓기나무', levels: ['1단계 (개수 세기)', '2단계 (층수 적기)', '3단계 (위·앞·옆)', '4단계 (설계도 쌓기)', '5단계 (추론 쌓기)'] }
+                    { id: 'cube', file: 'topic9.html', title: '9. 쌓기나무', levels: ['1단계 (개수 세기)', '2단계 (층수 적기)', '3단계 (위·앞·옆)', '4단계 (설계도 쌓기)', '5단계 (추론 쌓기)'] },
+                    { id: 'topic10', file: 'topic10.html', title: '10. 도형 탐험 10주제', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] },
+                    { id: 'topic11', file: 'topic11.html', title: '11. 도형 탐험 11주제', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] },
+                    { id: 'topic12', file: 'topic12.html', title: '12. 도형 탐험 12주제', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] }
                 ]
             },
             math: {
@@ -614,6 +610,16 @@
                     { id: '11', file: 'topic11.html', title: '11. 수배열 마방진', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] },
                     { id: '12', file: 'topic12.html', title: '12. 비밀 금고의 자물쇠', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] }
                 ]
+            },
+            logic: {
+                label: '논리 탐정단',
+                folder: 'logic',
+                topics: Array.from({ length: 12 }, (_, i) => ({
+                    id: String(i + 1),
+                    file: `topic${i + 1}.html`,
+                    title: `${i + 1}. 논리 탐정단 ${i + 1}주제`,
+                    levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화']
+                }))
             }
         };
 
@@ -664,6 +670,7 @@
                 localStorage.setItem(UNIFIED_PWD_KEY, nextPwd);
                 localStorage.setItem('math_lab_teacher_pwd_v1', nextPwd);
                 localStorage.setItem('shape_explorer_teacher_pwd_v1', nextPwd);
+                localStorage.setItem('logic_detective_teacher_pwd_v1', nextPwd);
             } catch (e) {}
             inp.value = '';
             showToast('🔐 교무실 비밀번호가 모든 시리즈에 공통 저장되었습니다!');
@@ -671,7 +678,7 @@
 
         function getHubGasUrl() {
             try {
-                return localStorage.getItem(SHAPE_GAS_KEY) || localStorage.getItem(MATH_GAS_KEY) || '';
+                return localStorage.getItem(SHAPE_GAS_KEY) || localStorage.getItem(MATH_GAS_KEY) || localStorage.getItem(LOGIC_GAS_KEY) || '';
             } catch (e) {
                 return '';
             }
@@ -682,6 +689,7 @@
             try {
                 localStorage.setItem(SHAPE_GAS_KEY, trimmed);
                 localStorage.setItem(MATH_GAS_KEY, trimmed);
+                localStorage.setItem(LOGIC_GAS_KEY, trimmed);
             } catch (e) {}
             updateHubGasBadge(trimmed);
             updateHubStudentUrl();
@@ -755,7 +763,7 @@
             const topicObj = HUB_CATALOG[seriesKey].topics[tIdx];
             const box = document.getElementById('hub-levels-box');
             box.innerHTML = topicObj.levels.map((lvlTitle, idx) => {
-                const val = seriesKey === 'math' ? idx + 1 : idx;
+                const val = seriesKey === 'shape' ? idx : idx + 1;
                 return `
                     <label class="flex items-center gap-2 p-2 rounded-lg border border-[#EFE5D5] hover:bg-[#FBF2E6]/60 cursor-pointer select-none">
                         <input type="checkbox" value="${val}" checked onchange="updateHubStudentUrl()"
@@ -789,7 +797,7 @@
             params.set('mode', 'student');
             params.set('class', className);
             params.set('topic', topicObj.id);
-            const defaultLvl = seriesKey === 'math' ? '1' : '0';
+            const defaultLvl = seriesKey === 'shape' ? '0' : '1';
             params.set('levels', levels.length > 0 ? levels.join(',') : defaultLvl);
 
             const gasUrl = getHubGasUrl();
@@ -797,7 +805,8 @@
 
             const fullUrl = `${baseUrl}?${params.toString()}`;
             document.getElementById('hub-student-url').value = fullUrl;
-            const prefix = seriesKey === 'shape' ? 'SHP' : 'MTH';
+            const prefixMap = { shape: 'SHP', math: 'MTH', logic: 'LGC' };
+            const prefix = prefixMap[seriesKey] || 'SHP';
             const steps = levels.length > 0 ? levels.map(v => seriesKey === 'shape' ? v + 1 : v).join('') : '1';
             document.getElementById('hub-code-badge').textContent = `수업코드 #${prefix}-${steps}`;
         }
@@ -830,12 +839,14 @@
         }
 
         function loadAllSeriesLogs() {
-            let sLogs = [], mLogs = [];
+            let sLogs = [], mLogs = [], lLogs = [];
             try { sLogs = JSON.parse(localStorage.getItem(SHAPE_LOGS_KEY) || '[]'); } catch (e) {}
             try { mLogs = JSON.parse(localStorage.getItem(MATH_LOGS_KEY) || '[]'); } catch (e) {}
+            try { lLogs = JSON.parse(localStorage.getItem(LOGIC_LOGS_KEY) || '[]'); } catch (e) {}
             const map = new Map();
             sLogs.forEach(item => map.set(item.key, { ...item, series: 'shape', seriesLabel: '🧩 도형' }));
             mLogs.forEach(item => map.set(item.key, { ...item, series: 'math', seriesLabel: '🔬 수리' }));
+            lLogs.forEach(item => map.set(item.key, { ...item, series: 'logic', seriesLabel: '🕵️ 논리' }));
             return Array.from(map.values());
         }
 
@@ -846,16 +857,26 @@
                 const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`);
                 const data = await res.json();
                 if (data && data.ok && Array.isArray(data.logs)) {
-                    const shapeOnly = data.logs.filter(l => !String(l.topicId).startsWith('math_'));
+                    const logicOnly = data.logs.filter(l => String(l.topicId).startsWith('logic_'));
                     const mathOnly = data.logs.filter(l => String(l.topicId).startsWith('math_'));
+                    const shapeOnly = data.logs.filter(l => !String(l.topicId).startsWith('math_') && !String(l.topicId).startsWith('logic_'));
                     localStorage.setItem(SHAPE_LOGS_KEY, JSON.stringify(shapeOnly));
                     localStorage.setItem(MATH_LOGS_KEY, JSON.stringify(mathOnly));
+                    localStorage.setItem(LOGIC_LOGS_KEY, JSON.stringify(logicOnly));
                     renderHubMonitorDashboard();
                     if (showFeedback) showToast(`🔄 구글 시트에서 전체 기록 ${data.logs.length}건을 불러왔습니다.`);
                 }
             } catch (e) {
                 if (showFeedback) showToast('⚠️ 구글 시트 연결을 확인해 주세요.');
             }
+        }
+
+        function detectSeriesFromLog(item) {
+            if (item.series) return item.series;
+            const tid = String(item.topicId || '');
+            if (tid.startsWith('math_')) return 'math';
+            if (tid.startsWith('logic_')) return 'logic';
+            return 'shape';
         }
 
         function renderHubMonitorDashboard() {
@@ -875,9 +896,8 @@
             document.getElementById('hub-mon-help').textContent = `${totalHelp}건`;
 
             const filtered = logs.filter(item => {
-                const isMath = String(item.topicId).startsWith('math_');
-                if (fSeries === 'shape' && isMath) return false;
-                if (fSeries === 'math' && !isMath) return false;
+                const sKey = detectSeriesFromLog(item);
+                if (fSeries !== 'all' && sKey !== fSeries) return false;
                 if (fStatus !== 'all' && item.status !== fStatus) return false;
                 return true;
             });
@@ -896,7 +916,9 @@
                 const min = Math.floor((item.elapsedSec || 0) / 60);
                 const sec = (item.elapsedSec || 0) % 60;
                 const timeText = min > 0 ? `${min}분 ${sec}초` : `${sec}초`;
-                const sTag = String(item.topicId).startsWith('math_') ? '🔬 수리' : '🧩 도형';
+                const sKey = detectSeriesFromLog(item);
+                const sTagMap = { shape: '🧩 도형', math: '🔬 수리', logic: '🕵️ 논리' };
+                const sTag = sTagMap[sKey] || '🧩 도형';
 
                 return `<tr class="hover:bg-[#FDFBF7] ${item.status === 'help' ? 'bg-[#FDF0F0]/40' : ''}">
                     <td class="py-2.5 px-3 whitespace-nowrap">${badge}</td>
@@ -917,15 +939,15 @@
             if (logs.length === 0) { showToast('다운로드할 풀이 기록이 없습니다.'); return; }
             const header = ['시리즈', '상태', '학번', '이름', '수업명', '주제', '단계', '문항번호', '시도횟수', '다시하기횟수', '힌트사용횟수', '소요시간(초)', '최근활동시각'];
             const statusMap = { done: '완료', solving: '풀이중', help: '도움필요' };
+            const seriesNameMap = { shape: '도형탐험대', math: '수리연구소', logic: '논리탐정단' };
             const rows = logs.map(l => [
-                String(l.topicId).startsWith('math_') ? '수리연구소' : '도형탐험대',
+                seriesNameMap[detectSeriesFromLog(l)] || '도형탐험대',
                 statusMap[l.status] || l.status,
                 `"${l.studentId}"`, `"${l.studentName}"`, `"${l.className}"`,
                 `"${l.topicTitle}"`, `"${l.levelTitle}"`, l.problemNum,
                 l.attempts, l.resets, l.hints, l.elapsedSec, `"${l.updatedAt}"`
             ].join(','));
-            const csvContent = '﻿' + [header.join(','), ...rows].join('
-');
+            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
@@ -942,6 +964,7 @@
             try {
                 localStorage.setItem(SHAPE_LOGS_KEY, '[]');
                 localStorage.setItem(MATH_LOGS_KEY, '[]');
+                localStorage.setItem(LOGIC_LOGS_KEY, '[]');
             } catch (e) {}
             const url = getHubGasUrl();
             if (url && url.startsWith('http')) {
