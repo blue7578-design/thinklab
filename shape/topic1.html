@@ -932,15 +932,7 @@
             loadBrickProblem(startLevel, 0);
         }
 
-        function goMainHub() {
-            if (sessionConfig.isStudentMode) {
-                showToast('선생님이 배정한 수업 화면에서는 메인 목록으로 이동할 수 없어요!');
-                return;
-            }
-            window.location.href = 'index.html';
-        }
-
-        function goHome() {
+        function navigateToMainSafe() {
             if (sessionConfig.isStudentMode) {
                 showToast('선생님이 배정한 수업 화면에서는 메인 목록으로 이동할 수 없어요!');
                 return;
@@ -950,9 +942,33 @@
                 document.getElementById('game-view').classList.add('hidden');
                 dashEl.classList.remove('hidden');
                 if (typeof renderDashboard === 'function') renderDashboard();
-            } else {
-                window.location.href = 'index.html';
+                return;
             }
+            const candidates = ['./index.html', '../index.html', './main.html'];
+            (async () => {
+                for (const url of candidates) {
+                    try {
+                        const res = await fetch(url, { method: 'HEAD' });
+                        if (res.ok) {
+                            window.location.href = url;
+                            return;
+                        }
+                    } catch (e) {}
+                }
+                if (window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    showToast('연결된 메인 페이지(index.html)가 같은 폴더에 없어 이동할 수 없어요.');
+                }
+            })();
+        }
+
+        function goMainHub() {
+            navigateToMainSafe();
+        }
+
+        function goHome() {
+            navigateToMainSafe();
         }
 
         // 정규화 시에도 짝수/홀수 행의 반칸 어긋남 위상을 보존
