@@ -3,7 +3,7 @@ const STORAGE_KEY = "shape_explorer_progress_v1";
 const LOGS_STORAGE_KEY = "shape_explorer_logs_v1";
 const GAS_URL_STORAGE_KEY = "shape_explorer_gas_url_v1";
 
-// 12개 주제 공통 메타데이터 및 단계별 규칙 & 필승 전략 (학년 표기 100% 제거, 총 527문항)
+// 12개 주제 공통 메타데이터 및 단계별 규칙 & 필승 전략 (총 521문항)
 const TOPICS_META = [
   {
     id: 1, key: "brick", title: "창의력 블릭",
@@ -18,14 +18,12 @@ const TOPICS_META = [
   },
   {
     id: 2, key: "sutile", title: "수타일",
-    tip: "수막대를 선택한 뒤 [90° 돌리기]를 누르면 가로↔세로 방향이 바뀌어요. 가장 긴 막대부터 배치해 보세요!",
+    tip: "숫자 블록을 선택한 뒤 [90° 돌리기]와 [뒤집기]로 방향을 바꿔 가로줄과 세로줄의 목표 합을 동시에 맞춰보세요!",
     stages: [
-      { name: "1단계", count: 12, mission: "주어진 수막대 3개를 모두 사용하여 도형을 빈틈없이 채우세요.", guideTitle: "1단계 · 수타일 기본 규칙", guideRule: "길이가 적힌 수막대 3개를 모두 사용해 목표 도형을 채웁니다.", guideStrategy: "가장 긴 수막대의 자리부터 먼저 고정해 보세요!" },
-      { name: "2단계", count: 12, mission: "주어진 수막대 4개를 모두 사용하여 도형을 빈틈없이 채우세요.", guideTitle: "2단계 · 4개 수막대 교차 배치", guideRule: "제시된 4개의 수막대를 가로·세로로 알맞게 회전시켜 도형을 완성합니다.", guideStrategy: "세로로 길게 뻗은 칸이 있는지 먼저 확인하세요!" },
-      { name: "3단계", count: 6, mission: "제시된 5개의 수막대 중 3개만 골라 도형을 완성하세요.", guideTitle: "3단계 · 5개 중 3개 수막대 선택", guideRule: "5개의 수막대 중 정확히 3개만 사용하여 목표 도형을 채워야 합니다.", guideStrategy: "목표 도형의 전체 칸 수를 먼저 세어 합이 맞는 3개 조합을 찾으세요!" },
-      { name: "4단계", count: 6, mission: "제시된 6개의 수막대 중 4개만 골라 도형을 완성하세요.", guideTitle: "4단계 · 6개 중 4개 수막대 선택", guideRule: "6개의 수막대 중 정확히 4개만 골라 도형을 빈틈없이 채웁니다.", guideStrategy: "가장 긴 가로줄 길이에 딱 맞는 막대가 필요한지 먼저 확인하세요!" },
-      { name: "5단계", count: 9, mission: "1~10 수막대 중 오른쪽에 표시된 목표 개수만큼만 사용하여 도형을 완성하세요.", guideTitle: "5단계 · 1~10 자유 선택 도전", guideRule: "1~10 수막대 중 정해진 개수만큼만 골라 목표 도형을 완성합니다.", guideStrategy: "목표 막대 개수가 적을수록 긴 막대를 많이 써야 합니다!" },
-      { name: "6단계", count: 9, mission: "같은 도형을 왼쪽 판과 오른쪽 판에 서로 다른 막대 개수로 각각 완성하세요.", guideTitle: "6단계 · 쌍둥이 두 가지 방법 도전", guideRule: "왼쪽 판과 오른쪽 판에 제시된 서로 다른 목표 개수에 맞게 각각 수막대를 채워야 합니다.", guideStrategy: "왼쪽 판을 먼저 완성한 뒤, 긴 막대 하나를 두 개의 짧은 막대로 쪼개어 오른쪽 판에 적용해 보세요!" }
+      { name: "1단계", count: 12, mission: "1~2칸 숫자 조각을 회전해 배치하고 가로·세로 목표 합을 동시에 맞추세요.", guideTitle: "1단계 · 방향 전환과 기초 합", guideRule: "주어진 1~2칸 숫자 조각을 빈칸에 모두 배치해 오른쪽과 아래쪽에 표시된 가로·세로 목표 합을 완성합니다.", guideStrategy: "이미 고정된 숫자가 있는 줄부터 남은 합이 얼마인지 계산하면 들어갈 조각이 바로 보입니다!" },
+      { name: "2단계", count: 12, mission: "꺾인 트로미노(3칸) 조각을 돌리고 뒤집어 가로·세로 목표 합을 완성하세요.", guideTitle: "2단계 · 꺾임과 평면 이동", guideRule: "ㄱ자 모양 트로미노 조각을 [90° 돌리기]와 [좌우·상하 뒤집기]로 맞춰 빈칸을 채웁니다. 노란 별표(★×2) 칸은 숫자가 2배로 계산됩니다!", guideStrategy: "꺾인 꼭짓점 숫자는 가로줄과 세로줄에 동시에 더해지므로 교차점부터 자리를 잡아보세요!" },
+      { name: "3단계", count: 12, mission: "테트로미노(4칸) 복합 블록을 배치하고 함정 조각을 걸러내 목표 합을 완성하세요.", guideTitle: "3단계 · 복합 블록과 조건 추론", guideRule: "4칸짜리 테트로미노 조각들을 배치하되, 여분으로 주어진 함정 조각은 제외하고 목표 개수로 판을 완성합니다.", guideStrategy: "숫자가 지나치게 크거나 모서리에 1칸 빈틈을 만드는 함정 조각부터 먼저 찾아 제외하세요!" },
+      { name: "4단계", count: 12, mission: "격자를 꽉 채우지 않고 빈칸(0)을 남겨 가로·세로 목표 합을 만족하도록 조각을 배치하세요.", guideTitle: "4단계 · 마스터 융합 퍼즐", guideRule: "4단계에서는 모든 칸을 채우지 않으며, 조각이 놓이지 않은 빈칸은 0으로 계산됩니다. 주어진 조각으로 목표 합만 정확히 맞추세요.", guideStrategy: "목표 합이 큰 줄이나 별표(★×2) 칸이 있는 위치부터 조각이 지나가도록 설계해 보세요!" }
     ]
   },
   {
@@ -158,7 +156,7 @@ try {
 } catch (e) {}
 
 let brickState = { levelIdx: 0, problemIdx: 0, selectedPieceId: null, pieceOrientations: {}, placedPieces: [], solvedSet: new Set() };
-let suTileState = { levelIdx: 0, problemIdx: 0, selectedLen: null, rodDirections: {}, placedLeft: [], placedRight: [], solvedSet: new Set() };
+let suTileState = { levelIdx: 0, problemIdx: 0, selectedPieceId: null, pieceCellsMap: {}, placedPieces: [], solvedSet: new Set() };
 let tetroState = { levelIdx: 0, problemIdx: 0, selectedSlotIdx: null, pieceOrientations: {}, placedPieces: [], solvedSet: new Set() };
 let pentoState = { levelIdx: 0, problemIdx: 0, selectedPieceId: null, pieceOrientations: {}, placedPieces: [], placedBoards: [[], [], []], solvedSet: new Set() };
 let geoboardState = { levelIdx: 0, problemIdx: 0, selectedPins: [], solvedSet: new Set() };
@@ -228,54 +226,56 @@ function injectCommonWorkspaceLayout() {
             <span class="text-[#F59E0B]">★</span>
             <span>완료</span>
             <span id="header-solved-count" class="text-[#EA580C] font-extrabold">0</span>
-            <span class="text-[#9C9283]">/ <span id="header-total-count">527</span></span>
+            <span class="text-[#9C9283]">/ <span id="header-total-count">521</span></span>
           </div>
         </div>
       </div>
     </header>
 
-    <section id="game-view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-2.5 md:h-[calc(100dvh-3.25rem)] md:overflow-hidden">
+    <section id="game-view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-2 md:h-[calc(100dvh-3.25rem)] md:overflow-hidden">
       <div class="flex flex-col md:flex-row gap-3 items-stretch h-full">
 
-        <!-- 좌측 사이드바 -->
-        <aside class="w-full md:w-[238px] lg:w-[258px] shrink-0 bg-white rounded-3xl border border-[#E5DEC9] p-3.5 lg:p-4 flex flex-col justify-between shadow-xs md:overflow-y-auto">
-          <div>
-            <button id="btn-go-home" onclick="goHome()"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] transition cursor-pointer mb-2.5 active:scale-95">
-              <span>←</span>
-              <span>메인으로</span>
-            </button>
-
-            <div class="flex items-center gap-2 mb-2.5 pb-2.5 border-b border-[#F3EFE6]">
+        <!-- 좌측 사이드바 (태블릿 가로모드에서 하단 탐험 포인트가 가려지지 않도록 상단 컴팩트 + 문제번호 내부 스크롤 구조) -->
+        <aside id="shape-sidebar" class="w-full md:w-[244px] lg:w-[260px] shrink-0 bg-white rounded-3xl border border-[#E5DEC9] p-3 lg:p-3.5 flex flex-col justify-between gap-2 shadow-xs md:h-full md:min-h-0 md:overflow-hidden">
+          <div class="flex flex-col min-h-0 flex-1">
+            <div class="flex items-center justify-between gap-1.5 mb-1.5 shrink-0">
+              <button id="btn-go-home" onclick="goHome()"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] transition cursor-pointer active:scale-95">
+                <span>←</span>
+                <span>메인으로</span>
+              </button>
               <span id="game-topic-badge" class="px-2 py-0.5 rounded-lg bg-[#FFF0E5] text-[#C2410C] text-xs font-extrabold shrink-0">주제 1</span>
+            </div>
+
+            <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-[#F3EFE6] shrink-0">
               <h2 id="game-topic-title" class="text-base font-black text-[#2F2A24] tracking-tight truncate">창의력 블릭</h2>
             </div>
 
-            <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center justify-between mb-1 shrink-0">
               <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
               <span id="level-progress-text" class="text-xs font-extrabold text-[#EA580C]">0 / 12 완료</span>
             </div>
 
-            <div id="level-tabs" class="grid grid-cols-3 gap-1.5 mb-2.5"></div>
+            <div id="level-tabs" class="grid grid-cols-3 gap-1 mb-2 shrink-0"></div>
 
             <!-- 📖 규칙 & 필승 전략 버튼 (단계 첫 진입 시 모달 자동 오픈) -->
             <button onclick="openStageGuideModal(true)"
-              class="w-full py-2 px-3 mb-3 rounded-xl bg-[#FEF9E7] hover:bg-[#FEF3C7] border border-[#FDE68A] text-xs font-extrabold text-[#B45309] flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs active:scale-95">
+              class="w-full py-1.5 px-2.5 mb-2 rounded-xl bg-[#FEF9E7] hover:bg-[#FEF3C7] border border-[#FDE68A] text-xs font-extrabold text-[#B45309] flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs active:scale-95 shrink-0">
               <span>📖</span>
               <span>규칙 &amp; 필승 전략</span>
             </button>
 
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
+            <div class="flex flex-col min-h-0 flex-1">
+              <div class="flex items-center justify-between mb-1 shrink-0">
                 <span id="stage-desc-label" class="text-xs font-extrabold text-[#475569]">1단계:</span>
                 <span id="level-rule-badge" class="text-[10px] font-extrabold text-[#C2410C] bg-[#FFF0E5] px-2 py-0.5 rounded-md border border-[#FED7AA]">도전</span>
               </div>
-              <div id="problem-tabs" class="grid grid-cols-4 gap-1.5"></div>
+              <div id="problem-tabs" class="grid grid-cols-4 gap-1 overflow-y-auto pr-0.5 min-h-0"></div>
             </div>
           </div>
 
-          <!-- 하단 컴팩트 💡 탐험 포인트 -->
-          <div class="mt-3 pt-2.5 border-t border-[#F3EFE6]">
+          <!-- 하단 컴팩트 💡 탐험 포인트 (항상 하단에 고정 표시) -->
+          <div class="pt-2 border-t border-[#F3EFE6] shrink-0">
             <div class="rounded-xl bg-[#FFF7F0] border border-[#FED7AA] px-2.5 py-2">
               <div class="text-[11px] font-extrabold text-[#C2410C] mb-0.5">💡 탐험 포인트</div>
               <p id="wsTopicTip" class="text-[11px] text-[#5C4E40] leading-snug"></p>
@@ -286,7 +286,7 @@ function injectCommonWorkspaceLayout() {
         <!-- 우측 메인 작업 영역 -->
         <div class="flex-1 bg-white rounded-3xl border border-[#E5DEC9] p-3 lg:p-4 flex flex-col gap-2.5 shadow-xs min-h-0">
 
-          <!-- 상단 액션/도구 바: 연살구색 배경 + 진한 주황 포인트, 버튼 순서 [힌트] [다시하기] [정답 확인] 고정 -->
+          <!-- 상단 액션/도구 바 -->
           <div id="top-tray-bar" class="rounded-2xl bg-[#FFF3E8] border border-[#FCD9BD] px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2 flex-wrap flex-1 min-w-0">
               <span id="tray-instruction" class="px-2.5 py-1 rounded-lg bg-white border border-[#FCD9BD] text-xs font-extrabold text-[#C2410C] shrink-0">
@@ -336,7 +336,7 @@ function injectCommonWorkspaceLayout() {
             </div>
           </div>
 
-          <!-- 문제 섹션 컨테이너: 따뜻한 베이지 기본 배경 -->
+          <!-- 문제 섹션 컨테이너 -->
           <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/85 p-3 lg:p-4 flex flex-col justify-between relative min-h-0 overflow-y-auto">
             <div class="flex flex-col gap-2 shrink-0">
               <div class="flex items-center justify-between gap-2">
@@ -352,7 +352,6 @@ function injectCommonWorkspaceLayout() {
                 <p id="wsMissionText" class="text-xs sm:text-sm font-extrabold text-[#78350F] leading-snug"></p>
               </div>
 
-              <!-- 실시간 피드백 배너 (기하판 등 사용) -->
               <div id="feedback-box" class="hidden w-full px-3.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-2">
                 <span id="feedback-icon">💡</span>
                 <span id="feedback-text">안내 메시지</span>
@@ -415,7 +414,7 @@ function injectCommonWorkspaceLayout() {
       </div>
     </div>
 
-    <!-- 정답 완료 축하 모달 (마지막 단계 마지막 문제 시 [🏠 메인으로] 버튼 배치) -->
+    <!-- 정답 완료 축하 모달 -->
     <div id="success-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
       <div class="bg-white border-2 border-[#FED7AA] rounded-3xl max-w-md w-full p-6 text-center shadow-2xl animate-celebrate">
         <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-[#FEF9E7] border border-[#FDE68A] flex items-center justify-center text-3xl shadow-2xs">
@@ -839,7 +838,7 @@ function renderLevelAndProblemTabs() {
     const active = idx === curL;
     return `
       <button onclick="loadTopicProblemByIndex(${idx}, 0, true)" ${isLocked ? "disabled" : ""}
-        class="py-1.5 px-1 rounded-xl text-xs font-extrabold transition ${
+        class="py-1 px-1 rounded-xl text-xs font-extrabold transition ${
           isLocked
             ? "bg-slate-100 text-slate-300 border border-slate-200 cursor-not-allowed"
             : active
@@ -881,7 +880,7 @@ function renderLevelAndProblemTabs() {
     }
     qHtml += `
       <button onclick="loadTopicProblemByIndex(${curL}, ${idx}, false)"
-        class="h-8.5 lg:h-9 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
+        class="h-7 lg:h-7.5 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
         ${solved && !active ? "✓" : idx + 1}
       </button>
     `;
