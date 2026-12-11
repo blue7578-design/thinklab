@@ -23,21 +23,52 @@
     <style>
         body {
             background-color: #FAF6EE;
-            background-image: radial-gradient(#E4D8C1 1.4px, transparent 1.4px);
+            background-image: radial-gradient(#E3D5BD 1.5px, transparent 1.5px);
             background-size: 20px 20px;
             color: #3D3126;
         }
 
-        /* 카드 hover 및 클릭 애니메이션 */
-        .image-card {
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+        /* 나무 액자 스타일 (히어로 배너 & 하단 푸터) */
+        .wood-frame {
+            background: linear-gradient(180deg, #C79A6B 0%, #A9794B 50%, #926338 100%);
+            border: 2.5px solid #6E4723;
+            box-shadow:
+                inset 0 1.5px 0 rgba(255, 244, 224, 0.45),
+                inset 0 -1.5px 0 rgba(78, 46, 18, 0.45),
+                0 6px 14px rgba(82, 56, 30, 0.14);
         }
-        .image-card:hover {
-            transform: translateY(-4px);
-            filter: drop-shadow(0 10px 14px rgba(82, 56, 30, 0.16));
+
+        /* 시리즈 카드 공통 프레임 */
+        .series-card {
+            background: linear-gradient(180deg, #FFFDF8 0%, #FAF3E6 100%);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
         }
-        .image-card:active {
-            transform: scale(0.985);
+        .series-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 24px rgba(82, 56, 30, 0.16);
+        }
+        .series-card:active {
+            transform: scale(0.988);
+        }
+
+        /* 카드별 컬러 테두리 */
+        .card-border-shape {
+            border: 3px solid #A87A51;
+            box-shadow: 0 5px 12px rgba(122, 84, 48, 0.12), inset 0 0 0 2px #F3E5D0;
+        }
+        .card-border-math {
+            border: 3px solid #D4A14A;
+            box-shadow: 0 5px 12px rgba(176, 128, 42, 0.14), inset 0 0 0 2px #FBF0D4;
+        }
+        .card-border-logic {
+            border: 3px solid #6D8F74;
+            box-shadow: 0 5px 12px rgba(72, 110, 82, 0.13), inset 0 0 0 2px #E3EFE5;
+        }
+
+        /* 상단 일러스트 하단 자연스러운 페이드 */
+        .illus-fade {
+            -webkit-mask-image: linear-gradient(to bottom, black 64%, transparent 100%);
+            mask-image: linear-gradient(to bottom, black 64%, transparent 100%);
         }
 
         /* 교무실 나무 명패 버튼 */
@@ -57,7 +88,7 @@
     <header class="sticky top-0 z-40 bg-[#FAF6EE]/95 backdrop-blur-md border-b border-[#E5D9C3] px-4 sm:px-5 py-2.5">
         <div class="max-w-5xl mx-auto flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2">
-                <div class="w-9 h-9 rounded-xl bg-[#FFF6DF] border-2 border-[#E7C679] flex items-center justify-center shadow-xs text-xl">
+                <div class="w-9 h-9 rounded-xl bg-[#FFF6DF] border-2 border-[#E7C679] flex items-center justify-center shadow-2xs text-xl">
                     ✨
                 </div>
                 <div class="flex items-center gap-2">
@@ -76,57 +107,253 @@
                 <div class="flex items-center gap-1.5 bg-[#F6EFE2] border-2 border-[#DFD1B8] px-3 py-1.5 rounded-full shadow-2xs">
                     <span class="text-xs sm:text-sm">🏆</span>
                     <span class="text-[11px] sm:text-xs font-bold text-[#5C4938]">
-                        전체 누적 완료 <span id="global-total-solved" class="text-[#B8612A] font-extrabold">0</span> / <span id="global-total-count">1487</span>
+                        전체 누적 완료 <span id="global-total-solved" class="text-[#B8612A] font-extrabold">0</span> / <span id="global-total-count">1620</span>
                     </span>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- 메인 컨텐츠 (태블릿 한 화면 최적화: 좁은 간격 & max-w-5xl) -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-5 py-3 sm:py-4 flex flex-col justify-center gap-3 sm:gap-3.5">
+    <!-- 메인 컨텐츠 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-5 py-4 sm:py-5 flex flex-col justify-center gap-4 sm:gap-5">
 
-        <!-- 1. 히어로 배너 (images/banner.png) -->
+        <!-- 1. 나무 액자 히어로 배너 (images/banner.png) -->
         <section class="relative w-full">
-            <img src="images/banner.png"
-                 alt="초등 수학·사고력 인터랙티브 플랫폼 - 오늘 어떤 탐험을 시작할까요?"
-                 class="w-full h-auto block rounded-xl sm:rounded-2xl" />
+            <!-- 좌측 상단 담쟁이 잎사귀 장식 -->
+            <svg class="pointer-events-none select-none w-24 h-24 sm:w-28 sm:h-28 absolute -top-3 -left-3 z-20 drop-shadow-sm" viewBox="0 0 120 120" fill="none">
+                <path d="M12 96 C10 56, 30 22, 92 12" stroke="#5D7E46" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M24 38 C10 34, 6 20, 18 14 C28 10, 34 24, 24 38 Z" fill="#7CA358" stroke="#4D6B37" stroke-width="2"/>
+                <path d="M46 22 C42 8, 56 2, 66 12 C72 20, 58 28, 46 22 Z" fill="#8FB569" stroke="#4D6B37" stroke-width="2"/>
+                <path d="M16 66 C4 66, 2 52, 14 48 C24 44, 26 58, 16 66 Z" fill="#6F944D" stroke="#4D6B37" stroke-width="2"/>
+                <path d="M74 16 C78 4, 92 4, 96 14 C98 22, 84 24, 74 16 Z" fill="#7CA358" stroke="#4D6B37" stroke-width="2"/>
+                <circle cx="34" cy="28" r="3" fill="#B5D18C"/>
+            </svg>
+
+            <!-- 우측 상단 담쟁이 잎사귀 장식 -->
+            <svg class="pointer-events-none select-none w-24 h-24 sm:w-28 sm:h-28 absolute -top-3 -right-3 z-20 drop-shadow-sm scale-x-[-1]" viewBox="0 0 120 120" fill="none">
+                <path d="M12 96 C10 56, 30 22, 92 12" stroke="#5D7E46" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M24 38 C10 34, 6 20, 18 14 C28 10, 34 24, 24 38 Z" fill="#7CA358" stroke="#4D6B37" stroke-width="2"/>
+                <path d="M46 22 C42 8, 56 2, 66 12 C72 20, 58 28, 46 22 Z" fill="#8FB569" stroke="#4D6B37" stroke-width="2"/>
+                <path d="M16 66 C4 66, 2 52, 14 48 C24 44, 26 58, 16 66 Z" fill="#6F944D" stroke="#4D6B37" stroke-width="2"/>
+            </svg>
+
+            <!-- 나무 액자 외곽 -->
+            <div class="wood-frame rounded-2xl sm:rounded-3xl p-2 sm:p-2.5">
+                <div class="relative rounded-xl sm:rounded-2xl overflow-hidden border-2 border-[#7E542D] bg-[#FAF3E4] min-h-[172px] sm:min-h-[200px] flex items-center">
+                    <!-- 히어로 일러스트 -->
+                    <img src="images/banner.png"
+                         alt="초등 수학·사고력 인터랙티브 플랫폼 - 오늘 어떤 탐험을 시작할까요?"
+                         class="absolute inset-0 w-full h-full object-cover object-right select-none pointer-events-none" />
+                    <!-- 좌측 가독성 보장 그라데이션 -->
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#FAF3E4] via-[#FAF3E4]/90 to-transparent sm:via-[#FAF3E4]/55"></div>
+
+                    <!-- 좌측 타이틀 영역 -->
+                    <div class="relative z-10 px-5 sm:px-8 py-5 sm:py-6 max-w-xl">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFDF8]/95 border border-[#DEC9A4] text-[#785536] text-xs font-extrabold mb-2.5 shadow-2xs">
+                            <span>초등 수학·사고력 인터랙티브 플랫폼</span>
+                            <span class="text-[#D49B38]">✦</span>
+                        </div>
+                        <h2 class="font-jua text-2xl sm:text-4xl text-[#3E2F22] tracking-tight flex items-center gap-2 leading-snug">
+                            <span>오늘 어떤 탐험을 시작할까요?</span>
+                            <span class="text-xl sm:text-2xl text-[#B98544]">⚙️✨</span>
+                        </h2>
+                        <p class="text-xs sm:text-sm font-bold text-[#624E3C] mt-1.5 leading-relaxed">
+                            도형 감각, 수리 연산 추리, 논리적 문제 해결력까지! 원하는 탐구 세계관을 선택해 단계별로 도전해 보세요.
+                        </p>
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <!-- 2. 3개 시리즈 선택 카드 그리드 (태블릿 md 이상 3열 가로 배치, 진도 오버레이 제거) -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-3.5 items-start">
+        <!-- 2. 3개 시리즈 선택 카드 그리드 -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
 
-            <!-- 1) 도형 탐험대 카드 -->
-            <div onclick="location.href='shape/home.html'"
-                 class="image-card relative w-full cursor-pointer select-none">
-                <img src="images/card-shape.png"
-                     alt="도형 탐험대 - 공간지각 · 기하 탐구"
-                     class="w-full h-auto block rounded-[22px]" />
-            </div>
+            <!-- 1) 도형 탐험대 카드 (images/card-shape.png) -->
+            <article onclick="location.href='shape/home.html'"
+                class="series-card card-border-shape relative rounded-[24px] overflow-hidden cursor-pointer select-none flex flex-col justify-between group">
 
-            <!-- 2) 수리 연구소 카드 -->
-            <div onclick="location.href='math/home.html'"
-                 class="image-card relative w-full cursor-pointer select-none">
-                <img src="images/card-math.png"
-                     alt="수리 연구소 - 창의 연산 · 대수 추리"
-                     class="w-full h-auto block rounded-[22px]" />
-            </div>
+                <!-- 상단 일러스트 -->
+                <div class="relative h-44 sm:h-48 w-full overflow-hidden bg-[#DCECF0]">
+                    <img src="images/card-shape.png"
+                         alt="도형 탐험대 - 공간지각 · 기하 탐구"
+                         class="w-full h-full object-cover object-center illus-fade group-hover:scale-105 transition-transform duration-500" />
+                    <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#FDF9F1] to-transparent"></div>
 
-            <!-- 3) 논리 탐정단 카드 -->
-            <div onclick="openLogicSeries()"
-                 class="image-card relative w-full cursor-pointer select-none">
-                <img src="images/card-logic.png"
-                     alt="논리 탐정단 - 조건 추리 · 논리 퍼즐"
-                     class="w-full h-auto block rounded-[22px]" />
-            </div>
+                    <!-- 우측 상단 문항 배지 -->
+                    <span class="absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-[#5D4938]/90 text-[#FFFDF8] text-[11px] font-extrabold shadow-sm">
+                        12개 주제 · 504문항
+                    </span>
+
+                    <!-- 좌측 하단 입체 아이콘 배지 -->
+                    <div class="absolute bottom-1 left-5 w-12 h-12 rounded-2xl bg-[#FFFDF7] border-2 border-[#C7A17A] shadow-sm flex items-center justify-center text-2xl">
+                        🧩
+                    </div>
+                </div>
+
+                <!-- 본문 영역 -->
+                <div class="px-5 pt-1.5 pb-4 flex-1 flex flex-col justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold text-[#9A683B]">공간지각 · 기하 탐구</p>
+                        <h3 class="font-jua text-2xl sm:text-[26px] text-[#3B2E22] mt-0.5">도형 탐험대</h3>
+                        <p class="text-xs text-[#5E4D3E] font-medium leading-relaxed mt-2">
+                            블릭, 수타일, 테트로미노·펜토미노, 거울 대칭, 도형 돌리기, 둘레·넓이, 쌓기나무까지 손으로 움직이며 익히는 도형 퍼즐!
+                        </p>
+
+                        <!-- 주제 태그 칩 -->
+                        <div class="flex flex-wrap gap-1.5 mt-3">
+                            <span class="px-2 py-0.5 rounded-md bg-[#F3E7D6] border border-[#DEC9AE] text-[#7A5434] text-[11px] font-bold">창의력 블릭</span>
+                            <span class="px-2 py-0.5 rounded-md bg-[#F3E7D6] border border-[#DEC9AE] text-[#7A5434] text-[11px] font-bold">거울 대칭</span>
+                            <span class="px-2 py-0.5 rounded-md bg-[#F3E7D6] border border-[#DEC9AE] text-[#7A5434] text-[11px] font-bold">쌓기나무</span>
+                            <span class="px-2 py-0.5 rounded-md bg-[#EFE7DC] border border-[#DDD1C0] text-[#8A7560] text-[11px] font-bold">+9개 주제</span>
+                        </div>
+                    </div>
+
+                    <!-- 진도 바 & 입장 버튼 -->
+                    <div class="mt-4 pt-3 border-t border-[#E8DCC8]">
+                        <div class="flex items-center justify-between text-xs font-bold text-[#6E5A47] mb-1.5">
+                            <span>나의 탐험 진도</span>
+                            <span id="shape-progress-text" class="text-[#8E5B30] font-extrabold">0 / 504 (0%)</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-[#E8DEC9] overflow-hidden p-0.5 border border-[#D8C9B0]">
+                            <div id="shape-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#B88352] to-[#8E5B30] transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between text-sm font-extrabold text-[#7B4E27] group-hover:text-[#573416]">
+                            <span class="flex items-center gap-1.5">도형 탐험대 입장하기 <span>🏃</span></span>
+                            <span class="text-base group-hover:translate-x-1 transition-transform">→</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 2) 수리 연구소 카드 (images/card-math.png) -->
+            <article onclick="location.href='math/home.html'"
+                class="series-card card-border-math relative rounded-[24px] overflow-hidden cursor-pointer select-none flex flex-col justify-between group">
+
+                <!-- 상단 일러스트 -->
+                <div class="relative h-44 sm:h-48 w-full overflow-hidden bg-[#F3E5C8]">
+                    <img src="images/card-math.png"
+                         alt="수리 연구소 - 창의 연산 · 대수 추리"
+                         class="w-full h-full object-cover object-center illus-fade group-hover:scale-105 transition-transform duration-500" />
+                    <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#FDF9F1] to-transparent"></div>
+
+                    <!-- 우측 상단 문항 배지 -->
+                    <span class="absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-[#5D4938]/90 text-[#FFFDF8] text-[11px] font-extrabold shadow-sm">
+                        12개 주제 · 540문항
+                    </span>
+
+                    <!-- 좌측 하단 입체 아이콘 배지 -->
+                    <div class="absolute bottom-1 left-5 w-12 h-12 rounded-2xl bg-[#FFFDF7] border-2 border-[#DFB15B] shadow-sm flex items-center justify-center text-2xl">
+                        🔬
+                    </div>
+                </div>
+
+                <!-- 본문 영역 -->
+                <div class="px-5 pt-1.5 pb-4 flex-1 flex flex-col justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold text-[#B87D24]">창의 연산 · 대수 추리</p>
+                        <h3 class="font-jua text-2xl sm:text-[26px] text-[#3B2E22] mt-0.5">수리 연구소</h3>
+                        <p class="text-xs text-[#5E4D3E] font-medium leading-relaxed mt-2">
+                            고장 난 계산기, 연산 징검다리, 피자 분수, 덧셈 피라미드, 비밀 계산 기계, 블록 저울과 마법삼각형까지!
+                        </p>
+
+                        <!-- 주제 태그 칩 -->
+                        <div class="flex flex-wrap gap-1.5 mt-3">
+                            <span class="px-2 py-0.5 rounded-md bg-[#FBF0D6] border border-[#E7CE98] text-[#966318] text-[11px] font-bold">고장 난 계산기</span>
+                            <span class="px-2 py-0.5 rounded-md bg-[#FBF0D6] border border-[#E7CE98] text-[#966318] text-[11px] font-bold">블록 저울</span>
+                            <span class="px-2 py-0.5 rounded-md bg-[#FBF0D6] border border-[#E7CE98] text-[#966318] text-[11px] font-bold">마법삼각형</span>
+                            <span class="px-2 py-0.5 rounded-md bg-[#F5ECDC] border border-[#E3D5BC] text-[#8E744C] text-[11px] font-bold">+9개 주제</span>
+                        </div>
+                    </div>
+
+                    <!-- 진도 바 & 입장 버튼 -->
+                    <div class="mt-4 pt-3 border-t border-[#EADDC4]">
+                        <div class="flex items-center justify-between text-xs font-bold text-[#6E5A47] mb-1.5">
+                            <span>나의 연구 진도</span>
+                            <span id="math-progress-text" class="text-[#A86E18] font-extrabold">0 / 540 (0%)</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-[#ECE2CE] overflow-hidden p-0.5 border border-[#DFCEAF]">
+                            <div id="math-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#E2B04A] to-[#B87D24] transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between text-sm font-extrabold text-[#9E6816] group-hover:text-[#734A0C]">
+                            <span class="flex items-center gap-1.5">수리 연구소 입장하기 <span>🏃</span></span>
+                            <span class="text-base group-hover:translate-x-1 transition-transform">→</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 3) 논리 탐정단 카드 (images/card-logic.png) -->
+            <article onclick="openLogicSeries()"
+                class="series-card card-border-logic relative rounded-[24px] overflow-hidden cursor-pointer select-none flex flex-col justify-between group">
+
+                <!-- 상단 일러스트 -->
+                <div class="relative h-44 sm:h-48 w-full overflow-hidden bg-[#E3ECE4]">
+                    <img src="images/card-logic.png"
+                         alt="논리 탐정단 - 조건 추리 · 논리 퍼즐"
+                         class="w-full h-full object-cover object-center illus-fade group-hover:scale-105 transition-transform duration-500" />
+                    <div class="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#FDF9F1] to-transparent"></div>
+
+                    <!-- 우측 상단 문항 배지 -->
+                    <span class="absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-[#485E4D]/95 text-[#FFFDF8] text-[11px] font-extrabold shadow-sm">
+                        12개 주제 · 576문항
+                    </span>
+
+                    <!-- 좌측 하단 입체 아이콘 배지 -->
+                    <div class="absolute bottom-1 left-5 w-12 h-12 rounded-2xl bg-[#FFFDF7] border-2 border-[#7C9F83] shadow-sm flex items-center justify-center text-2xl">
+                        🕵️
+                    </div>
+                </div>
+
+                <!-- 본문 영역 -->
+                <div class="px-5 pt-1.5 pb-4 flex-1 flex flex-col justify-between">
+                    <div>
+                        <p class="text-xs font-extrabold text-[#4E7858]">조건 추리 · 논리 퍼즐</p>
+                        <h3 class="font-jua text-2xl sm:text-[26px] text-[#3B2E22] mt-0.5">논리 탐정단</h3>
+                        <p class="text-xs text-[#5E4D3E] font-medium leading-relaxed mt-2">
+                            단서와 조건표를 분석해 숨겨진 진실과 규칙을 찾아내는 탐정 추리 미션!
+                        </p>
+
+                        <!-- 주제 태그 칩 -->
+                        <div class="flex flex-wrap gap-1.5 mt-3">
+                            <span class="px-2 py-0.5 rounded-md bg-[#E6F1E8] border border-[#BDD6C2] text-[#3F6949] text-[11px] font-bold">조건 표 추리</span>
+                            <span class="px-2 py-0.5 rounded-md bg-[#E6F1E8] border border-[#BDD6C2] text-[#3F6949] text-[11px] font-bold">참·거짓 판별</span>
+                            <span class="px-2 py-0.5 rounded-md bg-[#E6F1E8] border border-[#BDD6C2] text-[#3F6949] text-[11px] font-bold">순서·위치 추론</span>
+                            <span class="px-2 py-0.5 rounded-md bg-[#ECF2ED] border border-[#CAD8CD] text-[#5B7A62] text-[11px] font-bold">+9개 주제</span>
+                        </div>
+                    </div>
+
+                    <!-- 진도 바 & 입장 버튼 -->
+                    <div class="mt-4 pt-3 border-t border-[#DCE5DD]">
+                        <div class="flex items-center justify-between text-xs font-bold text-[#5C6E60] mb-1.5">
+                            <span>나의 수사 진도</span>
+                            <span id="logic-progress-text" class="text-[#3E6A49] font-extrabold">0 / 576 (0%)</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-[#E1EAE3] overflow-hidden p-0.5 border border-[#C6D6C9]">
+                            <div id="logic-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#7AA382] to-[#4A7554] transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between text-sm font-extrabold text-[#3E6A49] group-hover:text-[#284A30]">
+                            <span class="flex items-center gap-1.5">논리 탐정단 입장하기 <span>🏃</span></span>
+                            <span class="text-base group-hover:translate-x-1 transition-transform">→</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
 
         </section>
 
-        <!-- 3. 하단 나무 명판 푸터 (images/footer.png) -->
+        <!-- 3. 하단 나무 명판 푸터 -->
         <footer class="w-full">
-            <img src="images/footer.png"
-                 alt="통합탐구 시리즈 생각을 키워요"
-                 class="w-full h-auto block rounded-xl sm:rounded-2xl" />
+            <div class="wood-frame rounded-xl sm:rounded-2xl p-1.5">
+                <div class="rounded-lg sm:rounded-xl bg-[#F5EBDC] border border-[#8D6136] px-4 py-2 flex items-center justify-between">
+                    <div class="flex items-center gap-2 text-[#7B6248] text-xs">
+                        <span>🌿</span>
+                        <span class="hidden sm:inline font-semibold">초등 수학 · 창의 사고력 통합 탐구 플랫폼</span>
+                    </div>
+                    <span class="font-jua text-xs sm:text-sm text-[#5C442E] tracking-wide">
+                        통합탐구 시리즈 생각을 키워요
+                    </span>
+                </div>
+            </div>
         </footer>
     </main>
 
@@ -167,7 +394,6 @@
     <!-- ==================== 통합 교사 수업 관리 & 모니터링 센터 모달 ==================== -->
     <div id="hub-teacher-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
         <div class="bg-white border-2 border-[#EADBC8] rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-            <!-- 헤더 -->
             <div class="bg-gradient-to-r from-[#FBF2E6] via-[#F5F0FC] to-[#F7EFE2] border-b border-[#EADBC8] px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">🏫</span>
@@ -182,7 +408,6 @@
                 </button>
             </div>
 
-            <!-- 탭 -->
             <div class="bg-[#FAF4E8] border-b border-[#EADBC8] px-5 pt-2.5 flex items-center gap-2 shrink-0">
                 <button type="button" id="hub-tab-assign" onclick="switchHubTeacherTab('assign')"
                     class="px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-white text-[#C86D3B] border-[#EADBC8] cursor-pointer">
@@ -194,7 +419,6 @@
                 </button>
             </div>
 
-            <!-- 탭 1: 수업 배정 -->
             <div id="hub-panel-assign" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="bg-[#FDFBF7] border border-[#EADBC8] rounded-2xl p-4 flex flex-col gap-3">
@@ -274,7 +498,6 @@
                     </div>
                 </div>
 
-                <!-- 교무실 비밀번호 변경 바 -->
                 <div class="bg-[#FAF4E8] border border-[#EADBC8] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-xs font-extrabold text-[#5C4E42]">🔐 교무실 비밀번호 변경 (전체 공통):</span>
@@ -289,7 +512,6 @@
                 </div>
             </div>
 
-            <!-- 탭 2: 통합 모니터링 -->
             <div id="hub-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4">
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <div class="bg-[#FAF4E8] border border-[#EADBC8] rounded-2xl p-3">
@@ -374,7 +596,7 @@
         const MATH_STORAGE_KEY = 'math_lab_platform_v5_225_grade3';
         const LOGIC_STORAGE_KEY = 'logic_detective_progress_v1';
 
-        const SHAPE_TOTAL = 371;
+        const SHAPE_TOTAL = 504;
         const MATH_TOTAL = 540;
         const LOGIC_TOTAL = 576;
 
@@ -433,10 +655,22 @@
             }
         }
 
+        function updateCardProgress(prefix, solved, total) {
+            const pct = total > 0 ? Math.min(100, Math.round((solved / total) * 100)) : 0;
+            const textEl = document.getElementById(`${prefix}-progress-text`);
+            const barEl = document.getElementById(`${prefix}-progress-bar`);
+            if (textEl) textEl.textContent = `${solved} / ${total} (${pct}%)`;
+            if (barEl) barEl.style.width = `${pct}%`;
+        }
+
         function refreshAllSeriesProgress() {
             const shapeSolved = getShapeSolvedCount();
             const mathSolved = getMathSolvedCount();
             const logicSolved = getLogicSolvedCount();
+
+            updateCardProgress('shape', shapeSolved, SHAPE_TOTAL);
+            updateCardProgress('math', mathSolved, MATH_TOTAL);
+            updateCardProgress('logic', logicSolved, LOGIC_TOTAL);
 
             const totalSolved = shapeSolved + mathSolved + logicSolved;
             const totalCount = SHAPE_TOTAL + MATH_TOTAL + LOGIC_TOTAL;
@@ -806,7 +1040,8 @@
                 `"${l.topicTitle}"`, `"${l.levelTitle}"`, l.problemNum,
                 l.attempts, l.resets, l.hints, l.elapsedSec, `"${l.updatedAt}"`
             ].join(','));
-            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
+            const csvContent = '﻿' + [header.join(','), ...rows].join('
+');
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
