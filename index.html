@@ -30,11 +30,14 @@
 
         /* 카드 hover 및 클릭 애니메이션 */
         .image-card {
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
         }
         .image-card:hover {
-            transform: translateY(-6px);
-            filter: drop-shadow(0 12px 18px rgba(82, 56, 30, 0.18));
+            transform: translateY(-4px);
+            filter: drop-shadow(0 10px 14px rgba(82, 56, 30, 0.16));
+        }
+        .image-card:active {
+            transform: scale(0.985);
         }
 
         /* 교무실 나무 명패 버튼 */
@@ -51,28 +54,28 @@
 <body class="min-h-screen flex flex-col font-sans antialiased">
 
     <!-- 상단 공통 헤더 -->
-    <header class="sticky top-0 z-40 bg-[#FAF6EE]/95 backdrop-blur-md border-b border-[#E5D9C3] px-4 sm:px-6 py-3">
-        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-2xl bg-[#FFF6DF] border-2 border-[#E7C679] flex items-center justify-center shadow-xs text-2xl">
+    <header class="sticky top-0 z-40 bg-[#FAF6EE]/95 backdrop-blur-md border-b border-[#E5D9C3] px-4 sm:px-5 py-2.5">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2">
+                <div class="w-9 h-9 rounded-xl bg-[#FFF6DF] border-2 border-[#E7C679] flex items-center justify-center shadow-xs text-xl">
                     ✨
                 </div>
-                <div class="flex items-center gap-2.5">
-                    <h1 class="font-jua text-2xl sm:text-[26px] text-[#463628] tracking-tight">생각을 키워요</h1>
-                    <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#F3E9D8] text-[#7A5638] border border-[#DFCDAE]">
+                <div class="flex items-center gap-2">
+                    <h1 class="font-jua text-xl sm:text-2xl text-[#463628] tracking-tight">생각을 키워요</h1>
+                    <span class="text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#F3E9D8] text-[#7A5638] border border-[#DFCDAE]">
                         통합 탐구 시리즈
                     </span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2">
                 <button type="button" onclick="openHubTeacherGate('assign')"
-                    class="wood-btn px-4 py-1.5 rounded-xl text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
+                    class="wood-btn px-3.5 py-1.5 rounded-xl text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
                     <span>🏫</span> <span>교무실</span>
                 </button>
-                <div class="flex items-center gap-2 bg-[#F6EFE2] border-2 border-[#DFD1B8] px-3.5 py-1.5 rounded-full shadow-2xs">
-                    <span class="text-sm">🏆</span>
-                    <span class="text-xs sm:text-sm font-bold text-[#5C4938]">
+                <div class="flex items-center gap-1.5 bg-[#F6EFE2] border-2 border-[#DFD1B8] px-3 py-1.5 rounded-full shadow-2xs">
+                    <span class="text-xs sm:text-sm">🏆</span>
+                    <span class="text-[11px] sm:text-xs font-bold text-[#5C4938]">
                         전체 누적 완료 <span id="global-total-solved" class="text-[#B8612A] font-extrabold">0</span> / <span id="global-total-count">1487</span>
                     </span>
                 </div>
@@ -80,74 +83,41 @@
         </div>
     </header>
 
-    <!-- 메인 컨텐츠 -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-7">
+    <!-- 메인 컨텐츠 (태블릿 한 화면 최적화: 좁은 간격 & max-w-5xl) -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-5 py-3 sm:py-4 flex flex-col justify-center gap-3 sm:gap-3.5">
 
         <!-- 1. 히어로 배너 (images/banner.png) -->
         <section class="relative w-full">
             <img src="images/banner.png"
                  alt="초등 수학·사고력 인터랙티브 플랫폼 - 오늘 어떤 탐험을 시작할까요?"
-                 class="w-full h-auto block rounded-2xl sm:rounded-3xl" />
+                 class="w-full h-auto block rounded-xl sm:rounded-2xl" />
         </section>
 
-        <!-- 2. 3개 시리즈 선택 카드 그리드 (카드 이미지 + 실시간 진도 오버레이) -->
-        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <!-- 2. 3개 시리즈 선택 카드 그리드 (태블릿 md 이상 3열 가로 배치, 진도 오버레이 제거) -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-3.5 items-start">
 
-            <!-- 1) 도형 탐험대 카드 (images/card-shape.png) -->
+            <!-- 1) 도형 탐험대 카드 -->
             <div onclick="location.href='shape/home.html'"
                  class="image-card relative w-full cursor-pointer select-none">
                 <img src="images/card-shape.png"
                      alt="도형 탐험대 - 공간지각 · 기하 탐구"
-                     class="w-full h-auto block rounded-[26px]" />
-
-                <!-- 하단 실시간 진도 오버레이 (이미지 속 고정 숫자를 덮고 실제 진도 표시) -->
-                <div class="absolute left-[7.5%] right-[7.5%] bottom-[13.5%] bg-[#FBF4E6] px-1.5 py-1 rounded-md flex flex-col gap-1.5">
-                    <div class="flex items-center justify-between text-[11px] sm:text-xs font-extrabold">
-                        <span class="text-[#5C4430]">나의 탐험 진도</span>
-                        <span id="shape-progress-text" class="text-[#9E4E24]">0 / 371 (0%)</span>
-                    </div>
-                    <div class="w-full h-2.5 sm:h-3 rounded-full bg-[#DFCBB0] border border-[#9E7B56] overflow-hidden shadow-inner">
-                        <div id="shape-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#D17B49] to-[#A85624] transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                </div>
+                     class="w-full h-auto block rounded-[22px]" />
             </div>
 
-            <!-- 2) 수리 연구소 카드 (images/card-math.png) -->
+            <!-- 2) 수리 연구소 카드 -->
             <div onclick="location.href='math/home.html'"
                  class="image-card relative w-full cursor-pointer select-none">
                 <img src="images/card-math.png"
                      alt="수리 연구소 - 창의 연산 · 대수 추리"
-                     class="w-full h-auto block rounded-[26px]" />
-
-                <!-- 하단 실시간 진도 오버레이 -->
-                <div class="absolute left-[7.5%] right-[7.5%] bottom-[13.5%] bg-[#FBF3E1] px-1.5 py-1 rounded-md flex flex-col gap-1.5">
-                    <div class="flex items-center justify-between text-[11px] sm:text-xs font-extrabold">
-                        <span class="text-[#5C4430]">나의 연구 진도</span>
-                        <span id="math-progress-text" class="text-[#9E6B14]">0 / 540 (0%)</span>
-                    </div>
-                    <div class="w-full h-2.5 sm:h-3 rounded-full bg-[#E5D4B3] border border-[#B58B3B] overflow-hidden shadow-inner">
-                        <div id="math-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#E0A93B] to-[#B5801C] transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                </div>
+                     class="w-full h-auto block rounded-[22px]" />
             </div>
 
-            <!-- 3) 논리 탐정단 카드 (images/card-logic.png) -->
+            <!-- 3) 논리 탐정단 카드 -->
             <div onclick="openLogicSeries()"
                  class="image-card relative w-full cursor-pointer select-none">
                 <img src="images/card-logic.png"
                      alt="논리 탐정단 - 조건 추리 · 논리 퍼즐"
-                     class="w-full h-auto block rounded-[26px]" />
-
-                <!-- 하단 실시간 진도 오버레이 -->
-                <div class="absolute left-[7.5%] right-[7.5%] bottom-[13.5%] bg-[#F4F8F4] px-1.5 py-1 rounded-md flex flex-col gap-1.5">
-                    <div class="flex items-center justify-between text-[11px] sm:text-xs font-extrabold">
-                        <span class="text-[#3A594B]">나의 수사 진도</span>
-                        <span id="logic-progress-text" class="text-[#2D6E53]">0 / 576 (0%)</span>
-                    </div>
-                    <div class="w-full h-2.5 sm:h-3 rounded-full bg-[#D3E3DA] border border-[#6C9682] overflow-hidden shadow-inner">
-                        <div id="logic-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#569E7E] to-[#367559] transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                </div>
+                     class="w-full h-auto block rounded-[22px]" />
             </div>
 
         </section>
@@ -156,7 +126,7 @@
         <footer class="w-full">
             <img src="images/footer.png"
                  alt="통합탐구 시리즈 생각을 키워요"
-                 class="w-full h-auto block rounded-2xl" />
+                 class="w-full h-auto block rounded-xl sm:rounded-2xl" />
         </footer>
     </main>
 
@@ -465,19 +435,8 @@
 
         function refreshAllSeriesProgress() {
             const shapeSolved = getShapeSolvedCount();
-            const shapePct = Math.min(100, Math.round((shapeSolved / SHAPE_TOTAL) * 100));
-            document.getElementById('shape-progress-text').textContent = `${shapeSolved} / ${SHAPE_TOTAL} (${shapePct}%)`;
-            document.getElementById('shape-progress-bar').style.width = `${shapePct}%`;
-
             const mathSolved = getMathSolvedCount();
-            const mathPct = Math.min(100, Math.round((mathSolved / MATH_TOTAL) * 100));
-            document.getElementById('math-progress-text').textContent = `${mathSolved} / ${MATH_TOTAL} (${mathPct}%)`;
-            document.getElementById('math-progress-bar').style.width = `${mathPct}%`;
-
             const logicSolved = getLogicSolvedCount();
-            const logicPct = Math.min(100, Math.round((logicSolved / LOGIC_TOTAL) * 100));
-            document.getElementById('logic-progress-text').textContent = `${logicSolved} / ${LOGIC_TOTAL} (${logicPct}%)`;
-            document.getElementById('logic-progress-bar').style.width = `${logicPct}%`;
 
             const totalSolved = shapeSolved + mathSolved + logicSolved;
             const totalCount = SHAPE_TOTAL + MATH_TOTAL + LOGIC_TOTAL;
