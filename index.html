@@ -22,47 +22,58 @@
     </script>
     <style>
         body {
-            background-color: #FDFBF7;
-            background-image: radial-gradient(#E6DEC8 1.2px, transparent 1.2px);
-            background-size: 22px 22px;
-            color: #3D352E;
+            background-color: #FAF6EE;
+            background-image: radial-gradient(#E4D8C1 1.4px, transparent 1.4px);
+            background-size: 20px 20px;
+            color: #3D3126;
         }
-        .series-card {
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+
+        /* 카드 hover 및 클릭 애니메이션 */
+        .image-card {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease;
         }
-        .series-card:hover {
-            transform: translateY(-5px);
+        .image-card:hover {
+            transform: translateY(-6px);
+            filter: drop-shadow(0 12px 18px rgba(82, 56, 30, 0.18));
+        }
+
+        /* 교무실 나무 명패 버튼 */
+        .wood-btn {
+            background: linear-gradient(180deg, #B98352 0%, #8E5D34 100%);
+            border: 2px solid #6B4221;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 3px 6px rgba(74, 46, 22, 0.22);
+        }
+        .wood-btn:hover {
+            background: linear-gradient(180deg, #C48D5B 0%, #99653A 100%);
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased">
 
     <!-- 상단 공통 헤더 -->
-    <header class="sticky top-0 z-40 bg-[#FDFBF7]/95 backdrop-blur-md border-b border-[#EAE3D5] px-4 sm:px-6 py-3">
+    <header class="sticky top-0 z-40 bg-[#FAF6EE]/95 backdrop-blur-md border-b border-[#E5D9C3] px-4 sm:px-6 py-3">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#C86D3B] via-[#8E6BB8] to-[#3B8778] flex items-center justify-center shadow-sm text-white text-xl">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-[#FFF6DF] border-2 border-[#E7C679] flex items-center justify-center shadow-xs text-2xl">
                     ✨
                 </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-jua text-xl sm:text-2xl text-[#3D352E] tracking-tight">생각을 키워요</h1>
-                        <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#F5ECE0] text-[#7A5638] border border-[#E2D2BC]">
-                            통합 탐구 시리즈
-                        </span>
-                    </div>
+                <div class="flex items-center gap-2.5">
+                    <h1 class="font-jua text-2xl sm:text-[26px] text-[#463628] tracking-tight">생각을 키워요</h1>
+                    <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#F3E9D8] text-[#7A5638] border border-[#DFCDAE]">
+                        통합 탐구 시리즈
+                    </span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-2.5">
+            <div class="flex items-center gap-2.5">
                 <button type="button" onclick="openHubTeacherGate('assign')"
-                    class="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#D48A3B] to-[#C2722E] hover:from-[#C27B30] hover:to-[#B06324] text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm transition active:scale-95 cursor-pointer">
+                    class="wood-btn px-4 py-1.5 rounded-xl text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
                     <span>🏫</span> <span>교무실</span>
                 </button>
-                <div class="flex items-center gap-2 bg-[#F7F3EA] border border-[#E5DEC9] px-3.5 py-1.5 rounded-full">
+                <div class="flex items-center gap-2 bg-[#F6EFE2] border-2 border-[#DFD1B8] px-3.5 py-1.5 rounded-full shadow-2xs">
                     <span class="text-sm">🏆</span>
-                    <span class="text-xs sm:text-sm font-bold text-[#6E5D4F]">
-                        전체 누적 완료 <span id="global-total-solved" class="text-[#C86D3B] font-extrabold">0</span> / <span id="global-total-count">1620</span>
+                    <span class="text-xs sm:text-sm font-bold text-[#5C4938]">
+                        전체 누적 완료 <span id="global-total-solved" class="text-[#B8612A] font-extrabold">0</span> / <span id="global-total-count">1487</span>
                     </span>
                 </div>
             </div>
@@ -70,170 +81,82 @@
     </header>
 
     <!-- 메인 컨텐츠 -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-10 flex flex-col gap-8">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-7">
 
-        <!-- 히어로 배너 -->
-        <section class="relative overflow-hidden bg-gradient-to-r from-[#FBF2E6] via-[#F5F0FC] to-[#EAF5F2] border-2 border-[#E4D9C8] rounded-3xl px-6 py-6 sm:px-9 sm:py-8 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-            <div class="space-y-2 max-w-2xl">
-                <span class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-white/90 text-[#6E5D4F] border border-[#E2D4C0]">
-                    초등 수학·사고력 인터랙티브 플랫폼
-                </span>
-                <h2 class="font-jua text-3xl sm:text-4xl text-[#3D352E] leading-tight">
-                    오늘 어떤 탐험을 시작할까요?
-                </h2>
-                <p class="text-xs sm:text-sm text-[#6E5D4F] leading-relaxed font-medium">
-                    도형 감각, 수리 연산 추리, 논리적 문제 해결력까지! 원하는 탐구 세계관을 선택해 단계별로 도전해 보세요.
-                </p>
-            </div>
-
-            <!-- 장식 일러스트 배지 그룹 (톤다운 컬러) -->
-            <div class="shrink-0 flex items-center gap-2.5 self-end md:self-center">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#D17B49] to-[#B86132] text-white flex items-center justify-center text-3xl shadow-sm -rotate-6">🧩</div>
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8B68D6] to-[#6E4EB2] text-white flex items-center justify-center text-3xl shadow-sm rotate-3">🔬</div>
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#459687] to-[#2E7A6C] text-white flex items-center justify-center text-3xl shadow-sm -rotate-3">🕵️</div>
-            </div>
+        <!-- 1. 히어로 배너 (images/banner.png) -->
+        <section class="relative w-full">
+            <img src="images/banner.png"
+                 alt="초등 수학·사고력 인터랙티브 플랫폼 - 오늘 어떤 탐험을 시작할까요?"
+                 class="w-full h-auto block rounded-2xl sm:rounded-3xl" />
         </section>
 
-        <!-- 3개 시리즈 선택 카드 그리드 -->
-        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 2. 3개 시리즈 선택 카드 그리드 (카드 이미지 + 실시간 진도 오버레이) -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
-            <!-- 1. 도형 탐험대 (12개 주제) -->
-            <a href="./shape/home.html"
-               class="series-card block no-underline bg-white rounded-3xl border-2 border-[#EADBC8] hover:border-[#D48A5E] hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
-                <div class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#D17B49] to-[#B86132] text-white flex items-center justify-center text-3xl shadow-xs">
-                            🧩
-                        </div>
-                        <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#FBECE2] text-[#9E4E24] border border-[#EED3C1]">
-                            12개 주제 · 504문항
-                        </span>
+            <!-- 1) 도형 탐험대 카드 (images/card-shape.png) -->
+            <div onclick="location.href='shape/home.html'"
+                 class="image-card relative w-full cursor-pointer select-none">
+                <img src="images/card-shape.png"
+                     alt="도형 탐험대 - 공간지각 · 기하 탐구"
+                     class="w-full h-auto block rounded-[26px]" />
+
+                <!-- 하단 실시간 진도 오버레이 (이미지 속 고정 숫자를 덮고 실제 진도 표시) -->
+                <div class="absolute left-[7.5%] right-[7.5%] bottom-[13.5%] bg-[#FBF4E6] px-1.5 py-1 rounded-md flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between text-[11px] sm:text-xs font-extrabold">
+                        <span class="text-[#5C4430]">나의 탐험 진도</span>
+                        <span id="shape-progress-text" class="text-[#9E4E24]">0 / 371 (0%)</span>
                     </div>
-
-                    <div>
-                        <p class="text-xs font-bold text-[#B86132] mb-0.5">공간지각 · 기하 탐구</p>
-                        <h3 class="font-jua text-2xl sm:text-3xl text-[#3D352E]">도형 탐험대</h3>
-                        <p class="text-xs sm:text-sm text-[#7A6B5D] mt-2 leading-relaxed">
-                            블릭, 수타일, 테트로미노·펜토미노, 거울 대칭, 도형 돌리기, 둘레·넓이, 쌓기나무, 전개도와 입체도형까지 손으로 움직이며 익히는 도형 퍼즐!
-                        </p>
-                    </div>
-
-                    <div class="flex flex-wrap gap-1.5">
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">창의력 블릭</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">거울 대칭</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">쌓기나무</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F9F2E8] text-[#7A583E]">+9개 주제</span>
+                    <div class="w-full h-2.5 sm:h-3 rounded-full bg-[#DFCBB0] border border-[#9E7B56] overflow-hidden shadow-inner">
+                        <div id="shape-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#D17B49] to-[#A85624] transition-all duration-300" style="width: 0%"></div>
                     </div>
                 </div>
+            </div>
 
-                <div class="pt-4 border-t border-[#F2E8D9] space-y-2.5">
-                    <div class="flex items-center justify-between text-xs font-bold">
-                        <span class="text-[#7A6B5D]">나의 탐험 진도</span>
-                        <span id="shape-progress-text" class="text-[#B86132] font-extrabold">0 / 504 (0%)</span>
+            <!-- 2) 수리 연구소 카드 (images/card-math.png) -->
+            <div onclick="location.href='math/home.html'"
+                 class="image-card relative w-full cursor-pointer select-none">
+                <img src="images/card-math.png"
+                     alt="수리 연구소 - 창의 연산 · 대수 추리"
+                     class="w-full h-auto block rounded-[26px]" />
+
+                <!-- 하단 실시간 진도 오버레이 -->
+                <div class="absolute left-[7.5%] right-[7.5%] bottom-[13.5%] bg-[#FBF3E1] px-1.5 py-1 rounded-md flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between text-[11px] sm:text-xs font-extrabold">
+                        <span class="text-[#5C4430]">나의 연구 진도</span>
+                        <span id="math-progress-text" class="text-[#9E6B14]">0 / 540 (0%)</span>
                     </div>
-                    <div class="w-full h-2.5 rounded-full bg-[#F7F1E7] overflow-hidden">
-                        <div id="shape-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#D17B49] to-[#B86132] transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                    <div class="pt-1 flex items-center justify-between text-sm font-extrabold text-[#B86132]">
-                        <span>도형 탐험대 입장하기</span>
-                        <span>→</span>
+                    <div class="w-full h-2.5 sm:h-3 rounded-full bg-[#E5D4B3] border border-[#B58B3B] overflow-hidden shadow-inner">
+                        <div id="math-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#E0A93B] to-[#B5801C] transition-all duration-300" style="width: 0%"></div>
                     </div>
                 </div>
-            </a>
+            </div>
 
-            <!-- 2. 수리 연구소 -->
-            <a href="./math/home.html"
-               class="series-card block no-underline bg-white rounded-3xl border-2 border-[#E2D6F3] hover:border-[#A484DC] hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
-                <div class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8B68D6] to-[#6E4EB2] text-white flex items-center justify-center text-3xl shadow-xs">
-                            🔬
-                        </div>
-                        <span class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#F1EAFB] text-[#5E3B9C] border border-[#DFD0F5]">
-                            12개 주제 · 540문항
-                        </span>
+            <!-- 3) 논리 탐정단 카드 (images/card-logic.png) -->
+            <div onclick="openLogicSeries()"
+                 class="image-card relative w-full cursor-pointer select-none">
+                <img src="images/card-logic.png"
+                     alt="논리 탐정단 - 조건 추리 · 논리 퍼즐"
+                     class="w-full h-auto block rounded-[26px]" />
+
+                <!-- 하단 실시간 진도 오버레이 -->
+                <div class="absolute left-[7.5%] right-[7.5%] bottom-[13.5%] bg-[#F4F8F4] px-1.5 py-1 rounded-md flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between text-[11px] sm:text-xs font-extrabold">
+                        <span class="text-[#3A594B]">나의 수사 진도</span>
+                        <span id="logic-progress-text" class="text-[#2D6E53]">0 / 576 (0%)</span>
                     </div>
-
-                    <div>
-                        <p class="text-xs font-bold text-[#6E4EB2] mb-0.5">창의 연산 · 대수 추리</p>
-                        <h3 class="font-jua text-2xl sm:text-3xl text-[#3D352E]">수리 연구소</h3>
-                        <p class="text-xs sm:text-sm text-[#7A6B5D] mt-2 leading-relaxed">
-                            고장 난 계산기, 연산 징검다리, 피자 분수, 덧셈 피라미드, 비밀 계산 기계, 블록 저울과 마법삼각형까지!
-                        </p>
-                    </div>
-
-                    <div class="flex flex-wrap gap-1.5">
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F6F1FC] text-[#5E3B9C]">고장 난 계산기</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F6F1FC] text-[#5E3B9C]">블록 저울</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F6F1FC] text-[#5E3B9C]">마법삼각형</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F6F1FC] text-[#5E3B9C]">+9개 주제</span>
+                    <div class="w-full h-2.5 sm:h-3 rounded-full bg-[#D3E3DA] border border-[#6C9682] overflow-hidden shadow-inner">
+                        <div id="logic-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#569E7E] to-[#367559] transition-all duration-300" style="width: 0%"></div>
                     </div>
                 </div>
-
-                <div class="pt-4 border-t border-[#EFE8FA] space-y-2.5">
-                    <div class="flex items-center justify-between text-xs font-bold">
-                        <span class="text-[#7A6B5D]">나의 연구 진도</span>
-                        <span id="math-progress-text" class="text-[#6E4EB2] font-extrabold">0 / 540 (0%)</span>
-                    </div>
-                    <div class="w-full h-2.5 rounded-full bg-[#F6F1FC] overflow-hidden">
-                        <div id="math-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#8B68D6] to-[#6E4EB2] transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                    <div class="pt-1 flex items-center justify-between text-sm font-extrabold text-[#6E4EB2]">
-                        <span>수리 연구소 입장하기</span>
-                        <span>→</span>
-                    </div>
-                </div>
-            </a>
-
-            <!-- 3. 논리 탐정단 -->
-            <a href="./logic/home.html"
-               class="series-card block no-underline bg-white rounded-3xl border-2 border-[#D2E6E1] hover:border-[#6FB3A5] hover:shadow-xl p-6 flex flex-col justify-between gap-5 cursor-pointer">
-                <div class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#459687] to-[#2E7A6C] text-white flex items-center justify-center text-3xl shadow-xs">
-                            🕵️
-                        </div>
-                        <span id="logic-status-badge" class="text-xs font-extrabold px-3 py-1 rounded-full bg-[#E6F4F0] text-[#286B5E] border border-[#C5E3DC]">
-                            12개 주제 · 576문항
-                        </span>
-                    </div>
-
-                    <div>
-                        <p class="text-xs font-bold text-[#2E7A6C] mb-0.5">조건 추리 · 논리 퍼즐</p>
-                        <h3 class="font-jua text-2xl sm:text-3xl text-[#3D352E]">논리 탐정단</h3>
-                        <p class="text-xs sm:text-sm text-[#7A6B5D] mt-2 leading-relaxed">
-                            단서와 조건표를 분석해 숨겨진 진실과 규칙을 찾아내는 탐정 추리 미션!
-                        </p>
-                    </div>
-
-                    <div class="flex flex-wrap gap-1.5">
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EDF7F4] text-[#286B5E]">조건 표 추리</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EDF7F4] text-[#286B5E]">참·거짓 판별</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EDF7F4] text-[#286B5E]">순서·위치 추론</span>
-                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#EDF7F4] text-[#286B5E]">+9개 주제</span>
-                    </div>
-                </div>
-
-                <div class="pt-4 border-t border-[#E6F2EE] space-y-2.5">
-                    <div class="flex items-center justify-between text-xs font-bold">
-                        <span class="text-[#7A6B5D]">나의 수사 진도</span>
-                        <span id="logic-progress-text" class="text-[#2E7A6C] font-extrabold">0 / 576 (0%)</span>
-                    </div>
-                    <div class="w-full h-2.5 rounded-full bg-[#EDF7F4] overflow-hidden">
-                        <div id="logic-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#459687] to-[#2E7A6C] transition-all duration-300" style="width: 0%"></div>
-                    </div>
-                    <div class="pt-1 flex items-center justify-between text-sm font-extrabold text-[#2E7A6C]">
-                        <span>논리 탐정단 입장하기</span>
-                        <span>→</span>
-                    </div>
-                </div>
-            </a>
+            </div>
 
         </section>
 
-        <!-- 하단 푸터 -->
-        <footer class="bg-white/80 border border-[#EADBC8] rounded-2xl px-5 py-3.5 flex items-center justify-end text-xs text-[#7A6B5D]">
-            <span class="font-bold text-[#6E5D4F]">통합탐구 시리즈 생각을 키워요</span>
+        <!-- 3. 하단 나무 명판 푸터 (images/footer.png) -->
+        <footer class="w-full">
+            <img src="images/footer.png"
+                 alt="통합탐구 시리즈 생각을 키워요"
+                 class="w-full h-auto block rounded-2xl" />
         </footer>
     </main>
 
@@ -275,12 +198,12 @@
     <div id="hub-teacher-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
         <div class="bg-white border-2 border-[#EADBC8] rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
             <!-- 헤더 -->
-            <div class="bg-gradient-to-r from-[#FBF2E6] via-[#F5F0FC] to-[#EAF5F2] border-b border-[#EADBC8] px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
+            <div class="bg-gradient-to-r from-[#FBF2E6] via-[#F5F0FC] to-[#F7EFE2] border-b border-[#EADBC8] px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2.5">
                     <span class="text-2xl">🏫</span>
                     <div>
                         <h3 class="font-jua text-xl sm:text-2xl text-[#3D352E] leading-tight">통합 교무실 · 수업 관리 센터</h3>
-                        <p class="text-xs text-[#7A6B5D]">도형 탐험대 · 수리 연구소 · 논리 탐정단 전체 수업 배정 및 학생 해결과정을 통합 관리합니다</p>
+                        <p class="text-xs text-[#7A6B5D]">도형 탐험대 · 수리 연구소 전체 수업 배정 및 학생 해결과정을 통합 관리합니다</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeHubTeacherModal()"
@@ -317,9 +240,8 @@
                                 <label class="block text-xs font-bold text-[#6E5D4F] mb-1">시리즈 선택</label>
                                 <select id="hub-series-select" onchange="onHubSeriesChange()"
                                     class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-[#C86D3B] focus:outline-none text-sm font-bold text-[#3D352E]">
-                                    <option value="shape">🧩 도형 탐험대 (12주제)</option>
-                                    <option value="math">🔬 수리 연구소 (12주제)</option>
-                                    <option value="logic">🕵️ 논리 탐정단 (12주제)</option>
+                                    <option value="shape">🧩 도형 탐험대</option>
+                                    <option value="math">🔬 수리 연구소</option>
                                 </select>
                             </div>
                             <div>
@@ -359,7 +281,7 @@
                                     placeholder="https://script.google.com/macros/s/.../exec"
                                     class="w-full px-2.5 py-1.5 rounded-lg bg-[#FDFBF7] border border-[#DECDB6] focus:border-[#68649C] focus:outline-none text-xs font-mono text-slate-700" />
                                 <p class="text-[10px] text-[#7A6B5D] mt-1 leading-snug">
-                                    여기에 구글 시트 URL을 한 번 입력하면 <strong>도형 탐험대·수리 연구소·논리 탐정단 전체에 자동 저장·적용</strong>됩니다.
+                                    여기에 구글 시트 URL을 한 번 입력하면 <strong>도형 탐험대와 수리 연구소 전체에 자동 저장·적용</strong>됩니다.
                                 </p>
                             </div>
                             <div>
@@ -393,7 +315,7 @@
                             비밀번호 저장
                         </button>
                     </div>
-                    <span class="text-[11px] font-semibold text-[#7A6B5D]">※ 변경된 비밀번호는 모든 시리즈의 교사 관리에 동일하게 적용됩니다.</span>
+                    <span class="text-[11px] font-semibold text-[#7A6B5D]">※ 변경된 비밀번호는 도형 탐험대·수리 연구소 교사 관리에도 동일하게 적용됩니다.</span>
                 </div>
             </div>
 
@@ -425,7 +347,6 @@
                             <option value="all">전체 시리즈</option>
                             <option value="shape">🧩 도형 탐험대</option>
                             <option value="math">🔬 수리 연구소</option>
-                            <option value="logic">🕵️ 논리 탐정단</option>
                         </select>
                         <select id="hub-mon-filter-status" onchange="renderHubMonitorDashboard()"
                             class="px-2.5 py-1.5 rounded-xl bg-white border border-[#DECDB6] text-xs font-bold text-[#3D352E]">
@@ -483,7 +404,7 @@
         const MATH_STORAGE_KEY = 'math_lab_platform_v5_225_grade3';
         const LOGIC_STORAGE_KEY = 'logic_detective_progress_v1';
 
-        const SHAPE_TOTAL = 504;
+        const SHAPE_TOTAL = 371;
         const MATH_TOTAL = 540;
         const LOGIC_TOTAL = 576;
 
@@ -565,12 +486,21 @@
             document.getElementById('global-total-count').textContent = totalCount;
         }
 
+        async function openLogicSeries() {
+            try {
+                const res = await fetch('logic/home.html', { method: 'HEAD' });
+                if (res.ok) {
+                    window.location.href = 'logic/home.html';
+                    return;
+                }
+            } catch (e) {}
+            window.location.href = 'logic/home.html';
+        }
+
         const SHAPE_LOGS_KEY = 'shape_explorer_logs_v1';
         const MATH_LOGS_KEY = 'math_lab_logs_v1';
-        const LOGIC_LOGS_KEY = 'logic_detective_logs_v1';
         const SHAPE_GAS_KEY = 'shape_explorer_gas_url_v1';
         const MATH_GAS_KEY = 'math_lab_gas_url_v1';
-        const LOGIC_GAS_KEY = 'logic_detective_gas_url_v1';
         const UNIFIED_PWD_KEY = 'thinking_series_teacher_pwd_v1';
         const DEFAULT_PWD = '1234';
 
@@ -587,10 +517,7 @@
                     { id: 'rotate', file: 'topic6.html', title: '6. 도형 돌리기', levels: ['1단계 (색칠 칸)', '2단계 (다각형)', '3단계 (연속 3단계)', '4단계 (중심점)'] },
                     { id: 'perimeter', file: 'topic7.html', title: '7. 도형의 둘레', levels: ['1단계 (정사각)', '2단계 (삼각·육각)', '3단계 (조각 붙이기)', '4단계 (다른 모양)'] },
                     { id: 'area', file: 'topic8.html', title: '8. 도형의 넓이', levels: ['1단계 (사각 넓이)', '2단계 (삼각 넓이)', '3단계 (성냥 사각)', '4단계 (성냥 삼각)', '5단계 (탐구)'] },
-                    { id: 'cube', file: 'topic9.html', title: '9. 쌓기나무', levels: ['1단계 (개수 세기)', '2단계 (층수 적기)', '3단계 (위·앞·옆)', '4단계 (설계도 쌓기)', '5단계 (추론 쌓기)'] },
-                    { id: 'topic10', file: 'topic10.html', title: '10. 도형 탐험 10주제', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] },
-                    { id: 'topic11', file: 'topic11.html', title: '11. 도형 탐험 11주제', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] },
-                    { id: 'topic12', file: 'topic12.html', title: '12. 도형 탐험 12주제', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] }
+                    { id: 'cube', file: 'topic9.html', title: '9. 쌓기나무', levels: ['1단계 (개수 세기)', '2단계 (층수 적기)', '3단계 (위·앞·옆)', '4단계 (설계도 쌓기)', '5단계 (추론 쌓기)'] }
                 ]
             },
             math: {
@@ -610,16 +537,6 @@
                     { id: '11', file: 'topic11.html', title: '11. 수배열 마방진', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] },
                     { id: '12', file: 'topic12.html', title: '12. 비밀 금고의 자물쇠', levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화'] }
                 ]
-            },
-            logic: {
-                label: '논리 탐정단',
-                folder: 'logic',
-                topics: Array.from({ length: 12 }, (_, i) => ({
-                    id: String(i + 1),
-                    file: `topic${i + 1}.html`,
-                    title: `${i + 1}. 논리 탐정단 ${i + 1}주제`,
-                    levels: ['1단계: 기초 탐색', '2단계: 구조 확장', '3단계: 창의 심화']
-                }))
             }
         };
 
@@ -670,7 +587,6 @@
                 localStorage.setItem(UNIFIED_PWD_KEY, nextPwd);
                 localStorage.setItem('math_lab_teacher_pwd_v1', nextPwd);
                 localStorage.setItem('shape_explorer_teacher_pwd_v1', nextPwd);
-                localStorage.setItem('logic_detective_teacher_pwd_v1', nextPwd);
             } catch (e) {}
             inp.value = '';
             showToast('🔐 교무실 비밀번호가 모든 시리즈에 공통 저장되었습니다!');
@@ -678,7 +594,7 @@
 
         function getHubGasUrl() {
             try {
-                return localStorage.getItem(SHAPE_GAS_KEY) || localStorage.getItem(MATH_GAS_KEY) || localStorage.getItem(LOGIC_GAS_KEY) || '';
+                return localStorage.getItem(SHAPE_GAS_KEY) || localStorage.getItem(MATH_GAS_KEY) || '';
             } catch (e) {
                 return '';
             }
@@ -689,7 +605,6 @@
             try {
                 localStorage.setItem(SHAPE_GAS_KEY, trimmed);
                 localStorage.setItem(MATH_GAS_KEY, trimmed);
-                localStorage.setItem(LOGIC_GAS_KEY, trimmed);
             } catch (e) {}
             updateHubGasBadge(trimmed);
             updateHubStudentUrl();
@@ -763,7 +678,7 @@
             const topicObj = HUB_CATALOG[seriesKey].topics[tIdx];
             const box = document.getElementById('hub-levels-box');
             box.innerHTML = topicObj.levels.map((lvlTitle, idx) => {
-                const val = seriesKey === 'shape' ? idx : idx + 1;
+                const val = seriesKey === 'math' ? idx + 1 : idx;
                 return `
                     <label class="flex items-center gap-2 p-2 rounded-lg border border-[#EFE5D5] hover:bg-[#FBF2E6]/60 cursor-pointer select-none">
                         <input type="checkbox" value="${val}" checked onchange="updateHubStudentUrl()"
@@ -797,7 +712,7 @@
             params.set('mode', 'student');
             params.set('class', className);
             params.set('topic', topicObj.id);
-            const defaultLvl = seriesKey === 'shape' ? '0' : '1';
+            const defaultLvl = seriesKey === 'math' ? '1' : '0';
             params.set('levels', levels.length > 0 ? levels.join(',') : defaultLvl);
 
             const gasUrl = getHubGasUrl();
@@ -805,8 +720,7 @@
 
             const fullUrl = `${baseUrl}?${params.toString()}`;
             document.getElementById('hub-student-url').value = fullUrl;
-            const prefixMap = { shape: 'SHP', math: 'MTH', logic: 'LGC' };
-            const prefix = prefixMap[seriesKey] || 'SHP';
+            const prefix = seriesKey === 'shape' ? 'SHP' : 'MTH';
             const steps = levels.length > 0 ? levels.map(v => seriesKey === 'shape' ? v + 1 : v).join('') : '1';
             document.getElementById('hub-code-badge').textContent = `수업코드 #${prefix}-${steps}`;
         }
@@ -839,14 +753,12 @@
         }
 
         function loadAllSeriesLogs() {
-            let sLogs = [], mLogs = [], lLogs = [];
+            let sLogs = [], mLogs = [];
             try { sLogs = JSON.parse(localStorage.getItem(SHAPE_LOGS_KEY) || '[]'); } catch (e) {}
             try { mLogs = JSON.parse(localStorage.getItem(MATH_LOGS_KEY) || '[]'); } catch (e) {}
-            try { lLogs = JSON.parse(localStorage.getItem(LOGIC_LOGS_KEY) || '[]'); } catch (e) {}
             const map = new Map();
             sLogs.forEach(item => map.set(item.key, { ...item, series: 'shape', seriesLabel: '🧩 도형' }));
             mLogs.forEach(item => map.set(item.key, { ...item, series: 'math', seriesLabel: '🔬 수리' }));
-            lLogs.forEach(item => map.set(item.key, { ...item, series: 'logic', seriesLabel: '🕵️ 논리' }));
             return Array.from(map.values());
         }
 
@@ -857,26 +769,16 @@
                 const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`);
                 const data = await res.json();
                 if (data && data.ok && Array.isArray(data.logs)) {
-                    const logicOnly = data.logs.filter(l => String(l.topicId).startsWith('logic_'));
+                    const shapeOnly = data.logs.filter(l => !String(l.topicId).startsWith('math_'));
                     const mathOnly = data.logs.filter(l => String(l.topicId).startsWith('math_'));
-                    const shapeOnly = data.logs.filter(l => !String(l.topicId).startsWith('math_') && !String(l.topicId).startsWith('logic_'));
                     localStorage.setItem(SHAPE_LOGS_KEY, JSON.stringify(shapeOnly));
                     localStorage.setItem(MATH_LOGS_KEY, JSON.stringify(mathOnly));
-                    localStorage.setItem(LOGIC_LOGS_KEY, JSON.stringify(logicOnly));
                     renderHubMonitorDashboard();
                     if (showFeedback) showToast(`🔄 구글 시트에서 전체 기록 ${data.logs.length}건을 불러왔습니다.`);
                 }
             } catch (e) {
                 if (showFeedback) showToast('⚠️ 구글 시트 연결을 확인해 주세요.');
             }
-        }
-
-        function detectSeriesFromLog(item) {
-            if (item.series) return item.series;
-            const tid = String(item.topicId || '');
-            if (tid.startsWith('math_')) return 'math';
-            if (tid.startsWith('logic_')) return 'logic';
-            return 'shape';
         }
 
         function renderHubMonitorDashboard() {
@@ -896,8 +798,9 @@
             document.getElementById('hub-mon-help').textContent = `${totalHelp}건`;
 
             const filtered = logs.filter(item => {
-                const sKey = detectSeriesFromLog(item);
-                if (fSeries !== 'all' && sKey !== fSeries) return false;
+                const isMath = String(item.topicId).startsWith('math_');
+                if (fSeries === 'shape' && isMath) return false;
+                if (fSeries === 'math' && !isMath) return false;
                 if (fStatus !== 'all' && item.status !== fStatus) return false;
                 return true;
             });
@@ -916,9 +819,7 @@
                 const min = Math.floor((item.elapsedSec || 0) / 60);
                 const sec = (item.elapsedSec || 0) % 60;
                 const timeText = min > 0 ? `${min}분 ${sec}초` : `${sec}초`;
-                const sKey = detectSeriesFromLog(item);
-                const sTagMap = { shape: '🧩 도형', math: '🔬 수리', logic: '🕵️ 논리' };
-                const sTag = sTagMap[sKey] || '🧩 도형';
+                const sTag = String(item.topicId).startsWith('math_') ? '🔬 수리' : '🧩 도형';
 
                 return `<tr class="hover:bg-[#FDFBF7] ${item.status === 'help' ? 'bg-[#FDF0F0]/40' : ''}">
                     <td class="py-2.5 px-3 whitespace-nowrap">${badge}</td>
@@ -939,9 +840,8 @@
             if (logs.length === 0) { showToast('다운로드할 풀이 기록이 없습니다.'); return; }
             const header = ['시리즈', '상태', '학번', '이름', '수업명', '주제', '단계', '문항번호', '시도횟수', '다시하기횟수', '힌트사용횟수', '소요시간(초)', '최근활동시각'];
             const statusMap = { done: '완료', solving: '풀이중', help: '도움필요' };
-            const seriesNameMap = { shape: '도형탐험대', math: '수리연구소', logic: '논리탐정단' };
             const rows = logs.map(l => [
-                seriesNameMap[detectSeriesFromLog(l)] || '도형탐험대',
+                String(l.topicId).startsWith('math_') ? '수리연구소' : '도형탐험대',
                 statusMap[l.status] || l.status,
                 `"${l.studentId}"`, `"${l.studentName}"`, `"${l.className}"`,
                 `"${l.topicTitle}"`, `"${l.levelTitle}"`, l.problemNum,
@@ -964,7 +864,6 @@
             try {
                 localStorage.setItem(SHAPE_LOGS_KEY, '[]');
                 localStorage.setItem(MATH_LOGS_KEY, '[]');
-                localStorage.setItem(LOGIC_LOGS_KEY, '[]');
             } catch (e) {}
             const url = getHubGasUrl();
             if (url && url.startsWith('http')) {
