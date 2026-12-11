@@ -104,102 +104,21 @@
         }
     </style>
 <link rel="stylesheet" href="common-tablet.css">
+    <link rel="stylesheet" href="./common.css" />
+    <script src="./common.js"></script>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-lavender-200 selection:text-lavender-800">
+<body class="topic-workspace-body min-h-screen flex flex-col font-sans antialiased selection:bg-lavender-200 selection:text-lavender-800">
 
-    <!-- 상단 공통 헤더 바 -->
-    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-beige-200/90">
-        <div class="max-w-[1400px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
-            <!-- 좌측: 브랜드 로고 + 시리즈명 + 세계관 배지 -->
-            <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer group" onclick="goMainHub()" title="통합 메인 화면으로 이동">
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-lavender-500 to-lavender-700 text-white flex items-center justify-center shadow-sm shadow-lavender-500/25 shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="7"/>
-                        <line x1="20" y1="20" x2="16.2" y2="16.2"/>
-                        <path d="M8.5 11h5M11 8.5v5"/>
-                    </svg>
-                </div>
-                <h1 class="text-base sm:text-lg font-extrabold text-gray-800 tracking-tight">
-                    생각을 키워요
-                </h1>
-                <span class="px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs font-extrabold bg-lavender-100 text-lavender-700 border border-lavender-200">
-                    수리 연구소
-                </span>
-            </div>
-
-            <!-- 우측: 교사 관리 버튼 + 완료 X / 540 배지 -->
-            <div class="flex items-center gap-2 sm:gap-2.5">
-                <span id="student-profile-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-lavender-50 text-lavender-800 border border-lavender-200">🎒 학생</span>
-                <button id="btn-teacher-center" onclick="openTeacherModal('assign')" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#F59E0B] to-[#E08E1B] hover:from-[#E0921E] hover:to-[#CE7E12] shadow-sm shadow-amber-500/20 transition-all cursor-pointer active:scale-95">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M20 6h-3V4c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zM9 4h6v2H9V4zm11 15H4V8h16v11z"/>
-                    </svg>
-                    <span>교사 관리</span>
-                </button>
-
-                <div class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-bold bg-beige-100 border border-beige-300 text-beige-800">
-                    <span class="text-[#F59E0B] text-sm">★</span>
-                    <span class="text-beige-700 font-semibold">완료</span>
-                    <span id="totalCompletedCount" class="text-lavender-600 font-extrabold">0</span>
-                    <span class="text-beige-500 font-medium">/</span>
-                    <span id="totalQuestionsCount" class="text-beige-800 font-bold">540</span>
-                </div>
-            </div>
-        </div>
-    </header>
+    <!-- 공통 상단 헤더 (common.js 렌더링) -->
+    <header id="lab-common-header" class="lab-header"></header>
 
     <!-- ===================================================================== -->
-    <section id="topic8View" class="flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 animate-panel">
-        <div class="platform-outer-frame p-3 sm:p-4 flex flex-col lg:flex-row gap-4 items-stretch min-h-[calc(100vh-105px)]">
-            
-            <!-- 좌측 사이드바 패널 -->
-            <aside class="w-full lg:w-[272px] shrink-0 bg-white rounded-2xl p-4 sm:p-5 border border-beige-200 shadow-[0_2px_10px_rgba(80,65,46,0.03)] flex flex-col justify-between">
-                <div class="space-y-4">
-                    <div>
-                        <button onclick="navigateToHome()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold bg-beige-100 hover:bg-beige-200/80 text-beige-800 border border-beige-300/70 transition-colors cursor-pointer">
-                            <span>←</span>
-                            <span>메인으로</span>
-                        </button>
-                    </div>
-
-                    <div class="flex items-center gap-2 pt-0.5">
-                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-lavender-100 text-lavender-700 border border-lavender-200">
-                            주제 8
-                        </span>
-                        <h2 class="text-lg font-extrabold text-gray-800 tracking-tight">
-                            세 꼭짓점의 비밀
-                        </h2>
-                    </div>
-
-                    <div class="pt-1">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs font-extrabold text-gray-700">단계 선택</span>
-                            <span id="t8SidebarStageCount" class="text-xs font-extrabold text-lavender-600">0 / 15 완료</span>
-                        </div>
-                        <div id="t8StageTabs" class="p-1.5 rounded-2xl bg-beige-100/90 border border-beige-200/80 grid grid-cols-3 gap-1"></div>
-                    </div>
-
-                    <div class="px-3.5 py-2 rounded-xl bg-lavender-50/90 border border-lavender-200 text-xs font-extrabold text-lavender-700 text-center">
-                        변의 네모 단서(합·차)로 세 꼭짓점 추리!
-                    </div>
-
-                    <div class="pt-1">
-                        <div class="flex items-center justify-between mb-2.5">
-                            <span id="t8SidebarStageLabel" class="text-xs font-extrabold text-gray-700">1단계:</span>
-                            <span class="text-[11px] font-semibold text-beige-600">★ 창의 미션 달성</span>
-                        </div>
-                        <div id="t8ProblemGrid" class="grid grid-cols-5 lg:grid-cols-4 gap-2 sm:gap-2.5"></div>
-                    </div>
-                </div>
-
-                <div class="mt-6 pt-3.5 border-t border-beige-100 flex items-center justify-between text-[11px] font-bold text-beige-700">
-                    <span>주제 8 누적 완료</span>
-                    <span id="t8TopicTotalBadge" class="px-2 py-0.5 rounded-full bg-lavender-100 text-lavender-700 font-extrabold">0 / 45</span>
-                </div>
-            </aside>
+    <section id="topic8View" class="lab-workspace">
+        <!-- 좌측 사이드바 (common.js 렌더링) -->
+        <aside id="lab-common-sidebar" class="lab-sidebar"></aside>
 
             <!-- 우측 메인 작업 영역 -->
-            <div class="flex-1 flex flex-col gap-3.5 min-w-0">
+            <div class="lab-main-column">
                 
                 <!-- 1. 상단 연보라 액션 컨트롤 바 -->
                 <div class="top-control-strip rounded-2xl px-4 py-3 sm:px-6 sm:py-3.5 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 shadow-[0_2px_10px_rgba(139,104,214,0.05)]">
@@ -226,14 +145,18 @@
                 </div>
 
                 <!-- 2. 하단 메인 화이트 캔버스 카드 -->
-                <div class="flex-1 bg-white rounded-2xl p-3 sm:p-4 border border-beige-200 shadow-[0_2px_12px_rgba(80,65,46,0.03)] flex flex-col">
+                <div class="problem-section-card">
                     <div class="main-canvas-dashed flex-1 p-4 sm:p-6 flex flex-col justify-between relative">
                         
-                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3">
-                            <h3 id="t8CanvasHeaderTitle" class="text-base sm:text-lg font-extrabold text-gray-800 tracking-tight">
-                                세 꼭짓점의 비밀 · 1단계 문제 1
-                            </h3>
-                            <span id="t8CanvasStatusPill" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-beige-100 text-beige-800 border border-beige-200">
+                        <div class="problem-header-row">
+                            <div class="problem-code-badge">
+                                <span id="t8CanvasHeaderTitle">1-1</span>
+                            </div>
+                            <div class="yellow-mission-banner">
+                                <span class="yellow-mission-tag">🎯 미션</span>
+                                <span id="t8TopMissionText" class="truncate">변 가운데 네모의 합·차 단서를 보고 세 꼭짓점의 자연수를 추리하세요!</span>
+                            </div>
+                            <span id="t8CanvasStatusPill" class="problem-status-pill">
                                 합·차 단서 추리
                             </span>
                         </div>
@@ -246,7 +169,7 @@
                             <p id="t8HintText" class="leading-relaxed font-medium text-amber-800"></p>
                         </div>
 
-                        <div class="my-auto py-2 flex flex-col items-center justify-center w-full">
+                        <div class="problem-stage-body w-full">
                             <div class="w-full max-w-[980px] flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8">
                                 
                                 <!-- 좌측: 세 꼭짓점 & 변 중앙 네모 단서 삼각형 보드 -->
@@ -412,12 +335,12 @@
             </div>
             <p class="text-xs sm:text-sm text-gray-600 mb-4 leading-relaxed">
                 선생님이 배정한 <strong id="entry-assigned-summary" class="text-lavender-700">수리 연구소</strong> 과제를 시작합니다.<br>
-                학년·반·번호와 이름을 입력하고 시작 버튼을 눌러주세요!
+                반·번호와 이름을 입력하고 시작 버튼을 눌러주세요!
             </p>
             <div class="flex flex-col gap-3 mb-5">
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">학번 (학년 · 반 · 번호)</label>
-                    <input id="student-id-input" type="text" placeholder="예: 3학년 2반 5번"
+                    <label class="block text-xs font-bold text-gray-700 mb-1">학번 (반 · 번호)</label>
+                    <input id="student-id-input" type="text" placeholder="예: 2반 5번"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-200 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
                 </div>
                 <div>
@@ -443,7 +366,7 @@
                     <span class="text-2xl">👩‍🏫</span>
                     <div>
                         <h3 class="text-lg sm:text-xl font-extrabold text-gray-800 leading-tight">수리 연구소 교사 수업 관리 센터</h3>
-                        <p class="text-xs text-beige-700">학년별 주제·단계 잠금 링크를 생성하고 학생 해결 과정을 실시간 모니터링합니다</p>
+                        <p class="text-xs text-beige-700">주제·단계 잠금 링크를 생성하고 학생 해결 과정을 실시간 모니터링합니다</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeTeacherModal()"
@@ -473,8 +396,8 @@
                         </h4>
                         <div>
                             <label class="block text-xs font-bold text-beige-800 mb-1">학급 / 수업명</label>
-                            <input id="assign-class-input" type="text" value="3학년 2반 1교시" oninput="updateGeneratedStudentUrl()"
-                                placeholder="예: 3학년 2반 1교시"
+                            <input id="assign-class-input" type="text" value="창의탐구반 1교시" oninput="updateGeneratedStudentUrl()"
+                                placeholder="예: 창의탐구반 1교시"
                                 class="w-full px-3 py-2 rounded-xl bg-white border border-beige-300 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
                         </div>
                         <div>
@@ -814,7 +737,7 @@
             }
         ];
 
-        // === [주제 8: 세 꼭짓점의 비밀] 45문항 독립 모듈 (초등 3학년 이상 눈높이) ===
+        // === [주제 8: 세 꼭짓점의 비밀] 45문항 독립 모듈  ===
         // 꼭짓점 인덱스: [0: 위(가), 1: 왼쪽 아래(나), 2: 오른쪽 아래(다)]
         // 변 단서 순서: [왼쪽 변(가-나), 바닥 변(나-다), 오른쪽 변(가-다)], 각 항목: ["+"|"-"|"?", 숫자]
         const TOPIC8_BANK = {
@@ -1252,7 +1175,7 @@
 
             const hasDiff = prob.clues.some(c => c[0] === "-");
             const hasSum = prob.clues.some(c => c[0] === "+");
-            document.getElementById("t8CanvasHeaderTitle").textContent = `세 꼭짓점의 비밀 · ${s}단계 문제 ${idx + 1}`;
+            document.getElementById("t8CanvasHeaderTitle").textContent = `${s}-${idx + 1}`;
             document.getElementById("t8CanvasStatusPill").textContent = hasSum && hasDiff ? "합·차 혼합 추리" : hasDiff ? "차이 단서 추리" : "세 변의 합 추리";
             document.getElementById("t8ClueTypeBadge").textContent = hasSum && hasDiff ? "합(+)과 차(-) 혼합" : hasDiff ? "차(-) 단서 전용" : "합(+) 단서 전용";
             document.getElementById("t8MissionBadge").innerHTML = `<span>💡</span><span>${prob.missionText}</span>`;
@@ -1980,11 +1903,11 @@
 
         function generateSampleMonitorLogs() {
             const samples = [
-                { key: '3학년 2반 1번_강서준|3학년 2반 1교시|math_1|0|0', studentId: '3학년 2반 1번', studentName: '강서준', className: '3학년 2반 1교시', topicId: 'math_1', topicTitle: '고장 난 계산기', levelIdx: 0, levelTitle: '1단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 2, resets: 0, hints: 0, elapsedSec: 38, updatedAt: formatNowTime() },
-                { key: '3학년 2반 4번_김지아|3학년 2반 1교시|math_1|0|2', studentId: '3학년 2반 4번', studentName: '김지아', className: '3학년 2반 1교시', topicId: 'math_1', topicTitle: '고장 난 계산기', levelIdx: 0, levelTitle: '1단계', problemIdx: 2, problemNum: 3, status: 'help', attempts: 7, resets: 2, hints: 2, elapsedSec: 142, updatedAt: formatNowTime() },
-                { key: '3학년 2반 7번_박도윤|3학년 2반 1교시|math_3|1|0', studentId: '3학년 2반 7번', studentName: '박도윤', className: '3학년 2반 1교시', topicId: 'math_3', topicTitle: '반쪽 피자 조각 가게', levelIdx: 1, levelTitle: '2단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 3, resets: 1, hints: 0, elapsedSec: 54, updatedAt: formatNowTime() },
-                { key: '3학년 2반 11번_이수빈|3학년 2반 1교시|math_6|0|4', studentId: '3학년 2반 11번', studentName: '이수빈', className: '3학년 2반 1교시', topicId: 'math_6', topicTitle: '수수께끼 블록 저울', levelIdx: 0, levelTitle: '1단계', problemIdx: 4, problemNum: 5, status: 'solving', attempts: 3, resets: 0, hints: 1, elapsedSec: 49, updatedAt: formatNowTime() },
-                { key: '3학년 2반 15번_최하은|3학년 2반 1교시|math_9|0|1', studentId: '3학년 2반 15번', studentName: '최하은', className: '3학년 2반 1교시', topicId: 'math_9', topicTitle: '가나다 판별기', levelIdx: 0, levelTitle: '1단계', problemIdx: 1, problemNum: 2, status: 'done', attempts: 1, resets: 0, hints: 0, elapsedSec: 29, updatedAt: formatNowTime() }
+                { key: '2반 1번_강서준|창의탐구반 1교시|math_1|0|0', studentId: '2반 1번', studentName: '강서준', className: '창의탐구반 1교시', topicId: 'math_1', topicTitle: '고장 난 계산기', levelIdx: 0, levelTitle: '1단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 2, resets: 0, hints: 0, elapsedSec: 38, updatedAt: formatNowTime() },
+                { key: '2반 4번_김지아|창의탐구반 1교시|math_1|0|2', studentId: '2반 4번', studentName: '김지아', className: '창의탐구반 1교시', topicId: 'math_1', topicTitle: '고장 난 계산기', levelIdx: 0, levelTitle: '1단계', problemIdx: 2, problemNum: 3, status: 'help', attempts: 7, resets: 2, hints: 2, elapsedSec: 142, updatedAt: formatNowTime() },
+                { key: '2반 7번_박도윤|창의탐구반 1교시|math_3|1|0', studentId: '2반 7번', studentName: '박도윤', className: '창의탐구반 1교시', topicId: 'math_3', topicTitle: '반쪽 피자 조각 가게', levelIdx: 1, levelTitle: '2단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 3, resets: 1, hints: 0, elapsedSec: 54, updatedAt: formatNowTime() },
+                { key: '2반 11번_이수빈|창의탐구반 1교시|math_6|0|4', studentId: '2반 11번', studentName: '이수빈', className: '창의탐구반 1교시', topicId: 'math_6', topicTitle: '수수께끼 블록 저울', levelIdx: 0, levelTitle: '1단계', problemIdx: 4, problemNum: 5, status: 'solving', attempts: 3, resets: 0, hints: 1, elapsedSec: 49, updatedAt: formatNowTime() },
+                { key: '2반 15번_최하은|창의탐구반 1교시|math_9|0|1', studentId: '2반 15번', studentName: '최하은', className: '창의탐구반 1교시', topicId: 'math_9', topicTitle: '가나다 판별기', levelIdx: 0, levelTitle: '1단계', problemIdx: 1, problemNum: 2, status: 'done', attempts: 1, resets: 0, hints: 0, elapsedSec: 29, updatedAt: formatNowTime() }
             ];
             const existing = loadMonitorLogs();
             const map = new Map(existing.map(item => [item.key, item]));
@@ -2136,5 +2059,108 @@
             selectT8Problem(state.t8.stage, state.t8.index);
         });
     </script>
+
+    <script>
+        (function() {
+            const TOPIC_NUM = 8;
+            const STATE_KEY = "t" + TOPIC_NUM;
+
+            // 1) 기존 사이드바 요소 ID에 대한 안전 가드 (null 참조 방지)
+            const origGetById = document.getElementById.bind(document);
+            const dummyElCache = {};
+            const sidebarDummyIds = new Set([
+                `t${TOPIC_NUM}SidebarStageCount`,
+                `t${TOPIC_NUM}SidebarStageLabel`,
+                `t${TOPIC_NUM}TopicTotalBadge`,
+                `t${TOPIC_NUM}StageTabs`,
+                `t${TOPIC_NUM}ProblemGrid`
+            ]);
+            document.getElementById = function(id) {
+                const el = origGetById(id);
+                if (!el && sidebarDummyIds.has(id)) {
+                    if (!dummyElCache[id]) {
+                        const d = document.createElement("div");
+                        d.id = id;
+                        dummyElCache[id] = d;
+                    }
+                    return dummyElCache[id];
+                }
+                return el;
+            };
+
+            // 2) 공통 사이드바 & 헤더 동기화 함수
+            window.syncCommonWorkspaceUI = function() {
+                const stObj = state[STATE_KEY];
+                if (!stObj || !window.MathLabCommon) return;
+                const allowedSt = (typeof sessionConfig !== "undefined" && sessionConfig.isStudentMode && Array.isArray(sessionConfig.allowedStages))
+                    ? sessionConfig.allowedStages
+                    : [1, 2, 3];
+
+                MathLabCommon.loadProgress();
+                MathLabCommon.renderHeader(TOPIC_NUM);
+                MathLabCommon.renderSidebar({
+                    topicId: TOPIC_NUM,
+                    currentStage: stObj.stage,
+                    currentIndex: stObj.index,
+                    solvedMap: stObj.solvedMap || {},
+                    allowedStages: allowedSt,
+                    onSelectStage: (nextSt) => {
+                        const fnStage = window[`selectT${TOPIC_NUM}Stage`];
+                        if (typeof fnStage === "function") fnStage(nextSt);
+                    },
+                    onSelectProblem: (nextIdx) => {
+                        const fnProb = window[`selectT${TOPIC_NUM}Problem`];
+                        if (typeof fnProb === "function") fnProb(stObj.stage, nextIdx);
+                    }
+                });
+
+                // 상단 노란색 미션 배너에 현재 문항의 세부 미션 문구 반영
+                const missionEl = origGetById(`t${TOPIC_NUM}TopMissionText`);
+                const innerMissionEl = origGetById(`t${TOPIC_NUM}MissionBadge`);
+                if (missionEl && innerMissionEl) {
+                    const rawTxt = innerMissionEl.textContent.replace(/^💡\s*/, "").trim();
+                    if (rawTxt) missionEl.textContent = rawTxt;
+                }
+            };
+
+            // 3) renderTopicNView 후킹하여 사이드바 자동 갱신
+            const origRenderFn = window[`renderTopic${TOPIC_NUM}View`];
+            if (typeof origRenderFn === "function") {
+                window[`renderTopic${TOPIC_NUM}View`] = function() {
+                    origRenderFn.apply(this, arguments);
+                    window.syncCommonWorkspaceUI();
+                };
+            }
+
+            // 4) 완료 모달 후킹: 마지막 단계(3단계) 마지막 문제(15번) 완료 시 [🏠 메인으로] 버튼 표시
+            window.openSuccessModal = function(desc, subText) {
+                if (typeof recordTelemetryEvent === "function") recordTelemetryEvent("solved");
+                const stObj = state[STATE_KEY] || { stage: 1, index: 0 };
+                MathLabCommon.showSolveCompleteModal({
+                    topicId: TOPIC_NUM,
+                    stageNum: stObj.stage,
+                    problemIndex: stObj.index,
+                    totalInStage: 15,
+                    totalStages: 3,
+                    message: desc,
+                    subText: subText,
+                    onNext: () => {
+                        const nextFn = window[`goToNextT${TOPIC_NUM}Problem`];
+                        if (typeof nextFn === "function") nextFn();
+                    }
+                });
+            };
+
+            // 5) 초기 진입 시 공통 헤더/사이드바 렌더링 및 1단계 규칙 & 필승 전략 모달 자동 오픈
+            window.addEventListener("DOMContentLoaded", () => {
+                setTimeout(() => {
+                    window.syncCommonWorkspaceUI();
+                    const stObj = state[STATE_KEY] || { stage: 1 };
+                    MathLabCommon.maybeAutoOpenStrategyModal(TOPIC_NUM, stObj.stage || 1);
+                }, 30);
+            });
+        })();
+    </script>
+
 </body>
 </html>
