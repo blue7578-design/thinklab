@@ -3,220 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>생각을 키워요 - 논리 탐정단 (주제 3)</title>
+  <title>생각을 키워요 - 논리 탐정단</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-      background-color: #FDFBF7;
-      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
-      background-size: 24px 24px;
-      color: #2D3748;
-    }
-    .card-hover {
-      transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-    .card-hover:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px -8px rgba(15, 118, 110, 0.14);
-      border-color: #99D5C9;
-    }
-    .hero-gradient {
-      background: linear-gradient(135deg, #EBF8F4 0%, #F7F1E5 100%);
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F5F1E8;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
-    }
-  </style>
+  <link rel="stylesheet" href="common.css" />
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- 상단 네비게이션 바 -->
-  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
-      <div onclick="backToDashboard()" title="논리 탐정단 홈으로 이동" class="flex items-center gap-2.5 cursor-pointer">
-        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
-          </svg>
-        </div>
-        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
-        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
-          논리 탐정단
-        </span>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer">
-          <span>🗂️</span>
-          <span>교사 관리</span>
-        </button>
-        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
-          <span class="text-[#F59E0B]">★</span>
-          <span>완료</span>
-          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
-          <span class="text-[#9C9283]">/ <span id="totalQuestions">468</span></span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 워크스페이스 뷰 -->
-  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
-    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
-
-      <aside class="w-full md:w-[240px] lg:w-[268px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
-        <div>
-          <button onclick="backToDashboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] transition cursor-pointer mb-3">
-            <span>←</span>
-            <span>메인으로</span>
-          </button>
-
-          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
-            <span id="wsTopicBadge" class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
-              주제 3
-            </span>
-            <h2 id="wsTopicTitle" class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate"></h2>
-          </div>
-
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
-            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
-          </div>
-
-          <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
-
-          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5 leading-snug"></div>
-
-          <div>
-            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계:</div>
-            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
-          </div>
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-[#F3EFE6]">
-          <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] p-2.5 lg:p-3">
-            <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
-            <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
-          </div>
-        </div>
-      </aside>
-
-      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
-        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
-              입력 방식
-            </span>
-            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]"></div>
-          </div>
-
-          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
-            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>💡</span>
-              <span>힌트</span>
-            </button>
-            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>🔄</span>
-              <span>다시하기</span>
-            </button>
-            <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
-              <span>✨</span>
-              <span>정답 확인</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-4 lg:p-5 flex flex-col justify-between relative min-h-0 overflow-y-auto">
-          <div class="flex flex-col gap-2 shrink-0 mb-1">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#0F172A] tracking-tight"></h3>
-              <div class="flex items-center gap-2">
-                <span id="wsStatusPill" class="px-3.5 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs sm:text-sm font-extrabold text-[#5C5346]"></span>
-              </div>
-            </div>
-            <div class="w-full rounded-2xl bg-[#FFFBEB] border-2 border-[#FCD34D] px-4 py-2.5 shadow-2xs flex items-center gap-2.5">
-              <span class="px-2.5 py-0.5 rounded-lg bg-[#F59E0B] text-white text-xs font-black shrink-0 tracking-wide">미션</span>
-              <p id="wsProblemSubDesc" class="text-sm sm:text-base font-extrabold text-[#1E293B] leading-snug tracking-tight"></p>
-            </div>
-          </div>
-
-          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-2"></div>
-
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
-            <div class="flex items-center gap-2 ml-auto">
-              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                ← 이전 문제
-              </button>
-              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                다음 문제 →
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 정답 완료 모달 -->
-  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
-    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
-      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
-        🎉
-      </div>
-      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
-      <p id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6">
-        문제를 해결했어요!
-      </p>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
-          다시 보기
-        </button>
-        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
-          다음 문제 →
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 교사 관리 안내 토스트 -->
-  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-    주제 9~12 복구 후 교사 관리 기능이 연결될 예정입니다.
-  </div>
-
+<body>
   <script>
-    const STORAGE_KEY = "logic_detective_progress_v1";
-    const activeTopicId = 3;
-    let activeStageIdx = 0;
-    let currentProblemIdx = 0;
-
-    // 단일 문제용 상태: cutState[col][row] = 0 or 1
+    const ACTIVE_TOPIC_ID = 3;
     let cutState = [];
-    // 쌍둥이 문제(2보드 동시 제시)용 상태: twinCutStates[0][col][row], twinCutStates[1][col][row]
     let twinCutStates = [[], []];
-    let activeTwinBoard = 0; // 0: 방법 ① 보드, 1: 방법 ② 보드 (힌트용 포커스)
-    let hintHighlight = null; // { boardIdx, col, row }
+    let activeTwinBoard = 0;
+    let hintHighlight = null;
 
-    // ==========================================
-    // 1~4단계(단계별 12문항, 총 48문항) 구슬 실 자르기 데이터
-    // twinPartner: 쌍둥이 문항일 경우 짝꿍 문항의 0-based index (두 문제를 한 화면에 동시 제시)
-    // ==========================================
+    function getTwinPartnerIdx(stageIdx, problemIdx) {
+      return cutPuzzles[stageIdx][problemIdx].twinPartner;
+    }
+
+    function normalizeProblemIdx(stageIdx, problemIdx) {
+      const p = cutPuzzles[stageIdx][problemIdx];
+      return (p.twinPartner !== null && p.twinPartner < problemIdx) ? p.twinPartner : problemIdx;
+    }
+
+    function getCustomProblemMission(stageIdx, problemIdx) {
+      const text = cutPuzzles[stageIdx][problemIdx].subtitle;
+      return text
+        .replace(/(\[[^\]]+\])/g, '<span class="text-[#0F766E] font-black">$1</span>')
+        .replace(/(1~5|6~9|6, 7, 8, 9|방법 ①|방법 ②|[456]번|[456]회|서로 다른 두 가지 방법)/g, '<span class="text-[#B45309] underline decoration-[#FBBF24] decoration-2 underline-offset-2 font-black">$1</span>');
+    }
+
+    function renderTopicPuzzle(resetBoard = true) {
+      const puzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
+      const isTwin = puzzle.twinPartner !== null;
+      document.getElementById("wsToolGuide").innerHTML = isTwin
+        ? `<span>✂️ 왼쪽·오른쪽 두 판에 서로 다른 방법으로 자르기</span>`
+        : `<span>✂️ 구슬 위 실 마디 클릭</span><span class="text-slate-300">·</span><span>자르기 / 되돌리기</span>`;
+      if (resetBoard) initCutBoardState();
+      renderCutBoard();
+    }
+
     const cutPuzzles = (() => {
       function makeBeadCut(rowsData, maxCuts, subtitle, twinPartner = null) {
         return {
@@ -297,31 +122,20 @@
       return [stage1, stage2, stage3, stage4];
     })();
 
-    // ==========================================
-    // 솔버(Solver): 힌트 제공용
-    // ==========================================
     function findSolutionsForPuzzle(puzzle, limit = 10) {
       const solutions = [];
       const { strings, rows, maxCuts, rowsData } = puzzle;
       const chosen = Array(strings).fill(null);
 
       function backtrack(col, cutsUsed, counts) {
-        if (solutions.length >= limit) return;
-        if (cutsUsed > maxCuts) return;
-        const remCols = strings - col;
-        if (cutsUsed + remCols < maxCuts) return;
-
+        if (solutions.length >= limit || cutsUsed > maxCuts || cutsUsed + (strings - col) < maxCuts) return;
         if (col === strings) {
           if (cutsUsed === maxCuts) {
-            for (let n = 1; n <= 5; n++) {
-              if (counts[n] !== 1) return;
-            }
+            for (let n = 1; n <= 5; n++) if (counts[n] !== 1) return;
             solutions.push([...chosen]);
           }
           return;
         }
-
-        // 옵션 1: 안 자름
         {
           let valid = true;
           const nextCounts = [...counts];
@@ -330,13 +144,8 @@
             if (val > 5 || nextCounts[val] >= 1) { valid = false; break; }
             nextCounts[val]++;
           }
-          if (valid) {
-            chosen[col] = null;
-            backtrack(col + 1, cutsUsed, nextCounts);
-          }
+          if (valid) { chosen[col] = null; backtrack(col + 1, cutsUsed, nextCounts); }
         }
-
-        // 옵션 2: r 위치에서 자름
         for (let r = 0; r < rows; r++) {
           let valid = true;
           const nextCounts = [...counts];
@@ -345,356 +154,13 @@
             if (val > 5 || nextCounts[val] >= 1) { valid = false; break; }
             nextCounts[val]++;
           }
-          if (valid) {
-            chosen[col] = r;
-            backtrack(col + 1, cutsUsed + 1, nextCounts);
-          }
+          if (valid) { chosen[col] = r; backtrack(col + 1, cutsUsed + 1, nextCounts); }
         }
       }
-
       backtrack(0, 0, Array(10).fill(0));
       return solutions;
     }
 
-    const topics = [
-      {
-        id: 1,
-        title: "구슬 채우기",
-        desc: "가로·세로 숫자 단서에 맞게 빈칸에 구슬을 채워 넣는 추리 퍼즐",
-        color: "#D48C84",
-        playerType: "bead",
-        tip: "숫자가 칸 수와 같으면 그 줄은 모두 구슬, 0이면 모두 빈칸이에요!",
-        stages: [
-          { name: "1단계", count: 12, rule: "3×3 격자 추리 (힌트 구슬 제공)" },
-          { name: "2단계", count: 14, rule: "4×4 격자 추리 (힌트 구슬 제공)" },
-          { name: "3단계", count: 14, rule: "4×4 격자 추리 (힌트 없이 숫자만)" }
-        ]
-      },
-      {
-        id: 2,
-        title: "울타리 그리기",
-        desc: "칸 안의 숫자만큼 변을 둘러 하나의 닫힌 울타리를 완성하기",
-        color: "#7FA38F",
-        playerType: "fence",
-        tip: "숫자 '0' 주위에는 울타리를 절대 그릴 수 없고, '3'은 3개의 변이 막혀 있어요!",
-        stages: [
-          { name: "1단계", count: 12, rule: "3×3~4×4 격자 (1~2번: 선 수 세기, 3~12번: 울타리 완성)" },
-          { name: "2단계", count: 12, rule: "4×4 격자 일부 숫자 단서로 울타리 추리" },
-          { name: "3단계", count: 12, rule: "5×5 격자 단일 폐곡선 울타리" }
-        ]
-      },
-      {
-        id: 3,
-        title: "실 자르기",
-        desc: "매달린 구슬의 실을 정해진 횟수만큼 잘라 1부터 5까지 구슬이 각각 1개씩만 남도록 분리하기",
-        color: "#C9A66B",
-        playerType: "cut",
-        tip: "쌍둥이 문제는 왼쪽(방법 ①)과 오른쪽(방법 ②) 보드를 서로 다른 위치에서 잘라 두 가지 해법을 한 번에 완성해요!",
-        stages: [
-          { name: "1단계", count: 12, rule: "5줄×3단 · 4번 잘라 1~5 각 1개씩 남기기 (쌍둥이 동시 풀이)" },
-          { name: "2단계", count: 12, rule: "5줄×3단 · 4번 잘라 상단 중복·연쇄 함정 돌파하기" },
-          { name: "3단계", count: 12, rule: "6줄×3단 · 5번 잘라 6~9는 모두 없애고 1~5만 남기기" },
-          { name: "4단계", count: 12, rule: "6줄×4단(5회) & 7줄×3단(6회) 확장 추리" }
-        ]
-      },
-      {
-        id: 4,
-        title: "네모로직",
-        desc: "가로·세로 연속 묶음 숫자 단서로 숨겨진 그림을 찾아내는 논리 퍼즐",
-        color: "#7A94B0",
-        playerType: "nonogram",
-        tip: "숫자가 여러 개면 각 묶음 사이에 반드시 최소 1칸 이상의 빈칸이 들어가야 합니다.",
-        stages: [
-          { name: "1단계", count: 12, rule: "5×5 격자 네모로직" },
-          { name: "2단계", count: 12, rule: "5×5~6×6 격자 픽셀 아트" },
-          { name: "3단계", count: 12, rule: "6×6~7×7 격자 도안 완성" }
-        ]
-      },
-      {
-        id: 5,
-        title: "네모 나누기",
-        desc: "숫자가 1개씩 들어가도록 넓이에 맞춰 직사각형으로 분할하기",
-        color: "#9A8EB2",
-        playerType: "shikaku",
-        tip: "소수(3, 5)나 큰 숫자부터 길쭉한 모양이 가능한 방향을 먼저 찾아보세요.",
-        stages: [
-          { name: "1단계", count: 12, rule: "4×4~5×5 소형 격자 네모 나누기" },
-          { name: "2단계", count: 14, rule: "6×6 중형 격자 네모 나누기" },
-          { name: "3단계", count: 14, rule: "7×7~8×8 대형 격자 분할" }
-        ]
-      },
-      {
-        id: 6,
-        title: "클립 연결하기",
-        desc: "위치·쌍·대칭 조건에 맞게 색깔 클립을 일렬 또는 2줄로 연결하기",
-        color: "#C48A69",
-        playerType: "clip",
-        tip: "고정된 위치 조건부터 먼저 채우고, 좌우·위아래 대칭과 쌍 조건을 적용해 보세요.",
-        stages: [
-          { name: "1단계", count: 12, rule: "4개 클립 일렬 위치·이웃 추리" },
-          { name: "2단계", count: 12, rule: "5개 클립 중복·이웃 금지·대칭 추리" },
-          { name: "3단계", count: 12, rule: "6~8개 클립 2줄 평행 쌍·대칭 추리" }
-        ]
-      },
-      {
-        id: 7,
-        title: "지뢰밭 통과하기",
-        desc: "지뢰를 피하고 순서 번호를 지켜 모든 방 한 번씩 통과하기",
-        color: "#6E9B9E",
-        playerType: "mine",
-        tip: "입구와 출구가 하나뿐인 막다른 빈 방은 반드시 경로의 맨 끝(도착점)이 되어야 합니다.",
-        stages: [
-          { name: "1단계", count: 12, rule: "4×4 격자 모든 빈 방 한 번씩 통과" },
-          { name: "2단계", count: 12, rule: "4×4~5×5 다중 지뢰 우회 경로 찾기" },
-          { name: "3단계", count: 12, rule: "5×5~6×6 격자 방 통과 순서 번호 맞추기" }
-        ]
-      },
-      {
-        id: 8,
-        title: "별 연결하기",
-        desc: "별 안의 숫자만큼 선분을 연결하여 모든 별을 하나로 잇기",
-        color: "#D1A354",
-        playerType: "star",
-        tip: "연결 수가 '1'인 외곽 별부터 잇고, 두 덩어리로 갈라지거나 선분이 교차하지 않게 주의하세요!",
-        stages: [
-          { name: "1단계", count: 12, rule: "4×4 격자 · 4~5개 별 연결 추리" },
-          { name: "2단계", count: 12, rule: "5×5 격자 · 교차 금지 별자리 네트워크" },
-          { name: "3단계", count: 12, rule: "5×5~6×6 격자 · 최대 2줄(이중선) 연결" }
-        ]
-      },
-      {
-        id: 9,
-        title: "사다리 타기",
-        desc: "출발과 도착 결과를 역추적하여 빠진 가로선을 완성하는 퍼즐",
-        color: "#849E7A",
-        tip: "결과에서 출발점으로 거꾸로 올라가며 만나는 가로선을 따라가 보세요.",
-        stages: [
-          { name: "1단계", count: 12, rule: "3~4줄 사다리 빈 가로선 1~2개 찾기" },
-          { name: "2단계", count: 14, rule: "4~5줄 사다리 도착 결과 일치시키기" },
-          { name: "3단계", count: 14, rule: "최소 가로선 개수로 목표 순열 만들기" }
-        ]
-      },
-      {
-        id: 10,
-        title: "규칙 찾기",
-        desc: "도형, 색깔, 숫자의 배열 규칙을 분석해 빈칸의 값을 추론하기",
-        color: "#7E8BB6",
-        tip: "가로 방향, 세로 방향, 대각선 방향으로 값이 어떻게 변하는지 비교해 보세요.",
-        stages: [
-          { name: "1단계", count: 12, rule: "색깔·모양 반복 및 회전 규칙 찾기" },
-          { name: "2단계", count: 14, rule: "2차원 표 속 수와 도형의 변화 규칙" },
-          { name: "3단계", count: 14, rule: "복합 연산 및 대칭 패턴 추론" }
-        ]
-      },
-      {
-        id: 11,
-        title: "카드 배열하기",
-        desc: "크기 비교 부등호와 조건 단서를 종합해 카드를 순서대로 나열하기",
-        color: "#C47D8E",
-        tip: "가장 크거나 가장 작은 카드의 위치부터 확정하면 나머지 순서가 쉽게 풀립니다.",
-        stages: [
-          { name: "1단계", count: 12, rule: "4장 카드 순서 및 위치 단서 추리" },
-          { name: "2단계", count: 14, rule: "5장 카드 부등호·거리 조건 배열" },
-          { name: "3단계", count: 14, rule: "2차원 격자 카드 배치 추리" }
-        ]
-      },
-      {
-        id: 12,
-        title: "빈칸 채우기",
-        desc: "가로·세로·영역에 숫자가 겹치지 않도록 논리적으로 채우기",
-        color: "#6A9B8E",
-        tip: "이미 숫자가 가장 많이 채워진 가로줄이나 세로줄부터 빈칸을 좁혀 나가세요.",
-        stages: [
-          { name: "1단계", count: 12, rule: "4×4 라틴 방진 및 미니 스도쿠" },
-          { name: "2단계", count: 14, rule: "5×5 영역별 중복 금지 빈칸 채우기" },
-          { name: "3단계", count: 14, rule: "6×6 영역 + 합계 조건 스도쿠" }
-        ]
-      }
-    ];
-
-    const completedMap = {};
-    topics.forEach(t => {
-      completedMap[t.id] = t.stages.map(() => new Set());
-    });
-
-    function loadProgress() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        topics.forEach(t => {
-          if (Array.isArray(parsed[t.id])) {
-            completedMap[t.id] = t.stages.map((_, idx) => new Set(parsed[t.id][idx] || []));
-          }
-        });
-      } catch (e) {}
-    }
-
-    function saveProgress() {
-      try {
-        const obj = {};
-        topics.forEach(t => {
-          obj[t.id] = completedMap[t.id].map(set => Array.from(set));
-        });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
-      } catch (e) {}
-    }
-
-    function updateHeaderCounts() {
-      const totalQ = topics.reduce((acc, t) => acc + t.stages.reduce((s, st) => s + st.count, 0), 0);
-      let totalDone = 0;
-      Object.values(completedMap).forEach(arr => arr.forEach(set => { totalDone += set.size; }));
-      document.getElementById("totalQuestions").textContent = totalQ;
-      document.getElementById("totalCompleted").textContent = totalDone;
-    }
-
-    function markCurrentSolved() {
-      const puzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
-      completedMap[activeTopicId][activeStageIdx].add(currentProblemIdx + 1);
-      if (puzzle.twinPartner !== null) {
-        completedMap[activeTopicId][activeStageIdx].add(puzzle.twinPartner + 1);
-      }
-      saveProgress();
-      updateHeaderCounts();
-    }
-
-    function backToDashboard() {
-      window.location.href = "home.html";
-    }
-
-    function selectStage(stageIdx) {
-      activeStageIdx = stageIdx;
-      currentProblemIdx = 0;
-      renderWorkspace();
-    }
-
-    function selectProblem(problemIdx) {
-      const puzzle = cutPuzzles[activeStageIdx][problemIdx];
-      // 쌍둥이 문항의 두 번째 번호를 눌러도 해당 쌍의 시작 번호로 정렬해 일관된 화면 제공
-      if (puzzle.twinPartner !== null && puzzle.twinPartner < problemIdx) {
-        currentProblemIdx = puzzle.twinPartner;
-      } else {
-        currentProblemIdx = problemIdx;
-      }
-      renderWorkspace();
-    }
-
-    function prevProblem() {
-      if (currentProblemIdx <= 0) return;
-      const curPuzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
-      if (curPuzzle.twinPartner !== null && curPuzzle.twinPartner > currentProblemIdx) {
-        currentProblemIdx--;
-      } else {
-        currentProblemIdx--;
-      }
-      const targetPuzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
-      if (targetPuzzle.twinPartner !== null && targetPuzzle.twinPartner < currentProblemIdx) {
-        currentProblemIdx = targetPuzzle.twinPartner;
-      }
-      renderWorkspace();
-    }
-
-    function nextProblem() {
-      const topic = topics.find(t => t.id === activeTopicId);
-      const maxCount = topic.stages[activeStageIdx].count;
-      const curPuzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
-
-      let nextIdx = currentProblemIdx + 1;
-      if (curPuzzle.twinPartner !== null && curPuzzle.twinPartner === nextIdx) {
-        nextIdx = curPuzzle.twinPartner + 1;
-      }
-      if (nextIdx < maxCount) {
-        currentProblemIdx = nextIdx;
-        renderWorkspace();
-      }
-    }
-
-    function formatHighlightedSubtitle(text) {
-      return text
-        .replace(/(\[[^\]]+\])/g, '<span class="text-[#0F766E] font-black">$1</span>')
-        .replace(/(1~5|6~9|6, 7, 8, 9|방법 ①|방법 ②|[456]번|[456]회|서로 다른 두 가지 방법)/g, '<span class="text-[#B45309] underline decoration-[#FBBF24] decoration-2 underline-offset-2 font-black">$1</span>');
-    }
-
-    function renderWorkspace() {
-      const topic = topics.find(t => t.id === activeTopicId);
-      const stage = topic.stages[activeStageIdx];
-      const completedSet = completedMap[topic.id][activeStageIdx];
-      const puzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
-      const isTwin = puzzle.twinPartner !== null;
-
-      document.getElementById("wsTopicBadge").textContent = `주제 ${topic.id}`;
-      document.getElementById("wsTopicTitle").textContent = topic.title;
-      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
-      document.getElementById("wsStageRuleBox").textContent = stage.rule;
-      document.getElementById("wsQuestionListLabel").textContent = `${stage.name}:`;
-      document.getElementById("wsTopicTip").textContent = topic.tip;
-
-      document.getElementById("wsStageButtons").innerHTML = topic.stages.map((st, idx) => {
-        const isSelected = idx === activeStageIdx;
-        return `
-          <button onclick="selectStage(${idx})" class="py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-            isSelected
-              ? "bg-[#0D9488] text-white shadow-xs"
-              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
-          }">
-            ${st.name}
-          </button>
-        `;
-      }).join("");
-
-      let qHtml = "";
-      for (let i = 0; i < stage.count; i++) {
-        const num = i + 1;
-        const isCurrent = i === currentProblemIdx || (isTwin && i === puzzle.twinPartner);
-        const isDone = completedSet.has(num);
-        const pItem = cutPuzzles[activeStageIdx][i];
-        const hasTwin = pItem.twinPartner !== null;
-
-        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
-        if (isCurrent) {
-          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
-        } else if (isDone) {
-          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
-        }
-
-        qHtml += `
-          <button onclick="selectProblem(${i})" title="${hasTwin ? '쌍둥이 문항 (2문제 동시 제시)' : ''}" class="h-10 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center relative ${btnClass}">
-            <span>${num}</span>
-            ${hasTwin ? `<span class="absolute -top-1 -right-0.5 text-[9px] bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] rounded-full px-1 leading-tight">쌍</span>` : ""}
-          </button>
-        `;
-      }
-      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
-
-      if (isTwin) {
-        const firstNum = Math.min(currentProblemIdx, puzzle.twinPartner) + 1;
-        const secondNum = Math.max(currentProblemIdx, puzzle.twinPartner) + 1;
-        document.getElementById("wsProblemHeading").textContent = `${topic.title} · ${stage.name} 문제 ${firstNum} · ${secondNum} (쌍둥이 동시 풀이)`;
-      } else {
-        document.getElementById("wsProblemHeading").textContent = `${topic.title} · ${stage.name} 문제 ${currentProblemIdx + 1}`;
-      }
-
-      document.getElementById("wsProblemSubDesc").innerHTML = formatHighlightedSubtitle(puzzle.subtitle);
-      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
-
-      let nextIdx = currentProblemIdx + 1;
-      if (isTwin && puzzle.twinPartner === nextIdx) nextIdx++;
-      document.getElementById("wsNextBtn").disabled = nextIdx >= stage.count;
-
-      document.getElementById("wsFeedbackBox").classList.add("hidden");
-
-      const toolGuide = document.getElementById("wsToolGuide");
-      toolGuide.innerHTML = isTwin
-        ? `<span>✂️ 왼쪽·오른쪽 두 판에 서로 다른 방법으로 자르기</span>`
-        : `<span>✂️ 구슬 위 실 마디 클릭</span><span class="text-slate-300">·</span><span>자르기 / 되돌리기</span>`;
-
-      initCutBoardState();
-      renderCutBoard();
-    }
-
-    // ==========================================
-    // 3번 주제 '구슬 실 자르기' 플레이어 로직
-    // ==========================================
     function initCutBoardState() {
       const puzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
       cutState = Array.from({ length: puzzle.strings }, () => Array(puzzle.rows).fill(0));
@@ -714,7 +180,6 @@
       } else {
         cutState[col][row] = cutState[col][row] === 1 ? 0 : 1;
       }
-
       if (hintHighlight && hintHighlight.boardIdx === boardIdx && hintHighlight.col === col && hintHighlight.row === row) {
         hintHighlight = null;
       }
@@ -727,14 +192,9 @@
       for (let col = 0; col < puzzle.strings; col++) {
         let firstCutRow = puzzle.rows;
         for (let row = 0; row < puzzle.rows; row++) {
-          if (stateGrid[col][row] === 1) {
-            firstCutRow = row;
-            break;
-          }
+          if (stateGrid[col][row] === 1) { firstCutRow = row; break; }
         }
-        for (let r = 0; r < firstCutRow; r++) {
-          remaining.push(puzzle.rowsData[r][col]);
-        }
+        for (let r = 0; r < firstCutRow; r++) remaining.push(puzzle.rowsData[r][col]);
       }
       return remaining;
     }
@@ -744,10 +204,7 @@
       for (let col = 0; col < puzzle.strings; col++) {
         let firstCutRow = "none";
         for (let row = 0; row < puzzle.rows; row++) {
-          if (stateGrid[col][row] === 1) {
-            firstCutRow = row;
-            break;
-          }
+          if (stateGrid[col][row] === 1) { firstCutRow = row; break; }
         }
         parts.push(`${col}:${firstCutRow}`);
       }
@@ -767,104 +224,41 @@
       const remBeads = getRemainingBeadsFromState(puzzle, stateGrid);
       const countByNum = {};
       remBeads.forEach(n => { countByNum[n] = (countByNum[n] || 0) + 1; });
-
       const isTwin = puzzle.twinPartner !== null;
       const is4Row = puzzle.rows >= 4;
       const is7Col = puzzle.strings >= 7;
 
-      let beadSizeClass = "w-12 h-12 sm:w-13 sm:h-13 text-lg";
-      let colGap = "gap-5 sm:gap-9";
-      if (isTwin) {
-        if (is7Col) {
-          beadSizeClass = "w-8 h-8 xl:w-9 xl:h-9 text-xs xl:text-sm";
-          colGap = "gap-1.5 xl:gap-2.5";
-        } else if (is4Row) {
-          beadSizeClass = "w-9 h-9 xl:w-10 xl:h-10 text-sm";
-          colGap = "gap-2.5 xl:gap-4";
-        } else {
-          beadSizeClass = "w-10 h-10 xl:w-11 xl:h-11 text-base";
-          colGap = "gap-3 xl:gap-5";
-        }
-      } else {
-        if (is4Row || is7Col) {
-          beadSizeClass = "w-10 h-10 sm:w-11 sm:h-11 text-base";
-        }
-        colGap = is7Col ? "gap-3 sm:gap-5" : puzzle.strings === 6 ? "gap-4 sm:gap-7" : "gap-5 sm:gap-9";
-      }
+      let beadSizeClass = isTwin
+        ? (is7Col ? "w-8 h-8 xl:w-9 xl:h-9 text-xs xl:text-sm" : is4Row ? "w-9 h-9 xl:w-10 xl:h-10 text-sm" : "w-10 h-10 xl:w-11 xl:h-11 text-base")
+        : ((is4Row || is7Col) ? "w-10 h-10 sm:w-11 sm:h-11 text-base" : "w-11 h-11 sm:w-12 sm:h-12 text-lg");
+      let colGap = isTwin
+        ? (is7Col ? "gap-1.5 xl:gap-2.5" : is4Row ? "gap-2.5 xl:gap-4" : "gap-3 xl:gap-5")
+        : (is7Col ? "gap-3 sm:gap-5" : puzzle.strings === 6 ? "gap-4 sm:gap-7" : "gap-5 sm:gap-9");
 
       const sortedRem = [...remBeads].sort((a, b) => a - b);
-      const isBoardComplete =
-        totalCuts === puzzle.maxCuts &&
-        sortedRem.length === 5 &&
-        sortedRem.every((v, i) => v === i + 1);
+      const isBoardComplete = totalCuts === puzzle.maxCuts && sortedRem.length === 5 && sortedRem.every((v, i) => v === i + 1);
+      const borderHighlight = isTwin ? (isBoardComplete ? "border-[#10B981] ring-2 ring-[#A7F3D0]" : "border-[#EAE3D5]") : "border-[#EAE3D5]";
 
-      const borderHighlight = isTwin
-        ? isBoardComplete
-          ? "border-[#10B981] ring-2 ring-[#A7F3D0]"
-          : "border-[#EAE3D5]"
-        : "border-[#EAE3D5]";
-
-      let html = `<div class="inline-flex flex-col items-center select-none bg-white ${isTwin ? "px-3.5 py-3.5 xl:px-5 xl:py-4" : "px-5 py-4 sm:px-8 sm:py-6"} rounded-3xl border-2 ${borderHighlight} shadow-2xs max-w-full transition-all">`;
-
+      let html = `<div class="inline-flex flex-col items-center select-none bg-white ${isTwin ? "px-3.5 py-3 xl:px-5 xl:py-3.5" : "px-5 py-3.5 sm:px-8 sm:py-5"} rounded-3xl border-2 ${borderHighlight} shadow-2xs max-w-full transition-all">`;
       if (cardTitle) {
-        html += `
-          <div class="w-full flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#F3EFE6]">
-            <span class="px-2.5 py-1 rounded-xl ${boardIdx === 0 ? "bg-[#E6F7F2] text-[#0F766E]" : "bg-[#EEF2FF] text-[#3730A3]"} text-xs font-black">
-              ${cardTitle}
-            </span>
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
-              isBoardComplete
-                ? "bg-[#D1FAE5] text-[#065F46]"
-                : totalCuts === puzzle.maxCuts
-                  ? "bg-[#FEF3C7] text-[#B45309]"
-                  : "bg-[#F7F3EA] text-[#6E6557]"
-            }">
-              ${isBoardComplete ? "✓ 완성!" : `자른 횟수: ${totalCuts} / ${puzzle.maxCuts}번`}
-            </span>
-          </div>
-        `;
+        html += `<div class="w-full flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#F3EFE6]"><span class="px-2.5 py-1 rounded-xl ${boardIdx === 0 ? "bg-[#E6F7F2] text-[#0F766E]" : "bg-[#EEF2FF] text-[#3730A3]"} text-xs font-black">${cardTitle}</span><span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isBoardComplete ? "bg-[#D1FAE5] text-[#065F46]" : totalCuts === puzzle.maxCuts ? "bg-[#FEF3C7] text-[#B45309]" : "bg-[#F7F3EA] text-[#6E6557]"}">${isBoardComplete ? "✓ 완성!" : `자른 횟수: ${totalCuts} / ${puzzle.maxCuts}번`}</span></div>`;
       }
-
-      html += `<div class="mb-3 flex flex-wrap items-center justify-center gap-1.5 text-xs font-extrabold">`;
-      if (!isTwin) {
-        html += `
-          <span class="px-3 py-1 rounded-full bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]">
-            목표: 1~5 구슬 각 1개씩 남기기
-          </span>
-        `;
-      }
-      html += `<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9]">`;
-      html += `<span class="text-[#6E6557] text-[11px] mr-0.5">남은 구슬:</span>`;
+      html += `<div class="mb-2.5 flex flex-wrap items-center justify-center gap-1.5 text-xs font-extrabold">`;
+      if (!isTwin) html += `<span class="px-3 py-1 rounded-full bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]">목표: 1~5 구슬 각 1개씩 남기기</span>`;
+      html += `<div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9]"><span class="text-[#6E6557] text-[11px] mr-0.5">남은 구슬:</span>`;
       for (let n = 1; n <= 5; n++) {
         const cnt = countByNum[n] || 0;
-        let badgeStyle = "bg-white text-slate-400 border-slate-200";
-        if (cnt === 1) badgeStyle = "bg-[#10B981] text-white border-[#059669]";
-        else if (cnt > 1) badgeStyle = "bg-[#FEE2E2] text-[#DC2626] border-[#FCA5A5]";
-        html += `
-          <span class="w-5 h-5 rounded-full border text-[11px] font-black inline-flex items-center justify-center ${badgeStyle}" title="숫자 ${n}: 현재 ${cnt}개">
-            ${n}
-          </span>
-        `;
+        const badgeStyle = cnt === 1 ? "bg-[#10B981] text-white border-[#059669]" : cnt > 1 ? "bg-[#FEE2E2] text-[#DC2626] border-[#FCA5A5]" : "bg-white text-slate-400 border-slate-200";
+        html += `<span class="w-5 h-5 rounded-full border text-[11px] font-black inline-flex items-center justify-center ${badgeStyle}">${n}</span>`;
       }
       const extraNums = Object.keys(countByNum).map(Number).filter(n => n > 5).sort((a, b) => a - b);
-      if (extraNums.length > 0) {
-        html += `<span class="ml-1 px-1.5 py-0.5 rounded bg-[#FEE2E2] text-[#DC2626] text-[10px] font-black">제거: ${extraNums.join(",")}</span>`;
-      }
-      html += `</div>`;
-      html += `</div>`;
-
-      html += `<div class="w-full px-4 py-1.5 rounded-full bg-gradient-to-b from-[#94A3B8] to-[#64748B] text-white text-center text-[11px] font-extrabold shadow-xs tracking-wider">위쪽 가로 막대</div>`;
-
+      if (extraNums.length > 0) html += `<span class="ml-1 px-1.5 py-0.5 rounded bg-[#FEE2E2] text-[#DC2626] text-[10px] font-black">제거: ${extraNums.join(",")}</span>`;
+      html += `</div></div>`;
+      html += `<div class="w-full px-4 py-1 rounded-full bg-gradient-to-b from-[#94A3B8] to-[#64748B] text-white text-center text-[11px] font-extrabold shadow-xs">위쪽 가로 막대</div>`;
       html += `<div class="flex items-start justify-center ${colGap} px-2 sm:px-4 pt-0 pb-1">`;
       for (let col = 0; col < puzzle.strings; col++) {
         let firstCutRow = puzzle.rows;
-        for (let r = 0; r < puzzle.rows; r++) {
-          if (stateGrid[col][r] === 1) {
-            firstCutRow = r;
-            break;
-          }
-        }
-
+        for (let r = 0; r < puzzle.rows; r++) if (stateGrid[col][r] === 1) { firstCutRow = r; break; }
         html += `<div class="flex flex-col items-center">`;
         for (let r = 0; r < puzzle.rows; r++) {
           const isCut = stateGrid[col][r] === 1;
@@ -872,45 +266,13 @@
           const isHint = hintHighlight && hintHighlight.boardIdx === boardIdx && hintHighlight.col === col && hintHighlight.row === r;
           const beadVal = puzzle.rowsData[r][col];
           const isTarget1to5 = beadVal >= 1 && beadVal <= 5;
-
-          html += `
-            <div class="flex flex-col items-center">
-              <div class="w-0.5 ${isTwin ? "h-1.5" : "h-2"} ${isDropped && !isCut ? "bg-slate-200" : "bg-slate-400"}"></div>
-              <button
-                onclick="toggleCutPoint(${col}, ${r}, ${boardIdx})"
-                title="${col + 1}번 줄 ${r + 1}번째 구슬 위 실 자르기/복구"
-                class="${isTwin ? "w-6 h-4.5 text-[10px]" : "w-7 h-5 text-[11px]"} z-10 rounded-full flex items-center justify-center font-black transition cursor-pointer ${
-                  isCut
-                    ? "bg-[#FEE2E2] text-[#DC2626] border-2 border-[#EF4444] scale-110 shadow-xs"
-                    : isHint
-                      ? "bg-[#FEF3C7] text-[#D97706] border-2 border-[#F59E0B] animate-bounce shadow-xs"
-                      : "bg-white/90 hover:bg-[#FEF3C7] text-slate-400 hover:text-[#D97706] border border-slate-300"
-                }"
-              >
-                ${isCut ? "✂️" : "─"}
-              </button>
-              <div class="w-0.5 ${isTwin ? "h-1.5" : "h-2"} ${isDropped ? "bg-slate-200" : "bg-slate-400"}"></div>
-            </div>
-          `;
-
-          const beadStyle = isDropped
-            ? "bg-slate-100 text-slate-300 border-2 border-dashed border-slate-300 opacity-45 translate-y-1 scale-95"
-            : isTarget1to5
-              ? "bg-gradient-to-br from-white via-[#F8FAFC] to-[#E2E8F0] text-[#1E293B] border-2 border-[#CBD5E1] shadow-[0_3px_0_#CBD5E1]"
-              : "bg-gradient-to-br from-[#FFF1F2] to-[#FFE4E6] text-[#BE123C] border-2 border-[#FDA4AF] shadow-[0_3px_0_#FDA4AF]";
-
-          html += `
-            <div class="${beadSizeClass} rounded-full flex items-center justify-center font-black transition-all duration-200 ${beadStyle}">
-              ${beadVal}
-            </div>
-          `;
+          html += `<div class="flex flex-col items-center"><div class="w-0.5 h-1.5 ${isDropped && !isCut ? "bg-slate-200" : "bg-slate-400"}"></div><button onclick="toggleCutPoint(${col}, ${r}, ${boardIdx})" class="${isTwin ? "w-6 h-4.5 text-[10px]" : "w-7 h-5 text-[11px]"} z-10 rounded-full flex items-center justify-center font-black transition cursor-pointer ${isCut ? "bg-[#FEE2E2] text-[#DC2626] border-2 border-[#EF4444] scale-110 shadow-xs" : isHint ? "bg-[#FEF3C7] text-[#D97706] border-2 border-[#F59E0B] animate-bounce shadow-xs" : "bg-white/90 hover:bg-[#FEF3C7] text-slate-400 hover:text-[#D97706] border border-slate-300"}">${isCut ? "✂️" : "─"}</button><div class="w-0.5 h-1.5 ${isDropped ? "bg-slate-200" : "bg-slate-400"}"></div></div>`;
+          const beadStyle = isDropped ? "bg-slate-100 text-slate-300 border-2 border-dashed border-slate-300 opacity-45 translate-y-1 scale-95" : isTarget1to5 ? "bg-gradient-to-br from-white via-[#F8FAFC] to-[#E2E8F0] text-[#1E293B] border-2 border-[#CBD5E1] shadow-[0_3px_0_#CBD5E1]" : "bg-gradient-to-br from-[#FFF1F2] to-[#FFE4E6] text-[#BE123C] border-2 border-[#FDA4AF] shadow-[0_3px_0_#FDA4AF]";
+          html += `<div class="${beadSizeClass} rounded-full flex items-center justify-center font-black transition-all duration-200 ${beadStyle}">${beadVal}</div>`;
         }
-
-        html += `<div class="mt-2 text-[10px] font-extrabold ${firstCutRow === 0 ? "text-slate-300 line-through" : "text-[#64748B]"}">${col + 1}번</div>`;
-        html += `</div>`;
+        html += `<div class="mt-1.5 text-[10px] font-extrabold ${firstCutRow === 0 ? "text-slate-300 line-through" : "text-[#64748B]"}">${col + 1}번</div></div>`;
       }
       html += `</div></div>`;
-
       return html;
     }
 
@@ -918,24 +280,13 @@
       const puzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
       const area = document.getElementById("wsBoardArea");
       const isTwin = puzzle.twinPartner !== null;
-
       if (isTwin) {
         const firstNum = Math.min(currentProblemIdx, puzzle.twinPartner) + 1;
         const secondNum = Math.max(currentProblemIdx, puzzle.twinPartner) + 1;
         const cuts0 = countCutsInState(puzzle, twinCutStates[0]);
         const cuts1 = countCutsInState(puzzle, twinCutStates[1]);
-
         document.getElementById("wsStatusPill").textContent = `방법① ${cuts0}/${puzzle.maxCuts}번 · 방법② ${cuts1}/${puzzle.maxCuts}번`;
-
-        const board0Html = buildSingleBoardHtml(puzzle, twinCutStates[0], 0, `문제 ${firstNum} · 방법 ①`);
-        const board1Html = buildSingleBoardHtml(puzzle, twinCutStates[1], 1, `문제 ${secondNum} · 방법 ②`);
-
-        area.innerHTML = `
-          <div class="w-full flex flex-col lg:flex-row items-center justify-center gap-4 xl:gap-6">
-            ${board0Html}
-            ${board1Html}
-          </div>
-        `;
+        area.innerHTML = `<div class="w-full flex flex-col lg:flex-row items-center justify-center gap-4 xl:gap-6">${buildSingleBoardHtml(puzzle, twinCutStates[0], 0, `${activeStageIdx + 1}-${firstNum} · 방법 ①`)}${buildSingleBoardHtml(puzzle, twinCutStates[1], 1, `${activeStageIdx + 1}-${secondNum} · 방법 ②`)}</div>`;
       } else {
         const totalCuts = countCutsInState(puzzle, cutState);
         document.getElementById("wsStatusPill").textContent = `자른 횟수: ${totalCuts} / ${puzzle.maxCuts}번`;
@@ -946,50 +297,30 @@
     function showHintStep() {
       const puzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
       const solutions = findSolutionsForPuzzle(puzzle, 10);
-
       if (solutions.length === 0) {
         showWsFeedback("💡 6~9 구슬이나 중복된 숫자가 있는 실의 위쪽 마디부터 잘라보세요!", "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
         return;
       }
-
       const isTwin = puzzle.twinPartner !== null;
       const targetBoardIdx = isTwin ? activeTwinBoard : 0;
       const targetState = isTwin ? twinCutStates[targetBoardIdx] : cutState;
-
       let targetSol = solutions[0];
       if (isTwin && solutions.length > 1) {
-        const otherBoardIdx = 1 - targetBoardIdx;
-        const otherSig = getEffectiveCutSignatureFromState(puzzle, twinCutStates[otherBoardIdx]);
-        const alt = solutions.find(sol => {
-          const sig = sol.map((r, c) => `${c}:${r === null ? "none" : r}`).join("|");
-          return sig !== otherSig;
-        });
+        const otherSig = getEffectiveCutSignatureFromState(puzzle, twinCutStates[1 - targetBoardIdx]);
+        const alt = solutions.find(sol => sol.map((r, c) => `${c}:${r === null ? "none" : r}`).join("|") !== otherSig);
         if (alt) targetSol = alt;
       }
-
-      let foundHint = null;
       for (let c = 0; c < puzzle.strings; c++) {
         const r = targetSol[c];
         if (r !== null && targetState[c][r] !== 1) {
-          foundHint = { boardIdx: targetBoardIdx, col: c, row: r };
-          break;
+          hintHighlight = { boardIdx: targetBoardIdx, col: c, row: r };
+          renderCutBoard();
+          const prefix = isTwin ? `[방법 ${targetBoardIdx === 0 ? "①" : "②"}] ` : "";
+          showWsFeedback(`💡 힌트: ${prefix}${c + 1}번 줄의 ${r + 1}번째 구슬(${puzzle.rowsData[r][c]}) 위 실 마디를 잘라보세요!`, "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+          return;
         }
       }
-
-      if (foundHint) {
-        hintHighlight = foundHint;
-        renderCutBoard();
-        const prefix = isTwin ? `[방법 ${targetBoardIdx === 0 ? "①" : "②"}] ` : "";
-        showWsFeedback(
-          `💡 힌트: ${prefix}${foundHint.col + 1}번 줄의 ${foundHint.row + 1}번째 구슬(${puzzle.rowsData[foundHint.row][foundHint.col]}) 위 실 마디(노란색 표시)를 잘라보세요!`,
-          "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]"
-        );
-      } else {
-        showWsFeedback(
-          "💡 현재 잘린 위치는 아주 좋아요! 불필요하게 더 잘린 실이 있는지 확인해 보세요.",
-          "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]"
-        );
-      }
+      showWsFeedback("💡 현재 잘린 위치는 아주 좋아요! 불필요하게 더 잘린 실이 있는지 확인해 보세요.", "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
     }
 
     function resetCurrentProblem() {
@@ -998,144 +329,37 @@
       document.getElementById("wsFeedbackBox").classList.add("hidden");
     }
 
-    function checkCurrentAnswer() {
-      checkCutAnswer();
-    }
-
     function validateSingleBoard(puzzle, stateGrid, labelPrefix = "") {
       const totalCuts = countCutsInState(puzzle, stateGrid);
-      if (totalCuts !== puzzle.maxCuts) {
-        return `${labelPrefix}정확히 ${puzzle.maxCuts}번 잘라야 합니다. (현재 ${totalCuts}번 자름)`;
-      }
-
+      if (totalCuts !== puzzle.maxCuts) return `${labelPrefix}정확히 ${puzzle.maxCuts}번 잘라야 합니다. (현재 ${totalCuts}번 자름)`;
       const rem = getRemainingBeadsFromState(puzzle, stateGrid);
       const hasExtra = rem.filter(n => n > 5);
-      if (hasExtra.length > 0) {
-        return `${labelPrefix}1~5 외의 구슬(${[...new Set(hasExtra)].join(", ")})이 아직 매달려 있습니다. 모두 잘라내세요!`;
-      }
-
+      if (hasExtra.length > 0) return `${labelPrefix}1~5 외의 구슬(${[...new Set(hasExtra)].join(", ")})이 아직 매달려 있습니다.`;
       const sortedRem = [...rem].sort((a, b) => a - b);
-      const isOk = sortedRem.length === 5 && sortedRem.every((v, i) => v === i + 1);
-      if (!isOk) {
-        return `${labelPrefix}매달려 남은 구슬이 1부터 5까지 각각 1개씩(총 5개) 있어야 합니다. (현재: ${sortedRem.length > 0 ? sortedRem.join(", ") : "없음"})`;
-      }
+      if (!(sortedRem.length === 5 && sortedRem.every((v, i) => v === i + 1))) return `${labelPrefix}남은 구슬이 1~5 각 1개씩 있어야 합니다.`;
       return null;
     }
 
-    function checkCutAnswer() {
+    function checkCurrentAnswer() {
       const puzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
-      const isTwin = puzzle.twinPartner !== null;
-
-      if (isTwin) {
+      if (puzzle.twinPartner !== null) {
         const err0 = validateSingleBoard(puzzle, twinCutStates[0], "[방법 ①] ");
-        if (err0) {
-          showWsFeedback(`❌ ${err0}`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
-          return;
-        }
-
+        if (err0) { showWsFeedback(`❌ ${err0}`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]"); return; }
         const err1 = validateSingleBoard(puzzle, twinCutStates[1], "[방법 ②] ");
-        if (err1) {
-          showWsFeedback(`❌ ${err1}`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
-          return;
-        }
-
-        const sig0 = getEffectiveCutSignatureFromState(puzzle, twinCutStates[0]);
-        const sig1 = getEffectiveCutSignatureFromState(puzzle, twinCutStates[1]);
-        if (sig0 === sig1) {
-          showWsFeedback("⚠️ 방법 ①과 방법 ②가 똑같은 위치로 잘렸어요! 두 보드를 서로 다른 위치로 잘라주세요.", "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
+        if (err1) { showWsFeedback(`❌ ${err1}`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]"); return; }
+        if (getEffectiveCutSignatureFromState(puzzle, twinCutStates[0]) === getEffectiveCutSignatureFromState(puzzle, twinCutStates[1])) {
+          showWsFeedback("⚠️ 방법 ①과 방법 ②가 똑같은 위치로 잘렸어요! 서로 다른 위치로 잘라주세요.", "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
           return;
         }
       } else {
         const err = validateSingleBoard(puzzle, cutState, "");
-        if (err) {
-          showWsFeedback(`❌ ${err}`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
-          return;
-        }
+        if (err) { showWsFeedback(`❌ ${err}`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]"); return; }
       }
-
       markCurrentSolved();
-      renderWorkspace();
+      renderWorkspace(false);
       openSuccessModal();
     }
-
-    function openSuccessModal() {
-      const topic = topics.find(t => t.id === activeTopicId);
-      const stage = topic.stages[activeStageIdx];
-      const puzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
-      const isTwin = puzzle.twinPartner !== null;
-
-      if (isTwin) {
-        const firstNum = Math.min(currentProblemIdx, puzzle.twinPartner) + 1;
-        const secondNum = Math.max(currentProblemIdx, puzzle.twinPartner) + 1;
-        document.getElementById("successModalDesc").textContent = `${topic.title} ${stage.name} ${firstNum}·${secondNum}번 쌍둥이 문제를 두 가지 방법으로 모두 해결했어요!`;
-      } else {
-        document.getElementById("successModalDesc").textContent = `${topic.title} ${stage.name} ${currentProblemIdx + 1}번 문제를 해결했어요!`;
-      }
-
-      let nextIdx = currentProblemIdx + 1;
-      if (isTwin && puzzle.twinPartner === nextIdx) nextIdx++;
-
-      const nextBtn = document.getElementById("successNextBtn");
-      if (nextIdx >= stage.count && activeStageIdx >= topic.stages.length - 1) {
-        nextBtn.textContent = "목록으로 ✓";
-      } else {
-        nextBtn.textContent = "다음 문제 →";
-      }
-
-      const modal = document.getElementById("successModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeSuccessModal() {
-      const modal = document.getElementById("successModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function goNextFromModal() {
-      closeSuccessModal();
-      const topic = topics.find(t => t.id === activeTopicId);
-      const stage = topic.stages[activeStageIdx];
-      const puzzle = cutPuzzles[activeStageIdx][currentProblemIdx];
-
-      let nextIdx = currentProblemIdx + 1;
-      if (puzzle.twinPartner !== null && puzzle.twinPartner === nextIdx) {
-        nextIdx++;
-      }
-
-      if (nextIdx < stage.count) {
-        currentProblemIdx = nextIdx;
-        renderWorkspace();
-      } else if (activeStageIdx < topic.stages.length - 1) {
-        activeStageIdx++;
-        currentProblemIdx = 0;
-        renderWorkspace();
-      } else {
-        backToDashboard();
-      }
-    }
-
-    function showWsFeedback(msg, styleClasses) {
-      const box = document.getElementById("wsFeedbackBox");
-      box.textContent = msg;
-      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
-      box.classList.remove("hidden");
-    }
-
-    function openTeacherNotice() {
-      const toast = document.getElementById("toast");
-      toast.classList.remove("opacity-0");
-      setTimeout(() => {
-        toast.classList.add("opacity-0");
-      }, 2600);
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      loadProgress();
-      updateHeaderCounts();
-      renderWorkspace();
-    });
   </script>
+  <script src="common.js"></script>
 </body>
 </html>

@@ -6,202 +6,31 @@
   <title>생각을 키워요 - 논리 탐정단</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-      background-color: #FDFBF7;
-      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
-      background-size: 24px 24px;
-      color: #2D3748;
-    }
-    .card-hover {
-      transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-    .card-hover:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px -8px rgba(15, 118, 110, 0.14);
-      border-color: #99D5C9;
-    }
-    .hero-gradient {
-      background: linear-gradient(135deg, #EBF8F4 0%, #F7F1E5 100%);
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F5F1E8;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
-    }
-  </style>
+  <link rel="stylesheet" href="common.css" />
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- 상단 네비게이션 바 -->
-  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
-          </svg>
-        </div>
-        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
-        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
-          논리 탐정단 · 주제 10
-        </span>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer">
-          <span>🗂️</span>
-          <span>교사 관리</span>
-        </button>
-        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
-          <span class="text-[#F59E0B]">★</span>
-          <span>완료</span>
-          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
-          <span class="text-[#9C9283]">/ <span id="totalQuestions">48</span></span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 워크스페이스 뷰 (주제 10: 규칙 찾기 전용) -->
-  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
-    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
-
-      <aside class="w-full md:w-[240px] lg:w-[268px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
-        <div>
-          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
-            <span id="wsTopicBadge" class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
-              주제 10
-            </span>
-            <h2 id="wsTopicTitle" class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate">
-              규칙 찾기
-            </h2>
-          </div>
-
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
-            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
-          </div>
-
-          <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
-
-          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5">
-            조건에 맞는 것 찾기 · A→B 관계를 C→?에 유추 적용 + 이유 설명
-          </div>
-
-          <div>
-            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계:</div>
-            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
-          </div>
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-[#F3EFE6]">
-          <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] p-2.5 lg:p-3">
-            <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
-            <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
-          </div>
-        </div>
-      </aside>
-
-      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
-        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
-              입력 방식
-            </span>
-            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]">
-              <span>🖼️ 알맞은 그림 터치</span>
-              <span class="text-slate-300">+</span>
-              <span>✏️ 고른 이유 입력</span>
-            </div>
-          </div>
-
-          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
-            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>💡</span>
-              <span>힌트</span>
-            </button>
-            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>🔄</span>
-              <span>다시하기</span>
-            </button>
-            <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
-              <span>✨</span>
-              <span>정답 확인</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-4 lg:p-6 flex flex-col justify-between relative min-h-0 overflow-y-auto">
-          <div class="flex items-center justify-between gap-2 shrink-0">
-            <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#1E293B]">
-              규칙 찾기 · 1단계 문제 1
-            </h3>
-            <div class="flex items-center gap-2">
-              <span id="wsStatusPill" class="px-3 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#6E6557]">
-                그림 선택 대기 중 (0/2)
-              </span>
-            </div>
-          </div>
-
-          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-2"></div>
-
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
-            <div class="flex items-center gap-2 ml-auto">
-              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                ← 이전 문제
-              </button>
-              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                다음 문제 →
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 정답 완료 모달 -->
-  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
-    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
-      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
-        🎉
-      </div>
-      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
-      <div id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6">
-        문제를 해결했어요!
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
-          다시 보기
-        </button>
-        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
-          다음 문제 →
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 교사 관리 안내 토스트 -->
-  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-    문제 등록 완료 후 교사 관리 기능이 연결될 예정입니다.
-  </div>
-
+<body>
   <script>
+    const ACTIVE_TOPIC_ID = 10;
+    let patternAnswersState = [null];
+    let patternReasonText = "";
+    const patternReasonMap = {};
+
+    function getCustomProblemMission(stageIdx, problemIdx) {
+      const puzzle = patternPuzzles[stageIdx][problemIdx];
+      if (puzzle.mode === "common") {
+        return "주어진 4개의 그림과 공통점이 있는 그림을 하나 찾아 빈칸에 넣고, 고른 이유를 적으세요.";
+      } else if (puzzle.mode === "sequence") {
+        return "그림이 변하는 규칙을 찾아 5번째 빈칸에 들어갈 그림을 고르고, 고른 이유를 적으세요.";
+      }
+      return "위쪽 보기 그림의 변하는 관계를 보고, 아래쪽 ?에 알맞은 그림을 고른 뒤 이유를 적으세요.";
+    }
+
+    function renderTopicPuzzle(resetBoard = true) {
+      document.getElementById("wsToolGuide").innerHTML = `<span>🖼️ 알맞은 그림 터치</span><span class="text-slate-300">+</span><span>✏️ 고른 이유 입력</span>`;
+      if (resetBoard) initPatternBoardState();
+      renderPatternBoard();
+    }
+
     const patternPuzzles = (() => {
       function pSvg(inner, vb = "0 0 80 80") {
         return `<svg viewBox="${vb}" class="w-14 h-14 sm:w-16 sm:h-16">${inner}</svg>`;
@@ -838,7 +667,7 @@
       ];
 
       // ==========================================
-      // 4단계: 조건에 맞는 것 찾기 · 유추 (초5~6 심화 · 12문항 - PDF 7p 원본 완벽 재현)
+      // 4단계: 조건에 맞는 것 찾기 · 유추 (초5~6 심화 · 12문항)
       // ==========================================
       const stage4 = [
         {
@@ -1014,138 +843,12 @@
       return [stage4, stage1, stage2, stage3];
     })();
 
-    // ==========================================
-    // 주제 10 '규칙 찾기' 메타데이터 및 상태 관리 (4단계 × 12문항 = 총 48문항)
-    // ==========================================
-    const topic10 = {
-      id: 10,
-      title: "규칙 찾기",
-      desc: "도형과 기하 그림의 공통점·변화 규칙·유추 관계를 찾아내고 이유를 설명하기",
-      color: "#7E8BB6",
-      playerType: "pattern",
-      tip: "1단계는 A→B 관계를 C→?에 유추 적용하고, 2단계는 4개 그림의 공통점, 3·4단계는 1→2→3→4 순서대로 변하는 규칙을 살펴보세요!",
-      stages: [
-        { name: "1단계", count: 12, rule: "조건에 맞는 것 찾기 · A→B 관계를 C→?에 유추 적용 + 이유 설명" },
-        { name: "2단계", count: 12, rule: "공통점 알아보기 · 4개 그림의 숨은 공통 성질 찾기 + 이유 설명" },
-        { name: "3단계", count: 12, rule: "변하는 규칙 알아보기 ① · 순서대로 변하는 5번째 그림 추론 + 이유 설명" },
-        { name: "4단계", count: 12, rule: "변하는 규칙 알아보기 ② · 복합·누적 변화 규칙 추론 + 이유 설명" }
-      ]
-    };
-
-    let activeStageIdx = 0;
-    let currentProblemIdx = 0;
-    const completedSetByStage = [new Set(), new Set(), new Set(), new Set()];
-
-    function getTotalQuestions() {
-      return topic10.stages.reduce((s, st) => s + st.count, 0);
-    }
-
-    function getTotalCompleted() {
-      return completedSetByStage.reduce((sum, set) => sum + set.size, 0);
-    }
-
-    function updateHeaderProgress() {
-      document.getElementById("totalQuestions").textContent = getTotalQuestions();
-      document.getElementById("totalCompleted").textContent = getTotalCompleted();
-    }
-
-    function selectStage(stageIdx) {
-      activeStageIdx = stageIdx;
-      currentProblemIdx = 0;
-      renderWorkspace();
-    }
-
-    function selectProblem(problemIdx) {
-      currentProblemIdx = problemIdx;
-      renderWorkspace();
-    }
-
-    function prevProblem() {
-      if (currentProblemIdx > 0) {
-        currentProblemIdx--;
-        renderWorkspace();
-      }
-    }
-
-    function nextProblem() {
-      const maxCount = topic10.stages[activeStageIdx].count;
-      if (currentProblemIdx < maxCount - 1) {
-        currentProblemIdx++;
-        renderWorkspace();
-      }
-    }
-
-    function renderWorkspace() {
-      const stage = topic10.stages[activeStageIdx];
-      const completedSet = completedSetByStage[activeStageIdx];
-
-      updateHeaderProgress();
-
-      document.getElementById("wsTopicBadge").textContent = `주제 ${topic10.id}`;
-      document.getElementById("wsTopicTitle").textContent = topic10.title;
-      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
-      document.getElementById("wsStageRuleBox").textContent = stage.rule;
-      document.getElementById("wsQuestionListLabel").textContent = `${stage.name}:`;
-      document.getElementById("wsTopicTip").textContent = topic10.tip;
-
-      document.getElementById("wsStageButtons").innerHTML = topic10.stages.map((st, idx) => {
-        const isSelected = idx === activeStageIdx;
-        return `
-          <button onclick="selectStage(${idx})" class="py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-            isSelected
-              ? "bg-[#0D9488] text-white shadow-xs"
-              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
-          }">
-            ${st.name}
-          </button>
-        `;
-      }).join("");
-
-      let qHtml = "";
-      for (let i = 0; i < stage.count; i++) {
-        const num = i + 1;
-        const isCurrent = i === currentProblemIdx;
-        const isDone = completedSet.has(num);
-
-        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
-        if (isCurrent) {
-          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
-        } else if (isDone) {
-          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
-        }
-
-        qHtml += `
-          <button onclick="selectProblem(${i})" class="h-10 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
-            ${num}
-          </button>
-        `;
-      }
-      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
-
-      document.getElementById("wsProblemHeading").textContent = `${topic10.title} · ${stage.name} 문제 ${currentProblemIdx + 1}`;
-      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
-      document.getElementById("wsNextBtn").disabled = currentProblemIdx === stage.count - 1;
-      document.getElementById("wsFeedbackBox").classList.add("hidden");
-
-      initPatternBoardState();
-      renderPatternBoard();
-    }
-
-    // ==========================================
-    // 10번 주제 '규칙 찾기' 플레이어 로직 (SVG 도형 추리 + 고른 이유 입력창)
-    // ==========================================
-    let patternAnswersState = [null];
-    let patternSelectedBlank = 0;
-    let patternReasonText = "";
-    const patternReasonMap = {};
-
     function getPatternProblemKey() {
       return `${activeStageIdx}_${currentProblemIdx}`;
     }
 
     function initPatternBoardState() {
       patternAnswersState = [null];
-      patternSelectedBlank = 0;
       patternReasonText = patternReasonMap[getPatternProblemKey()] || "";
     }
 
@@ -1195,15 +898,11 @@
           ? "이유 입력 대기 중 (1/2)"
           : "그림 선택 대기 중 (0/2)";
 
-      let html = `<div class="w-full max-w-3xl flex flex-col items-center gap-3.5 select-none">`;
+      let html = `<div class="w-full max-w-3xl flex flex-col items-center gap-2.5 select-none">`;
 
       if (puzzle.mode === "common") {
         html += `
-          <div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-4 sm:p-5 shadow-2xs">
-            <div class="text-xs font-extrabold text-[#0F766E] mb-3 flex items-center gap-1.5">
-              <span>🔍</span>
-              <span>주어진 4개의 그림과 공통점이 있는 그림을 하나 찾아 빈칸에 넣으세요</span>
-            </div>
+          <div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-3.5 sm:p-4 shadow-2xs">
             <div class="grid grid-cols-5 gap-2 sm:gap-3 items-center">
               ${puzzle.given.map(svg => `
                 <div class="aspect-square rounded-2xl border-2 border-[#CBD5E1] bg-[#FDFBF7] flex items-center justify-center p-1.5">
@@ -1224,11 +923,7 @@
         `;
       } else if (puzzle.mode === "sequence") {
         html += `
-          <div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-4 sm:p-5 shadow-2xs">
-            <div class="text-xs font-extrabold text-[#0F766E] mb-3 flex items-center gap-1.5">
-              <span>🔄</span>
-              <span>그림이 변하는 규칙을 찾아 5번째 빈칸에 들어갈 그림을 고르세요</span>
-            </div>
+          <div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-3.5 sm:p-4 shadow-2xs">
             <div class="grid grid-cols-5 gap-2 sm:gap-3 items-center">
               ${puzzle.given.map((svg, idx) => `
                 <div class="aspect-square rounded-2xl border-2 border-[#CBD5E1] bg-[#FDFBF7] flex flex-col items-center justify-center p-1.5 relative">
@@ -1251,26 +946,22 @@
         `;
       } else {
         html += `
-          <div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-4 sm:p-5 shadow-2xs">
-            <div class="text-xs font-extrabold text-[#0F766E] mb-3 flex items-center gap-1.5">
-              <span>🧩</span>
-              <span>위쪽 보기 그림의 변하는 관계를 보고, 아래쪽 ?에 알맞은 그림을 고르세요</span>
-            </div>
+          <div class="w-full bg-white rounded-3xl border border-[#EAE3D5] p-3.5 sm:p-4 shadow-2xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rounded-2xl bg-[#F4F9F7] border-2 border-[#99D5C9] p-3 flex flex-col items-center">
-                <span class="text-[11px] font-extrabold text-[#0F766E] mb-2">보기 관계</span>
+              <div class="rounded-2xl bg-[#F4F9F7] border-2 border-[#99D5C9] p-2.5 flex flex-col items-center">
+                <span class="text-[11px] font-extrabold text-[#0F766E] mb-1.5">보기 관계</span>
                 <div class="flex items-center justify-center gap-3">
-                  <div class="w-20 h-20 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center">${puzzle.exA}</div>
+                  <div class="w-18 h-18 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center">${puzzle.exA}</div>
                   <span class="text-lg font-black text-[#0D9488]">→</span>
-                  <div class="w-20 h-20 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center">${puzzle.exB}</div>
+                  <div class="w-18 h-18 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center">${puzzle.exB}</div>
                 </div>
               </div>
-              <div class="rounded-2xl bg-[#FEF9E7]/70 border-2 border-[#FDE68A] p-3 flex flex-col items-center">
-                <span class="text-[11px] font-extrabold text-[#B45309] mb-2">문제 유추</span>
+              <div class="rounded-2xl bg-[#FEF9E7]/70 border-2 border-[#FDE68A] p-2.5 flex flex-col items-center">
+                <span class="text-[11px] font-extrabold text-[#B45309] mb-1.5">문제 유추</span>
                 <div class="flex items-center justify-center gap-3">
-                  <div class="w-20 h-20 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center">${puzzle.probC}</div>
+                  <div class="w-18 h-18 rounded-xl bg-white border border-[#CBD5E1] flex items-center justify-center">${puzzle.probC}</div>
                   <span class="text-lg font-black text-[#D97706]">→</span>
-                  <div class="w-20 h-20 rounded-xl border-2 border-dashed ${
+                  <div class="w-18 h-18 rounded-xl border-2 border-dashed ${
                     hasChoice ? "border-[#0D9488] bg-[#E6F7F2]" : "border-[#F59E0B] bg-white"
                   } flex items-center justify-center relative">
                     ${
@@ -1286,15 +977,15 @@
         `;
       }
 
-      html += `<div class="w-full bg-white rounded-2xl border border-[#EAE3D5] p-3 sm:p-4 shadow-2xs">`;
-      html += `<div class="text-[11px] font-extrabold text-[#5C5346] mb-2">1️⃣ 보기 선택 (터치하여 빈칸에 넣기)</div>`;
-      html += `<div class="grid grid-cols-4 gap-2.5">`;
+      html += `<div class="w-full bg-white rounded-2xl border border-[#EAE3D5] p-3 shadow-2xs">`;
+      html += `<div class="text-xs font-extrabold text-[#5C5346] mb-1.5">1️⃣ 보기 선택 (터치하여 빈칸에 넣기)</div>`;
+      html += `<div class="grid grid-cols-4 gap-2">`;
       puzzle.options.forEach((optSvg, optIdx) => {
         const isSelected = chosenIdx === optIdx;
         html += `
           <button
             onclick="selectPatternOption(${optIdx})"
-            class="rounded-2xl border-2 p-2.5 flex flex-col items-center justify-center gap-1 transition cursor-pointer active:scale-95 ${
+            class="rounded-2xl border-2 p-2 flex flex-col items-center justify-center gap-0.5 transition cursor-pointer active:scale-95 ${
               isSelected
                 ? "bg-[#E6F7F2] border-[#0D9488] ring-2 ring-[#99D5C9] shadow-xs"
                 : "bg-[#FDFBF7] hover:bg-[#F7F3EA] border-[#E5DEC9]"
@@ -1314,8 +1005,8 @@
         : ["위아래(상하)가 뒤집혀서", "90도·180도 회전해서", "색칠과 크기가 반대로 바뀌어서", "선·점이 대칭 이동해서"];
 
       html += `
-        <div class="w-full bg-white rounded-2xl border border-[#EAE3D5] p-3.5 sm:p-4 shadow-2xs">
-          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+        <div class="w-full bg-white rounded-2xl border border-[#EAE3D5] p-3 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
             <label for="patternReasonTextarea" class="text-xs font-extrabold text-[#0F766E] flex items-center gap-1.5">
               <span>✏️</span>
               <span>2️⃣ 고른 이유(공통점·규칙) 설명하기</span>
@@ -1326,10 +1017,10 @@
             id="patternReasonTextarea"
             rows="2"
             oninput="handlePatternReasonInput(this.value)"
-            placeholder="왜 이 그림을 골랐는지 발견한 규칙이나 공통점을 적어 보세요! (예: 도형이 시계 방향으로 90도씩 회전합니다)"
-            class="w-full rounded-xl border border-[#CBD5E1] focus:border-[#0D9488] focus:ring-2 focus:ring-[#99D5C9]/50 bg-[#FDFBF7] px-3 py-2 text-xs sm:text-sm text-[#1E293B] placeholder-[#94A3B8] outline-none resize-none transition"
+            placeholder="왜 이 그림을 골랐는지 발견한 규칙이나 공통점을 적어 보세요!"
+            class="w-full rounded-xl border border-[#CBD5E1] focus:border-[#0D9488] focus:ring-2 focus:ring-[#99D5C9]/50 bg-[#FDFBF7] px-3 py-1.5 text-xs sm:text-sm text-[#1E293B] placeholder-[#94A3B8] outline-none resize-none transition"
           >${patternReasonText}</textarea>
-          <div class="mt-2 flex flex-wrap items-center gap-1.5">
+          <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
             <span class="text-[10px] font-bold text-[#7C7265]">빠른 힌트 단어:</span>
             ${quickChips.map(chip => `
               <button
@@ -1348,9 +1039,6 @@
       area.innerHTML = html;
     }
 
-    // ==========================================
-    // 공통 액션 (힌트 / 다시하기 / 정답 확인)
-    // ==========================================
     function showHintStep() {
       const puzzle = patternPuzzles[activeStageIdx][currentProblemIdx];
       showWsFeedback(`💡 탐정 힌트: ${puzzle.hintText}`, "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
@@ -1381,78 +1069,20 @@
         return;
       }
 
-      completedSetByStage[activeStageIdx].add(currentProblemIdx + 1);
-      renderWorkspace();
-      openSuccessModal();
-    }
+      markCurrentSolved();
+      renderWorkspace(false);
 
-    function openSuccessModal() {
-      const stage = topic10.stages[activeStageIdx];
-      const descEl = document.getElementById("successModalDesc");
-      const puzzle = patternPuzzles[activeStageIdx][currentProblemIdx];
       const userReason = patternReasonText.trim();
-
-      descEl.innerHTML = `
-        <span class="block mb-2.5">${topic10.title} ${stage.name} ${currentProblemIdx + 1}번 문제를 해결했어요!</span>
+      const descHtml = `
+        <span class="block mb-2.5">${activeStageIdx + 1}-${currentProblemIdx + 1} 문제를 해결했어요!</span>
         <div class="text-left rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] p-3 text-xs space-y-1.5">
           <div><span class="font-extrabold text-[#0F766E]">✏️ 내가 적은 이유:</span> <span class="text-[#1E293B]">${userReason}</span></div>
           <div class="pt-1.5 border-t border-[#DCECE6]"><span class="font-extrabold text-[#B45309]">💡 탐정 핵심 해설:</span> <span class="text-[#52606D]">${puzzle.hintText}</span></div>
         </div>
       `;
-
-      const nextBtn = document.getElementById("successNextBtn");
-      if (currentProblemIdx >= stage.count - 1 && activeStageIdx >= topic10.stages.length - 1) {
-        nextBtn.textContent = "처음으로 ↺";
-      } else {
-        nextBtn.textContent = "다음 문제 →";
-      }
-
-      const modal = document.getElementById("successModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+      openSuccessModal(descHtml, null, true);
     }
-
-    function closeSuccessModal() {
-      const modal = document.getElementById("successModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function goNextFromModal() {
-      closeSuccessModal();
-      const stage = topic10.stages[activeStageIdx];
-
-      if (currentProblemIdx < stage.count - 1) {
-        currentProblemIdx++;
-        renderWorkspace();
-      } else if (activeStageIdx < topic10.stages.length - 1) {
-        activeStageIdx++;
-        currentProblemIdx = 0;
-        renderWorkspace();
-      } else {
-        activeStageIdx = 0;
-        currentProblemIdx = 0;
-        renderWorkspace();
-      }
-    }
-
-    function showWsFeedback(msg, styleClasses) {
-      const box = document.getElementById("wsFeedbackBox");
-      box.textContent = msg;
-      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
-      box.classList.remove("hidden");
-    }
-
-    function openTeacherNotice() {
-      const toast = document.getElementById("toast");
-      toast.classList.remove("opacity-0");
-      setTimeout(() => {
-        toast.classList.add("opacity-0");
-      }, 2600);
-    }
-
-    // 초기 실행 시 바로 주제 10 워크스페이스 렌더링
-    renderWorkspace();
   </script>
+  <script src="common.js"></script>
 </body>
 </html>

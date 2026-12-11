@@ -3,208 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>생각을 키워요 - 논리 탐정단 (주제 5. 네모 나누기)</title>
+  <title>생각을 키워요 - 논리 탐정단</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-      background-color: #FDFBF7;
-      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
-      background-size: 24px 24px;
-      color: #2D3748;
-    }
-    .card-hover {
-      transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-    .card-hover:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px -8px rgba(15, 118, 110, 0.14);
-      border-color: #99D5C9;
-    }
-    .hero-gradient {
-      background: linear-gradient(135deg, #EBF8F4 0%, #F7F1E5 100%);
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F5F1E8;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
-    }
-  </style>
+  <link rel="stylesheet" href="common.css" />
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- 상단 네비게이션 바 -->
-  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
-      <div onclick="backToDashboard()" title="논리 탐정단 홈으로 이동" class="flex items-center gap-2.5 cursor-pointer">
-        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
-          </svg>
-        </div>
-        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
-        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
-          논리 탐정단
-        </span>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer">
-          <span>🗂️</span>
-          <span>교사 관리</span>
-        </button>
-        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
-          <span class="text-[#F59E0B]">★</span>
-          <span>완료</span>
-          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
-          <span class="text-[#9C9283]">/ <span id="totalQuestions">48</span></span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 워크스페이스 뷰 -->
-  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
-    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
-
-      <!-- 좌측 사이드바 -->
-      <aside class="w-full md:w-[248px] lg:w-[276px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
-        <div>
-          <button onclick="backToDashboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] transition cursor-pointer mb-3">
-            <span>←</span>
-            <span>메인으로</span>
-          </button>
-
-          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
-            <span id="wsTopicBadge" class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
-              주제 5
-            </span>
-            <h2 id="wsTopicTitle" class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate">네모 나누기</h2>
-          </div>
-
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
-            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
-          </div>
-
-          <!-- 4단계 선택 그리드 (1행 4열 알약 버튼) -->
-          <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
-
-          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5 leading-snug"></div>
-
-          <div>
-            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계:</div>
-            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
-          </div>
-        </div>
-      </aside>
-
-      <!-- 우측 퍼즐 보드 영역 -->
-      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
-        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
-              입력 방식
-            </span>
-            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]"></div>
-          </div>
-
-          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
-            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>💡</span>
-              <span>힌트</span>
-            </button>
-            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>🔄</span>
-              <span>다시하기</span>
-            </button>
-            <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
-              <span>✨</span>
-              <span>정답 확인</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-4 lg:p-6 flex flex-col justify-between relative min-h-0 overflow-y-auto">
-          <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div>
-              <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#1E293B]"></h3>
-              <p id="wsSubFocusText" class="text-xs font-semibold text-[#64748B] mt-0.5"></p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span id="wsAreaTooltip" class="hidden px-3 py-1 rounded-full bg-[#E6F7F2] border border-[#99D5C9] text-xs font-extrabold text-[#0F766E]">
-                선택 크기: 1 × 1 = 1칸
-              </span>
-              <span id="wsStatusPill" class="px-3 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#6E6557]"></span>
-            </div>
-          </div>
-
-          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-2"></div>
-
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
-            <div class="flex items-center gap-2 ml-auto">
-              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                ← 이전 문제
-              </button>
-              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                다음 문제 →
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 정답 완료 모달 -->
-  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
-    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
-      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
-        🎉
-      </div>
-      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
-      <p id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6">
-        문제를 해결했어요!
-      </p>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
-          다시 보기
-        </button>
-        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
-          다음 문제 →
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 교사 관리 안내 토스트 -->
-  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-    교사 관리 대시보드 연결이 준비되었습니다. (총 4단계 · 48문항 탑재 완료)
-  </div>
-
+<body>
   <script>
-    const STORAGE_KEY = "logic_detective_topic5_v2";
-    const activeTopicId = 5;
-    let activeStageIdx = 0;
-    let currentProblemIdx = 0;
+    const ACTIVE_TOPIC_ID = 5;
     let shikakuRects = [];
     let shikakuStartCell = null;
     let shikakuHoverCell = null;
     let shikakuIsDragging = false;
+
+    function getCustomProblemMission(stageIdx, problemIdx) {
+      const puzzle = shikakuPuzzles[stageIdx][problemIdx];
+      return `🎯 ${puzzle.focus} · 각 직사각형 안에 숫자가 1개씩 들어가고 넓이가 숫자와 같게 나누세요.`;
+    }
+
+    function renderTopicPuzzle(resetBoard = true) {
+      document.getElementById("wsToolGuide").innerHTML = `<span>🖱️ 드래그 또는 두 모서리 터치</span><span class="text-slate-300">·</span><span>사각형 클릭 시 해제</span>`;
+      if (resetBoard) initShikakuBoardState();
+      renderShikakuBoard();
+    }
 
     const shikakuPuzzles = (() => {
       function makeShikaku(size, focus, rects) {
@@ -376,161 +197,6 @@
       return [stage1, stage2, stage3, stage4];
     })();
 
-    const topic5Config = {
-      id: 5,
-      title: "네모 나누기",
-      stages: [
-        {
-          name: "1단계",
-          shortName: "1단계",
-          count: 12,
-          rule: "4×4~5×5 격자 · 숫자 1(1×1)과 소수 3·5(1줄 막대)부터 확정하기"
-        },
-        {
-          name: "2단계",
-          shortName: "2단계",
-          count: 12,
-          rule: "5×5~6×6 격자 · 4(1×4 vs 2×2), 6(1×6 vs 2×3) 모양 선택하기"
-        },
-        {
-          name: "3단계",
-          shortName: "3단계",
-          count: 12,
-          rule: "6×6~7×7 격자 · 구석 빈칸 역추적 및 8(2×4)·9(3×3) 분할"
-        },
-        {
-          name: "4단계",
-          shortName: "4단계",
-          count: 12,
-          rule: "7×7~8×8 격자 · 10(2×5)·12(2×6, 3×4) 다중 약수 연역 추리"
-        }
-      ]
-    };
-
-    const completedMap = [new Set(), new Set(), new Set(), new Set()];
-
-    function loadProgress() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed[activeTopicId])) {
-          for (let i = 0; i < 4; i++) {
-            completedMap[i] = new Set(parsed[activeTopicId][i] || []);
-          }
-        }
-      } catch (e) {}
-    }
-
-    function saveProgress() {
-      try {
-        const obj = {};
-        obj[activeTopicId] = completedMap.map(set => Array.from(set));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
-      } catch (e) {}
-    }
-
-    function updateHeaderCounts() {
-      const totalQ = topic5Config.stages.reduce((acc, st) => acc + st.count, 0);
-      let totalDone = 0;
-      completedMap.forEach(set => { totalDone += set.size; });
-      document.getElementById("totalQuestions").textContent = totalQ;
-      document.getElementById("totalCompleted").textContent = totalDone;
-    }
-
-    function markCurrentSolved() {
-      completedMap[activeStageIdx].add(currentProblemIdx + 1);
-      saveProgress();
-      updateHeaderCounts();
-    }
-
-    function backToDashboard() {
-      window.location.href = "home.html";
-    }
-
-    function selectStage(stageIdx) {
-      activeStageIdx = stageIdx;
-      currentProblemIdx = 0;
-      renderWorkspace();
-    }
-
-    function selectProblem(problemIdx) {
-      currentProblemIdx = problemIdx;
-      renderWorkspace();
-    }
-
-    function prevProblem() {
-      if (currentProblemIdx > 0) {
-        currentProblemIdx--;
-        renderWorkspace();
-      }
-    }
-
-    function nextProblem() {
-      const maxCount = topic5Config.stages[activeStageIdx].count;
-      if (currentProblemIdx < maxCount - 1) {
-        currentProblemIdx++;
-        renderWorkspace();
-      }
-    }
-
-    function renderWorkspace() {
-      const stage = topic5Config.stages[activeStageIdx];
-      const completedSet = completedMap[activeStageIdx];
-      const puzzle = shikakuPuzzles[activeStageIdx][currentProblemIdx];
-
-      document.getElementById("wsTopicBadge").textContent = `주제 ${topic5Config.id}`;
-      document.getElementById("wsTopicTitle").textContent = topic5Config.title;
-      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
-      document.getElementById("wsStageRuleBox").textContent = stage.rule;
-      document.getElementById("wsQuestionListLabel").textContent = `${stage.shortName}:`;
-
-      document.getElementById("wsStageButtons").innerHTML = topic5Config.stages.map((st, idx) => {
-        const isSelected = idx === activeStageIdx;
-        return `
-          <button onclick="selectStage(${idx})" class="py-2 px-1 rounded-2xl text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${
-            isSelected
-              ? "bg-[#0D9488] text-white shadow-xs"
-              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
-          }">
-            <span>${st.name}</span>
-          </button>
-        `;
-      }).join("");
-
-      let qHtml = "";
-      for (let i = 0; i < stage.count; i++) {
-        const num = i + 1;
-        const isCurrent = i === currentProblemIdx;
-        const isDone = completedSet.has(num);
-
-        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
-        if (isCurrent) {
-          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
-        } else if (isDone) {
-          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
-        }
-
-        qHtml += `
-          <button onclick="selectProblem(${i})" class="h-9 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
-            ${num}
-          </button>
-        `;
-      }
-      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
-
-      document.getElementById("wsProblemHeading").textContent = `${topic5Config.title} · ${stage.shortName} 문제 ${currentProblemIdx + 1}`;
-      document.getElementById("wsSubFocusText").textContent = `🎯 ${puzzle.focus}`;
-      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
-      document.getElementById("wsNextBtn").disabled = currentProblemIdx === stage.count - 1;
-      document.getElementById("wsFeedbackBox").classList.add("hidden");
-
-      const toolGuide = document.getElementById("wsToolGuide");
-      toolGuide.innerHTML = `<span>🖱️ 드래그 또는 두 모서리 터치</span><span class="text-slate-300">·</span><span>사각형 클릭 시 해제</span>`;
-      initShikakuBoardState();
-      renderShikakuBoard();
-    }
-
     const shikakuPalette = [
       { bg: "bg-[#D1FAE5]", border: "border-[#10B981]", text: "text-[#065F46]" },
       { bg: "bg-[#DBEAFE]", border: "border-[#3B82F6]", text: "text-[#1E40AF]" },
@@ -551,7 +217,8 @@
     }
 
     function updateAreaTooltip(rectCoords) {
-      const tooltip = document.getElementById("wsAreaTooltip");
+      const tooltip = document.getElementById("wsExtraStatusBadge");
+      if (!tooltip) return;
       if (!rectCoords) {
         tooltip.classList.add("hidden");
         return;
@@ -682,7 +349,7 @@
       });
       document.getElementById("wsStatusPill").textContent = `채운 칸: ${coveredCells} / ${N * N}칸`;
 
-      const cellPx = N <= 5 ? 54 : N === 6 ? 46 : N === 7 ? 40 : 35;
+      const cellPx = N <= 5 ? 50 : N === 6 ? 43 : N === 7 ? 38 : 33;
 
       let prevR1 = -1, prevR2 = -1, prevC1 = -1, prevC2 = -1;
       if (shikakuStartCell && shikakuHoverCell) {
@@ -692,7 +359,7 @@
         prevC2 = Math.max(shikakuStartCell[1], shikakuHoverCell[1]);
       }
 
-      let html = `<div class="inline-flex flex-col items-center select-none bg-white p-4 sm:p-6 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
+      let html = `<div class="inline-flex flex-col items-center select-none bg-white p-3.5 sm:p-5 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
       html += `
         <div
           onmouseup="if(shikakuIsDragging && shikakuHoverCell) handleShikakuPointerUp(shikakuHoverCell[0], shikakuHoverCell[1])"
@@ -805,10 +472,6 @@
     }
 
     function checkCurrentAnswer() {
-      checkShikakuAnswer();
-    }
-
-    function checkShikakuAnswer() {
       const puzzle = shikakuPuzzles[activeStageIdx][currentProblemIdx];
       const N = puzzle.size;
 
@@ -834,68 +497,10 @@
       }
 
       markCurrentSolved();
-      renderWorkspace();
+      renderWorkspace(false);
       openSuccessModal();
     }
-
-    function openSuccessModal() {
-      const stage = topic5Config.stages[activeStageIdx];
-      document.getElementById("successModalDesc").textContent = `${topic5Config.title} ${stage.shortName} ${currentProblemIdx + 1}번 문제를 해결했어요!`;
-
-      const nextBtn = document.getElementById("successNextBtn");
-      if (currentProblemIdx >= stage.count - 1 && activeStageIdx >= topic5Config.stages.length - 1) {
-        nextBtn.textContent = "목록으로 ✓";
-      } else {
-        nextBtn.textContent = "다음 문제 →";
-      }
-
-      const modal = document.getElementById("successModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeSuccessModal() {
-      const modal = document.getElementById("successModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function goNextFromModal() {
-      closeSuccessModal();
-      const stage = topic5Config.stages[activeStageIdx];
-
-      if (currentProblemIdx < stage.count - 1) {
-        currentProblemIdx++;
-        renderWorkspace();
-      } else if (activeStageIdx < topic5Config.stages.length - 1) {
-        activeStageIdx++;
-        currentProblemIdx = 0;
-        renderWorkspace();
-      } else {
-        backToDashboard();
-      }
-    }
-
-    function showWsFeedback(msg, styleClasses) {
-      const box = document.getElementById("wsFeedbackBox");
-      box.textContent = msg;
-      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
-      box.classList.remove("hidden");
-    }
-
-    function openTeacherNotice() {
-      const toast = document.getElementById("toast");
-      toast.classList.remove("opacity-0");
-      setTimeout(() => {
-        toast.classList.add("opacity-0");
-      }, 2600);
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      loadProgress();
-      updateHeaderCounts();
-      renderWorkspace();
-    });
   </script>
+  <script src="common.js"></script>
 </body>
 </html>

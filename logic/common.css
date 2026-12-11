@@ -1,0 +1,50 @@
+/* common.css - 12개 주제 공통 스타일 및 태블릿 가로모드 최적화 */
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+  background-color: #FDFBF7;
+  background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  color: #2D3748;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 768px) {
+  body.workspace-body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+.negated-symbol {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.negated-symbol::after {
+  content: "";
+  position: absolute;
+  width: 135%;
+  height: 2.2px;
+  background-color: #EF4444;
+  transform: rotate(-55deg);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F1E8;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}

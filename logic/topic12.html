@@ -3,241 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>생각을 키워요 - 논리 탐정단 · 주제 12</title>
+  <title>생각을 키워요 - 논리 탐정단</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-      background-color: #FDFBF7;
-      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
-      background-size: 24px 24px;
-      color: #2D3748;
-    }
-    .card-hover {
-      transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-    .card-hover:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 24px -8px rgba(15, 118, 110, 0.14);
-      border-color: #99D5C9;
-    }
-    /* 빨간 빗금 부정 기호 (여집합) 스타일 */
-    .negated-symbol {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .negated-symbol::after {
-      content: "";
-      position: absolute;
-      width: 135%;
-      height: 2.2px;
-      background-color: #EF4444;
-      transform: rotate(-55deg);
-      border-radius: 2px;
-      pointer-events: none;
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F5F1E8;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
-    }
-  </style>
+  <link rel="stylesheet" href="common.css" />
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- 상단 네비게이션 바 -->
-  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
-          </svg>
-        </div>
-        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
-        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
-          논리 탐정단 · 주제 12
-        </span>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer">
-          <span>🗂️</span>
-          <span>교사 관리</span>
-        </button>
-        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
-          <span class="text-[#F59E0B]">★</span>
-          <span>완료</span>
-          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
-          <span class="text-[#9C9283]">/ <span id="totalQuestions">48</span></span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 워크스페이스 뷰 (주제 12: 빈칸 채우기 전용) -->
-  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
-    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
-
-      <!-- 좌측 사이드바 -->
-      <aside class="w-full md:w-[240px] lg:w-[268px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
-        <div>
-          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
-            <span id="wsTopicBadge" class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
-              주제 12
-            </span>
-            <h2 id="wsTopicTitle" class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate">
-              빈칸 채우기
-            </h2>
-          </div>
-
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
-            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
-          </div>
-
-          <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
-
-          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5 leading-snug">
-            3×3 격자 · 모양 조각 겹쳐 맞추기 (☆, ○, △ &amp; 동굴 돌 문양)
-          </div>
-
-          <div>
-            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계:</div>
-            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
-          </div>
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-[#F3EFE6]">
-          <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] p-2.5 lg:p-3">
-            <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
-            <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
-          </div>
-        </div>
-      </aside>
-
-      <!-- 우측 메인 작업 영역 -->
-      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
-        <!-- 상단 툴바 -->
-        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
-              입력 방식
-            </span>
-            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]">
-              <span>🔲 3×3 격자 칸 터치</span>
-              <span class="text-slate-300">→</span>
-              <span>하단 모양 패드 입력</span>
-            </div>
-          </div>
-
-          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
-            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>💡</span>
-              <span>힌트</span>
-            </button>
-            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>🔄</span>
-              <span>다시하기</span>
-            </button>
-            <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
-              <span>✨</span>
-              <span>정답 확인</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 문제 보드 영역 -->
-        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-3.5 lg:p-5 flex flex-col justify-between relative min-h-0 overflow-y-auto">
-          <div class="flex items-center justify-between gap-2 shrink-0 mb-2">
-            <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#1E293B]">
-              빈칸 채우기 · 1단계 문제 1
-            </h3>
-            <div class="flex items-center gap-2">
-              <span id="wsStatusPill" class="px-3 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#6E6557]">
-                채운 칸: 0 / 9칸
-              </span>
-            </div>
-          </div>
-
-          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-1"></div>
-
-          <div class="pt-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
-            <div class="flex items-center gap-2 ml-auto">
-              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                ← 이전 문제
-              </button>
-              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                다음 문제 →
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 정답 완료 모달 -->
-  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
-    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
-      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
-        🎉
-      </div>
-      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
-      <div id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6">
-        문제를 해결했어요!
-      </div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
-          다시 보기
-        </button>
-        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
-          다음 문제 →
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 교사 관리 안내 토스트 -->
-  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-    문제 등록 완료 후 교사 관리 기능이 연결될 예정입니다.
-  </div>
-
+<body>
   <script>
-    // =========================================================================
-    // 1. 기호 집합 정의 및 단서 조각 추출/검증 유틸리티
-    // =========================================================================
+    const ACTIVE_TOPIC_ID = 12;
+    let userGrid = [
+      [null, null, null],
+      [null, null, null],
+      [null, null, null]
+    ];
+    let selectedCell = [0, 0];
+    let vaultInputs = ["", "", "", "", ""];
+    let selectedVaultIdx = 0;
+
+    function getCustomProblemMission(stageIdx, problemIdx) {
+      return "주어진 단서 조각들은 돌리거나 뒤집을 수 없으며(평행 이동만 가능), 여러 조각이 한 칸에서 겹치면 모든 조건을 동시에 만족해야 합니다.";
+    }
+
+    function renderTopicPuzzle(resetBoard = true) {
+      const pz = getCurrentPuzzle();
+      const toolGuide = document.getElementById("wsToolGuide");
+      if (pz.mode === "shapes") {
+        toolGuide.innerHTML = `<span>🔲 3×3 격자 칸 터치</span><span class="text-slate-300">→</span><span>모양 버튼 직접 터치 입력</span>`;
+      } else if (pz.mode === "vault") {
+        toolGuide.innerHTML = `<span>🔢 1~9 격자 완성</span><span class="text-slate-300">→</span><span>🔐 5자리 비밀번호 해독</span>`;
+      } else {
+        toolGuide.innerHTML = `<span>🔲 3×3 격자 칸 터치</span><span class="text-slate-300">→</span><span>1~9 숫자 패드 입력</span>`;
+      }
+      if (resetBoard) initBoardState();
+      renderPuzzleBoard();
+    }
+
     const SYMBOL_SETS = {
-      // 2단계 기본 성질 기호
       PARITY_ODD:  { label: "○", desc: "홀수 {1, 3, 5, 7, 9}", nums: [1, 3, 5, 7, 9], negated: false },
       PARITY_EVEN: { label: "□", desc: "짝수 {2, 4, 6, 8}",    nums: [2, 4, 6, 8],    negated: false },
       PRIME:       { label: "★", desc: "소수 {2, 3, 5, 7}",    nums: [2, 3, 5, 7],    negated: false },
       MULT3:       { label: "△", desc: "3의 배수 {3, 6, 9}",   nums: [3, 6, 9],       negated: false },
 
-      // 3~4단계 정통 5대 집합 기호 (교재 3~4쪽 기준)
       O:   { label: "○", desc: "{1, 4, 9}",    nums: [1, 4, 9],       negated: false },
       T:   { label: "△", desc: "{1, 3, 6}",    nums: [1, 3, 6],       negated: false },
       S:   { label: "□", desc: "{2, 4, 6, 8}", nums: [2, 4, 6, 8],    negated: false },
       P:   { label: "★", desc: "{2, 3, 5, 7}", nums: [2, 3, 5, 7],    negated: false },
       D:   { label: "◎", desc: "{1, 8}",       nums: [1, 8],          negated: false },
 
-      // 4단계 여집합 (빨간 빗금 부정 기호)
       NS:  { label: "□", desc: "{1, 3, 5, 7, 9}", nums: [1, 3, 5, 7, 9], negated: true },
       NP:  { label: "★", desc: "{1, 4, 6, 8, 9}", nums: [1, 4, 6, 8, 9], negated: true }
     };
@@ -305,9 +117,6 @@
       return true;
     }
 
-    // =========================================================================
-    // 2. 4단계 × 12문항 = 총 48문항 완벽 설계 데이터
-    // =========================================================================
     const fillBlankPuzzles = (() => {
       const stage1Raw = [
         {
@@ -1063,94 +872,8 @@
       return [stage1, stage2, stage3, stage4];
     })();
 
-    // =========================================================================
-    // 3. 시작 시 전체 48문항 무결성 자동 자가 검증 (try-catch 보호 적용)
-    // =========================================================================
-    (function selfVerifyAll48Puzzles() {
-      try {
-        fillBlankPuzzles.forEach((stageList, sIdx) => {
-          stageList.forEach((pz, pIdx) => {
-            const ok = doesGridSatisfyAllClues(pz.solution, pz.clues);
-            if (!ok) {
-              console.error(`[SelfCheck Error] Stage ${sIdx + 1} Problem ${pIdx + 1} failed clue verification!`);
-            }
-          });
-        });
-      } catch (err) {
-        console.error("[SelfCheck Exception]", err);
-      }
-    })();
-
-    // =========================================================================
-    // 4. 주제 12 메타데이터 및 상태 관리
-    // =========================================================================
-    const topic12 = {
-      id: 12,
-      title: "빈칸 채우기",
-      desc: "조각 단서 겹쳐 맞추기와 집합·여집합 조건으로 3×3 격자 완성하기",
-      tip: "주어진 조각은 돌리거나 뒤집을 수 없습니다! 가장 크거나 격자 폭이 3칸인 조각의 위치를 먼저 고정한 뒤, 겹치는 칸의 공통 조건을 찾으세요.",
-      stages: [
-        { name: "1단계", count: 12, rule: "모양 조각 짜 맞추기 · ☆, ○, △ 및 동굴 문양 9개 배치하기" },
-        { name: "2단계", count: 12, rule: "기초 숫자 조각 겹쳐 맞추기 · 1~9 숫자 및 홀·짝·소수·배수 단서" },
-        { name: "3단계", count: 12, rule: "기호 집합·교집합 추론 · 5가지 집합 기호(○, △, □, ★, ◎) 겹치기" },
-        { name: "4단계", count: 12, rule: "여집합(부정 기호) + 복합 추론 · 빗금 기호 및 5자리 비밀번호 해독" }
-      ]
-    };
-
-    let activeStageIdx = 0;
-    let currentProblemIdx = 0;
-    const completedSetByStage = [new Set(), new Set(), new Set(), new Set()];
-
-    let userGrid = [
-      [null, null, null],
-      [null, null, null],
-      [null, null, null]
-    ];
-    let selectedCell = [0, 0];
-    let vaultInputs = ["", "", "", "", ""];
-    let selectedVaultIdx = 0;
-
     function getCurrentPuzzle() {
       return fillBlankPuzzles[activeStageIdx][currentProblemIdx];
-    }
-
-    function getTotalQuestions() {
-      return topic12.stages.reduce((s, st) => s + st.count, 0);
-    }
-
-    function getTotalCompleted() {
-      return completedSetByStage.reduce((sum, set) => sum + set.size, 0);
-    }
-
-    function updateHeaderProgress() {
-      document.getElementById("totalQuestions").textContent = getTotalQuestions();
-      document.getElementById("totalCompleted").textContent = getTotalCompleted();
-    }
-
-    function selectStage(stageIdx) {
-      activeStageIdx = stageIdx;
-      currentProblemIdx = 0;
-      renderWorkspace();
-    }
-
-    function selectProblem(problemIdx) {
-      currentProblemIdx = problemIdx;
-      renderWorkspace();
-    }
-
-    function prevProblem() {
-      if (currentProblemIdx > 0) {
-        currentProblemIdx--;
-        renderWorkspace();
-      }
-    }
-
-    function nextProblem() {
-      const maxCount = topic12.stages[activeStageIdx].count;
-      if (currentProblemIdx < maxCount - 1) {
-        currentProblemIdx++;
-        renderWorkspace();
-      }
     }
 
     function initBoardState() {
@@ -1164,75 +887,6 @@
       selectedVaultIdx = 0;
     }
 
-    function renderWorkspace() {
-      const stage = topic12.stages[activeStageIdx];
-      const completedSet = completedSetByStage[activeStageIdx];
-
-      updateHeaderProgress();
-
-      document.getElementById("wsTopicBadge").textContent = `주제 ${topic12.id}`;
-      document.getElementById("wsTopicTitle").textContent = topic12.title;
-      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
-      document.getElementById("wsStageRuleBox").textContent = stage.rule;
-      document.getElementById("wsQuestionListLabel").textContent = `${stage.name}:`;
-      document.getElementById("wsTopicTip").textContent = topic12.tip;
-
-      document.getElementById("wsStageButtons").innerHTML = topic12.stages.map((st, idx) => {
-        const isSelected = idx === activeStageIdx;
-        return `
-          <button onclick="selectStage(${idx})" class="py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-            isSelected
-              ? "bg-[#0D9488] text-white shadow-xs"
-              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
-          }">
-            ${st.name}
-          </button>
-        `;
-      }).join("");
-
-      let qHtml = "";
-      for (let i = 0; i < stage.count; i++) {
-        const num = i + 1;
-        const isCurrent = i === currentProblemIdx;
-        const isDone = completedSet.has(num);
-
-        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
-        if (isCurrent) {
-          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
-        } else if (isDone) {
-          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
-        }
-
-        qHtml += `
-          <button onclick="selectProblem(${i})" class="h-10 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
-            ${num}
-          </button>
-        `;
-      }
-      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
-
-      document.getElementById("wsProblemHeading").textContent = `${topic12.title} · ${stage.name} 문제 ${currentProblemIdx + 1}`;
-      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
-      document.getElementById("wsNextBtn").disabled = currentProblemIdx === stage.count - 1;
-      document.getElementById("wsFeedbackBox").classList.add("hidden");
-
-      const pz = getCurrentPuzzle();
-      const toolGuide = document.getElementById("wsToolGuide");
-      if (pz.mode === "shapes") {
-        toolGuide.innerHTML = `<span>🔲 3×3 격자 칸 터치</span><span class="text-slate-300">→</span><span>하단 모양 패드 입력</span>`;
-      } else if (pz.mode === "vault") {
-        toolGuide.innerHTML = `<span>🔢 1~9 격자 완성</span><span class="text-slate-300">→</span><span>🔐 5자리 비밀번호 해독</span>`;
-      } else {
-        toolGuide.innerHTML = `<span>🔲 3×3 격자 칸 터치</span><span class="text-slate-300">→</span><span>1~9 숫자 패드 입력</span>`;
-      }
-
-      initBoardState();
-      renderPuzzleBoard();
-    }
-
-    // =========================================================================
-    // 5. 토큰/기호 렌더링 및 보드 인터랙션
-    // =========================================================================
     function renderTokenHtml(token, isMini = false) {
       if (typeof token === "number") {
         return `<span class="font-black text-[#1E293B] ${isMini ? "text-xs sm:text-sm" : "text-lg sm:text-xl"}">${token}</span>`;
@@ -1315,29 +969,39 @@
           }
         }
 
-        const badgesHtml = Object.entries(pz.pool).map(([sym, total]) => {
+        const shapeButtonsHtml = Object.entries(pz.pool).map(([sym, total]) => {
           const used = usedCounts[sym] || 0;
           const remain = total - used;
           const isOver = remain < 0;
           const isDone = remain === 0;
           return `
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border text-xs font-extrabold ${
-              isOver
-                ? "bg-[#FEE2E2] border-[#FCA5A5] text-[#DC2626]"
-                : isDone
-                ? "bg-[#E6F7F2] border-[#99D5C9] text-[#0F766E]"
-                : "bg-white border-[#E5DEC9] text-[#334155]"
-            }">
-              <span class="text-base">${sym}</span>
+            <button
+              onclick="inputTokenToSelectedCell('${sym}')"
+              title="${sym} 입력"
+              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95 shadow-2xs ${
+                isOver
+                  ? "bg-[#FEE2E2] border-[#FCA5A5] text-[#DC2626]"
+                  : isDone
+                  ? "bg-[#E6F7F2] hover:bg-[#D1F2E8] border-[#0D9488] text-[#0F766E]"
+                  : "bg-white hover:bg-[#E6F7F2] border-[#E5DEC9] hover:border-[#0D9488] text-[#334155]"
+              }"
+            >
+              <span class="text-lg leading-none">${sym}</span>
               <span>${used} / ${total}개</span>
-            </div>
+            </button>
           `;
         }).join("");
 
         return `
           <div class="w-full rounded-2xl bg-[#F7F3EA] border border-[#E5DEC9] px-3.5 py-2 flex flex-wrap items-center justify-center gap-2">
-            <span class="text-xs font-extrabold text-[#7C5E3C]">🧩 사용할 9개 모양:</span>
-            ${badgesHtml}
+            <span class="text-xs font-extrabold text-[#5C5346]">모양 입력:</span>
+            ${shapeButtonsHtml}
+            <button
+              onclick="inputTokenToSelectedCell(null)"
+              class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#FEE2E2] border border-[#E5DEC9] hover:border-[#FCA5A5] text-xs font-extrabold text-[#5C5346] hover:text-[#DC2626] transition cursor-pointer active:scale-95 shadow-2xs"
+            >
+              ⌫ 지우기
+            </button>
           </div>
         `;
       }
@@ -1347,7 +1011,7 @@
         const itemsHtml = pz.legendKeys.map(key => {
           const info = SYMBOL_SETS[key];
           return `
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#1E293B]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#1E293B]">
               ${renderTokenHtml(key, true)}
               <span class="text-[#64748B]">=</span>
               <span>${info.desc}</span>
@@ -1355,7 +1019,7 @@
           `;
         }).join("");
         return `
-          <div class="w-full rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3 py-2 flex flex-wrap items-center justify-center gap-2">
+          <div class="w-full rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3 py-1.5 flex flex-wrap items-center justify-center gap-2">
             <span class="text-xs font-extrabold text-[#0F766E]">📖 기호 조건:</span>
             ${itemsHtml}
           </div>
@@ -1380,7 +1044,7 @@
       }).join("");
 
       return `
-        <div class="w-full rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3 py-2 flex flex-wrap items-center justify-center gap-1.5">
+        <div class="w-full rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3 py-1.5 flex flex-wrap items-center justify-center gap-1.5">
           <span class="text-xs font-extrabold text-[#0F766E] mr-1">📖 집합 표:</span>
           ${itemsHtml}
         </div>
@@ -1399,23 +1063,23 @@
           const token = cellMap[`${r},${c}`];
           if (token !== undefined) {
             gridHtml += `
-              <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-md bg-white border-2 border-[#64748B] flex items-center justify-center shadow-2xs">
+              <div class="w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-md bg-white border-2 border-[#64748B] flex items-center justify-center shadow-2xs">
                 ${renderTokenHtml(token, true)}
               </div>
             `;
           } else {
-            gridHtml += `<div class="w-7 h-7 sm:w-8 sm:h-8 rounded-md border border-dashed border-transparent"></div>`;
+            gridHtml += `<div class="w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-md border border-dashed border-transparent"></div>`;
           }
         }
       }
       gridHtml += `</div>`;
 
       return `
-        <div class="rounded-2xl bg-[#FDFBF7] border border-[#E5DEC9] px-3 py-2 flex flex-col items-center justify-between gap-1.5 shadow-2xs">
-          <div class="my-auto flex items-center justify-center min-h-[56px]">
+        <div class="rounded-2xl bg-[#FDFBF7] border border-[#E5DEC9] px-2.5 py-1.5 flex flex-col items-center justify-between gap-1 shadow-2xs">
+          <div class="my-auto flex items-center justify-center min-h-[50px]">
             ${gridHtml}
           </div>
-          <span class="px-2.5 py-0.5 rounded-full bg-[#E6F7F2] text-[#0F766E] text-[11px] font-extrabold">
+          <span class="px-2 py-0.5 rounded-full bg-[#E6F7F2] text-[#0F766E] text-[10px] font-extrabold">
             &lt;단서 ${idx + 1}&gt;
           </span>
         </div>
@@ -1441,26 +1105,19 @@
       }
       document.getElementById("wsStatusPill").textContent = `채운 칸: ${filledCount} / 9칸`;
 
-      let html = `<div class="w-full max-w-4xl flex flex-col items-center gap-2.5 sm:gap-3 select-none">`;
-
-      html += `
-        <div class="w-full rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-extrabold text-[#0F766E]">
-          <span>📌 공통 규칙:</span>
-          <span>주어진 단서 조각들은 돌리거나 뒤집을 수 없으며(평행 이동만 가능), 여러 조각이 한 칸에서 겹치면 모든 조건을 동시에 만족해야 합니다.</span>
-        </div>
-      `;
+      let html = `<div class="w-full max-w-4xl flex flex-col items-center gap-2 select-none">`;
 
       html += renderLegendSection(pz);
 
-      html += `<div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">`;
+      html += `<div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">`;
 
       html += `
-        <div class="lg:col-span-7 bg-white rounded-3xl border border-[#EAE3D5] p-3 sm:p-4 shadow-2xs flex flex-col justify-between">
-          <div class="flex items-center justify-between mb-2">
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-[#EAE3D5] p-3 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-extrabold text-[#5C5346]">🧩 단서 조각 (${pz.clues.length}개 · 평행 이동만 가능)</span>
             ${pz.mode !== "shapes" ? `<span class="text-[11px] font-bold text-[#0F766E]">※ 1~9 자연수 1번씩 사용</span>` : ""}
           </div>
-          <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 my-auto py-1">
+          <div class="flex flex-wrap items-center justify-center gap-2 my-auto py-0.5">
             ${pz.clues.map((clue, idx) => renderCluePieceCard(clue, idx)).join("")}
           </div>
         </div>
@@ -1473,7 +1130,7 @@
         });
       }
 
-      let boardGridHtml = `<div class="grid grid-cols-3 gap-1.5 sm:gap-2 p-2.5 rounded-2xl bg-[#F7F3EA] border-2 border-[#D6CEBF] shadow-inner">`;
+      let boardGridHtml = `<div class="grid grid-cols-3 gap-1.5 p-2 rounded-2xl bg-[#F7F3EA] border-2 border-[#D6CEBF] shadow-inner">`;
       for (let r = 0; r < 3; r++) {
         for (let c = 0; c < 3; c++) {
           const val = userGrid[r][c];
@@ -1493,11 +1150,11 @@
           boardGridHtml += `
             <button
               onclick="selectGridCell(${r}, ${c})"
-              class="w-16 h-16 sm:w-18 sm:h-18 rounded-xl border-2 ${cellStyle} flex items-center justify-center relative transition cursor-pointer shadow-2xs"
+              class="w-15 h-15 sm:w-16 sm:h-16 rounded-xl border-2 ${cellStyle} flex items-center justify-center relative transition cursor-pointer shadow-2xs"
             >
               ${pwBadge ? `<span class="absolute top-1 left-1.5 text-[10px] font-black text-[#D97706]">${pwBadge}</span>` : ""}
               ${isDuplicateNum ? `<span class="absolute bottom-0.5 right-1 text-[9px] font-extrabold text-[#DC2626]">중복</span>` : ""}
-              ${val !== null ? renderTokenHtml(val, false) : `<span class="text-xs font-bold text-[#CBD5E1]">(${r + 1},${c + 1})</span>`}
+              ${val !== null ? renderTokenHtml(val, false) : ""}
             </button>
           `;
         }
@@ -1505,8 +1162,8 @@
       boardGridHtml += `</div>`;
 
       html += `
-        <div class="lg:col-span-5 bg-white rounded-3xl border border-[#EAE3D5] p-3 sm:p-4 shadow-2xs flex flex-col items-center justify-center gap-2">
-          <div class="text-xs font-extrabold text-[#0F766E]">🎯 3×3 빈칸 보드 (칸 선택 후 아래 패드 입력)</div>
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-[#EAE3D5] p-3 shadow-2xs flex flex-col items-center justify-center gap-1.5">
+          <div class="text-xs font-extrabold text-[#0F766E]">${pz.mode === "shapes" ? "🎯 3×3 빈칸 보드 (칸 선택 후 위 모양 입력)" : "🎯 3×3 빈칸 보드 (칸 선택 후 아래 패드 입력)"}</div>
           ${boardGridHtml}
         </div>
       `;
@@ -1515,7 +1172,7 @@
 
       if (pz.mode === "vault") {
         html += `
-          <div class="w-full rounded-2xl bg-[#FFFBEB] border-2 border-[#FDE68A] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+          <div class="w-full rounded-2xl bg-[#FFFBEB] border-2 border-[#FDE68A] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
             <div class="flex items-center gap-2">
               <span class="text-base">🔐</span>
               <div>
@@ -1527,7 +1184,7 @@
               ${vaultInputs.map((v, idx) => `
                 <button
                   onclick="selectVaultSlot(${idx})"
-                  class="w-10 h-11 rounded-xl border-2 flex flex-col items-center justify-center transition cursor-pointer ${
+                  class="w-9 h-10 rounded-xl border-2 flex flex-col items-center justify-center transition cursor-pointer ${
                     selectedVaultIdx === idx
                       ? "bg-[#FEF3C7] border-[#D97706] ring-2 ring-[#FCD34D]"
                       : "bg-white border-[#F59E0B]"
@@ -1542,37 +1199,16 @@
         `;
       }
 
-      if (pz.mode === "shapes") {
-        const shapeKeys = Object.keys(pz.pool);
+      if (pz.mode !== "shapes") {
         html += `
-          <div class="w-full bg-white rounded-2xl border border-[#EAE3D5] px-3.5 py-2.5 shadow-2xs flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-            <span class="text-xs font-extrabold text-[#5C5346] mr-1">모양 입력:</span>
-            ${shapeKeys.map(sym => `
-              <button
-                onclick="inputTokenToSelectedCell('${sym}')"
-                class="px-4 py-2 rounded-xl bg-[#FDFBF7] hover:bg-[#E6F7F2] border-2 border-[#E5DEC9] hover:border-[#0D9488] text-xl font-black transition cursor-pointer active:scale-95 shadow-2xs"
-              >
-                ${sym}
-              </button>
-            `).join("")}
-            <button
-              onclick="inputTokenToSelectedCell(null)"
-              class="px-3.5 py-2 rounded-xl bg-[#F7F3EA] hover:bg-[#FEE2E2] border border-[#E5DEC9] hover:border-[#FCA5A5] text-xs font-extrabold text-[#5C5346] hover:text-[#DC2626] transition cursor-pointer active:scale-95"
-            >
-              ⌫ 지우기
-            </button>
-          </div>
-        `;
-      } else {
-        html += `
-          <div class="w-full bg-white rounded-2xl border border-[#EAE3D5] px-3 py-2 shadow-2xs flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+          <div class="w-full bg-white rounded-2xl border border-[#EAE3D5] px-3 py-1.5 shadow-2xs flex flex-wrap items-center justify-center gap-1.5">
             <span class="text-xs font-extrabold text-[#5C5346] mr-1">숫자 입력:</span>
             ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => {
               const isAlreadyUsed = numFreq[n] >= 1;
               return `
                 <button
                   onclick="inputTokenToSelectedCell(${n})"
-                  class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border-2 text-sm sm:text-base font-black transition cursor-pointer active:scale-95 ${
+                  class="w-8.5 h-8.5 sm:w-9.5 sm:h-9.5 rounded-xl border-2 text-sm font-black transition cursor-pointer active:scale-95 ${
                     isAlreadyUsed
                       ? "bg-[#F1F5F9] border-[#CBD5E1] text-[#94A3B8]"
                       : "bg-[#FDFBF7] hover:bg-[#E6F7F2] border-[#E5DEC9] hover:border-[#0D9488] text-[#1E293B]"
@@ -1584,7 +1220,7 @@
             }).join("")}
             <button
               onclick="inputTokenToSelectedCell(null)"
-              class="px-3 h-9 sm:h-10 rounded-xl bg-[#F7F3EA] hover:bg-[#FEE2E2] border border-[#E5DEC9] hover:border-[#FCA5A5] text-xs font-extrabold text-[#5C5346] hover:text-[#DC2626] transition cursor-pointer active:scale-95"
+              class="px-2.5 h-8.5 sm:h-9.5 rounded-xl bg-[#F7F3EA] hover:bg-[#FEE2E2] border border-[#E5DEC9] hover:border-[#FCA5A5] text-xs font-extrabold text-[#5C5346] hover:text-[#DC2626] transition cursor-pointer active:scale-95"
             >
               ⌫ 지우기
             </button>
@@ -1622,9 +1258,6 @@
       }
     });
 
-    // =========================================================================
-    // 6. 정답 판정, 힌트, 다시하기 및 모달 제어
-    // =========================================================================
     function showHintStep() {
       const pz = getCurrentPuzzle();
       showWsFeedback(`💡 탐정 힌트: ${pz.hintText}`, "bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]");
@@ -1694,72 +1327,15 @@
         }
       }
 
-      completedSetByStage[activeStageIdx].add(currentProblemIdx + 1);
-      renderWorkspace();
-      openSuccessModal();
-    }
+      markCurrentSolved();
+      renderWorkspace(false);
 
-    function openSuccessModal() {
-      const stage = topic12.stages[activeStageIdx];
-      const pz = getCurrentPuzzle();
       const extraMsg = pz.mode === "vault"
         ? `보물 상자 비밀번호 [${vaultInputs.join("")}]까지 완벽하게 해독했어요!`
-        : `${topic12.title} ${stage.name} ${currentProblemIdx + 1}번 문제를 해결했어요!`;
-
-      document.getElementById("successModalDesc").textContent = extraMsg;
-
-      const nextBtn = document.getElementById("successNextBtn");
-      if (currentProblemIdx >= stage.count - 1 && activeStageIdx >= topic12.stages.length - 1) {
-        nextBtn.textContent = "처음으로 ↺";
-      } else {
-        nextBtn.textContent = "다음 문제 →";
-      }
-
-      const modal = document.getElementById("successModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
+        : `${activeStageIdx + 1}-${currentProblemIdx + 1} 문제를 해결했어요!`;
+      openSuccessModal(extraMsg);
     }
-
-    function closeSuccessModal() {
-      const modal = document.getElementById("successModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function goNextFromModal() {
-      closeSuccessModal();
-      const stage = topic12.stages[activeStageIdx];
-
-      if (currentProblemIdx < stage.count - 1) {
-        currentProblemIdx++;
-        renderWorkspace();
-      } else if (activeStageIdx < topic12.stages.length - 1) {
-        activeStageIdx++;
-        currentProblemIdx = 0;
-        renderWorkspace();
-      } else {
-        activeStageIdx = 0;
-        currentProblemIdx = 0;
-        renderWorkspace();
-      }
-    }
-
-    function showWsFeedback(msg, styleClasses) {
-      const box = document.getElementById("wsFeedbackBox");
-      box.textContent = msg;
-      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
-      box.classList.remove("hidden");
-    }
-
-    function openTeacherNotice() {
-      const toast = document.getElementById("toast");
-      toast.classList.remove("opacity-0");
-      setTimeout(() => {
-        toast.classList.add("opacity-0");
-      }, 2600);
-    }
-
-    renderWorkspace();
   </script>
+  <script src="common.js"></script>
 </body>
 </html>

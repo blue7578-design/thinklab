@@ -3,320 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>생각을 키워요 - 논리 탐정단 (주제 7 · 초등 3~6학년 수준)</title>
+  <title>생각을 키워요 - 논리 탐정단</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-      background-color: #FDFBF7;
-      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
-      background-size: 24px 24px;
-      color: #2D3748;
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #F5F1E8; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
-  </style>
+  <link rel="stylesheet" href="common.css" />
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- 상단 네비게이션 바 -->
-  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
-      <div onclick="backToDashboard()" title="논리 탐정단 홈으로 이동" class="flex items-center gap-2.5 cursor-pointer">
-        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
-          </svg>
-        </div>
-        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
-        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
-          논리 탐정단 · 3~6학년 수준
-        </span>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
-          <span class="text-[#F59E0B]">★</span>
-          <span>주제 7 완료</span>
-          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
-          <span class="text-[#9C9283]">/ 48</span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 워크스페이스 뷰 -->
-  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
-    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
-
-      <aside class="w-full md:w-[252px] lg:w-[280px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
-        <div>
-          <button onclick="backToDashboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] transition cursor-pointer mb-3">
-            <span>←</span>
-            <span>메인으로</span>
-          </button>
-
-          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
-            <span class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
-              주제 7
-            </span>
-            <h2 class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate">지뢰밭 통과하기</h2>
-          </div>
-
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold text-[#475569]">단계 선택 (초3~6 수준)</span>
-            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
-          </div>
-
-          <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
-
-          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5"></div>
-
-          <div>
-            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계:</div>
-            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
-          </div>
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-[#F3EFE6]">
-          <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] p-2.5 lg:p-3">
-            <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
-            <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
-          </div>
-        </div>
-      </aside>
-
-      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
-        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
-              입력 방식
-            </span>
-            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]">
-              <span>🚩 이웃 칸 터치·드래그</span>
-              <span class="text-slate-300">·</span>
-              <span>이전 칸 누르면 되돌리기</span>
-            </div>
-          </div>
-
-          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
-            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>💡</span>
-              <span>힌트 (+2칸)</span>
-            </button>
-            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>🔄</span>
-              <span>다시하기</span>
-            </button>
-            <button onclick="checkMineAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
-              <span>✨</span>
-              <span>정답 확인</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-4 lg:p-6 flex flex-col justify-between relative min-h-0 overflow-y-auto">
-          <div class="flex items-center justify-between gap-2 shrink-0">
-            <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#1E293B]"></h3>
-            <div class="flex items-center gap-2">
-              <span id="wsStatusPill" class="px-3 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#6E6557]"></span>
-            </div>
-          </div>
-
-          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-2"></div>
-
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
-            <div class="flex items-center gap-2 ml-auto">
-              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                ← 이전 문제
-              </button>
-              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                다음 문제 →
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 정답 완료 모달 -->
-  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
-    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
-      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
-        🎉
-      </div>
-      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
-      <p id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6"></p>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
-          다시 보기
-        </button>
-        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
-          다음 문제 →
-        </button>
-      </div>
-    </div>
-  </div>
-
+<body>
   <script>
-    const STORAGE_KEY = "logic_detective_topic7_48_v1";
-    const minePuzzles = [[{"size":4,"mines":[[2,0],[2,1],[2,2],[3,0]],"solPath":[[0,3],[0,2],[0,1],[0,0],[1,0],[1,1],[1,2],[1,3],[2,3],[3,3],[3,2],[3,1]],"numbered":{"3,1":12}},{"size":4,"mines":[[1,0],[2,2],[2,3],[3,3]],"solPath":[[0,0],[0,1],[0,2],[0,3],[1,3],[1,2],[1,1],[2,1],[2,0],[3,0],[3,1],[3,2]],"numbered":{"3,2":12}},{"size":4,"mines":[[0,0],[2,1],[3,0],[3,1]],"solPath":[[2,0],[1,0],[1,1],[0,1],[0,2],[1,2],[2,2],[3,2],[3,3],[2,3],[1,3],[0,3]],"numbered":{"0,3":12}},{"size":4,"mines":[[0,3],[2,0],[3,0],[3,3]],"solPath":[[3,2],[3,1],[2,1],[2,2],[2,3],[1,3],[1,2],[1,1],[1,0],[0,0],[0,1],[0,2]],"numbered":{"0,2":12}},{"size":4,"mines":[[0,1],[0,2],[3,0],[3,1]],"solPath":[[0,3],[1,3],[2,3],[3,3],[3,2],[2,2],[1,2],[1,1],[2,1],[2,0],[1,0],[0,0]],"numbered":{"0,0":12}},{"size":4,"mines":[[1,0],[1,3],[2,0],[3,0]],"solPath":[[0,0],[0,1],[1,1],[2,1],[3,1],[3,2],[3,3],[2,3],[2,2],[1,2],[0,2],[0,3]],"numbered":{"0,3":12}},{"size":4,"mines":[[0,3],[2,2],[3,3]],"solPath":[[3,2],[3,1],[3,0],[2,0],[2,1],[1,1],[1,0],[0,0],[0,1],[0,2],[1,2],[1,3],[2,3]],"numbered":{"2,3":13}},{"size":4,"mines":[[0,0],[0,1],[1,3]],"solPath":[[3,0],[2,0],[1,0],[1,1],[2,1],[3,1],[3,2],[3,3],[2,3],[2,2],[1,2],[0,2],[0,3]],"numbered":{"0,3":13}},{"size":4,"mines":[[0,0],[2,3],[3,3]],"solPath":[[0,3],[1,3],[1,2],[0,2],[0,1],[1,1],[1,0],[2,0],[2,1],[2,2],[3,2],[3,1],[3,0]],"numbered":{"3,0":13}},{"size":4,"mines":[[0,0],[0,1],[1,3]],"solPath":[[0,3],[0,2],[1,2],[1,1],[1,0],[2,0],[2,1],[2,2],[2,3],[3,3],[3,2],[3,1],[3,0]],"numbered":{"3,0":13}},{"size":4,"mines":[[1,0],[1,1],[3,0]],"solPath":[[0,0],[0,1],[0,2],[0,3],[1,3],[1,2],[2,2],[2,3],[3,3],[3,2],[3,1],[2,1],[2,0]],"numbered":{"2,0":13}},{"size":4,"mines":[[2,0],[2,3],[3,3]],"solPath":[[3,0],[3,1],[3,2],[2,2],[2,1],[1,1],[1,0],[0,0],[0,1],[0,2],[1,2],[1,3],[0,3]],"numbered":{"0,3":13}}],[{"size":4,"mines":[[0,2],[3,0]],"solPath":[[0,0],[0,1],[1,1],[1,0],[2,0],[2,1],[3,1],[3,2],[3,3],[2,3],[2,2],[1,2],[1,3],[0,3]],"numbered":{"0,3":14}},{"size":4,"mines":[[0,3],[1,1]],"solPath":[[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[1,2],[1,3],[2,3],[2,2],[2,1],[3,1],[3,2],[3,3]],"numbered":{"3,3":14}},{"size":4,"mines":[[0,0],[2,3]],"solPath":[[3,3],[3,2],[2,2],[1,2],[1,3],[0,3],[0,2],[0,1],[1,1],[1,0],[2,0],[2,1],[3,1],[3,0]],"numbered":{"3,0":14}},{"size":4,"mines":[[0,1],[1,1]],"solPath":[[0,0],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,3],[1,3],[2,3],[3,3],[3,2],[3,1],[3,0]],"numbered":{"3,0":14}},{"size":5,"mines":[[0,4],[3,1],[3,2],[3,4],[4,1],[4,4]],"solPath":[[4,2],[4,3],[3,3],[2,3],[2,4],[1,4],[1,3],[0,3],[0,2],[0,1],[0,0],[1,0],[1,1],[1,2],[2,2],[2,1],[2,0],[3,0],[4,0]],"numbered":{"4,0":19}},{"size":5,"mines":[[0,1],[0,2],[2,2],[2,3],[4,3],[4,4]],"solPath":[[0,0],[1,0],[1,1],[1,2],[1,3],[0,3],[0,4],[1,4],[2,4],[3,4],[3,3],[3,2],[4,2],[4,1],[3,1],[2,1],[2,0],[3,0],[4,0]],"numbered":{"4,0":19}},{"size":5,"mines":[[0,0],[0,3],[1,3],[2,3],[3,0],[4,4]],"solPath":[[4,0],[4,1],[3,1],[2,1],[2,0],[1,0],[1,1],[0,1],[0,2],[1,2],[2,2],[3,2],[4,2],[4,3],[3,3],[3,4],[2,4],[1,4],[0,4]],"numbered":{"0,4":19}},{"size":5,"mines":[[0,0],[1,4],[2,3],[4,2],[4,3],[4,4]],"solPath":[[0,4],[0,3],[1,3],[1,2],[0,2],[0,1],[1,1],[1,0],[2,0],[3,0],[4,0],[4,1],[3,1],[2,1],[2,2],[3,2],[3,3],[3,4],[2,4]],"numbered":{"2,4":19}},{"size":5,"mines":[[2,0],[3,0],[3,2],[4,0],[4,2]],"solPath":[[0,0],[1,0],[1,1],[0,1],[0,2],[0,3],[0,4],[1,4],[2,4],[3,4],[4,4],[4,3],[3,3],[2,3],[1,3],[1,2],[2,2],[2,1],[3,1],[4,1]],"numbered":{"4,1":20}},{"size":5,"mines":[[0,0],[0,2],[1,0],[3,1],[4,1]],"solPath":[[0,1],[1,1],[1,2],[1,3],[0,3],[0,4],[1,4],[2,4],[2,3],[3,3],[3,4],[4,4],[4,3],[4,2],[3,2],[2,2],[2,1],[2,0],[3,0],[4,0]],"numbered":{"4,0":20}},{"size":5,"mines":[[0,3],[0,4],[1,3],[4,0],[4,3]],"solPath":[[4,4],[3,4],[3,3],[3,2],[4,2],[4,1],[3,1],[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[1,2],[1,1],[2,1],[2,2],[2,3],[2,4],[1,4]],"numbered":{"1,4":20}},{"size":5,"mines":[[0,1],[0,2],[3,3],[4,3],[4,4]],"solPath":[[3,4],[2,4],[1,4],[0,4],[0,3],[1,3],[2,3],[2,2],[1,2],[1,1],[2,1],[3,1],[3,2],[4,2],[4,1],[4,0],[3,0],[2,0],[1,0],[0,0]],"numbered":{"0,0":20}}],[{"size":5,"mines":[[1,0],[1,1],[3,3],[4,1]],"solPath":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,4],[1,3],[1,2],[2,2],[2,3],[2,4],[3,4],[4,4],[4,3],[4,2],[3,2],[3,1],[2,1],[2,0],[3,0],[4,0]],"numbered":{"4,0":21,"2,4":11}},{"size":5,"mines":[[0,0],[0,3],[3,0],[4,2]],"solPath":[[4,0],[4,1],[3,1],[3,2],[2,2],[2,1],[2,0],[1,0],[1,1],[0,1],[0,2],[1,2],[1,3],[2,3],[3,3],[4,3],[4,4],[3,4],[2,4],[1,4],[0,4]],"numbered":{"0,4":21,"0,2":11}},{"size":5,"mines":[[3,4],[4,0],[4,3],[4,4]],"solPath":[[0,4],[0,3],[0,2],[0,1],[1,1],[2,1],[2,2],[1,2],[1,3],[1,4],[2,4],[2,3],[3,3],[3,2],[4,2],[4,1],[3,1],[3,0],[2,0],[1,0],[0,0]],"numbered":{"0,0":21,"2,4":11}},{"size":5,"mines":[[0,1],[0,4],[3,0],[3,1]],"solPath":[[4,0],[4,1],[4,2],[3,2],[2,2],[2,3],[3,3],[4,3],[4,4],[3,4],[2,4],[1,4],[1,3],[0,3],[0,2],[1,2],[1,1],[2,1],[2,0],[1,0],[0,0]],"numbered":{"0,0":21,"2,4":11}},{"size":5,"mines":[[0,0],[1,0],[2,4],[4,1]],"solPath":[[0,4],[1,4],[1,3],[0,3],[0,2],[0,1],[1,1],[1,2],[2,2],[2,3],[3,3],[3,4],[4,4],[4,3],[4,2],[3,2],[3,1],[2,1],[2,0],[3,0],[4,0]],"numbered":{"4,0":21,"3,3":11}},{"size":5,"mines":[[0,4],[1,4],[3,3],[4,4]],"solPath":[[3,4],[2,4],[2,3],[1,3],[0,3],[0,2],[0,1],[0,0],[1,0],[1,1],[1,2],[2,2],[2,1],[2,0],[3,0],[4,0],[4,1],[3,1],[3,2],[4,2],[4,3]],"numbered":{"4,3":21,"1,2":11}},{"size":5,"mines":[[0,2],[1,1],[3,0]],"solPath":[[4,0],[4,1],[3,1],[3,2],[4,2],[4,3],[4,4],[3,4],[3,3],[2,3],[2,4],[1,4],[0,4],[0,3],[1,3],[1,2],[2,2],[2,1],[2,0],[1,0],[0,0],[0,1]],"numbered":{"0,1":22,"2,4":11}},{"size":5,"mines":[[1,4],[4,2],[4,4]],"solPath":[[4,3],[3,3],[3,4],[2,4],[2,3],[1,3],[1,2],[2,2],[3,2],[3,1],[4,1],[4,0],[3,0],[2,0],[2,1],[1,1],[1,0],[0,0],[0,1],[0,2],[0,3],[0,4]],"numbered":{"0,4":22,"4,1":11}},{"size":5,"mines":[[0,4],[2,4],[4,3]],"solPath":[[4,4],[3,4],[3,3],[2,3],[2,2],[3,2],[4,2],[4,1],[4,0],[3,0],[3,1],[2,1],[2,0],[1,0],[0,0],[0,1],[1,1],[1,2],[0,2],[0,3],[1,3],[1,4]],"numbered":{"1,4":22,"3,1":11}},{"size":5,"mines":[[0,2],[1,1],[1,4]],"solPath":[[0,4],[0,3],[1,3],[1,2],[2,2],[2,1],[3,1],[3,2],[3,3],[2,3],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[4,0],[3,0],[2,0],[1,0],[0,0],[0,1]],"numbered":{"0,1":22,"2,4":11}},{"size":5,"mines":[[0,4],[1,3],[1,4]],"solPath":[[0,3],[0,2],[0,1],[1,1],[1,2],[2,2],[2,1],[3,1],[3,2],[3,3],[2,3],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[4,0],[3,0],[2,0],[1,0],[0,0]],"numbered":{"0,0":22,"2,3":11}},{"size":5,"mines":[[3,1],[3,4],[4,2]],"solPath":[[4,4],[4,3],[3,3],[3,2],[2,2],[2,1],[1,1],[1,2],[1,3],[2,3],[2,4],[1,4],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[4,1]],"numbered":{"4,1":22,"2,4":11}}],[{"size":5,"mines":[[1,0],[2,2]],"solPath":[[0,4],[0,3],[0,2],[1,2],[1,3],[1,4],[2,4],[2,3],[3,3],[3,4],[4,4],[4,3],[4,2],[3,2],[3,1],[4,1],[4,0],[3,0],[2,0],[2,1],[1,1],[0,1],[0,0]],"numbered":{"0,0":23,"4,3":12}},{"size":5,"mines":[[2,4],[3,4]],"solPath":[[4,4],[4,3],[3,3],[2,3],[1,3],[1,4],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[1,1],[1,2],[2,2],[2,1],[2,0],[3,0],[3,1],[3,2],[4,2],[4,1],[4,0]],"numbered":{"4,0":23,"1,0":12}},{"size":5,"mines":[[2,2],[2,3]],"solPath":[[0,0],[0,1],[0,2],[0,3],[1,3],[1,2],[1,1],[1,0],[2,0],[2,1],[3,1],[3,0],[4,0],[4,1],[4,2],[3,2],[3,3],[4,3],[4,4],[3,4],[2,4],[1,4],[0,4]],"numbered":{"0,4":23,"3,0":12}},{"size":6,"mines":[[0,2],[1,4],[3,4],[3,5],[5,3]],"solPath":[[2,1],[1,1],[0,1],[0,0],[1,0],[2,0],[3,0],[3,1],[4,1],[4,0],[5,0],[5,1],[5,2],[4,2],[3,2],[2,2],[1,2],[1,3],[0,3],[0,4],[0,5],[1,5],[2,5],[2,4],[2,3],[3,3],[4,3],[4,4],[4,5],[5,5],[5,4]],"numbered":{"5,4":31,"5,0":11,"0,5":21}},{"size":6,"mines":[[0,0],[0,2],[3,0],[3,4],[4,4]],"solPath":[[0,1],[1,1],[1,0],[2,0],[2,1],[3,1],[3,2],[3,3],[2,3],[2,2],[1,2],[1,3],[0,3],[0,4],[0,5],[1,5],[1,4],[2,4],[2,5],[3,5],[4,5],[5,5],[5,4],[5,3],[4,3],[4,2],[5,2],[5,1],[4,1],[4,0],[5,0]],"numbered":{"5,0":31,"1,2":11,"4,5":21}},{"size":6,"mines":[[0,1],[4,4],[4,5],[5,0],[5,1]],"solPath":[[0,0],[1,0],[1,1],[1,2],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[3,5],[3,4],[2,4],[1,4],[1,3],[2,3],[2,2],[2,1],[2,0],[3,0],[4,0],[4,1],[3,1],[3,2],[3,3],[4,3],[4,2],[5,2],[5,3],[5,4],[5,5]],"numbered":{"5,5":31,"3,5":11,"4,0":21}},{"size":6,"mines":[[1,5],[3,3],[5,0],[5,2]],"solPath":[[5,1],[4,1],[4,0],[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3],[1,3],[2,3],[2,2],[1,2],[1,1],[2,1],[3,1],[3,2],[4,2],[4,3],[5,3],[5,4],[5,5],[4,5],[4,4],[3,4],[3,5],[2,5],[2,4],[1,4],[0,4],[0,5]],"numbered":{"0,5":32,"1,3":11,"5,4":22}},{"size":6,"mines":[[1,0],[1,4],[2,0],[5,1]],"solPath":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[2,4],[2,3],[1,3],[1,2],[1,1],[2,1],[2,2],[3,2],[3,3],[3,4],[3,5],[4,5],[5,5],[5,4],[4,4],[4,3],[5,3],[5,2],[4,2],[4,1],[3,1],[3,0],[4,0],[5,0]],"numbered":{"5,0":32,"1,3":11,"5,4":22}},{"size":6,"mines":[[3,0],[3,2],[5,1],[5,5]],"solPath":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[3,5],[4,5],[4,4],[5,4],[5,3],[5,2],[4,2],[4,3],[3,3],[3,4],[2,4],[1,4],[1,3],[2,3],[2,2],[1,2],[1,1],[1,0],[2,0],[2,1],[3,1],[4,1],[4,0],[5,0]],"numbered":{"5,0":32,"4,4":11,"2,3":22}},{"size":6,"mines":[[1,2],[3,5],[5,4]],"solPath":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[2,4],[1,4],[1,3],[2,3],[2,2],[2,1],[1,1],[1,0],[2,0],[3,0],[3,1],[3,2],[4,2],[4,1],[4,0],[5,0],[5,1],[5,2],[5,3],[4,3],[3,3],[3,4],[4,4],[4,5],[5,5]],"numbered":{"5,5":33,"2,3":12,"4,1":22}},{"size":6,"mines":[[3,0],[4,4],[5,5]],"solPath":[[4,5],[3,5],[2,5],[1,5],[0,5],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[2,1],[1,1],[1,2],[1,3],[1,4],[2,4],[3,4],[3,3],[2,3],[2,2],[3,2],[3,1],[4,1],[4,0],[5,0],[5,1],[5,2],[4,2],[4,3],[5,3],[5,4]],"numbered":{"5,4":33,"2,0":12,"2,2":22}},{"size":6,"mines":[[2,1],[3,0],[5,5]],"solPath":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[1,4],[1,3],[2,3],[3,3],[3,4],[2,4],[2,5],[3,5],[4,5],[4,4],[5,4],[5,3],[4,3],[4,2],[5,2],[5,1],[5,0],[4,0],[4,1],[3,1],[3,2],[2,2],[1,2],[1,1],[1,0],[2,0]],"numbered":{"2,0":33,"3,4":12,"5,2":22}}]];
-
-    const stageConfigs = [
-      {
-        name: "1단계",
-        grade: "초3 수준 · 기초",
-        rule: "4×4 격자 · 지뢰 4개→3개 줄어들며 출발에서 도착까지 모든 방 통과",
-        tip: "지뢰가 많을 때는 길이 한 갈래로 좁아져요. 지뢰가 줄어들면 갈림길에서 막다른 방이 생기지 않도록 먼저 살펴보세요!"
-      },
-      {
-        name: "2단계",
-        grade: "초4 수준 · 기본",
-        rule: "4×4(지뢰 2개)→5×5(지뢰 6개→5개) · 넓은 공간 우회 경로 찾기",
-        tip: "지뢰가 적을수록 선택지가 많아져요! 출발(1)과 도착(마지막 번호) 사이의 구석 칸을 먼저 지나가는 계획을 세워보세요."
-      },
-      {
-        name: "3단계",
-        grade: "초5 수준 · 응용",
-        rule: "5×5 격자 · 지뢰 4개→3개 감소 + 출발·중간 거점·도착 순서 맞추기",
-        tip: "지뢰가 3개로 줄어들어 경우의 수가 넓어졌어요! 중간 순서 번호 칸을 정확한 차례에 밟도록 칸 수를 미리 세어보세요."
-      },
-      {
-        name: "4단계",
-        grade: "초6 수준 · 심화",
-        rule: "5×5(지뢰 2개)→6×6(지뢰 5개→3개) · 최소 지뢰 & 다중 순서 추론",
-        tip: "넓은 6×6 격자에서 지뢰가 3~5개뿐이라 분기가 매우 많습니다. 두 순서 번호의 차이와 칸 거리를 비교해 경로를 좁혀보세요!"
-      }
-    ];
-
-    let activeStageIdx = 0;
-    let currentProblemIdx = 0;
+    const ACTIVE_TOPIC_ID = 7;
     let minePathState = [];
     let mineIsDragging = false;
 
-    const completedMap = [new Set(), new Set(), new Set(), new Set()];
-
-    function loadProgress() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          [0, 1, 2, 3].forEach(i => {
-            completedMap[i] = new Set(parsed[i] || []);
-          });
-        }
-      } catch (e) {}
-    }
-
-    function saveProgress() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(completedMap.map(s => Array.from(s))));
-      } catch (e) {}
-    }
-
-    function updateHeaderCounts() {
-      let totalDone = 0;
-      completedMap.forEach(s => totalDone += s.size);
-      document.getElementById("totalCompleted").textContent = totalDone;
-    }
-
-    function markCurrentSolved() {
-      completedMap[activeStageIdx].add(currentProblemIdx + 1);
-      saveProgress();
-      updateHeaderCounts();
-    }
-
-    function backToDashboard() {
-      window.location.href = "home.html";
-    }
-
-    function selectStage(stageIdx) {
-      activeStageIdx = stageIdx;
-      currentProblemIdx = 0;
-      renderWorkspace();
-    }
-
-    function selectProblem(problemIdx) {
-      currentProblemIdx = problemIdx;
-      renderWorkspace();
-    }
-
-    function prevProblem() {
-      if (currentProblemIdx > 0) {
-        currentProblemIdx--;
-        renderWorkspace();
+    function getCustomProblemMission(stageIdx, problemIdx) {
+      const puzzle = minePuzzles[stageIdx][problemIdx];
+      const totalSafe = puzzle.size * puzzle.size - puzzle.mines.length;
+      if (stageIdx >= 2) {
+        return `출발(1)에서 시작해 지뢰(💣)를 피하고, 중간 순서 번호와 도착(${totalSafe})을 정확한 차례에 밟으세요. (${puzzle.size}×${puzzle.size} · 지뢰 ${puzzle.mines.length}개)`;
       }
+      return `출발(1)에서 시작해 지뢰(💣)를 피해 모든 빈 방을 한 번씩 지나 도착(${totalSafe}) 칸에서 멈추세요. (${puzzle.size}×${puzzle.size} · 지뢰 ${puzzle.mines.length}개)`;
     }
 
-    function nextProblem() {
-      if (currentProblemIdx < 11) {
-        currentProblemIdx++;
-        renderWorkspace();
-      }
-    }
-
-    function renderWorkspace() {
-      const stage = stageConfigs[activeStageIdx];
-      const completedSet = completedMap[activeStageIdx];
-
-      updateHeaderCounts();
-      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / 12 완료`;
-      document.getElementById("wsStageRuleBox").textContent = `[${stage.grade}] ${stage.rule}`;
-      document.getElementById("wsQuestionListLabel").textContent = `${stage.name} (${stage.grade}):`;
-      document.getElementById("wsTopicTip").textContent = stage.tip;
-
-      document.getElementById("wsStageButtons").innerHTML = stageConfigs.map((st, idx) => {
-        const isSelected = idx === activeStageIdx;
-        return `
-          <button onclick="selectStage(${idx})" class="py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-            isSelected
-              ? "bg-[#0D9488] text-white shadow-xs"
-              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
-          }">
-            ${st.name}
-          </button>
-        `;
-      }).join("");
-
-      let qHtml = "";
-      for (let i = 0; i < 12; i++) {
-        const num = i + 1;
-        const isCurrent = i === currentProblemIdx;
-        const isDone = completedSet.has(num);
-
-        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
-        if (isCurrent) {
-          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
-        } else if (isDone) {
-          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
-        }
-
-        qHtml += `
-          <button onclick="selectProblem(${i})" class="h-10 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
-            ${num}
-          </button>
-        `;
-      }
-      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
-
-      const puzzle = getCurrentPuzzle();
-      document.getElementById("wsProblemHeading").textContent =
-        `지뢰밭 통과하기 · ${stage.name} 문제 ${currentProblemIdx + 1} (${puzzle.size}×${puzzle.size} · 지뢰 ${puzzle.mines.length}개)`;
-      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
-      document.getElementById("wsNextBtn").disabled = currentProblemIdx === 11;
-      document.getElementById("wsFeedbackBox").classList.add("hidden");
-
-      initMineBoardState();
+    function renderTopicPuzzle(resetBoard = true) {
+      document.getElementById("wsToolGuide").innerHTML = `<span>🚩 이웃 칸 터치·드래그</span><span class="text-slate-300">·</span><span>이전 칸 누르면 되돌리기</span>`;
+      if (resetBoard) initMineBoardState();
       renderMineBoard();
     }
+
+    const minePuzzles = [[{"size":4,"mines":[[2,0],[2,1],[2,2],[3,0]],"solPath":[[0,3],[0,2],[0,1],[0,0],[1,0],[1,1],[1,2],[1,3],[2,3],[3,3],[3,2],[3,1]],"numbered":{"3,1":12}},{"size":4,"mines":[[1,0],[2,2],[2,3],[3,3]],"solPath":[[0,0],[0,1],[0,2],[0,3],[1,3],[1,2],[1,1],[2,1],[2,0],[3,0],[3,1],[3,2]],"numbered":{"3,2":12}},{"size":4,"mines":[[0,0],[2,1],[3,0],[3,1]],"solPath":[[2,0],[1,0],[1,1],[0,1],[0,2],[1,2],[2,2],[3,2],[3,3],[2,3],[1,3],[0,3]],"numbered":{"0,3":12}},{"size":4,"mines":[[0,3],[2,0],[3,0],[3,3]],"solPath":[[3,2],[3,1],[2,1],[2,2],[2,3],[1,3],[1,2],[1,1],[1,0],[0,0],[0,1],[0,2]],"numbered":{"0,2":12}},{"size":4,"mines":[[0,1],[0,2],[3,0],[3,1]],"solPath":[[0,3],[1,3],[2,3],[3,3],[3,2],[2,2],[1,2],[1,1],[2,1],[2,0],[1,0],[0,0]],"numbered":{"0,0":12}},{"size":4,"mines":[[1,0],[1,3],[2,0],[3,0]],"solPath":[[0,0],[0,1],[1,1],[2,1],[3,1],[3,2],[3,3],[2,3],[2,2],[1,2],[0,2],[0,3]],"numbered":{"0,3":12}},{"size":4,"mines":[[0,3],[2,2],[3,3]],"solPath":[[3,2],[3,1],[3,0],[2,0],[2,1],[1,1],[1,0],[0,0],[0,1],[0,2],[1,2],[1,3],[2,3]],"numbered":{"2,3":13}},{"size":4,"mines":[[0,0],[0,1],[1,3]],"solPath":[[3,0],[2,0],[1,0],[1,1],[2,1],[3,1],[3,2],[3,3],[2,3],[2,2],[1,2],[0,2],[0,3]],"numbered":{"0,3":13}},{"size":4,"mines":[[0,0],[2,3],[3,3]],"solPath":[[0,3],[1,3],[1,2],[0,2],[0,1],[1,1],[1,0],[2,0],[2,1],[2,2],[3,2],[3,1],[3,0]],"numbered":{"3,0":13}},{"size":4,"mines":[[0,0],[0,1],[1,3]],"solPath":[[0,3],[0,2],[1,2],[1,1],[1,0],[2,0],[2,1],[2,2],[2,3],[3,3],[3,2],[3,1],[3,0]],"numbered":{"3,0":13}},{"size":4,"mines":[[1,0],[1,1],[3,0]],"solPath":[[0,0],[0,1],[0,2],[0,3],[1,3],[1,2],[2,2],[2,3],[3,3],[3,2],[3,1],[2,1],[2,0]],"numbered":{"2,0":13}},{"size":4,"mines":[[2,0],[2,3],[3,3]],"solPath":[[3,0],[3,1],[3,2],[2,2],[2,1],[1,1],[1,0],[0,0],[0,1],[0,2],[1,2],[1,3],[0,3]],"numbered":{"0,3":13}}],[{"size":4,"mines":[[0,2],[3,0]],"solPath":[[0,0],[0,1],[1,1],[1,0],[2,0],[2,1],[3,1],[3,2],[3,3],[2,3],[2,2],[1,2],[1,3],[0,3]],"numbered":{"0,3":14}},{"size":4,"mines":[[0,3],[1,1]],"solPath":[[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[1,2],[1,3],[2,3],[2,2],[2,1],[3,1],[3,2],[3,3]],"numbered":{"3,3":14}},{"size":4,"mines":[[0,0],[2,3]],"solPath":[[3,3],[3,2],[2,2],[1,2],[1,3],[0,3],[0,2],[0,1],[1,1],[1,0],[2,0],[2,1],[3,1],[3,0]],"numbered":{"3,0":14}},{"size":4,"mines":[[0,1],[1,1]],"solPath":[[0,0],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,3],[1,3],[2,3],[3,3],[3,2],[3,1],[3,0]],"numbered":{"3,0":14}},{"size":5,"mines":[[0,4],[3,1],[3,2],[3,4],[4,1],[4,4]],"solPath":[[4,2],[4,3],[3,3],[2,3],[2,4],[1,4],[1,3],[0,3],[0,2],[0,1],[0,0],[1,0],[1,1],[1,2],[2,2],[2,1],[2,0],[3,0],[4,0]],"numbered":{"4,0":19}},{"size":5,"mines":[[0,1],[0,2],[2,2],[2,3],[4,3],[4,4]],"solPath":[[0,0],[1,0],[1,1],[1,2],[1,3],[0,3],[0,4],[1,4],[2,4],[3,4],[3,3],[3,2],[4,2],[4,1],[3,1],[2,1],[2,0],[3,0],[4,0]],"numbered":{"4,0":19}},{"size":5,"mines":[[0,0],[0,3],[1,3],[2,3],[3,0],[4,4]],"solPath":[[4,0],[4,1],[3,1],[2,1],[2,0],[1,0],[1,1],[0,1],[0,2],[1,2],[2,2],[3,2],[4,2],[4,3],[3,3],[3,4],[2,4],[1,4],[0,4]],"numbered":{"0,4":19}},{"size":5,"mines":[[0,0],[1,4],[2,3],[4,2],[4,3],[4,4]],"solPath":[[0,4],[0,3],[1,3],[1,2],[0,2],[0,1],[1,1],[1,0],[2,0],[3,0],[4,0],[4,1],[3,1],[2,1],[2,2],[3,2],[3,3],[3,4],[2,4]],"numbered":{"2,4":19}},{"size":5,"mines":[[2,0],[3,0],[3,2],[4,0],[4,2]],"solPath":[[0,0],[1,0],[1,1],[0,1],[0,2],[0,3],[0,4],[1,4],[2,4],[3,4],[4,4],[4,3],[3,3],[2,3],[1,3],[1,2],[2,2],[2,1],[3,1],[4,1]],"numbered":{"4,1":20}},{"size":5,"mines":[[0,0],[0,2],[1,0],[3,1],[4,1]],"solPath":[[0,1],[1,1],[1,2],[1,3],[0,3],[0,4],[1,4],[2,4],[2,3],[3,3],[3,4],[4,4],[4,3],[4,2],[3,2],[2,2],[2,1],[2,0],[3,0],[4,0]],"numbered":{"4,0":20}},{"size":5,"mines":[[0,3],[0,4],[1,3],[4,0],[4,3]],"solPath":[[4,4],[3,4],[3,3],[3,2],[4,2],[4,1],[3,1],[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[1,2],[1,1],[2,1],[2,2],[2,3],[2,4],[1,4]],"numbered":{"1,4":20}},{"size":5,"mines":[[0,1],[0,2],[3,3],[4,3],[4,4]],"solPath":[[3,4],[2,4],[1,4],[0,4],[0,3],[1,3],[2,3],[2,2],[1,2],[1,1],[2,1],[3,1],[3,2],[4,2],[4,1],[4,0],[3,0],[2,0],[1,0],[0,0]],"numbered":{"0,0":20}}],[{"size":5,"mines":[[1,0],[1,1],[3,3],[4,1]],"solPath":[[0,0],[0,1],[0,2],[0,3],[0,4],[1,4],[1,3],[1,2],[2,2],[2,3],[2,4],[3,4],[4,4],[4,3],[4,2],[3,2],[3,1],[2,1],[2,0],[3,0],[4,0]],"numbered":{"4,0":21,"2,4":11}},{"size":5,"mines":[[0,0],[0,3],[3,0],[4,2]],"solPath":[[4,0],[4,1],[3,1],[3,2],[2,2],[2,1],[2,0],[1,0],[1,1],[0,1],[0,2],[1,2],[1,3],[2,3],[3,3],[4,3],[4,4],[3,4],[2,4],[1,4],[0,4]],"numbered":{"0,4":21,"0,2":11}},{"size":5,"mines":[[3,4],[4,0],[4,3],[4,4]],"solPath":[[0,4],[0,3],[0,2],[0,1],[1,1],[2,1],[2,2],[1,2],[1,3],[1,4],[2,4],[2,3],[3,3],[3,2],[4,2],[4,1],[3,1],[3,0],[2,0],[1,0],[0,0]],"numbered":{"0,0":21,"2,4":11}},{"size":5,"mines":[[0,1],[0,4],[3,0],[3,1]],"solPath":[[4,0],[4,1],[4,2],[3,2],[2,2],[2,3],[3,3],[4,3],[4,4],[3,4],[2,4],[1,4],[1,3],[0,3],[0,2],[1,2],[1,1],[2,1],[2,0],[1,0],[0,0]],"numbered":{"0,0":21,"2,4":11}},{"size":5,"mines":[[0,0],[1,0],[2,4],[4,1]],"solPath":[[0,4],[1,4],[1,3],[0,3],[0,2],[0,1],[1,1],[1,2],[2,2],[2,3],[3,3],[3,4],[4,4],[4,3],[4,2],[3,2],[3,1],[2,1],[2,0],[3,0],[4,0]],"numbered":{"4,0":21,"3,3":11}},{"size":5,"mines":[[0,4],[1,4],[3,3],[4,4]],"solPath":[[3,4],[2,4],[2,3],[1,3],[0,3],[0,2],[0,1],[0,0],[1,0],[1,1],[1,2],[2,2],[2,1],[2,0],[3,0],[4,0],[4,1],[3,1],[3,2],[4,2],[4,3]],"numbered":{"4,3":21,"1,2":11}},{"size":5,"mines":[[0,2],[1,1],[3,0]],"solPath":[[4,0],[4,1],[3,1],[3,2],[4,2],[4,3],[4,4],[3,4],[3,3],[2,3],[2,4],[1,4],[0,4],[0,3],[1,3],[1,2],[2,2],[2,1],[2,0],[1,0],[0,0],[0,1]],"numbered":{"0,1":22,"2,4":11}},{"size":5,"mines":[[1,4],[4,2],[4,4]],"solPath":[[4,3],[3,3],[3,4],[2,4],[2,3],[1,3],[1,2],[2,2],[3,2],[3,1],[4,1],[4,0],[3,0],[2,0],[2,1],[1,1],[1,0],[0,0],[0,1],[0,2],[0,3],[0,4]],"numbered":{"0,4":22,"4,1":11}},{"size":5,"mines":[[0,4],[2,4],[4,3]],"solPath":[[4,4],[3,4],[3,3],[2,3],[2,2],[3,2],[4,2],[4,1],[4,0],[3,0],[3,1],[2,1],[2,0],[1,0],[0,0],[0,1],[1,1],[1,2],[0,2],[0,3],[1,3],[1,4]],"numbered":{"1,4":22,"3,1":11}},{"size":5,"mines":[[0,2],[1,1],[1,4]],"solPath":[[0,4],[0,3],[1,3],[1,2],[2,2],[2,1],[3,1],[3,2],[3,3],[2,3],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[4,0],[3,0],[2,0],[1,0],[0,0],[0,1]],"numbered":{"0,1":22,"2,4":11}},{"size":5,"mines":[[0,4],[1,3],[1,4]],"solPath":[[0,3],[0,2],[0,1],[1,1],[1,2],[2,2],[2,1],[3,1],[3,2],[3,3],[2,3],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[4,0],[3,0],[2,0],[1,0],[0,0]],"numbered":{"0,0":22,"2,3":11}},{"size":5,"mines":[[3,1],[3,4],[4,2]],"solPath":[[4,4],[4,3],[3,3],[3,2],[2,2],[2,1],[1,1],[1,2],[1,3],[2,3],[2,4],[1,4],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[3,0],[4,0],[4,1]],"numbered":{"4,1":22,"2,4":11}}],[{"size":5,"mines":[[1,0],[2,2]],"solPath":[[0,4],[0,3],[0,2],[1,2],[1,3],[1,4],[2,4],[2,3],[3,3],[3,4],[4,4],[4,3],[4,2],[3,2],[3,1],[4,1],[4,0],[3,0],[2,0],[2,1],[1,1],[0,1],[0,0]],"numbered":{"0,0":23,"4,3":12}},{"size":5,"mines":[[2,4],[3,4]],"solPath":[[4,4],[4,3],[3,3],[2,3],[1,3],[1,4],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[1,1],[1,2],[2,2],[2,1],[2,0],[3,0],[3,1],[3,2],[4,2],[4,1],[4,0]],"numbered":{"4,0":23,"1,0":12}},{"size":5,"mines":[[2,2],[2,3]],"solPath":[[0,0],[0,1],[0,2],[0,3],[1,3],[1,2],[1,1],[1,0],[2,0],[2,1],[3,1],[3,0],[4,0],[4,1],[4,2],[3,2],[3,3],[4,3],[4,4],[3,4],[2,4],[1,4],[0,4]],"numbered":{"0,4":23,"3,0":12}},{"size":6,"mines":[[0,2],[1,4],[3,4],[3,5],[5,3]],"solPath":[[2,1],[1,1],[0,1],[0,0],[1,0],[2,0],[3,0],[3,1],[4,1],[4,0],[5,0],[5,1],[5,2],[4,2],[3,2],[2,2],[1,2],[1,3],[0,3],[0,4],[0,5],[1,5],[2,5],[2,4],[2,3],[3,3],[4,3],[4,4],[4,5],[5,5],[5,4]],"numbered":{"5,4":31,"5,0":11,"0,5":21}},{"size":6,"mines":[[0,0],[0,2],[3,0],[3,4],[4,4]],"solPath":[[0,1],[1,1],[1,0],[2,0],[2,1],[3,1],[3,2],[3,3],[2,3],[2,2],[1,2],[1,3],[0,3],[0,4],[0,5],[1,5],[1,4],[2,4],[2,5],[3,5],[4,5],[5,5],[5,4],[5,3],[4,3],[4,2],[5,2],[5,1],[4,1],[4,0],[5,0]],"numbered":{"5,0":31,"1,2":11,"4,5":21}},{"size":6,"mines":[[0,1],[4,4],[4,5],[5,0],[5,1]],"solPath":[[0,0],[1,0],[1,1],[1,2],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[3,5],[3,4],[2,4],[1,4],[1,3],[2,3],[2,2],[2,1],[2,0],[3,0],[4,0],[4,1],[3,1],[3,2],[3,3],[4,3],[4,2],[5,2],[5,3],[5,4],[5,5]],"numbered":{"5,5":31,"3,5":11,"4,0":21}},{"size":6,"mines":[[1,5],[3,3],[5,0],[5,2]],"solPath":[[5,1],[4,1],[4,0],[3,0],[2,0],[1,0],[0,0],[0,1],[0,2],[0,3],[1,3],[2,3],[2,2],[1,2],[1,1],[2,1],[3,1],[3,2],[4,2],[4,3],[5,3],[5,4],[5,5],[4,5],[4,4],[3,4],[3,5],[2,5],[2,4],[1,4],[0,4],[0,5]],"numbered":{"0,5":32,"1,3":11,"5,4":22}},{"size":6,"mines":[[1,0],[1,4],[2,0],[5,1]],"solPath":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[2,4],[2,3],[1,3],[1,2],[1,1],[2,1],[2,2],[3,2],[3,3],[3,4],[3,5],[4,5],[5,5],[5,4],[4,4],[4,3],[5,3],[5,2],[4,2],[4,1],[3,1],[3,0],[4,0],[5,0]],"numbered":{"5,0":32,"1,3":11,"5,4":22}},{"size":6,"mines":[[3,0],[3,2],[5,1],[5,5]],"solPath":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[3,5],[4,5],[4,4],[5,4],[5,3],[5,2],[4,2],[4,3],[3,3],[3,4],[2,4],[1,4],[1,3],[2,3],[2,2],[1,2],[1,1],[1,0],[2,0],[2,1],[3,1],[4,1],[4,0],[5,0]],"numbered":{"5,0":32,"4,4":11,"2,3":22}},{"size":6,"mines":[[1,2],[3,5],[5,4]],"solPath":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[2,5],[2,4],[1,4],[1,3],[2,3],[2,2],[2,1],[1,1],[1,0],[2,0],[3,0],[3,1],[3,2],[4,2],[4,1],[4,0],[5,0],[5,1],[5,2],[5,3],[4,3],[3,3],[3,4],[4,4],[4,5],[5,5]],"numbered":{"5,5":33,"2,3":12,"4,1":22}},{"size":6,"mines":[[3,0],[4,4],[5,5]],"solPath":[[4,5],[3,5],[2,5],[1,5],[0,5],[0,4],[0,3],[0,2],[0,1],[0,0],[1,0],[2,0],[2,1],[1,1],[1,2],[1,3],[1,4],[2,4],[3,4],[3,3],[2,3],[2,2],[3,2],[3,1],[4,1],[4,0],[5,0],[5,1],[5,2],[4,2],[4,3],[5,3],[5,4]],"numbered":{"5,4":33,"2,0":12,"2,2":22}},{"size":6,"mines":[[2,1],[3,0],[5,5]],"solPath":[[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,5],[1,4],[1,3],[2,3],[3,3],[3,4],[2,4],[2,5],[3,5],[4,5],[4,4],[5,4],[5,3],[4,3],[4,2],[5,2],[5,1],[5,0],[4,0],[4,1],[3,1],[3,2],[2,2],[1,2],[1,1],[1,0],[2,0]],"numbered":{"2,0":33,"3,4":12,"5,2":22}}]];
 
     function getCurrentPuzzle() {
       return minePuzzles[activeStageIdx][currentProblemIdx];
@@ -387,7 +100,7 @@
 
       document.getElementById("wsStatusPill").textContent = `통과한 방: ${minePathState.length} / ${totalSafe}칸`;
 
-      const cellPx = N === 4 ? 64 : N === 5 ? 54 : 46;
+      const cellPx = N === 4 ? 60 : N === 5 ? 50 : 42;
       const stepPx = cellPx + 6;
 
       const visitedOrder = new Map();
@@ -399,14 +112,7 @@
       const startPos = puzzle.solPath[0];
       const endPos = puzzle.solPath[puzzle.solPath.length - 1];
 
-      let html = `<div class="inline-flex flex-col items-center select-none bg-white p-4 sm:p-5 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
-
-      if (activeStageIdx >= 2) {
-        html += `<div class="mb-3 px-3 py-1 rounded-full bg-[#FEF9E7] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309]">출발(1)에서 시작해 중간 순서 번호와 도착(${totalSafe})을 정확한 차례에 밟으세요</div>`;
-      } else {
-        html += `<div class="mb-3 px-3 py-1 rounded-full bg-[#F4F9F7] border border-[#DCECE6] text-[11px] font-extrabold text-[#0F766E]">출발(1)에서 시작해 모든 빈 방을 한 번씩 지나 도착(${totalSafe}) 칸에서 멈추세요</div>`;
-      }
-
+      let html = `<div class="inline-flex flex-col items-center select-none bg-white p-3.5 sm:p-5 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
       html += `
         <div
           onmouseup="handleMinePointerUp()"
@@ -505,7 +211,7 @@
         }
       }
       html += `</div></div>`;
-      html += `<div class="mt-3 text-[11px] font-bold text-[#7C7265]">초록색 현재 위치에서 상하좌우 이웃 칸을 눌러 길을 연결하세요</div>`;
+      html += `<div class="mt-2.5 text-[11px] font-bold text-[#7C7265]">초록색 현재 위치에서 상하좌우 이웃 칸을 눌러 길을 연결하세요</div>`;
       html += `</div>`;
 
       area.innerHTML = html;
@@ -533,7 +239,7 @@
       document.getElementById("wsFeedbackBox").classList.add("hidden");
     }
 
-    function checkMineAnswer() {
+    function checkCurrentAnswer() {
       const puzzle = getCurrentPuzzle();
       const N = puzzle.size;
       const totalSafe = N * N - puzzle.mines.length;
@@ -553,58 +259,10 @@
       }
 
       markCurrentSolved();
-      renderWorkspace();
+      renderWorkspace(false);
       openSuccessModal();
     }
-
-    function openSuccessModal() {
-      const stage = stageConfigs[activeStageIdx];
-      document.getElementById("successModalDesc").textContent = `지뢰밭 통과하기 ${stage.name} ${currentProblemIdx + 1}번 문제를 해결했어요!`;
-
-      const nextBtn = document.getElementById("successNextBtn");
-      if (currentProblemIdx >= 11 && activeStageIdx >= 3) {
-        nextBtn.textContent = "목록으로 ✓";
-      } else {
-        nextBtn.textContent = "다음 문제 →";
-      }
-
-      const modal = document.getElementById("successModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeSuccessModal() {
-      const modal = document.getElementById("successModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function goNextFromModal() {
-      closeSuccessModal();
-      if (currentProblemIdx < 11) {
-        currentProblemIdx++;
-        renderWorkspace();
-      } else if (activeStageIdx < 3) {
-        activeStageIdx++;
-        currentProblemIdx = 0;
-        renderWorkspace();
-      } else {
-        backToDashboard();
-      }
-    }
-
-    function showWsFeedback(msg, styleClasses) {
-      const box = document.getElementById("wsFeedbackBox");
-      box.textContent = msg;
-      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
-      box.classList.remove("hidden");
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      loadProgress();
-      updateHeaderCounts();
-      renderWorkspace();
-    });
   </script>
+  <script src="common.js"></script>
 </body>
 </html>

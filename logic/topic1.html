@@ -3,505 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>생각을 키워요 - 논리 탐정단 (주제 1)</title>
+  <title>생각을 키워요 - 논리 탐정단</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-      background-color: #FDFBF7;
-      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
-      background-size: 24px 24px;
-      color: #2D3748;
-    }
-    .card-hover {
-      transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-    .card-hover:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px -8px rgba(15, 118, 110, 0.14);
-      border-color: #99D5C9;
-    }
-    .hero-gradient {
-      background: linear-gradient(135deg, #EBF8F4 0%, #F7F1E5 100%);
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F5F1E8;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
-    }
-  </style>
+  <link rel="stylesheet" href="common.css" />
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- 상단 네비게이션 바 -->
-  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
-      <div onclick="backToDashboard()" title="논리 탐정단 홈으로 이동" class="flex items-center gap-2.5 cursor-pointer">
-        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
-          </svg>
-        </div>
-        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
-        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
-          논리 탐정단
-        </span>
-      </div>
-
-      <div class="flex items-center gap-2.5">
-        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer">
-          <span>🗂️</span>
-          <span>교사 관리</span>
-        </button>
-        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
-          <span class="text-[#F59E0B]">★</span>
-          <span>완료</span>
-          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
-          <span class="text-[#9C9283]">/ <span id="totalQuestions">464</span></span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 워크스페이스 뷰 -->
-  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
-    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
-
-      <aside class="w-full md:w-[250px] lg:w-[276px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
-        <div>
-          <button onclick="backToDashboard()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] transition cursor-pointer mb-3">
-            <span>←</span>
-            <span>메인으로</span>
-          </button>
-
-          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
-            <span id="wsTopicBadge" class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
-              주제 1
-            </span>
-            <h2 id="wsTopicTitle" class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate"></h2>
-          </div>
-
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
-            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
-          </div>
-
-          <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
-
-          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5"></div>
-
-          <div>
-            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계:</div>
-            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
-          </div>
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-[#F3EFE6]">
-          <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] p-2.5 lg:p-3">
-            <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
-            <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
-          </div>
-        </div>
-      </aside>
-
-      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
-        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
-              입력 방식
-            </span>
-            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]"></div>
-          </div>
-
-          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
-            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>💡</span>
-              <span>힌트</span>
-            </button>
-            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>🔄</span>
-              <span>다시하기</span>
-            </button>
-            <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
-              <span>✨</span>
-              <span>정답 확인</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-4 lg:p-6 flex flex-col justify-between relative min-h-0 overflow-y-auto">
-          <div class="flex items-center justify-between gap-2 shrink-0">
-            <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#1E293B]"></h3>
-            <div class="flex items-center gap-2">
-              <span id="wsStatusPill" class="px-3 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#6E6557]"></span>
-            </div>
-          </div>
-
-          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-2"></div>
-
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
-            <div class="flex items-center gap-2 ml-auto">
-              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                ← 이전 문제
-              </button>
-              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                다음 문제 →
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 정답 완료 모달 -->
-  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
-    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
-      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
-        🎉
-      </div>
-      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
-      <p id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6">
-        문제를 해결했어요!
-      </p>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
-          다시 보기
-        </button>
-        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
-          다음 문제 →
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 교사 관리 안내 토스트 -->
-  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-    주제 9~12 복구 후 교사 관리 기능이 연결될 예정입니다.
-  </div>
-
+<body>
   <script>
-    const STORAGE_KEY = "logic_detective_progress_v2";
-    const activeTopicId = 1;
-    let activeStageIdx = 0;
-    let currentProblemIdx = 0;
+    const ACTIVE_TOPIC_ID = 1;
     let boardState = [];
 
-    const beadPuzzles = {"0":[{"size":3,"hints":[[0,0],[1,0],[2,2]],"sol":[[1,1,1],[1,0,0],[1,1,1]],"rows":[3,1,3],"cols":[3,2,2]},{"size":3,"hints":[[0,0],[0,1],[0,2],[1,1]],"sol":[[1,1,1],[0,1,0],[0,1,0]],"rows":[3,1,1],"cols":[1,3,1]},{"size":3,"hints":[[0,2],[1,0],[1,1],[1,2]],"sol":[[0,0,1],[1,1,1],[1,0,0]],"rows":[1,3,1],"cols":[2,1,2]},{"size":3,"hints":[[0,1],[1,1],[2,0],[2,1],[2,2]],"sol":[[1,1,0],[0,1,1],[1,1,1]],"rows":[2,2,3],"cols":[2,3,2]},{"size":3,"hints":[[0,0],[1,1],[2,1]],"sol":[[1,0,1],[0,1,1],[1,1,0]],"rows":[2,2,2],"cols":[2,2,2]},{"size":3,"hints":[[0,1],[1,0],[2,2]],"sol":[[0,1,1],[1,1,0],[1,1,1]],"rows":[2,2,3],"cols":[2,3,2]},{"size":3,"hints":[[1,2],[2,0],[2,1],[2,2]],"sol":[[1,0,1],[0,1,1],[1,1,1]],"rows":[2,2,3],"cols":[2,2,3]},{"size":3,"hints":[[0,1],[1,0],[1,2]],"sol":[[0,1,1],[1,0,1],[1,1,0]],"rows":[2,2,2],"cols":[2,2,2]},{"size":3,"hints":[[0,0],[0,2],[1,0]],"sol":[[1,0,1],[1,1,0],[0,1,1]],"rows":[2,2,2],"cols":[2,2,2]},{"size":3,"hints":[[0,0],[1,1],[2,0]],"sol":[[1,0,1],[0,1,0],[1,1,1]],"rows":[2,1,3],"cols":[2,2,2]},{"size":3,"hints":[[0,0],[0,2],[2,0]],"sol":[[1,0,1],[0,1,0],[1,0,1]],"rows":[2,1,2],"cols":[2,1,2]},{"size":3,"hints":[[1,2],[2,1]],"sol":[[0,1,0],[1,1,1],[0,1,0]],"rows":[1,3,1],"cols":[1,3,1]}],"1":[{"size":4,"hints":[[0,1],[0,3],[1,0],[1,3],[2,3],[3,0],[3,1],[3,3]],"sol":[[1,1,0,1],[1,0,1,1],[0,1,1,1],[1,1,1,1]],"rows":[3,3,3,4],"cols":[3,3,3,4]},{"size":4,"hints":[[0,1],[0,2],[1,1],[1,3],[2,1],[3,0],[3,2],[3,3]],"sol":[[0,1,1,1],[1,1,0,1],[1,1,1,0],[1,1,1,1]],"rows":[3,3,3,4],"cols":[3,4,3,3]},{"size":4,"hints":[[0,0],[0,3],[1,0],[1,3],[3,0],[3,1],[3,3]],"sol":[[1,0,1,1],[1,0,0,1],[0,1,1,1],[1,1,1,1]],"rows":[3,2,3,4],"cols":[3,2,3,4]},{"size":4,"hints":[[0,1],[1,0],[1,2],[2,2],[2,3],[3,2]],"sol":[[0,1,1,1],[1,0,1,1],[1,1,1,1],[0,1,1,0]],"rows":[3,3,4,2],"cols":[2,3,4,3]},{"size":4,"hints":[[0,1],[0,3],[2,1],[2,2],[3,0]],"sol":[[0,1,1,1],[0,0,1,1],[1,1,1,1],[1,0,1,0]],"rows":[3,2,4,2],"cols":[2,2,4,3]},{"size":4,"hints":[[0,0],[1,2],[2,0],[2,2],[3,3]],"sol":[[1,1,0,1],[0,1,1,1],[1,1,1,0],[1,1,0,1]],"rows":[3,3,3,3],"cols":[3,4,2,3]},{"size":4,"hints":[[0,1],[1,2],[1,3],[2,1],[3,0]],"sol":[[1,1,0,1],[0,1,1,1],[1,1,1,1],[1,0,1,0]],"rows":[3,3,4,2],"cols":[3,3,3,3]},{"size":4,"hints":[[0,1],[1,0],[1,3],[2,3],[3,3]],"sol":[[0,1,1,0],[1,0,1,1],[0,1,1,1],[1,1,0,1]],"rows":[2,3,3,3],"cols":[2,3,3,3]},{"size":4,"hints":[[0,1],[0,3],[1,2],[2,3],[3,2]],"sol":[[1,1,0,1],[1,1,1,1],[1,0,0,1],[1,0,1,0]],"rows":[3,4,2,2],"cols":[4,2,2,3]},{"size":4,"hints":[[0,0],[0,2],[1,3],[2,0]],"sol":[[1,0,1,1],[0,1,1,1],[1,1,0,1],[1,1,1,0]],"rows":[3,3,3,3],"cols":[3,3,3,3]},{"size":4,"hints":[[0,0],[1,1],[2,2],[3,3]],"sol":[[1,1,1,0],[0,1,1,1],[1,0,1,1],[1,1,0,1]],"rows":[3,3,3,3],"cols":[3,3,3,3]},{"size":4,"hints":[[0,2],[1,0],[2,1],[3,2]],"sol":[[1,1,1,1],[1,0,0,1],[1,1,1,0],[0,1,1,0]],"rows":[4,2,3,2],"cols":[3,3,3,2]}],"2":[{"size":4,"hints":[[0,1],[2,3]],"sol":[[0,1,0,1],[1,1,1,1],[0,0,1,1],[1,1,1,0]],"rows":[2,4,2,3],"cols":[2,3,3,3]},{"size":4,"hints":[[0,3],[3,0]],"sol":[[1,1,0,1],[0,1,0,1],[1,0,1,1],[1,1,1,0]],"rows":[3,2,3,3],"cols":[3,3,2,3]},{"size":4,"hints":[[0,0],[3,3]],"sol":[[1,1,1,0],[0,0,1,0],[1,0,1,0],[0,1,0,1]],"rows":[3,1,2,2],"cols":[2,2,3,1]},{"size":4,"hints":[[1,1],[2,3]],"sol":[[1,0,0,1],[0,1,0,1],[0,0,1,1],[1,1,0,0]],"rows":[2,2,2,2],"cols":[2,2,1,3]},{"size":4,"hints":[],"sol":[[1,1,1,1],[0,0,1,0],[1,1,0,0],[0,0,0,1]],"rows":[4,1,2,1],"cols":[2,2,2,2]},{"size":4,"hints":[],"sol":[[1,0,0,0],[1,1,1,1],[0,0,0,1],[1,1,1,0]],"rows":[1,4,1,3],"cols":[3,2,2,2]},{"size":4,"hints":[],"sol":[[0,1,0,1],[0,1,0,0],[1,1,1,1],[1,0,1,0]],"rows":[2,1,4,2],"cols":[2,3,2,2]},{"size":4,"hints":[],"sol":[[1,1,1,0],[1,1,0,0],[0,0,0,1],[1,1,1,1]],"rows":[3,2,1,4],"cols":[3,3,2,2]},{"size":4,"hints":[],"sol":[[1,0,1,0],[0,1,1,0],[1,0,1,1],[0,1,0,1]],"rows":[2,2,3,2],"cols":[2,2,3,2]},{"size":4,"hints":[],"sol":[[1,1,0,0],[0,1,1,1],[0,0,1,0],[1,1,0,1]],"rows":[2,3,1,3],"cols":[2,3,2,2]},{"size":4,"hints":[],"sol":[[1,1,0,1],[1,0,1,1],[0,1,1,1],[1,0,1,0]],"rows":[3,3,3,2],"cols":[3,2,3,3]},{"size":4,"hints":[],"sol":[[1,1,1,0],[1,0,1,0],[0,0,1,0],[1,0,0,1]],"rows":[3,2,1,2],"cols":[3,1,3,1]}],"3":[{"size":5,"hints":[[0,2],[1,0],[2,4],[4,1]],"sol":[[1,1,1,1,1],[1,0,0,0,0],[0,1,0,1,1],[0,0,1,0,0],[1,1,1,0,1]],"rows":[5,1,3,1,4],"cols":[3,3,3,2,3]},{"size":5,"hints":[[0,0],[1,1],[3,3],[4,4]],"sol":[[1,0,0,1,0],[1,1,1,1,1],[0,0,0,0,0],[0,1,1,1,0],[1,0,1,0,1]],"rows":[2,5,0,3,3],"cols":[3,2,3,3,2]},{"size":5,"hints":[[0,4],[2,0],[2,2],[4,2]],"sol":[[0,1,0,0,1],[0,0,0,0,0],[1,1,1,1,1],[1,0,1,0,1],[0,1,1,1,0]],"rows":[2,0,5,3,3],"cols":[2,3,3,2,3]},{"size":5,"hints":[[0,1],[1,3],[3,0],[4,4]],"sol":[[1,1,1,0,1],[0,0,0,1,0],[1,1,1,1,1],[1,0,0,0,0],[0,1,1,1,1]],"rows":[4,1,5,1,4],"cols":[3,3,3,3,3]},{"size":5,"hints":[[0,0],[4,4]],"sol":[[1,1,1,1,0],[1,0,0,0,0],[0,1,1,1,1],[0,0,1,0,0],[1,1,0,1,1]],"rows":[4,1,4,1,4],"cols":[3,3,3,3,2]},{"size":5,"hints":[[1,2],[3,1]],"sol":[[1,0,1,0,1],[1,1,1,1,0],[0,0,0,1,0],[1,1,0,1,1],[0,1,0,0,0]],"rows":[3,4,1,4,1],"cols":[3,3,2,3,2]},{"size":5,"hints":[[0,3],[2,1]],"sol":[[0,1,1,1,1],[0,0,0,0,1],[1,1,1,0,1],[1,0,0,0,0],[1,1,1,1,0]],"rows":[4,1,4,1,4],"cols":[3,3,3,2,3]},{"size":5,"hints":[[1,4],[4,0]],"sol":[[1,1,1,0,0],[1,1,1,1,1],[0,0,1,0,0],[0,1,0,1,0],[1,0,0,1,1]],"rows":[3,5,1,2,3],"cols":[3,3,3,3,2]},{"size":5,"hints":[],"sol":[[1,1,1,1,1],[1,0,0,0,0],[0,1,1,0,0],[0,0,1,1,1],[1,0,0,1,0]],"rows":[5,1,2,3,2],"cols":[3,2,3,3,2]},{"size":5,"hints":[],"sol":[[1,0,0,0,0],[1,1,1,1,1],[0,1,0,1,0],[0,0,1,0,1],[1,1,1,0,0]],"rows":[1,5,2,2,3],"cols":[3,3,3,2,2]},{"size":5,"hints":[],"sol":[[1,1,0,1,0],[0,0,1,0,0],[1,1,1,1,1],[1,0,0,0,1],[0,1,0,1,0]],"rows":[3,1,5,2,2],"cols":[3,3,2,3,2]},{"size":5,"hints":[],"sol":[[0,1,1,0,1],[1,0,0,0,0],[0,0,1,1,0],[1,1,1,1,1],[1,0,0,1,0]],"rows":[3,1,2,5,2],"cols":[3,2,3,3,2]}]};
-
-    const topics = [
-      {
-        id: 1,
-        title: "구슬 채우기",
-        desc: "가로·세로 숫자 단서에 맞게 빈칸에 구슬을 채워 넣는 추리 퍼즐",
-        color: "#D48C84",
-        playerType: "bead",
-        tip: "숫자가 칸 수와 같으면 그 줄은 모두 구슬, 0이면 모두 빈칸이에요!",
-        stages: [
-          { name: "1단계", count: 12, rule: "초3 기초 · 3×3 격자 직관 추리 (힌트 구슬 제공)" },
-          { name: "2단계", count: 12, rule: "초4 기본 · 4×4 격자 교차 소거 (힌트 구슬 제공)" },
-          { name: "3단계", count: 12, rule: "초5 응용 · 4×4 격자 조건 연립 (소수 힌트 및 무힌트)" },
-          { name: "4단계", count: 12, rule: "초6 심화 · 5×5 격자 다차원 논리 추리" }
-        ],
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><circle cx="6" cy="6" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/></svg>`
-      },
-      {
-        id: 2,
-        title: "울타리 그리기",
-        desc: "칸 안의 숫자만큼 변을 둘러 하나의 닫힌 울타리를 완성하기",
-        color: "#7FA38F",
-        playerType: "fence",
-        tip: "숫자 '0' 주위에는 울타리를 절대 그릴 수 없고, '3'은 3개의 변이 막혀 있어요!",
-        stages: [
-          { name: "1단계", count: 12, rule: "3×3~4×4 격자 (1~2번: 선 수 세기, 3~12번: 울타리 완성)" },
-          { name: "2단계", count: 12, rule: "4×4 격자 일부 숫자 단서로 울타리 추리" },
-          { name: "3단계", count: 12, rule: "5×5 격자 심화 단일 폐곡선 울타리" }
-        ],
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h6v8h10V6H10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="11" r="1" fill="currentColor"/></svg>`
-      },
-      {
-        id: 3,
-        title: "실 자르기",
-        desc: "수직으로 매달린 실을 잘라 조건에 맞는 길이를 남기는 퍼즐",
-        color: "#C9A66B",
-        playerType: "cut",
-        tip: "실의 위쪽을 자르면 그 아래에 연결된 부분도 함께 떨어져 나갑니다!",
-        stages: [
-          { name: "1단계", count: 12, rule: "4줄×3단 · 주어진 횟수만큼 잘라 1~4 각 1개씩 남기기" },
-          { name: "2단계", count: 12, rule: "5줄×4단 · 5회 잘라 1~5 각 1개씩 남기기" },
-          { name: "3단계", count: 12, rule: "6줄×5단 · 7~8회 잘라 1~6 각 1개씩 남기기" }
-        ],
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="4" x2="20" y2="4" stroke-linecap="round"/><line x1="7" y1="4" x2="7" y2="12"/><line x1="12" y1="4" x2="12" y2="19"/><line x1="17" y1="4" x2="17" y2="15"/><path d="M5 15l4-4M9 15l-4-4" stroke-linecap="round"/></svg>`
-      },
-      {
-        id: 4,
-        title: "네모로직",
-        desc: "가로·세로 연속 묶음 숫자 단서로 숨겨진 그림을 찾아내는 논리 퍼즐",
-        color: "#7A94B0",
-        playerType: "nonogram",
-        tip: "숫자가 여러 개면 각 묶음 사이에 반드시 최소 1칸 이상의 빈칸이 들어가야 합니다.",
-        stages: [
-          { name: "1단계", count: 12, rule: "5×5 격자 기초 네모로직" },
-          { name: "2단계", count: 12, rule: "5×5~6×6 격자 응용 픽셀 아트" },
-          { name: "3단계", count: 12, rule: "6×6~7×7 격자 심화 도안 완성" }
-        ],
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="7" y="7" width="4" height="4" fill="currentColor"/><rect x="13" y="7" width="4" height="4" fill="currentColor"/><rect x="7" y="13" width="10" height="4" fill="currentColor"/></svg>`
-      },
-      {
-        id: 5,
-        title: "네모 나누기",
-        desc: "숫자가 1개씩 들어가도록 넓이에 맞춰 직사각형으로 분할하기",
-        color: "#9A8EB2",
-        playerType: "shikaku",
-        tip: "소수(3, 5)나 큰 숫자부터 길쭉한 모양이 가능한 방향을 먼저 찾아보세요.",
-        stages: [
-          { name: "1단계", count: 12, rule: "4×4~5×5 소형 격자 네모 나누기" },
-          { name: "2단계", count: 14, rule: "6×6 중형 격자 네모 나누기" },
-          { name: "3단계", count: 14, rule: "7×7~8×8 대형 격자 심화 분할" }
-        ],
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="13" x2="12" y2="13"/><line x1="12" y1="9" x2="21" y2="9"/></svg>`
-      },
-      {
-        id: 6,
-        title: "클립 연결하기",
-        desc: "위치·쌍·대칭 조건에 맞게 색깔 클립을 일렬 또는 2줄로 연결하기",
-        color: "#C48A69",
-        playerType: "clip",
-        tip: "고정된 위치 조건부터 먼저 채우고, 좌우·위아래 대칭과 쌍 조건을 적용해 보세요.",
-        stages: [
-          { name: "1단계", count: 12, rule: "4개 클립 일렬 위치·이웃 추리" },
-          { name: "2단계", count: 12, rule: "5개 클립 중복·이웃 금지·대칭 추리" },
-          { name: "3단계", count: 12, rule: "6~8개 클립 2줄 평행 쌍·대칭 심화 추리" }
-        ],
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke-linecap="round"/></svg>`
-      },
-      {
-        id: 7,
-        title: "지뢰밭 통과하기",
-        desc: "지뢰를 피하고 순서 번호를 지켜 모든 방 한 번씩 통과하기",
-        color: "#6E9B9E",
-        playerType: "mine",
-        tip: "입구와 출구가 하나뿐인 막다른 빈 방은 반드시 경로의 맨 끝(도착점)이 되어야 합니다.",
-        stages: [
-          { name: "1단계", count: 12, rule: "4×4 격자 모든 빈 방 한 번씩 통과" },
-          { name: "2단계", count: 12, rule: "4×4~5×5 다중 지뢰 우회 경로 찾기" },
-          { name: "3단계", count: 12, rule: "5×5~6×6 격자 방 통과 순서 번호 맞추기" }
-        ],
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h5v6h6v6h5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="7" r="2.2" fill="currentColor"/><path d="M18 18l2 0m-1-1l0 2" stroke-linecap="round"/></svg>`
-      },
-      {
-        id: 8,
-        title: "별 연결하기",
-        desc: "별 안의 숫자만큼 선분을 연결하여 모든 별을 하나로 잇기",
-        color: "#D1A354",
-        playerType: "star",
-        tip: "연결 수가 '1'인 외곽 별부터 잇고, 두 덩어리로 갈라지거나 선분이 교차하지 않게 주의하세요!",
-        stages: [
-          { name: "1단계", count: 12, rule: "4×4 격자 · 4~5개 별 기본 연결 추리" },
-          { name: "2단계", count: 12, rule: "5×5 격자 · 교차 금지 별자리 네트워크" },
-          { name: "3단계", count: 12, rule: "5×5~6×6 격자 · 최대 2줄(이중선) 심화 연결" }
-        ],
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 14.8 8.5 22 9.2 16.5 14 18.2 21 12 17.3 5.8 21 7.5 14 2 9.2 9.2 8.5 12 2" stroke-linejoin="round"/></svg>`
-      },
-      {
-        id: 9,
-        title: "사다리 타기",
-        desc: "출발과 도착 결과를 역추적하여 빠진 가로선을 완성하는 퍼즐",
-        color: "#849E7A",
-        tip: "결과에서 출발점으로 거꾸로 올라가며 만나는 가로선을 따라가 보세요.",
-        stages: [
-          { name: "1단계", count: 12, rule: "3~4줄 사다리 빈 가로선 1~2개 찾기" },
-          { name: "2단계", count: 14, rule: "4~5줄 사다리 도착 결과 일치시키기" },
-          { name: "3단계", count: 14, rule: "최소 가로선 개수로 목표 순열 만들기" }
-        ],
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="6" y1="3" x2="6" y2="21"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="18" y1="3" x2="18" y2="21"/><line x1="6" y1="8" x2="12" y2="8"/><line x1="12" y1="14" x2="18" y2="14"/><line x1="6" y1="18" x2="12" y2="18"/></svg>`
-      },
-      {
-        id: 10,
-        title: "규칙 찾기",
-        desc: "도형, 색깔, 숫자의 배열 규칙을 분석해 빈칸의 값을 추론하기",
-        color: "#7E8BB6",
-        tip: "가로 방향, 세로 방향, 대각선 방향으로 값이 어떻게 변하는지 비교해 보세요.",
-        stages: [
-          { name: "1단계", count: 12, rule: "색깔·모양 반복 및 회전 규칙 찾기" },
-          { name: "2단계", count: 14, rule: "2차원 표 속 수와 도형의 변화 규칙" },
-          { name: "3단계", count: 14, rule: "복합 연산 및 대칭 패턴 추론" }
-        ],
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="6" cy="12" r="2.5"/><polygon points="12 9.5 14.5 14 9.5 14"/><rect x="16.5" y="9.5" width="4.5" height="4.5" rx="1"/></svg>`
-      },
-      {
-        id: 11,
-        title: "카드 배열하기",
-        desc: "크기 비교 부등호와 조건 단서를 종합해 카드를 순서대로 나열하기",
-        color: "#C47D8E",
-        tip: "가장 크거나 가장 작은 카드의 위치부터 확정하면 나머지 순서가 쉽게 풀립니다.",
-        stages: [
-          { name: "1단계", count: 12, rule: "4장 카드 순서 및 위치 단서 추리" },
-          { name: "2단계", count: 14, rule: "5장 카드 부등호·거리 조건 배열" },
-          { name: "3단계", count: 14, rule: "2차원 격자 카드 배치 심화 추리" }
-        ],
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="7" height="14" rx="1.5"/><rect x="13" y="5" width="7" height="14" rx="1.5"/><text x="7.5" y="14" text-anchor="middle" font-size="7" font-weight="bold" fill="currentColor" stroke="none">1</text><text x="16.5" y="14" text-anchor="middle" font-size="7" font-weight="bold" fill="currentColor" stroke="none">2</text></svg>`
-      },
-      {
-        id: 12,
-        title: "빈칸 채우기",
-        desc: "가로·세로·영역에 숫자가 겹치지 않도록 논리적으로 채우기",
-        color: "#6A9B8E",
-        tip: "이미 숫자가 가장 많이 채워진 가로줄이나 세로줄부터 빈칸을 좁혀 나가세요.",
-        stages: [
-          { name: "1단계", count: 12, rule: "4×4 라틴 방진 및 미니 스도쿠" },
-          { name: "2단계", count: 14, rule: "5×5 영역별 중복 금지 빈칸 채우기" },
-          { name: "3단계", count: 14, rule: "6×6 영역 + 합계 조건 심화 스도쿠" }
-        ],
-        icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M15.5 16.5h2v2h-2z" fill="currentColor"/></svg>`
-      }
-    ];
-
-    const completedMap = {};
-    topics.forEach(t => {
-      completedMap[t.id] = t.stages.map(() => new Set());
-    });
-
-    function loadProgress() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        topics.forEach(t => {
-          if (Array.isArray(parsed[t.id])) {
-            completedMap[t.id] = t.stages.map((_, idx) => new Set(parsed[t.id][idx] || []));
-          }
-        });
-      } catch (e) {}
-    }
-
-    function saveProgress() {
-      try {
-        const obj = {};
-        topics.forEach(t => {
-          obj[t.id] = completedMap[t.id].map(s => Array.from(s));
-        });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
-      } catch (e) {}
-    }
-
-    function updateHeaderCounts() {
-      const totalQ = topics.reduce((acc, t) => acc + t.stages.reduce((s, st) => s + st.count, 0), 0);
-      let totalDone = 0;
-      Object.values(completedMap).forEach(arr => arr.forEach(set => { totalDone += set.size; }));
-      document.getElementById("totalQuestions").textContent = totalQ;
-      document.getElementById("totalCompleted").textContent = totalDone;
-    }
-
-    function markCurrentSolved() {
-      completedMap[activeTopicId][activeStageIdx].add(currentProblemIdx + 1);
-      saveProgress();
-      updateHeaderCounts();
-    }
-
-    function backToDashboard() {
-      window.location.href = "home.html";
-    }
-
-    function selectStage(stageIdx) {
-      activeStageIdx = stageIdx;
-      currentProblemIdx = 0;
-      renderWorkspace();
-    }
-
-    function selectProblem(problemIdx) {
-      currentProblemIdx = problemIdx;
-      renderWorkspace();
-    }
-
-    function prevProblem() {
-      if (currentProblemIdx > 0) {
-        currentProblemIdx--;
-        renderWorkspace();
-      }
-    }
-
-    function nextProblem() {
-      const topic = topics.find(t => t.id === activeTopicId);
-      const maxCount = topic.stages[activeStageIdx].count;
-      if (currentProblemIdx < maxCount - 1) {
-        currentProblemIdx++;
-        renderWorkspace();
-      }
-    }
-
-    function renderWorkspace() {
-      const topic = topics.find(t => t.id === activeTopicId);
-      const stage = topic.stages[activeStageIdx];
-      const completedSet = completedMap[topic.id][activeStageIdx];
-
-      document.getElementById("wsTopicBadge").textContent = `주제 ${topic.id}`;
-      document.getElementById("wsTopicTitle").textContent = topic.title;
-      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
-      document.getElementById("wsStageRuleBox").textContent = stage.rule;
-      document.getElementById("wsQuestionListLabel").textContent = `${stage.name}:`;
-      document.getElementById("wsTopicTip").textContent = topic.tip;
-
-      document.getElementById("wsStageButtons").innerHTML = topic.stages.map((st, idx) => {
-        const isSelected = idx === activeStageIdx;
-        return `
-          <button onclick="selectStage(${idx})" class="py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-            isSelected
-              ? "bg-[#0D9488] text-white shadow-xs"
-              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
-          }">
-            ${st.name}
-          </button>
-        `;
-      }).join("");
-
-      let qHtml = "";
-      for (let i = 0; i < stage.count; i++) {
-        const num = i + 1;
-        const isCurrent = i === currentProblemIdx;
-        const isDone = completedSet.has(num);
-
-        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
-        if (isCurrent) {
-          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
-        } else if (isDone) {
-          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
-        }
-
-        qHtml += `
-          <button onclick="selectProblem(${i})" class="h-10 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
-            ${num}
-          </button>
-        `;
-      }
-      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
-
-      document.getElementById("wsProblemHeading").textContent = `${topic.title} · ${stage.name} 문제 ${currentProblemIdx + 1}`;
-      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
-      document.getElementById("wsNextBtn").disabled = currentProblemIdx === stage.count - 1;
-      document.getElementById("wsFeedbackBox").classList.add("hidden");
-
-      const toolGuide = document.getElementById("wsToolGuide");
-      toolGuide.innerHTML = `<span>🔵 구슬</span><span class="text-slate-300">↔</span><span>빈칸</span>`;
-      initBeadBoardState();
+    function renderTopicPuzzle(resetBoard = true) {
+      document.getElementById("wsToolGuide").innerHTML = `<span>🔵 구슬</span><span class="text-slate-300">↔</span><span>빈칸</span>`;
+      if (resetBoard) initBeadBoardState();
       renderBeadBoard();
     }
 
-    // 1번 주제 '구슬 채우기' 플레이어 로직
+    const beadPuzzles = {"0":[{"size":3,"hints":[[0,0],[1,0],[2,2]],"sol":[[1,1,1],[1,0,0],[1,1,1]],"rows":[3,1,3],"cols":[3,2,2]},{"size":3,"hints":[[0,0],[0,1],[0,2],[1,1]],"sol":[[1,1,1],[0,1,0],[0,1,0]],"rows":[3,1,1],"cols":[1,3,1]},{"size":3,"hints":[[0,2],[1,0],[1,1],[1,2]],"sol":[[0,0,1],[1,1,1],[1,0,0]],"rows":[1,3,1],"cols":[2,1,2]},{"size":3,"hints":[[0,1],[1,1],[2,0],[2,1],[2,2]],"sol":[[1,1,0],[0,1,1],[1,1,1]],"rows":[2,2,3],"cols":[2,3,2]},{"size":3,"hints":[[0,0],[1,1],[2,1]],"sol":[[1,0,1],[0,1,1],[1,1,0]],"rows":[2,2,2],"cols":[2,2,2]},{"size":3,"hints":[[0,1],[1,0],[2,2]],"sol":[[0,1,1],[1,1,0],[1,1,1]],"rows":[2,2,3],"cols":[2,3,2]},{"size":3,"hints":[[1,2],[2,0],[2,1],[2,2]],"sol":[[1,0,1],[0,1,1],[1,1,1]],"rows":[2,2,3],"cols":[2,2,3]},{"size":3,"hints":[[0,1],[1,0],[1,2]],"sol":[[0,1,1],[1,0,1],[1,1,0]],"rows":[2,2,2],"cols":[2,2,2]},{"size":3,"hints":[[0,0],[0,2],[1,0]],"sol":[[1,0,1],[1,1,0],[0,1,1]],"rows":[2,2,2],"cols":[2,2,2]},{"size":3,"hints":[[0,0],[1,1],[2,0]],"sol":[[1,0,1],[0,1,0],[1,1,1]],"rows":[2,1,3],"cols":[2,2,2]},{"size":3,"hints":[[0,0],[0,2],[2,0]],"sol":[[1,0,1],[0,1,0],[1,0,1]],"rows":[2,1,2],"cols":[2,1,2]},{"size":3,"hints":[[1,2],[2,1]],"sol":[[0,1,0],[1,1,1],[0,1,0]],"rows":[1,3,1],"cols":[1,3,1]}],"1":[{"size":4,"hints":[[0,1],[0,3],[1,0],[1,3],[2,3],[3,0],[3,1],[3,3]],"sol":[[1,1,0,1],[1,0,1,1],[0,1,1,1],[1,1,1,1]],"rows":[3,3,3,4],"cols":[3,3,3,4]},{"size":4,"hints":[[0,1],[0,2],[1,1],[1,3],[2,1],[3,0],[3,2],[3,3]],"sol":[[0,1,1,1],[1,1,0,1],[1,1,1,0],[1,1,1,1]],"rows":[3,3,3,4],"cols":[3,4,3,3]},{"size":4,"hints":[[0,0],[0,3],[1,0],[1,3],[3,0],[3,1],[3,3]],"sol":[[1,0,1,1],[1,0,0,1],[0,1,1,1],[1,1,1,1]],"rows":[3,2,3,4],"cols":[3,2,3,4]},{"size":4,"hints":[[0,1],[1,0],[1,2],[2,2],[2,3],[3,2]],"sol":[[0,1,1,1],[1,0,1,1],[1,1,1,1],[0,1,1,0]],"rows":[3,3,4,2],"cols":[2,3,4,3]},{"size":4,"hints":[[0,1],[0,3],[2,1],[2,2],[3,0]],"sol":[[0,1,1,1],[0,0,1,1],[1,1,1,1],[1,0,1,0]],"rows":[3,2,4,2],"cols":[2,2,4,3]},{"size":4,"hints":[[0,0],[1,2],[2,0],[2,2],[3,3]],"sol":[[1,1,0,1],[0,1,1,1],[1,1,1,0],[1,1,0,1]],"rows":[3,3,3,3],"cols":[3,4,2,3]},{"size":4,"hints":[[0,1],[1,2],[1,3],[2,1],[3,0]],"sol":[[1,1,0,1],[0,1,1,1],[1,1,1,1],[1,0,1,0]],"rows":[3,3,4,2],"cols":[3,3,3,3]},{"size":4,"hints":[[0,1],[1,0],[1,3],[2,3],[3,3]],"sol":[[0,1,1,0],[1,0,1,1],[0,1,1,1],[1,1,0,1]],"rows":[2,3,3,3],"cols":[2,3,3,3]},{"size":4,"hints":[[0,1],[0,3],[1,2],[2,3],[3,2]],"sol":[[1,1,0,1],[1,1,1,1],[1,0,0,1],[1,0,1,0]],"rows":[3,4,2,2],"cols":[4,2,2,3]},{"size":4,"hints":[[0,0],[0,2],[1,3],[2,0]],"sol":[[1,0,1,1],[0,1,1,1],[1,1,0,1],[1,1,1,0]],"rows":[3,3,3,3],"cols":[3,3,3,3]},{"size":4,"hints":[[0,0],[1,1],[2,2],[3,3]],"sol":[[1,1,1,0],[0,1,1,1],[1,0,1,1],[1,1,0,1]],"rows":[3,3,3,3],"cols":[3,3,3,3]},{"size":4,"hints":[[0,2],[1,0],[2,1],[3,2]],"sol":[[1,1,1,1],[1,0,0,1],[1,1,1,0],[0,1,1,0]],"rows":[4,2,3,2],"cols":[3,3,3,2]}],"2":[{"size":4,"hints":[[0,1],[2,3]],"sol":[[0,1,0,1],[1,1,1,1],[0,0,1,1],[1,1,1,0]],"rows":[2,4,2,3],"cols":[2,3,3,3]},{"size":4,"hints":[[0,3],[3,0]],"sol":[[1,1,0,1],[0,1,0,1],[1,0,1,1],[1,1,1,0]],"rows":[3,2,3,3],"cols":[3,3,2,3]},{"size":4,"hints":[[0,0],[3,3]],"sol":[[1,1,1,0],[0,0,1,0],[1,0,1,0],[0,1,0,1]],"rows":[3,1,2,2],"cols":[2,2,3,1]},{"size":4,"hints":[[1,1],[2,3]],"sol":[[1,0,0,1],[0,1,0,1],[0,0,1,1],[1,1,0,0]],"rows":[2,2,2,2],"cols":[2,2,1,3]},{"size":4,"hints":[],"sol":[[1,1,1,1],[0,0,1,0],[1,1,0,0],[0,0,0,1]],"rows":[4,1,2,1],"cols":[2,2,2,2]},{"size":4,"hints":[],"sol":[[1,0,0,0],[1,1,1,1],[0,0,0,1],[1,1,1,0]],"rows":[1,4,1,3],"cols":[3,2,2,2]},{"size":4,"hints":[],"sol":[[0,1,0,1],[0,1,0,0],[1,1,1,1],[1,0,1,0]],"rows":[2,1,4,2],"cols":[2,3,2,2]},{"size":4,"hints":[],"sol":[[1,1,1,0],[1,1,0,0],[0,0,0,1],[1,1,1,1]],"rows":[3,2,1,4],"cols":[3,3,2,2]},{"size":4,"hints":[],"sol":[[1,0,1,0],[0,1,1,0],[1,0,1,1],[0,1,0,1]],"rows":[2,2,3,2],"cols":[2,2,3,2]},{"size":4,"hints":[],"sol":[[1,1,0,0],[0,1,1,1],[0,0,1,0],[1,1,0,1]],"rows":[2,3,1,3],"cols":[2,3,2,2]},{"size":4,"hints":[],"sol":[[1,1,0,1],[1,0,1,1],[0,1,1,1],[1,0,1,0]],"rows":[3,3,3,2],"cols":[3,2,3,3]},{"size":4,"hints":[],"sol":[[1,1,1,0],[1,0,1,0],[0,0,1,0],[1,0,0,1]],"rows":[3,2,1,2],"cols":[3,1,3,1]}],"3":[{"size":5,"hints":[[0,2],[1,0],[2,4],[4,1]],"sol":[[1,1,1,1,1],[1,0,0,0,0],[0,1,0,1,1],[0,0,1,0,0],[1,1,1,0,1]],"rows":[5,1,3,1,4],"cols":[3,3,3,2,3]},{"size":5,"hints":[[0,0],[1,1],[3,3],[4,4]],"sol":[[1,0,0,1,0],[1,1,1,1,1],[0,0,0,0,0],[0,1,1,1,0],[1,0,1,0,1]],"rows":[2,5,0,3,3],"cols":[3,2,3,3,2]},{"size":5,"hints":[[0,4],[2,0],[2,2],[4,2]],"sol":[[0,1,0,0,1],[0,0,0,0,0],[1,1,1,1,1],[1,0,1,0,1],[0,1,1,1,0]],"rows":[2,0,5,3,3],"cols":[2,3,3,2,3]},{"size":5,"hints":[[0,1],[1,3],[3,0],[4,4]],"sol":[[1,1,1,0,1],[0,0,0,1,0],[1,1,1,1,1],[1,0,0,0,0],[0,1,1,1,1]],"rows":[4,1,5,1,4],"cols":[3,3,3,3,3]},{"size":5,"hints":[[0,0],[4,4]],"sol":[[1,1,1,1,0],[1,0,0,0,0],[0,1,1,1,1],[0,0,1,0,0],[1,1,0,1,1]],"rows":[4,1,4,1,4],"cols":[3,3,3,3,2]},{"size":5,"hints":[[1,2],[3,1]],"sol":[[1,0,1,0,1],[1,1,1,1,0],[0,0,0,1,0],[1,1,0,1,1],[0,1,0,0,0]],"rows":[3,4,1,4,1],"cols":[3,3,2,3,2]},{"size":5,"hints":[[0,3],[2,1]],"sol":[[0,1,1,1,1],[0,0,0,0,1],[1,1,1,0,1],[1,0,0,0,0],[1,1,1,1,0]],"rows":[4,1,4,1,4],"cols":[3,3,3,2,3]},{"size":5,"hints":[[1,4],[4,0]],"sol":[[1,1,1,0,0],[1,1,1,1,1],[0,0,1,0,0],[0,1,0,1,0],[1,0,0,1,1]],"rows":[3,5,1,2,3],"cols":[3,3,3,3,2]},{"size":5,"hints":[],"sol":[[1,1,1,1,1],[1,0,0,0,0],[0,1,1,0,0],[0,0,1,1,1],[1,0,0,1,0]],"rows":[5,1,2,3,2],"cols":[3,2,3,3,2]},{"size":5,"hints":[],"sol":[[1,0,0,0,0],[1,1,1,1,1],[0,1,0,1,0],[0,0,1,0,1],[1,1,1,0,0]],"rows":[1,5,2,2,3],"cols":[3,3,3,2,2]},{"size":5,"hints":[],"sol":[[1,1,0,1,0],[0,0,1,0,0],[1,1,1,1,1],[1,0,0,0,1],[0,1,0,1,0]],"rows":[3,1,5,2,2],"cols":[3,3,2,3,2]},{"size":5,"hints":[],"sol":[[0,1,1,0,1],[1,0,0,0,0],[0,0,1,1,0],[1,1,1,1,1],[1,0,0,1,0]],"rows":[3,1,2,5,2],"cols":[3,2,3,3,2]}]};
+
     function initBeadBoardState() {
       const puzzle = beadPuzzles[activeStageIdx][currentProblemIdx];
       boardState = Array.from({ length: puzzle.size }, () => Array(puzzle.size).fill(0));
@@ -536,84 +55,31 @@
       }
       document.getElementById("wsStatusPill").textContent = `채운 구슬: ${currentTotal} / ${targetTotal}개`;
 
-      let cellSizeClass = "w-14 h-14 sm:w-16 sm:h-16";
-      let beadSizeClass = "w-8 h-8 sm:w-9 sm:h-9";
-      let badgeSizeClass = "w-10 h-10 text-sm sm:text-base";
+      let cellSizeClass = N === 3 ? "w-16 h-16 sm:w-20 sm:h-20" : N === 5 ? "w-11 h-11 sm:w-13 sm:h-13" : "w-13 h-13 sm:w-15 sm:h-15";
+      let beadSizeClass = N === 3 ? "w-9 h-9 sm:w-11 sm:h-11" : N === 5 ? "w-6 h-6 sm:w-7 sm:h-7" : "w-7 h-7 sm:w-8 sm:h-8";
+      let badgeSizeClass = N === 5 ? "w-8 h-8 sm:w-9 sm:h-9 text-xs sm:text-sm" : "w-9 h-9 sm:w-10 sm:h-10 text-sm sm:text-base";
 
-      if (N === 3) {
-        cellSizeClass = "w-16 h-16 sm:w-20 sm:h-20";
-        beadSizeClass = "w-9 h-9 sm:w-11 sm:h-11";
-      } else if (N === 5) {
-        cellSizeClass = "w-11 h-11 sm:w-14 sm:h-14";
-        beadSizeClass = "w-6 h-6 sm:w-8 sm:h-8";
-        badgeSizeClass = "w-9 h-9 sm:w-10 sm:h-10 text-xs sm:text-sm";
-      }
-
-      let html = `<div class="inline-flex flex-col items-center select-none bg-white p-4 sm:p-6 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
-      html += `<div style="display:grid;grid-template-columns:repeat(${N + 1}, minmax(0, 1fr));gap:${N === 5 ? "6px" : "8px"};align-items:center;justify-items:center;">`;
-      html += `<div></div>`;
+      let html = `<div class="inline-flex flex-col items-center select-none bg-white p-3.5 sm:p-5 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
+      html += `<div style="display:grid;grid-template-columns:repeat(${N + 1}, minmax(0, 1fr));gap:${N === 5 ? "5px" : "7px"};align-items:center;justify-items:center;"><div></div>`;
 
       for (let c = 0; c < N; c++) {
         let colCount = 0;
         for (let r = 0; r < N; r++) colCount += boardState[r][c];
         const isMatch = colCount === puzzle.cols[c];
         const isOver = colCount > puzzle.cols[c];
-        html += `
-          <div class="${badgeSizeClass} rounded-full flex items-center justify-center font-black transition ${
-            isMatch
-              ? "bg-[#E6F7F2] text-[#0F766E] border-2 border-[#0D9488]"
-              : isOver
-              ? "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]"
-              : "bg-[#F7F3EA] text-[#5C5346] border border-[#E5DEC9]"
-          }">
-            ${puzzle.cols[c]}
-          </div>
-        `;
+        html += `<div class="${badgeSizeClass} rounded-full flex items-center justify-center font-black transition ${isMatch ? "bg-[#E6F7F2] text-[#0F766E] border-2 border-[#0D9488]" : isOver ? "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]" : "bg-[#F7F3EA] text-[#5C5346] border border-[#E5DEC9]"}">${puzzle.cols[c]}</div>`;
       }
 
       for (let r = 0; r < N; r++) {
         const rowCount = boardState[r].reduce((a, b) => a + b, 0);
         const isMatch = rowCount === puzzle.rows[r];
         const isOver = rowCount > puzzle.rows[r];
-        html += `
-          <div class="${badgeSizeClass} rounded-full flex items-center justify-center font-black transition ${
-            isMatch
-              ? "bg-[#E6F7F2] text-[#0F766E] border-2 border-[#0D9488]"
-              : isOver
-              ? "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]"
-              : "bg-[#F7F3EA] text-[#5C5346] border border-[#E5DEC9]"
-          }">
-            ${puzzle.rows[r]}
-          </div>
-        `;
+        html += `<div class="${badgeSizeClass} rounded-full flex items-center justify-center font-black transition ${isMatch ? "bg-[#E6F7F2] text-[#0F766E] border-2 border-[#0D9488]" : isOver ? "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]" : "bg-[#F7F3EA] text-[#5C5346] border border-[#E5DEC9]"}">${puzzle.rows[r]}</div>`;
 
         for (let c = 0; c < N; c++) {
           const val = boardState[r][c];
           const locked = isHintCell(puzzle, r, c);
-          html += `
-            <button
-              onclick="toggleBeadCell(${r}, ${c})"
-              class="${cellSizeClass} rounded-2xl border-2 flex items-center justify-center transition-all relative ${
-                locked
-                  ? "bg-[#F8FAFC] border-[#CBD5E1] cursor-default"
-                  : val === 1
-                  ? "bg-[#F0FDF9] border-[#0D9488] shadow-xs cursor-pointer active:scale-95"
-                  : "bg-[#FDFBF7] hover:bg-[#F7F3EA] border-[#E5DEC9] cursor-pointer active:scale-95"
-              }"
-            >
-              ${
-                val === 1
-                  ? `<span class="${beadSizeClass} rounded-full shadow-inner flex items-center justify-center transition-transform ${
-                      locked
-                        ? "bg-gradient-to-br from-[#64748B] to-[#334155]"
-                        : "bg-gradient-to-br from-[#2DD4BF] to-[#0D9488]"
-                    }">
-                      <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white/45 -translate-x-1 -translate-y-1"></span>
-                    </span>`
-                  : ``
-              }
-            </button>
-          `;
+          html += `<button onclick="toggleBeadCell(${r}, ${c})" class="${cellSizeClass} rounded-2xl border-2 flex items-center justify-center transition-all relative ${locked ? "bg-[#F8FAFC] border-[#CBD5E1] cursor-default" : val === 1 ? "bg-[#F0FDF9] border-[#0D9488] shadow-xs cursor-pointer active:scale-95" : "bg-[#FDFBF7] hover:bg-[#F7F3EA] border-[#E5DEC9] cursor-pointer active:scale-95"}">${val === 1 ? `<span class="${beadSizeClass} rounded-full shadow-inner flex items-center justify-center ${locked ? "bg-gradient-to-br from-[#64748B] to-[#334155]" : "bg-gradient-to-br from-[#2DD4BF] to-[#0D9488]"}"><span class="w-2 h-2 rounded-full bg-white/45 -translate-x-1 -translate-y-1"></span></span>` : ``}</button>`;
         }
       }
       html += `</div></div>`;
@@ -624,7 +90,6 @@
       const puzzle = beadPuzzles[activeStageIdx][currentProblemIdx];
       const N = puzzle.size;
 
-      // 1순위: 잘못 채워진 구슬(정답이 0인데 1로 채운 칸)이 있으면 제거하고 안내
       for (let r = 0; r < N; r++) {
         for (let c = 0; c < N; c++) {
           if (!isHintCell(puzzle, r, c) && boardState[r][c] === 1 && puzzle.sol[r][c] === 0) {
@@ -636,7 +101,6 @@
         }
       }
 
-      // 2순위: 아직 채우지 않은 정답 구슬 1개 채워주기
       for (let r = 0; r < N; r++) {
         for (let c = 0; c < N; c++) {
           if (!isHintCell(puzzle, r, c) && boardState[r][c] === 0 && puzzle.sol[r][c] === 1) {
@@ -658,16 +122,11 @@
     }
 
     function checkCurrentAnswer() {
-      checkBeadAnswer();
-    }
-
-    function checkBeadAnswer() {
       const puzzle = beadPuzzles[activeStageIdx][currentProblemIdx];
       const N = puzzle.size;
 
       for (let r = 0; r < N; r++) {
-        const rowSum = boardState[r].reduce((a, b) => a + b, 0);
-        if (rowSum !== puzzle.rows[r]) {
+        if (boardState[r].reduce((a, b) => a + b, 0) !== puzzle.rows[r]) {
           showWsFeedback(`❌ ${r + 1}번째 가로줄의 구슬 개수가 단서(${puzzle.rows[r]}개)와 다릅니다.`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
           return;
         }
@@ -682,70 +141,10 @@
       }
 
       markCurrentSolved();
-      renderWorkspace();
+      renderWorkspace(false);
       openSuccessModal();
     }
-
-    function openSuccessModal() {
-      const topic = topics.find(t => t.id === activeTopicId);
-      const stage = topic.stages[activeStageIdx];
-      document.getElementById("successModalDesc").textContent = `${topic.title} ${stage.name} ${currentProblemIdx + 1}번 문제를 해결했어요!`;
-
-      const nextBtn = document.getElementById("successNextBtn");
-      if (currentProblemIdx >= stage.count - 1 && activeStageIdx >= topic.stages.length - 1) {
-        nextBtn.textContent = "목록으로 ✓";
-      } else {
-        nextBtn.textContent = "다음 문제 →";
-      }
-
-      const modal = document.getElementById("successModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeSuccessModal() {
-      const modal = document.getElementById("successModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function goNextFromModal() {
-      closeSuccessModal();
-      const topic = topics.find(t => t.id === activeTopicId);
-      const stage = topic.stages[activeStageIdx];
-
-      if (currentProblemIdx < stage.count - 1) {
-        currentProblemIdx++;
-        renderWorkspace();
-      } else if (activeStageIdx < topic.stages.length - 1) {
-        activeStageIdx++;
-        currentProblemIdx = 0;
-        renderWorkspace();
-      } else {
-        backToDashboard();
-      }
-    }
-
-    function showWsFeedback(msg, styleClasses) {
-      const box = document.getElementById("wsFeedbackBox");
-      box.textContent = msg;
-      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
-      box.classList.remove("hidden");
-    }
-
-    function openTeacherNotice() {
-      const toast = document.getElementById("toast");
-      toast.classList.remove("opacity-0");
-      setTimeout(() => {
-        toast.classList.add("opacity-0");
-      }, 2600);
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      loadProgress();
-      updateHeaderCounts();
-      renderWorkspace();
-    });
   </script>
+  <script src="common.js"></script>
 </body>
 </html>

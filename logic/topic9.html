@@ -6,40 +6,8 @@
   <title>생각을 키워요 - 논리 탐정단</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <link rel="stylesheet" href="common.css" />
   <style>
-    body {
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-      background-color: #FDFBF7;
-      background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
-      background-size: 24px 24px;
-      color: #2D3748;
-    }
-    .card-hover {
-      transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-    .card-hover:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 24px -8px rgba(15, 118, 110, 0.14);
-      border-color: #99D5C9;
-    }
-    .hero-gradient {
-      background: linear-gradient(135deg, #EBF8F4 0%, #F7F1E5 100%);
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F5F1E8;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
-    }
     input[type="number"].calc-bot-input::-webkit-inner-spin-button,
     input[type="number"].calc-bot-input::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -50,169 +18,53 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- 상단 네비게이션 바 -->
-  <header class="w-full bg-white/85 backdrop-blur-md border-b border-[#EAE3D5] sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between">
-      <div onclick="goHome()" title="주제 목록으로 돌아가기" class="flex items-center gap-2.5 cursor-pointer group">
-        <div class="w-9 h-9 rounded-xl bg-[#10B981] flex items-center justify-center shadow-sm text-white">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="7"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            <path d="M11 8v6M8 11h6" stroke-width="2"></path>
-          </svg>
-        </div>
-        <span class="text-xl font-extrabold tracking-tight text-[#1E293B]">생각을 키워요</span>
-        <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#E6F7F2] text-[#0F766E] border border-[#BCEBE0]">
-          논리 탐정단 · 주제 9
-        </span>
-      </div>
-
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <button onclick="goHome()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-[#5C5346] text-xs font-bold shadow-2xs transition cursor-pointer active:scale-95">
-          <span>🏠</span>
-          <span>메인으로</span>
-        </button>
-        <button onclick="openTeacherNotice()" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs font-bold shadow-sm transition cursor-pointer active:scale-95">
-          <span>🗂️</span>
-          <span>교사 관리</span>
-        </button>
-        <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346]">
-          <span class="text-[#F59E0B]">★</span>
-          <span>완료</span>
-          <span id="totalCompleted" class="text-[#0F766E] font-extrabold">0</span>
-          <span class="text-[#9C9283]">/ <span id="totalQuestions">48</span></span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- 워크스페이스 뷰 (주제 9: 사다리 타기 전용) -->
-  <section id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 md:py-4 md:h-[calc(100vh-3.75rem)] md:overflow-hidden">
-    <div class="flex flex-col md:flex-row gap-3.5 lg:gap-5 items-stretch h-full">
-
-      <aside class="w-full md:w-[248px] lg:w-[276px] shrink-0 bg-white rounded-3xl border border-[#EAE3D5] p-4 lg:p-5 flex flex-col justify-between shadow-xs md:overflow-y-auto">
-        <div>
-          <div class="flex items-center gap-2 mb-3.5 pb-3 border-b border-[#F3EFE6]">
-            <span id="wsTopicBadge" class="px-2.5 py-1 rounded-lg bg-[#E6F7F2] text-[#0F766E] text-xs font-extrabold shrink-0">
-              주제 9
-            </span>
-            <h2 id="wsTopicTitle" class="text-base lg:text-lg font-black text-[#1E293B] tracking-tight truncate">
-              사다리 타기
-            </h2>
-          </div>
-
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
-            <span id="wsStageProgressText" class="text-xs font-extrabold text-[#0D9488]">0 / 12 완료</span>
-          </div>
-
-          <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
-
-          <div id="wsStageRuleBox" class="rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] px-3 py-2 text-[11px] lg:text-xs font-bold text-[#7C5E3C] mb-3.5">
-            3~4줄 사다리 · 빈칸 채우기, 빠진 가로선, 가림막 &amp; 덧셈 경로 추리
-          </div>
-
-          <div>
-            <div id="wsQuestionListLabel" class="text-xs font-extrabold text-[#475569] mb-2">1단계:</div>
-            <div id="wsQuestionGrid" class="grid grid-cols-4 gap-2"></div>
-          </div>
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-[#F3EFE6]">
-          <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] p-2.5 lg:p-3">
-            <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
-            <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
-          </div>
-        </div>
-      </aside>
-
-      <div class="flex-1 bg-white rounded-3xl border border-[#EAE3D5] p-3.5 lg:p-5 flex flex-col gap-3 shadow-xs min-h-0">
-        <div class="rounded-2xl bg-[#F4F9F7] border border-[#DCECE6] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-xl bg-white border border-[#DCECE6] text-xs font-extrabold text-[#0F766E] shadow-2xs">
-              입력 방식
-            </span>
-            <div id="wsToolGuide" class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-[#EAE3D5] text-xs font-bold text-[#334155]">
-              <span>🪜 점선 가로선 클릭</span>
-            </div>
-          </div>
-
-          <div id="wsActionButtons" class="flex items-center gap-1.5 lg:gap-2">
-            <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>💡</span>
-              <span>힌트</span>
-            </button>
-            <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer shadow-2xs active:scale-95">
-              <span>🔄</span>
-              <span>다시하기</span>
-            </button>
-            <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
-              <span>✨</span>
-              <span>정답 확인</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="flex-1 rounded-2xl border-2 border-dashed border-[#E2DDD2] bg-[#FDFBF7]/60 p-4 lg:p-6 flex flex-col justify-between relative min-h-0 overflow-y-auto">
-          <div class="flex items-center justify-between gap-2 shrink-0">
-            <h3 id="wsProblemHeading" class="text-base lg:text-lg font-black text-[#1E293B]">
-              사다리 타기 · 1단계 문제 1
-            </h3>
-            <div class="flex items-center gap-2">
-              <span id="wsStatusPill" class="px-3 py-1 rounded-full bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#6E6557]">
-                채운 빈칸: 0 / 2칸
-              </span>
-            </div>
-          </div>
-
-          <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-2"></div>
-
-          <div class="pt-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
-            <div class="flex items-center gap-2 ml-auto">
-              <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                ← 이전 문제
-              </button>
-              <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                다음 문제 →
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 정답 완료 모달 -->
-  <div id="successModal" class="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
-    <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-sm w-full p-7 text-center shadow-2xl transform transition-all">
-      <div class="w-16 h-16 rounded-full bg-[#FEF9E7] border border-[#FDE68A] mx-auto mb-4 flex items-center justify-center text-3xl shadow-2xs">
-        🎉
-      </div>
-      <h3 class="text-xl font-black text-[#1E293B] tracking-tight mb-1.5">참 잘했어요!</h3>
-      <p id="successModalDesc" class="text-xs sm:text-sm font-medium text-[#64748B] mb-6">
-        문제를 해결했어요!
-      </p>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button onclick="closeSuccessModal()" class="py-3 px-4 rounded-2xl bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] text-xs sm:text-sm font-extrabold transition cursor-pointer active:scale-95">
-          다시 보기
-        </button>
-        <button id="successNextBtn" onclick="goNextFromModal()" class="py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95">
-          다음 문제 →
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 교사 관리 안내 토스트 -->
-  <div id="toast" class="fixed bottom-6 right-6 bg-[#1E293B] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-    교사 관리 기능이 곧 연결될 예정입니다.
-  </div>
-
+<body>
   <script>
-    const STORAGE_KEY = "logic_detective_progress_v1";
+    const ACTIVE_TOPIC_ID = 9;
+    let ladderRungsState = [];
+    let ladderTopInputState = [];
+    let ladderBotInputState = [];
+    let ladderTraceLine = null;
+    let currentHintStep = 0;
+
+    function onProblemChange() {
+      currentHintStep = 0;
+    }
+
+    function getCustomProblemMission(stageIdx, problemIdx) {
+      const puzzle = ladderPuzzles[stageIdx][problemIdx];
+      if (puzzle.type === "trace_blank") {
+        return "사다리 줄을 따라가며 '?' 칸을 터치해 알맞은 번호를 입력하세요.";
+      } else if (puzzle.type === "curtain_rungs" && puzzle.unknownBot && puzzle.unknownBot.length > 0) {
+        return "가림막 속 가로선을 완성하고 아래쪽 '?' 칸에 도착 번호를 입력하세요.";
+      } else if (puzzle.type === "curtain_rungs") {
+        return "구름 가림막 영역 안의 점선을 클릭해 숨겨진 가로선을 완성하세요.";
+      } else if (puzzle.type === "min_rungs") {
+        return `정확히 ${puzzle.targetCount}개의 가로선만 그려 아래 도착 순서를 만드세요.`;
+      } else if (puzzle.type === "calc_rungs") {
+        return `가로선 ${puzzle.targetCount}개를 연결하고 '?' 칸에 계산된 도착 숫자를 입력하세요.`;
+      }
+      return `빠진 가로선을 찾아 총 ${puzzle.targetCount}개의 가로선으로 목표 순서를 만드세요.`;
+    }
+
+    function renderTopicPuzzle(resetBoard = true) {
+      const lp = ladderPuzzles[activeStageIdx][currentProblemIdx];
+      const toolGuide = document.getElementById("wsToolGuide");
+      if (lp.type === "trace_blank") {
+        toolGuide.innerHTML = `<span>🔢 '?' 칸 터치해 번호 선택</span><span class="text-slate-300">·</span><span>💡 힌트 버튼으로 추리 가이드 보기</span>`;
+      } else if (lp.type === "calc_rungs") {
+        toolGuide.innerHTML = `<span>🪜 가로선 클릭</span><span class="text-slate-300">·</span><span>🔢 '?' 칸에 계산 결과 숫자 입력</span>`;
+      } else if (lp.unknownBot && lp.unknownBot.length > 0) {
+        toolGuide.innerHTML = `<span>🪜 점선 가로선 클릭</span><span class="text-slate-300">·</span><span>🔢 '?' 칸에 도착 번호 입력</span>`;
+      } else {
+        toolGuide.innerHTML = `<span>🪜 점선 가로선 클릭</span><span class="text-slate-300">·</span><span>💡 힌트 버튼으로 단계별 가이드 보기</span>`;
+      }
+      if (resetBoard) {
+        currentHintStep = 0;
+        initLadderBoardState();
+      }
+      renderLadderBoard();
+    }
 
     const ladderPuzzles = (() => {
       function applyOp(val, op) {
@@ -922,172 +774,6 @@
       return [stage1, stage2, stage3, stage4];
     })();
 
-    // ==========================================
-    // 주제 9 '사다리 타기' 메타데이터 및 상태 관리
-    // ==========================================
-    const topic9 = {
-      id: 9,
-      title: "사다리 타기",
-      desc: "출발과 도착 결과를 역추적하여 빠진 가로선을 완성하는 퍼즐",
-      color: "#849E7A",
-      playerType: "ladder",
-      tip: "도착 결과에서 출발점으로 거꾸로 올라가며 만나는 가로선을 따라가 보세요. 연산 문제에서는 상단 번호를 눌러 경로를 추적할 수 있어요!",
-      stages: [
-        { name: "1단계", count: 12, rule: "초3 기초 · 3~4줄 빈칸, 빠진 가로선, 가림막 & 덧셈 경로" },
-        { name: "2단계", count: 12, rule: "초4 응용 · 4~5줄 다중 가로선, 가림막 & 가감산 경로" },
-        { name: "3단계", count: 12, rule: "초5 심화 · 5~6줄 복합 '?' 단서, 최소 가로선 & 혼합 연산" },
-        { name: "4단계", count: 12, rule: "초6 마스터 · 6줄 대형 가림막, 최소 순열 & 다중 혼합 연산" }
-      ]
-    };
-
-    let activeStageIdx = 0;
-    let currentProblemIdx = 0;
-    let ladderRungsState = [];
-    let ladderTopInputState = [];
-    let ladderBotInputState = [];
-    let ladderTraceLine = null;
-    let currentHintStep = 0;
-    const completedSetByStage = [new Set(), new Set(), new Set(), new Set()];
-
-    function loadProgress() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed[9])) {
-          for (let s = 0; s < 4; s++) {
-            if (Array.isArray(parsed[9][s])) {
-              completedSetByStage[s] = new Set(parsed[9][s]);
-            }
-          }
-        }
-      } catch (e) {}
-    }
-
-    function saveProgress() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        parsed[9] = completedSetByStage.map(set => Array.from(set));
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
-      } catch (e) {}
-    }
-
-    function getTotalQuestions() {
-      return topic9.stages.reduce((s, st) => s + st.count, 0);
-    }
-
-    function getTotalCompleted() {
-      return completedSetByStage.reduce((sum, set) => sum + set.size, 0);
-    }
-
-    function updateHeaderProgress() {
-      document.getElementById("totalQuestions").textContent = getTotalQuestions();
-      document.getElementById("totalCompleted").textContent = getTotalCompleted();
-    }
-
-    function goHome() {
-      window.location.href = "home.html";
-    }
-
-    function selectStage(stageIdx) {
-      activeStageIdx = stageIdx;
-      currentProblemIdx = 0;
-      renderWorkspace();
-    }
-
-    function selectProblem(problemIdx) {
-      currentProblemIdx = problemIdx;
-      renderWorkspace();
-    }
-
-    function prevProblem() {
-      if (currentProblemIdx > 0) {
-        currentProblemIdx--;
-        renderWorkspace();
-      }
-    }
-
-    function nextProblem() {
-      const maxCount = topic9.stages[activeStageIdx].count;
-      if (currentProblemIdx < maxCount - 1) {
-        currentProblemIdx++;
-        renderWorkspace();
-      }
-    }
-
-    function renderWorkspace() {
-      const stage = topic9.stages[activeStageIdx];
-      const completedSet = completedSetByStage[activeStageIdx];
-
-      updateHeaderProgress();
-
-      document.getElementById("wsTopicBadge").textContent = `주제 ${topic9.id}`;
-      document.getElementById("wsTopicTitle").textContent = topic9.title;
-      document.getElementById("wsStageProgressText").textContent = `${completedSet.size} / ${stage.count} 완료`;
-      document.getElementById("wsStageRuleBox").textContent = stage.rule;
-      document.getElementById("wsQuestionListLabel").textContent = `${stage.name}:`;
-      document.getElementById("wsTopicTip").textContent = topic9.tip;
-
-      document.getElementById("wsStageButtons").innerHTML = topic9.stages.map((st, idx) => {
-        const isSelected = idx === activeStageIdx;
-        return `
-          <button onclick="selectStage(${idx})" class="py-2 px-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
-            isSelected
-              ? "bg-[#0D9488] text-white shadow-xs"
-              : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]"
-          }">
-            ${st.name}
-          </button>
-        `;
-      }).join("");
-
-      let qHtml = "";
-      for (let i = 0; i < stage.count; i++) {
-        const num = i + 1;
-        const isCurrent = i === currentProblemIdx;
-        const isDone = completedSet.has(num);
-
-        let btnClass = "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9]";
-        if (isCurrent) {
-          btnClass = "bg-[#0D9488] text-white ring-2 ring-[#99D5C9] shadow-xs";
-        } else if (isDone) {
-          btnClass = "bg-[#E6F7F2] text-[#0F766E] border border-[#99D5C9]";
-        }
-
-        qHtml += `
-          <button onclick="selectProblem(${i})" class="h-10 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
-            ${num}
-          </button>
-        `;
-      }
-      document.getElementById("wsQuestionGrid").innerHTML = qHtml;
-
-      document.getElementById("wsProblemHeading").textContent = `${topic9.title} · ${stage.name} 문제 ${currentProblemIdx + 1}`;
-      document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
-      document.getElementById("wsNextBtn").disabled = currentProblemIdx === stage.count - 1;
-      document.getElementById("wsFeedbackBox").classList.add("hidden");
-
-      const lp = ladderPuzzles[activeStageIdx][currentProblemIdx];
-      const toolGuide = document.getElementById("wsToolGuide");
-      if (lp.type === "trace_blank") {
-        toolGuide.innerHTML = `<span>🔢 '?' 칸 터치해 번호 선택</span><span class="text-slate-300">·</span><span>💡 힌트 버튼으로 추리 가이드 보기</span>`;
-      } else if (lp.type === "calc_rungs") {
-        toolGuide.innerHTML = `<span>🪜 가로선 클릭</span><span class="text-slate-300">·</span><span>🔢 '?' 칸에 계산 결과 숫자 입력</span>`;
-      } else if (lp.unknownBot && lp.unknownBot.length > 0) {
-        toolGuide.innerHTML = `<span>🪜 점선 가로선 클릭</span><span class="text-slate-300">·</span><span>🔢 '?' 칸에 도착 번호 입력</span>`;
-      } else {
-        toolGuide.innerHTML = `<span>🪜 점선 가로선 클릭</span><span class="text-slate-300">·</span><span>💡 힌트 버튼으로 단계별 가이드 보기</span>`;
-      }
-
-      currentHintStep = 0;
-      initLadderBoardState();
-      renderLadderBoard();
-    }
-
-    // ==========================================
-    // 9번 주제 '사다리 타기' 플레이어 로직
-    // ==========================================
     function initLadderBoardState() {
       const puzzle = ladderPuzzles[activeStageIdx][currentProblemIdx];
       ladderRungsState = puzzle.fixedRungs.map(row => [...row]);
@@ -1207,41 +893,24 @@
         document.getElementById("wsStatusPill").textContent = `전체 가로선: ${curRungCount} / ${puzzle.targetCount}개`;
       }
 
-      const colGap = cols === 3 ? 92 : cols === 4 ? 78 : cols === 5 ? 68 : 60;
+      const colGap = cols === 3 ? 88 : cols === 4 ? 74 : cols === 5 ? 64 : 56;
       const rowGap = isCalcType
-        ? (rows <= 4 ? 50 : rows === 5 ? 44 : 40)
-        : (rows <= 4 ? 44 : rows === 5 ? 38 : 34);
-      const topPad = 26;
+        ? (rows <= 4 ? 46 : rows === 5 ? 40 : 36)
+        : (rows <= 4 ? 40 : rows === 5 ? 35 : 31);
+      const topPad = 24;
       const boardW = (cols - 1) * colGap + 48;
-      const boardH = topPad + (rows - 1) * rowGap + 36;
-
-      let guideText = "";
-      if (puzzle.type === "trace_blank") {
-        guideText = "사다리 줄을 따라가며 '?' 칸을 터치해 알맞은 번호를 입력하세요";
-      } else if (puzzle.type === "curtain_rungs" && puzzle.unknownBot && puzzle.unknownBot.length > 0) {
-        guideText = "가림막 속 가로선을 완성하고 아래쪽 '?' 칸에 도착 번호를 입력하세요";
-      } else if (puzzle.type === "curtain_rungs") {
-        guideText = "구름 가림막 영역 안의 점선을 클릭해 숨겨진 가로선을 완성하세요";
-      } else if (puzzle.type === "min_rungs") {
-        guideText = `정확히 ${puzzle.targetCount}개의 가로선만 그려 아래 도착 순서를 만드세요`;
-      } else if (puzzle.type === "calc_rungs") {
-        guideText = `가로선 ${puzzle.targetCount}개를 연결하고 '?' 칸에 계산된 도착 숫자를 입력하세요`;
-      } else {
-        guideText = `빠진 가로선을 찾아 총 ${puzzle.targetCount}개의 가로선으로 목표 순서를 만드세요`;
-      }
+      const boardH = topPad + (rows - 1) * rowGap + 32;
 
       let traceInfo = null;
       if (isCalcType && ladderTraceLine !== null) {
         traceInfo = computeSingleTracePoints(cols, rows, ladderRungsState, ladderTraceLine, colGap, rowGap, topPad);
       }
 
-      let html = `<div class="inline-flex flex-col items-center select-none bg-white p-4 sm:p-6 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
-      html += `<div class="mb-3 px-3 py-1 rounded-full bg-[#FEF9E7] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309]">${guideText}</div>`;
+      let html = `<div class="inline-flex flex-col items-center select-none bg-white p-3.5 sm:p-5 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
 
-      // 상단 출발 배지 행
-      html += `<div class="relative mb-1.5" style="width:${boardW}px;height:40px;">`;
+      html += `<div class="relative mb-1.5" style="width:${boardW}px;height:38px;">`;
       for (let c = 0; c < cols; c++) {
-        const leftPx = c * colGap + 4;
+        const leftPx = c * colGap + 5;
         const isHidden = puzzle.hideTop.includes(c);
         const val = ladderTopInputState[c];
         const isTraced = isCalcType && ladderTraceLine === c;
@@ -1250,7 +919,7 @@
           html += `
             <button
               onclick="cycleLadderLabel('top', ${c})"
-              style="left:${leftPx}px;width:40px;height:40px;"
+              style="left:${leftPx}px;width:38px;height:38px;"
               class="absolute top-0 rounded-full border-2 font-black text-sm flex items-center justify-center transition cursor-pointer active:scale-95 ${
                 val !== null
                   ? "bg-[#E6F7F2] border-[#0D9488] text-[#0F766E]"
@@ -1265,7 +934,7 @@
             <button
               onclick="selectLadderTrace(${c})"
               title="클릭하여 경로 추적"
-              style="left:${leftPx}px;width:40px;height:40px;"
+              style="left:${leftPx}px;width:38px;height:38px;"
               class="absolute top-0 rounded-full border-2 font-black text-sm flex items-center justify-center transition cursor-pointer active:scale-95 ${
                 isTraced
                   ? "bg-[#0D9488] border-[#0F766E] text-white ring-3 ring-[#99D5C9] scale-105"
@@ -1278,7 +947,7 @@
         } else {
           html += `
             <div
-              style="left:${leftPx}px;width:40px;height:40px;"
+              style="left:${leftPx}px;width:38px;height:38px;"
               class="absolute top-0 rounded-full border-2 bg-[#F7F3EA] border-[#D6CEBF] text-[#1E293B] font-black text-sm flex items-center justify-center"
             >
               ${puzzle.topLabels[c]}
@@ -1288,15 +957,13 @@
       }
       html += `</div>`;
 
-      // 중앙 사다리 몸체
       html += `<div class="relative" style="width:${boardW}px;height:${boardH}px;">`;
 
-      // 구름 가림막 영역 표시
       if (puzzle.curtainRows && puzzle.curtainRows.length > 0) {
         const minR = Math.min(...puzzle.curtainRows);
         const maxR = Math.max(...puzzle.curtainRows);
-        const cTop = topPad + minR * rowGap - 18;
-        const cHeight = (maxR - minR) * rowGap + 36;
+        const cTop = topPad + minR * rowGap - 16;
+        const cHeight = (maxR - minR) * rowGap + 32;
         html += `
           <div
             style="top:${cTop}px;height:${cHeight}px;left:8px;right:8px;"
@@ -1307,7 +974,6 @@
         `;
       }
 
-      // SVG 세로줄 + 고정/사용자 가로선 + 경로 추적선
       html += `<svg width="${boardW}" height="${boardH}" class="absolute inset-0 pointer-events-none z-20">`;
       for (let c = 0; c < cols; c++) {
         const x = c * colGap + 24;
@@ -1332,7 +998,6 @@
       }
       html += `</svg>`;
 
-      // 연산 배지 표시 (고정 가로선 위 연산 배지)
       if (isCalcType && puzzle.rungOps) {
         for (let r = 0; r < rows; r++) {
           const y = topPad + r * rowGap;
@@ -1354,7 +1019,6 @@
         }
       }
 
-      // 클릭 가능한 가로선 슬롯 버튼
       if (puzzle.type !== "trace_blank") {
         for (let r = 0; r < rows; r++) {
           const y = topPad + r * rowGap;
@@ -1405,10 +1069,9 @@
 
       html += `</div>`;
 
-      // 하단 목표 도착 배지 행
-      html += `<div class="relative mt-1.5" style="width:${boardW}px;height:40px;">`;
+      html += `<div class="relative mt-1.5" style="width:${boardW}px;height:38px;">`;
       for (let c = 0; c < cols; c++) {
-        const leftPx = c * colGap + 4;
+        const leftPx = c * colGap + 5;
         const isHidden = puzzle.hideBot.includes(c);
         const isUnknown = puzzle.unknownBot.includes(c);
         const isTracedEnd = traceInfo && traceInfo.endCol === c;
@@ -1418,7 +1081,7 @@
           html += `
             <button
               onclick="cycleLadderLabel('bot', ${c})"
-              style="left:${leftPx}px;width:40px;height:40px;"
+              style="left:${leftPx}px;width:38px;height:38px;"
               class="absolute top-0 rounded-xl border-2 font-black text-sm flex items-center justify-center transition cursor-pointer active:scale-95 ${
                 val !== null
                   ? "bg-[#E6F7F2] border-[#0D9488] text-[#0F766E]"
@@ -1439,7 +1102,7 @@
               value="${val !== null ? val : ""}"
               oninput="updateCalcBotInput(${c}, this.value)"
               title="${isCalcType ? "계산된 도착 숫자를 입력하세요" : "도착 번호를 입력하세요"}"
-              style="left:${leftPx}px;width:42px;height:40px;"
+              style="left:${leftPx}px;width:40px;height:38px;"
               class="calc-bot-input absolute top-0 rounded-xl border-2 font-black text-sm text-center outline-none transition focus:ring-2 focus:ring-[#99D5C9] placeholder:text-[#B45309] ${
                 val !== null
                   ? "bg-[#E6F7F2] border-[#0D9488] text-[#0F766E]"
@@ -1450,7 +1113,7 @@
         } else {
           html += `
             <div
-              style="left:${leftPx}px;width:40px;height:40px;"
+              style="left:${leftPx}px;width:38px;height:38px;"
               class="absolute top-0 rounded-xl border-2 font-black text-sm flex items-center justify-center transition ${
                 isTracedEnd
                   ? "bg-[#FEF3C7] border-[#F59E0B] text-[#B45309] scale-105 shadow-2xs"
@@ -1465,22 +1128,18 @@
       html += `</div>`;
 
       if (isCalcType) {
-        html += `<div class="mt-3 text-[11px] font-bold text-[#7C7265]">💡 위쪽 출발 숫자를 누르면 이동 경로만 표시됩니다. 지나는 가로선의 연산은 직접 계산해 보세요!</div>`;
+        html += `<div class="mt-2.5 text-[11px] font-bold text-[#7C7265]">💡 위쪽 출발 숫자를 누르면 이동 경로만 표시됩니다. 지나는 가로선의 연산은 직접 계산해 보세요!</div>`;
       } else {
-        html += `<div class="mt-3 text-[11px] font-bold text-[#7C7265]">💡 막힐 때는 상단의 '💡 힌트' 버튼을 눌러 단계별 추리 가이드를 확인하세요</div>`;
+        html += `<div class="mt-2.5 text-[11px] font-bold text-[#7C7265]">💡 막힐 때는 상단의 '💡 힌트' 버튼을 눌러 단계별 추리 가이드를 확인하세요</div>`;
       }
       html += `</div>`;
 
       area.innerHTML = html;
     }
 
-    // ==========================================
-    // 공통 액션 (힌트 / 다시하기 / 정답 확인)
-    // ==========================================
     function showHintStep() {
       const puzzle = ladderPuzzles[activeStageIdx][currentProblemIdx];
 
-      // 연산 문항(calc_rungs)이 아닌 경우 단계별 추리 가이드 문구 1개씩 제공
       if (puzzle.type !== "calc_rungs" && puzzle.guides && puzzle.guides.length > 0) {
         const idx = Math.min(currentHintStep, puzzle.guides.length - 1);
         const guideMsg = puzzle.guides[idx];
@@ -1491,7 +1150,6 @@
         return;
       }
 
-      // 연산 문항(calc_rungs)에서는 정답 가로선 1개를 배치해 힌트 제공
       for (let r = 0; r < puzzle.rows; r++) {
         for (let c = 0; c < puzzle.cols - 1; c++) {
           if (ladderRungsState[r][c] !== puzzle.solRungs[r][c]) {
@@ -1532,10 +1190,6 @@
     }
 
     function checkCurrentAnswer() {
-      checkLadderAnswer();
-    }
-
-    function checkLadderAnswer() {
       const puzzle = ladderPuzzles[activeStageIdx][currentProblemIdx];
 
       if (puzzle.type === "trace_blank") {
@@ -1560,9 +1214,8 @@
           }
         }
 
-        completedSetByStage[activeStageIdx].add(currentProblemIdx + 1);
-        saveProgress();
-        renderWorkspace();
+        markCurrentSolved();
+        renderWorkspace(false);
         openSuccessModal();
         return;
       }
@@ -1609,70 +1262,11 @@
         }
       }
 
-      completedSetByStage[activeStageIdx].add(currentProblemIdx + 1);
-      saveProgress();
-      renderWorkspace();
+      markCurrentSolved();
+      renderWorkspace(false);
       openSuccessModal();
     }
-
-    function openSuccessModal() {
-      const stage = topic9.stages[activeStageIdx];
-      document.getElementById("successModalDesc").textContent = `${topic9.title} ${stage.name} ${currentProblemIdx + 1}번 문제를 해결했어요!`;
-
-      const nextBtn = document.getElementById("successNextBtn");
-      if (currentProblemIdx >= stage.count - 1 && activeStageIdx >= topic9.stages.length - 1) {
-        nextBtn.textContent = "처음으로 ↺";
-      } else {
-        nextBtn.textContent = "다음 문제 →";
-      }
-
-      const modal = document.getElementById("successModal");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-    }
-
-    function closeSuccessModal() {
-      const modal = document.getElementById("successModal");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function goNextFromModal() {
-      closeSuccessModal();
-      const stage = topic9.stages[activeStageIdx];
-
-      if (currentProblemIdx < stage.count - 1) {
-        currentProblemIdx++;
-        renderWorkspace();
-      } else if (activeStageIdx < topic9.stages.length - 1) {
-        activeStageIdx++;
-        currentProblemIdx = 0;
-        renderWorkspace();
-      } else {
-        activeStageIdx = 0;
-        currentProblemIdx = 0;
-        renderWorkspace();
-      }
-    }
-
-    function showWsFeedback(msg, styleClasses) {
-      const box = document.getElementById("wsFeedbackBox");
-      box.textContent = msg;
-      box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl ${styleClasses}`;
-      box.classList.remove("hidden");
-    }
-
-    function openTeacherNotice() {
-      const toast = document.getElementById("toast");
-      toast.classList.remove("opacity-0");
-      setTimeout(() => {
-        toast.classList.add("opacity-0");
-      }, 2600);
-    }
-
-    // 초기 실행 시 진도 불러오기 및 주제 9 워크스페이스 렌더링
-    loadProgress();
-    renderWorkspace();
   </script>
+  <script src="common.js"></script>
 </body>
 </html>
