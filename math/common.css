@@ -1,44 +1,43 @@
 /* =========================================================================
  * 생각을 키워요 - 수리 연구소 공통 스타일시트 (common.css)
- * - 테마: 크림 베이지(#FAF6EE) & 우드 브라운(#7C5836) + 톤다운 라벤더(#ECE8F4)
- * - 태블릿 가로모드(100dvh) 단일 화면 최적화
+ * - 도형 탐험대(오렌지) · 논리 탐정단(에메랄드)과 100% 동일한 UI 규격
+ * - 수리 연구소 시그니처 컬러: 짙은 보라(#7C4EC6) & 톤 다운된 라벤더(#F3EEFC)
+ * - 문제 섹션 내부 작업 영역은 순수 크림 베이지(#FFFDF9 / #F6EFE2) 유지
  * ========================================================================= */
 
 :root {
     --bg-canvas: #FAF6EE;
-    --bg-dot-1: #E5D9C3;
-    --bg-dot-2: #EFE6D5;
-    --bg-card: #FCF9F2;
+    --bg-dot-1: #DFD5C3;
+    --bg-dot-2: #EAE1D0;
+    --bg-card: #FFFFFF;
     --bg-panel: #F6EFE2;
     --bg-panel-deep: #EFE5D3;
     --bg-inset: #F4EDE0;
 
-    --border-light: #E6DBC7;
-    --border-base: #DFD3BE;
+    --border-light: #E8DEC8;
+    --border-base: #DFD4BF;
     --border-strong: #C7B69B;
-    --border-wood: #7C5836;
 
-    --text-primary: #2F261D;
-    --text-secondary: #5C4E40;
-    --text-muted: #857561;
+    --text-primary: #2D2A32;
+    --text-secondary: #5C5566;
+    --text-muted: #847B90;
 
-    /* 베이지 섹션 전용 포인트 (라벤더 배제, 웜 골드/앰버 계열 통일) */
-    --accent-amber: #9A6B26;
-    --accent-amber-dark: #7A5218;
-    --accent-amber-light: #F6ECD9;
-    --accent-amber-border: #DFC79A;
+    /* 수리 연구소 시그니처 포인트 (도형=오렌지, 논리=에메랄드, 수리=짙은 보라 & 톤다운 라벤더) */
+    --brand-purple: #7C4EC6;
+    --brand-purple-dark: #643AA8;
+    --brand-purple-soft: #F3EEFC;
+    --brand-purple-tint: #EAE1FA;
+    --brand-purple-border: #D4C4F0;
 
-    /* 상단 도구 배너 전용 톤다운 라벤더 */
-    --banner-lav-bg: #ECE8F4;
-    --banner-lav-border: #D4CCE3;
-    --banner-lav-text: #4F4369;
-    --banner-lav-chip: #F7F5FB;
+    /* 우측 문제 섹션 내부 전용 베이지/앰버 톤 */
+    --beige-accent: #9A6B26;
+    --beige-accent-dark: #7A5218;
 
-    /* 상단 노란색 미션 배너 */
-    --mission-bg: #FEF8E2;
-    --mission-border: #EBC86E;
-    --mission-text: #6B4C0E;
-    --mission-badge: #F5C84C;
+    /* 상단 노란색 미션 배너 (도형 · 논리 · 수리 공통 규격) */
+    --mission-bg: #FEF9E6;
+    --mission-border: #E8C568;
+    --mission-text: #5E420A;
+    --mission-badge: #F5C43D;
 }
 
 * {
@@ -51,11 +50,8 @@ html, body {
     padding: 0;
     font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
     background-color: var(--bg-canvas);
-    background-image:
-        radial-gradient(var(--bg-dot-1) 1.3px, transparent 1.3px),
-        radial-gradient(var(--bg-dot-2) 1.3px, var(--bg-canvas) 1.3px);
-    background-size: 28px 28px;
-    background-position: 0 0, 14px 14px;
+    background-image: radial-gradient(var(--bg-dot-1) 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
     color: var(--text-primary);
     touch-action: manipulation;
     user-select: none;
@@ -70,17 +66,17 @@ body.topic-workspace-body {
     flex-direction: column;
 }
 
-/* 공통 상단 헤더 */
+/* 공통 상단 헤더 (도형 탐험대 · 논리 탐정단과 동일한 높이·배치) */
 .lab-header {
     height: 54px;
     min-height: 54px;
-    background: rgba(252, 249, 242, 0.94);
+    background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(8px);
-    border-bottom: 2px solid var(--border-light);
+    border-bottom: 1.5px solid var(--border-light);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 18px;
+    padding: 0 20px;
     z-index: 30;
 }
 
@@ -93,7 +89,7 @@ body.topic-workspace-body {
 .lab-brand-btn {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     background: transparent;
     border: none;
     cursor: pointer;
@@ -105,24 +101,23 @@ body.topic-workspace-body {
 }
 
 .lab-brand-icon {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: 10px;
-    background: linear-gradient(135deg, #F3C65F 0%, #D99B26 100%);
-    border: 1px solid #B87D14;
+    background: linear-gradient(135deg, #9468DA 0%, #7C4EC6 100%);
     display: flex;
     align-items: center;
     justify-content: center;
     color: #FFFFFF;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 6px rgba(124, 78, 198, 0.25);
 }
 
 .lab-module-badge {
-    padding: 4px 11px;
+    padding: 4px 12px;
     border-radius: 999px;
-    background: var(--accent-amber-light);
-    border: 1px solid var(--accent-amber-border);
-    color: var(--accent-amber-dark);
+    background: var(--brand-purple-soft);
+    border: 1px solid var(--brand-purple-border);
+    color: var(--brand-purple-dark);
     font-size: 12px;
     font-weight: 800;
     display: inline-flex;
@@ -131,29 +126,30 @@ body.topic-workspace-body {
 }
 
 .lab-teacher-btn {
-    padding: 6px 13px;
+    padding: 6px 14px;
     border-radius: 999px;
-    background: var(--border-wood);
-    color: #FFFDF9;
-    border: 1px solid #5A3D22;
+    background: linear-gradient(180deg, #F59E0B 0%, #E08E1B 100%);
+    color: #FFFFFF;
+    border: none;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    transition: background 0.15s ease;
+    box-shadow: 0 2px 5px rgba(224, 142, 27, 0.22);
+    transition: filter 0.15s ease;
 }
-.lab-teacher-btn:hover { background: #654629; }
+.lab-teacher-btn:hover { filter: brightness(0.96); }
 
 .lab-total-pill {
-    padding: 5px 13px;
+    padding: 5px 14px;
     border-radius: 999px;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-base);
+    background: #FAF6EE;
+    border: 1px solid #E5DAC3;
     font-size: 12px;
     font-weight: 700;
-    color: var(--text-secondary);
+    color: #544630;
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -164,7 +160,7 @@ body.topic-workspace-body {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: 276px minmax(0, 1fr);
+    grid-template-columns: 272px minmax(0, 1fr);
     gap: 14px;
     padding: 12px 16px;
     max-width: 1440px;
@@ -172,13 +168,13 @@ body.topic-workspace-body {
     margin: 0 auto;
 }
 
-/* 좌측 사이드바 */
+/* 좌측 사이드바 (짙은 보라 & 톤 다운된 라벤더 시그니처 적용) */
 .lab-sidebar {
     background: var(--bg-card);
-    border: 1.5px solid var(--border-base);
-    border-radius: 20px;
-    box-shadow: 0 4px 0 var(--bg-inset), 0 8px 18px -6px rgba(92, 68, 42, 0.08);
-    padding: 12px 13px;
+    border: 1.5px solid var(--border-light);
+    border-radius: 22px;
+    box-shadow: 0 4px 16px rgba(84, 70, 48, 0.04);
+    padding: 13px 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -189,25 +185,24 @@ body.topic-workspace-body {
 .sidebar-top-group {
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 10px;
     min-height: 0;
 }
 
 .btn-back-home {
     align-self: flex-start;
-    padding: 5px 11px;
+    padding: 5px 12px;
     border-radius: 999px;
-    background: var(--bg-inset);
-    border: 1px solid var(--border-base);
-    color: var(--text-secondary);
+    background: #FAF6EE;
+    border: 1px solid #E5DAC3;
+    color: #544630;
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
     transition: all 0.15s ease;
 }
 .btn-back-home:hover {
-    background: var(--bg-panel-deep);
-    color: var(--text-primary);
+    background: #F2EBD9;
 }
 
 .topic-title-row {
@@ -218,10 +213,10 @@ body.topic-workspace-body {
 
 .topic-num-badge {
     padding: 3px 9px;
-    border-radius: 999px;
-    background: var(--accent-amber-light);
-    border: 1px solid var(--accent-amber-border);
-    color: var(--accent-amber-dark);
+    border-radius: 8px;
+    background: var(--brand-purple-soft);
+    border: 1px solid var(--brand-purple-border);
+    color: var(--brand-purple-dark);
     font-size: 11px;
     font-weight: 800;
     white-space: nowrap;
@@ -236,58 +231,61 @@ body.topic-workspace-body {
     line-height: 1.2;
 }
 
-/* 단계 선택 탭 (베이지/앰버 통일) */
+/* 단계 선택 탭 (짙은 보라 활성 알약 + 톤 다운 라벤더 배경) */
 .stage-tabs-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-size: 11px;
-    font-weight: 700;
-    color: var(--text-secondary);
-    margin-bottom: 4px;
+    font-weight: 800;
+    color: #4B4554;
+    margin-bottom: 5px;
 }
 
 .stage-tabs-bar {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-    background: var(--bg-inset);
-    border: 1px solid var(--border-base);
-    border-radius: 12px;
-    padding: 3px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
 }
 
 .stage-tab-btn {
-    border: none;
-    background: transparent;
-    border-radius: 9px;
-    padding: 6px 4px;
+    flex: 1;
+    min-width: 68px;
+    border: 1px solid #E5DAC3;
+    background: #FAF6EE;
+    border-radius: 999px;
+    padding: 6px 8px;
     font-size: 12px;
-    font-weight: 700;
-    color: var(--text-secondary);
+    font-weight: 800;
+    color: #544630;
     cursor: pointer;
     transition: all 0.15s ease;
 }
+.stage-tab-btn:hover:not(.active):not(.locked) {
+    background: var(--brand-purple-soft);
+    border-color: var(--brand-purple-border);
+    color: var(--brand-purple-dark);
+}
 .stage-tab-btn.active {
-    background: #FFFFFF;
-    color: var(--accent-amber-dark);
+    background: var(--brand-purple);
+    border-color: var(--brand-purple-dark);
+    color: #FFFFFF;
     font-weight: 900;
-    box-shadow: 0 1px 3px rgba(92, 68, 42, 0.14);
-    border: 1px solid var(--accent-amber-border);
+    box-shadow: 0 2px 6px rgba(124, 78, 198, 0.25);
 }
 .stage-tab-btn.locked {
     opacity: 0.45;
     cursor: not-allowed;
 }
 
-/* 📖 규칙 & 필승 전략 버튼 */
+/* 📖 규칙 & 필승 전략 버튼 (도형 · 논리와 동일한 웜 옐로우 크림 버튼) */
 .btn-rule-strategy {
     width: 100%;
     padding: 8px 10px;
     border-radius: 12px;
-    background: linear-gradient(180deg, #FFFDF8 0%, #F7EEDB 100%);
-    border: 1.5px solid var(--accent-amber-border);
-    color: var(--accent-amber-dark);
+    background: #FFF9E6;
+    border: 1.5px solid #E8C568;
+    color: #6B4C0E;
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
@@ -295,83 +293,78 @@ body.topic-workspace-body {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    box-shadow: 0 2px 0 #E7D5B3;
     transition: all 0.15s ease;
 }
 .btn-rule-strategy:hover {
-    background: #F6ECD9;
-    transform: translateY(-1px);
-}
-.btn-rule-strategy:active {
-    transform: translateY(0);
+    background: #FEF2C3;
 }
 
-/* 문제 번호 1~15 그리드 */
+/* 문제 번호 1~15 그리드 (원형/둥근 알약 + 짙은 보라 선택 + 라벤더 완료) */
 .problem-grid-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-size: 11px;
     font-weight: 800;
-    color: var(--text-primary);
-    margin-bottom: 5px;
+    color: #4B4554;
+    margin-bottom: 6px;
 }
 
 .problem-num-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 5px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
 }
 
 .problem-num-btn {
-    height: 31px;
-    border-radius: 9px;
-    border: 1px solid var(--border-base);
-    background: #FFFFFF;
-    color: var(--text-secondary);
+    height: 33px;
+    border-radius: 999px;
+    border: 1px solid #E5DAC3;
+    background: #FAF6EE;
+    color: #544630;
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
     transition: all 0.12s ease;
-    position: relative;
 }
 .problem-num-btn:hover {
-    border-color: var(--accent-amber);
-    background: var(--accent-amber-light);
+    border-color: var(--brand-purple-border);
+    background: var(--brand-purple-soft);
+    color: var(--brand-purple-dark);
 }
 .problem-num-btn.solved {
-    background: #EAF2E1;
-    border-color: #B5CE9D;
-    color: #3F5E24;
+    background: var(--brand-purple-tint);
+    border-color: var(--brand-purple-border);
+    color: var(--brand-purple-dark);
 }
 .problem-num-btn.active {
-    background: var(--accent-amber);
-    border-color: var(--accent-amber-dark);
+    background: var(--brand-purple);
+    border-color: var(--brand-purple-dark);
     color: #FFFFFF;
-    box-shadow: 0 2px 0 var(--accent-amber-dark);
+    box-shadow: 0 0 0 2px var(--brand-purple-tint);
 }
 
 /* 하단 컴팩트 💡 탐구 포인트 */
 .sidebar-bottom-group {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
     padding-top: 8px;
-    border-top: 1px dashed var(--border-base);
+    border-top: 1px solid #F0E8D8;
 }
 
 .compact-tip-box {
-    background: var(--bg-panel);
-    border: 1px solid var(--border-base);
-    border-radius: 11px;
-    padding: 7px 9px;
+    background: var(--brand-purple-soft);
+    border: 1px solid var(--brand-purple-border);
+    border-radius: 12px;
+    padding: 8px 10px;
     font-size: 11px;
-    line-height: 1.38;
-    color: var(--text-secondary);
+    line-height: 1.4;
+    color: #4B3D63;
 }
 .compact-tip-title {
     font-weight: 800;
-    color: var(--accent-amber-dark);
+    color: var(--brand-purple-dark);
     margin-bottom: 2px;
     display: flex;
     align-items: center;
@@ -385,61 +378,35 @@ body.topic-workspace-body {
     gap: 10px;
     min-height: 0;
     overflow: hidden;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-light);
+    border-radius: 22px;
+    padding: 12px 14px;
+    box-shadow: 0 4px 16px rgba(84, 70, 48, 0.04);
 }
 
-/* 상단 액션 도구 배너 (톤다운된 라벤더 유지 영역) */
+/* 상단 액션 도구 배너 (톤다운된 라벤더 배경) */
 .lab-top-toolbar,
 .top-control-strip {
-    background: var(--banner-lav-bg) !important;
-    border: 1.5px solid var(--banner-lav-border) !important;
-    border-radius: 16px;
+    background: var(--brand-purple-soft) !important;
+    border: 1.5px solid var(--brand-purple-border) !important;
+    border-radius: 15px;
     padding: 7px 14px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
     gap: 8px;
-    shrink: 0;
+    flex-shrink: 0;
 }
 
-.toolbar-btn {
-    padding: 5px 12px;
-    border-radius: 10px;
-    background: var(--banner-lav-chip);
-    border: 1px solid #C8BEDB;
-    color: var(--banner-lav-text);
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: all 0.14s ease;
-}
-.toolbar-btn:hover {
-    background: #FFFFFF;
-    border-color: #9E8FC0;
-}
-.toolbar-btn.hint-btn {
-    background: #FFF8DC;
-    border-color: #E7C973;
-    color: #7A540E;
-}
-.toolbar-btn.reset-btn {
-    background: #F4F7FC;
-    border-color: #C3D2E8;
-    color: #36527A;
-}
-
-/* 문제 섹션 컨테이너 (라벤더 색 배제, 순수 베이지 톤 적용) */
+/* 문제 섹션 컨테이너 (라벤더 배제, 순수 베이지/화이트 캔버스 유지) */
 .problem-section-card {
     flex: 1;
     min-height: 0;
-    background: var(--bg-card);
-    border: 1.5px solid var(--border-base);
-    border-radius: 22px;
-    box-shadow: 0 4px 0 var(--bg-inset), 0 10px 22px -8px rgba(92, 68, 42, 0.09);
-    padding: 12px 18px;
+    background: transparent;
+    border: none;
+    padding: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -451,59 +418,57 @@ body.topic-workspace-body {
     flex: 1;
     min-height: 0;
     border: 1.5px dashed var(--border-base) !important;
-    border-radius: 16px;
-    padding: 12px 16px;
+    border-radius: 18px;
+    padding: 12px 18px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background: #FFFDF9 !important;
+    background: #FFFDFB !important;
     overflow: hidden;
 }
 
-/* 문제 섹션 상단 헤더 (1-1 단순 제목 + 노란색 미션 배너 강조) */
+/* 문제 섹션 상단 헤더 (1-1 짙은 보라 번호 + 노란색 미션 배너) */
 .problem-header-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.problem-header-top-line {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 8px;
+    gap: 10px;
 }
 
 .problem-code-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 14px;
-    border-radius: 12px;
-    background: var(--bg-panel);
-    border: 1.5px solid var(--border-base);
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 900;
-    color: var(--text-primary);
-    letter-spacing: -0.01em;
-    white-space: nowrap;
+    color: var(--brand-purple);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
 }
 
-/* 강조된 상단 노란색 미션 배너 */
+/* 강조된 상단 노란색 미션 배너 (도형 · 논리와 동일) */
 .yellow-mission-banner {
-    flex: 1;
-    background: linear-gradient(90deg, #FFF9E2 0%, #FEF2C3 100%) !important;
+    width: 100%;
+    background: var(--mission-bg) !important;
     border: 1.5px solid var(--mission-border) !important;
     border-radius: 12px;
-    padding: 6px 14px;
+    padding: 7px 14px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     color: var(--mission-text) !important;
     font-size: 13px;
     font-weight: 800;
-    box-shadow: 0 2px 0 rgba(235, 200, 110, 0.35);
     min-width: 0;
 }
 
 .yellow-mission-tag {
-    padding: 2px 8px;
-    border-radius: 999px;
+    padding: 2px 9px;
+    border-radius: 6px;
     background: var(--mission-badge);
     color: #3D2904;
     font-size: 11px;
@@ -512,11 +477,11 @@ body.topic-workspace-body {
 }
 
 .problem-status-pill {
-    padding: 5px 11px;
+    padding: 4px 12px;
     border-radius: 999px;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-base);
-    color: var(--text-secondary);
+    background: #FAF6EE;
+    border: 1px solid #E5DAC3;
+    color: #544630;
     font-size: 11px;
     font-weight: 800;
     white-space: nowrap;
@@ -534,7 +499,7 @@ body.topic-workspace-body {
     padding: 4px 0;
 }
 
-/* 문제 섹션 내부의 기존 보라색/라벤더 클래스 강제 베이지 오버라이드 */
+/* 문제 섹션 내부 작업 캔버스의 보라/라벤더 배경을 베이지 톤으로 유지 */
 .problem-section-card [class*="bg-lavender"],
 .problem-section-card [class*="bg-purple"],
 .problem-section-card [class*="bg-violet"],
@@ -562,7 +527,13 @@ body.topic-workspace-body {
 .problem-section-card [class*="text-purple"],
 .problem-section-card [class*="text-violet"],
 .problem-section-card [class*="text-[#4E2C85]"] {
-    color: var(--accent-amber-dark) !important;
+    color: var(--beige-accent-dark) !important;
+}
+
+/* 단, 1-1 번호와 주요 확인/다음 버튼은 수리 연구소 시그니처 짙은 보라 유지 */
+.problem-code-badge,
+.problem-code-badge span {
+    color: var(--brand-purple) !important;
 }
 
 .problem-section-card button[class*="bg-lavender-600"],
@@ -571,66 +542,18 @@ body.topic-workspace-body {
 .problem-section-card button[class*="bg-[#5B3E96]"],
 .problem-section-card button[class*="from-lavender"],
 .problem-section-card button[class*="from-[#8B5CF6]"],
-.problem-section-card button[class*="from-[#7E6BC4]"],
-.problem-section-card .primary-action-beige {
-    background: linear-gradient(180deg, #B58134 0%, #9A6B26 100%) !important;
-    border-color: #7A5218 !important;
+.problem-section-card button[class*="from-[#7E6BC4]"] {
+    background: var(--brand-purple) !important;
+    border-color: var(--brand-purple-dark) !important;
     color: #FFFFFF !important;
 }
-
-/* 하단 네비게이션 바 */
-.problem-footer-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-top: 8px;
-    border-top: 1px solid var(--border-light);
-}
-
-.problem-footer-guide {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-secondary);
-}
-
-.problem-nav-btns {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.btn-prev-prob {
-    padding: 7px 14px;
-    border-radius: 11px;
-    background: var(--bg-inset);
-    border: 1px solid var(--border-base);
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-}
-.btn-prev-prob:hover { background: var(--bg-panel-deep); }
-
-.btn-next-prob {
-    padding: 7px 16px;
-    border-radius: 11px;
-    background: var(--accent-amber);
-    border: 1px solid var(--accent-amber-dark);
-    color: #FFFFFF;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    box-shadow: 0 2px 0 var(--accent-amber-dark);
-}
-.btn-next-prob:hover { background: var(--accent-amber-dark); }
 
 /* 공통 모달 스타일 (규칙 & 필승 전략 / 완료 모달) */
 .lab-modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgba(47, 38, 29, 0.48);
+    background: rgba(45, 42, 50, 0.45);
     backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
@@ -640,13 +563,13 @@ body.topic-workspace-body {
 .lab-modal-backdrop.hidden { display: none !important; }
 
 .lab-modal-box {
-    background: var(--bg-card);
-    border: 2.5px solid var(--border-wood);
+    background: #FFFFFF;
+    border: 2px solid var(--brand-purple-border);
     border-radius: 24px;
     max-width: 520px;
     width: 100%;
     padding: 22px 24px;
-    box-shadow: 0 18px 36px -10px rgba(47, 38, 29, 0.28);
+    box-shadow: 0 20px 40px -12px rgba(78, 44, 133, 0.22);
     animation: labPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -659,8 +582,8 @@ body.topic-workspace-body {
 @media (max-height: 780px) {
     .lab-header { height: 48px; min-height: 48px; }
     .lab-workspace { padding: 8px 12px; gap: 10px; }
-    .lab-sidebar { padding: 9px 11px; }
-    .problem-num-btn { height: 27px; font-size: 11px; }
-    .problem-section-card { padding: 9px 14px; }
-    .problem-inner-frame, .main-canvas-dashed { padding: 9px 12px; }
+    .lab-sidebar { padding: 10px 11px; }
+    .problem-num-btn { height: 28px; font-size: 11px; }
+    .lab-main-column { padding: 9px 11px; }
+    .main-canvas-dashed { padding: 9px 14px; }
 }

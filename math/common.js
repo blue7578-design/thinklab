@@ -1,6 +1,7 @@
 /* =========================================================================
  * 생각을 키워요 - 수리 연구소 공통 모듈 (common.js)
  * - 12개 주제 메타데이터 & 진도 저장소 통합
+ * - 좌측 사이드바: 짙은 보라(#7C4EC6) & 톤 다운된 라벤더(#F3EEFC) 일관성 적용
  * - 규칙 & 필승 전략 모달 (단계 첫 진입 시 자동 오픈 + 좌측 사이드바 버튼)
  * - 1-1 형식 문제 번호 표기 및 학년 표기 제거
  * - 마지막 단계(3단계) 마지막 문제(15번) 완료 모달 [🏠 메인으로] 버튼 지원
@@ -12,9 +13,6 @@ const MATH_TOPICS_META = [
         categoryName: "창의 연산",
         title: "고장 난 계산기",
         description: "켜진 숫자와 연산 버튼만 한 번씩 눌러 목표 숫자를 만드는 연산 추리 퍼즐",
-        iconBg: "#9C78C9",
-        accentBg: "#F6ECD9",
-        accentText: "#7A5218",
         stages: [15, 15, 15],
         completed: [0, 0, 0],
         locked: false,
@@ -60,9 +58,6 @@ const MATH_TOPICS_META = [
         categoryName: "창의 연산",
         title: "연산 징검다리",
         description: "출발 돌에서 사칙연산 징검다리를 한 번씩 밟으며 건너 목표 숫자에 도달하는 경로 퍼즐",
-        iconBg: "#D4884A",
-        accentBg: "#F6ECD9",
-        accentText: "#7A5218",
         stages: [15, 15, 15],
         completed: [0, 0, 0],
         locked: false,
@@ -105,9 +100,6 @@ const MATH_TOPICS_META = [
         categoryName: "창의 연산",
         title: "반쪽 피자 조각 가게",
         description: "1/2, 1/4, 1/8 크기의 피자 조각을 주문판에 올려 목표 크기를 빈틈없이 채우기",
-        iconBg: "#D8735A",
-        accentBg: "#F6ECD9",
-        accentText: "#7A5218",
         stages: [15, 15, 15],
         completed: [0, 0, 0],
         locked: false,
@@ -148,9 +140,6 @@ const MATH_TOPICS_META = [
         categoryName: "논리 수 추리",
         title: "덧셈 피라미드",
         description: "아래 칸 두 수의 합이 위 칸이 되는 피라미드에서 빈칸 완성하기",
-        iconBg: "#5C989A",
-        accentBg: "#F6ECD9",
-        accentText: "#7A5218",
         stages: [15, 15, 15],
         completed: [0, 0, 0],
         locked: false,
@@ -191,9 +180,6 @@ const MATH_TOPICS_META = [
         categoryName: "탐구 기계",
         title: "비밀 계산 기계",
         description: "기계에 숫자를 투입해 나오는 결과를 관찰하고 숨겨진 연산 규칙을 추리하는 실험",
-        iconBg: "#647687",
-        accentBg: "#F6ECD9",
-        accentText: "#7A5218",
         stages: [15, 15, 15],
         completed: [0, 0, 0],
         locked: false,
@@ -234,9 +220,6 @@ const MATH_TOPICS_META = [
         categoryName: "논리 수 추리",
         title: "수수께끼 블록 저울",
         description: "저울 위에 올라간 입체 블록들의 무게를 비교해 각 블록 1개의 무게를 구하는 논리 추리",
-        iconBg: "#6B82B2",
-        accentBg: "#F6ECD9",
-        accentText: "#7A5218",
         stages: [15, 15, 15],
         completed: [0, 0, 0],
         locked: false,
@@ -277,9 +260,6 @@ const MATH_TOPICS_META = [
         categoryName: "논리 수 추리",
         title: "황금비율 마법삼각형",
         description: "삼각형 변 위의 원에 주어진 수를 한 번씩 넣어 세 변의 합이 모두 같아지게 만들기",
-        iconBg: "#B68438",
-        accentBg: "#F6ECD9",
-        accentText: "#7A5218",
         stages: [15, 15, 15],
         completed: [0, 0, 0],
         locked: false,
@@ -320,9 +300,6 @@ const MATH_TOPICS_META = [
         categoryName: "논리 수 추리",
         title: "세 꼭짓점의 비밀",
         description: "꼭짓점 사이의 네모에 양쪽 두 수의 합 또는 차가 적혀 있을 때 세 꼭짓점 수 추리하기",
-        iconBg: "#C48652",
-        accentBg: "#F6ECD9",
-        accentText: "#7A5218",
         stages: [15, 15, 15],
         completed: [0, 0, 0],
         locked: false,
@@ -363,9 +340,6 @@ const MATH_TOPICS_META = [
         categoryName: "탐구 기계",
         title: "가나다 판별기",
         description: "세 수의 통과(○)·탈락(×) 기록을 보고 숨은 공식을 찾아 새로운 조합을 판별하기",
-        iconBg: "#5B8CB2",
-        accentBg: "#F6ECD9",
-        accentText: "#7A5218",
         stages: [15, 15, 15],
         completed: [0, 0, 0],
         locked: false,
@@ -406,9 +380,6 @@ const MATH_TOPICS_META = [
         categoryName: "탐구 기계",
         title: "네모 창문 숫자 암호",
         description: "창문 안의 수와 바깥 원 숫자 사이의 공통 연산 규칙을 발견해 빈칸 채우기",
-        iconBg: "#8D775F",
-        accentBg: "#F6ECD9",
-        accentText: "#7A5218",
         stages: [15, 15, 15],
         completed: [0, 0, 0],
         locked: false,
@@ -449,9 +420,6 @@ const MATH_TOPICS_META = [
         categoryName: "논리 수 추리",
         title: "수배열 마방진",
         description: "가로·세로·대각선 줄의 합 또는 곱이 모두 같아지도록 빈칸에 알맞은 수를 배열하는 추리",
-        iconBg: "#699674",
-        accentBg: "#F6ECD9",
-        accentText: "#7A5218",
         stages: [15, 15, 15],
         completed: [0, 0, 0],
         locked: false,
@@ -492,9 +460,6 @@ const MATH_TOPICS_META = [
         categoryName: "논리 수 추리",
         title: "비밀 금고의 자물쇠",
         description: "단서 카드의 [자리 일치]와 [숫자만 일치] 힌트를 교차 검증해 금고 비밀번호를 해독하기",
-        iconBg: "#7D62A8",
-        accentBg: "#F6ECD9",
-        accentText: "#7A5218",
         stages: [15, 15, 15],
         completed: [0, 0, 0],
         locked: false,
@@ -597,23 +562,25 @@ window.MathLabCommon = {
             <div class="lab-header-left">
                 <button type="button" class="lab-brand-btn" onclick="MathLabCommon.goHome()">
                     <span class="lab-brand-icon">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="7"/>
+                            <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+                            <path d="M8.5 11h5M11 8.5v5"/>
                         </svg>
                     </span>
                     <span>생각을 키워요</span>
                 </button>
-                <span class="lab-module-badge">⚙️ 수리 연구소</span>
+                <span class="lab-module-badge">수리 연구소</span>
             </div>
             <div class="lab-header-right">
-                <span id="student-profile-badge" class="hidden" style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#F6ECD9;color:#7A5218;border:1px solid #DFC79A;">🎒 연구원</span>
+                <span id="student-profile-badge" class="hidden" style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#F3EEFC;color:#643AA8;border:1px solid #D4C4F0;">🎒 연구원</span>
                 <button type="button" id="btn-teacher-center" class="lab-teacher-btn" onclick="MathLabCommon.goTeacherCenter()">
-                    <span>🏫</span><span>교무실</span>
+                    <span>💼</span><span>교사 관리</span>
                 </button>
                 <div class="lab-total-pill">
-                    <span style="color:#D99B26;">★</span>
+                    <span style="color:#F59E0B;">★</span>
                     <span>완료</span>
-                    <strong id="totalCompletedCount" style="color:#8A6122;">${totalDone}</strong>
+                    <strong id="totalCompletedCount" style="color:#7C4EC6;font-weight:900;">${totalDone}</strong>
                     <span>/ ${totalAll}</span>
                 </div>
             </div>
@@ -669,7 +636,7 @@ window.MathLabCommon = {
                 <div>
                     <div class="stage-tabs-header">
                         <span>단계 선택</span>
-                        <span style="color:#8A6122;font-weight:800;">${stageDone} / ${stageTotal} 완료</span>
+                        <span style="color:#7C4EC6;font-weight:900;">${stageDone} / ${stageTotal} 완료</span>
                     </div>
                     <div class="stage-tabs-bar">${stageTabsHtml}</div>
                 </div>
@@ -681,8 +648,8 @@ window.MathLabCommon = {
 
                 <div>
                     <div class="problem-grid-header">
-                        <span>${MATH_STAGE_NAMES[stageIdx] || `${currentStage}단계`}</span>
-                        <span style="color:#8A6122;">★ 창의 미션 달성</span>
+                        <span>${currentStage}단계:</span>
+                        <span style="padding:2px 8px;border-radius:999px;background:#F3EEFC;border:1px solid #D4C4F0;color:#643AA8;font-size:10px;">★ 창의 미션 달성</span>
                     </div>
                     <div class="problem-num-grid">${gridBtnsHtml}</div>
                 </div>
@@ -722,14 +689,14 @@ window.MathLabCommon = {
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
                         <div style="display:flex;align-items:center;gap:8px;">
                             <span style="font-size:22px;">📖</span>
-                            <h3 id="strategy-modal-title" style="margin:0;font-size:18px;font-weight:900;color:#2F261D;">규칙 &amp; 필승 전략</h3>
+                            <h3 id="strategy-modal-title" style="margin:0;font-size:18px;font-weight:900;color:#2D2A32;">규칙 &amp; 필승 전략</h3>
                         </div>
                         <button type="button" onclick="MathLabCommon.closeStrategyModal()"
-                            style="width:32px;height:32px;border-radius:10px;border:1px solid #DFD3BE;background:#F4EDE0;font-weight:900;cursor:pointer;">✕</button>
+                            style="width:32px;height:32px;border-radius:10px;border:1px solid #D4C4F0;background:#F3EEFC;color:#643AA8;font-weight:900;cursor:pointer;">✕</button>
                     </div>
-                    <div id="strategy-modal-body" style="display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.55;color:#3A2E23;"></div>
+                    <div id="strategy-modal-body" style="display:flex;flex-direction:column;gap:12px;font-size:13px;line-height:1.55;color:#3A3444;"></div>
                     <button type="button" onclick="MathLabCommon.closeStrategyModal()"
-                        style="margin-top:16px;width:100%;padding:11px;border-radius:14px;background:#9A6B26;border:1px solid #7A5218;color:#FFFFFF;font-size:14px;font-weight:900;cursor:pointer;">
+                        style="margin-top:16px;width:100%;padding:11px;border-radius:14px;background:#7C4EC6;border:1px solid #643AA8;color:#FFFFFF;font-size:14px;font-weight:900;cursor:pointer;">
                         ✨ 전략 확인 완료 · 도전 시작!
                     </button>
                 </div>
@@ -744,9 +711,9 @@ window.MathLabCommon = {
             compEl.innerHTML = `
                 <div class="lab-modal-box" style="text-align:center;">
                     <div id="complete-modal-emoji" style="font-size:44px;margin-bottom:6px;">🎉</div>
-                    <h3 id="complete-modal-title" style="margin:0 0 6px 0;font-size:20px;font-weight:900;color:#2F261D;">문제를 해결했어요!</h3>
-                    <p id="complete-modal-desc" style="margin:0 0 10px 0;font-size:13px;color:#5C4E40;line-height:1.5;"></p>
-                    <div id="complete-modal-sub" class="hidden" style="margin:0 0 14px 0;padding:8px 12px;border-radius:12px;background:#F6EFE2;border:1px solid #DFD3BE;font-size:12px;font-weight:800;color:#7A5218;"></div>
+                    <h3 id="complete-modal-title" style="margin:0 0 6px 0;font-size:20px;font-weight:900;color:#2D2A32;">문제를 해결했어요!</h3>
+                    <p id="complete-modal-desc" style="margin:0 0 10px 0;font-size:13px;color:#5C5566;line-height:1.5;"></p>
+                    <div id="complete-modal-sub" class="hidden" style="margin:0 0 14px 0;padding:8px 12px;border-radius:12px;background:#F3EEFC;border:1px solid #D4C4F0;font-size:12px;font-weight:800;color:#643AA8;"></div>
                     <div id="complete-modal-actions" style="display:flex;gap:8px;justify-content:center;margin-top:14px;"></div>
                 </div>
             `;
@@ -765,14 +732,14 @@ window.MathLabCommon = {
 
         document.getElementById("strategy-modal-title").textContent = `${meta.title} · ${stInfo.title}`;
         document.getElementById("strategy-modal-body").innerHTML = `
-            <div style="background:#FAF6EE;border:1px solid #DFD3BE;border-radius:14px;padding:12px 14px;">
-                <div style="font-weight:900;color:#7A5218;margin-bottom:6px;">📌 기본 규칙</div>
+            <div style="background:#F3EEFC;border:1px solid #D4C4F0;border-radius:14px;padding:12px 14px;">
+                <div style="font-weight:900;color:#643AA8;margin-bottom:6px;">📌 기본 규칙</div>
                 <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
                     ${stInfo.rules.map(r => `<li>${r}</li>`).join("")}
                 </ul>
             </div>
-            <div style="background:#FEF8E2;border:1px solid #EBC86E;border-radius:14px;padding:12px 14px;">
-                <div style="font-weight:900;color:#6B4C0E;margin-bottom:6px;">💡 연구원 필승 전략</div>
+            <div style="background:#FEF9E6;border:1px solid #E8C568;border-radius:14px;padding:12px 14px;">
+                <div style="font-weight:900;color:#5E420A;margin-bottom:6px;">💡 연구원 필승 전략</div>
                 <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
                     ${stInfo.tips.map(t => `<li>${t}</li>`).join("")}
                 </ul>
@@ -823,11 +790,11 @@ window.MathLabCommon = {
             descEl.textContent = message || "모든 단계의 마지막 문제까지 완벽하게 해결했습니다. 수리 연구소 메인으로 돌아가 다른 연구도 탐험해 보세요!";
             actionsEl.innerHTML = `
                 <button type="button" id="btn-modal-close-stay"
-                    style="flex:1;padding:11px 14px;border-radius:13px;background:#F4EDE0;border:1px solid #DFD3BE;color:#5C4E40;font-size:13px;font-weight:800;cursor:pointer;">
+                    style="flex:1;padding:11px 14px;border-radius:13px;background:#FAF6EE;border:1px solid #E5DAC3;color:#544630;font-size:13px;font-weight:800;cursor:pointer;">
                     머무르기
                 </button>
                 <button type="button" id="btn-modal-go-home"
-                    style="flex:1.4;padding:11px 16px;border-radius:13px;background:#9A6B26;border:1px solid #7A5218;color:#FFFFFF;font-size:14px;font-weight:900;cursor:pointer;">
+                    style="flex:1.4;padding:11px 16px;border-radius:13px;background:#7C4EC6;border:1px solid #643AA8;color:#FFFFFF;font-size:14px;font-weight:900;cursor:pointer;">
                     🏠 메인으로
                 </button>
             `;
@@ -843,11 +810,11 @@ window.MathLabCommon = {
             descEl.textContent = message || "정확한 추리로 문제를 해결했어요! 다음 문제에도 도전해 볼까요?";
             actionsEl.innerHTML = `
                 <button type="button" id="btn-modal-close-stay"
-                    style="flex:1;padding:11px 14px;border-radius:13px;background:#F4EDE0;border:1px solid #DFD3BE;color:#5C4E40;font-size:13px;font-weight:800;cursor:pointer;">
+                    style="flex:1;padding:11px 14px;border-radius:13px;background:#FAF6EE;border:1px solid #E5DAC3;color:#544630;font-size:13px;font-weight:800;cursor:pointer;">
                     현재 화면 보기
                 </button>
                 <button type="button" id="btn-modal-next-prob"
-                    style="flex:1.4;padding:11px 16px;border-radius:13px;background:#9A6B26;border:1px solid #7A5218;color:#FFFFFF;font-size:14px;font-weight:900;cursor:pointer;">
+                    style="flex:1.4;padding:11px 16px;border-radius:13px;background:#7C4EC6;border:1px solid #643AA8;color:#FFFFFF;font-size:14px;font-weight:900;cursor:pointer;">
                     다음 문제로 →
                 </button>
             `;
