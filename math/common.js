@@ -574,7 +574,7 @@ window.MathLabCommon = {
             </div>
             <div class="lab-header-right">
                 <span id="student-profile-badge" class="hidden" style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#F3EEFC;color:#643AA8;border:1px solid #D4C4F0;">🎒 연구원</span>
-                <button type="button" id="btn-teacher-center" class="lab-teacher-btn" onclick="MathLabCommon.goTeacherCenter()">
+                <button type="button" id="btn-teacher-center" style="display:none" class="lab-teacher-btn" onclick="MathLabCommon.goTeacherCenter()">
                     <span>💼</span><span>교사 관리</span>
                 </button>
                 <div class="lab-total-pill">
@@ -784,10 +784,17 @@ window.MathLabCommon = {
             subEl.classList.add("hidden");
         }
 
-        if (isFinalProblemOfTopic) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const isStuMode = urlParams.get("mode") === "student";
+        const allowedRaw = urlParams.get("levels");
+        const allowedList = isStuMode && allowedRaw ? allowedRaw.split(",").map(Number).filter(n => !isNaN(n)) : null;
+        const isLastAllowedStage = allowedList ? stageNum >= allowedList[allowedList.length - 1] : stageNum >= totalStages;
+        const isActuallyFinal = isLastProblemInStage && isLastAllowedStage;
+
+        if (isActuallyFinal) {
             emojiEl.textContent = "🏆";
             titleEl.textContent = `축하합니다! ${code} 최종 연구 완료!`;
-            descEl.textContent = message || "모든 단계의 마지막 문제까지 완벽하게 해결했습니다. 수리 연구소 메인으로 돌아가 다른 연구도 탐험해 보세요!";
+            descEl.textContent = message || (isStuMode ? "배정된 과제를 모두 해결했습니다! 다음 수업을 선택해 계속 탐험해 보세요." : "모든 단계의 마지막 문제까지 완벽하게 해결했습니다.");
             actionsEl.innerHTML = `
                 <button type="button" id="btn-modal-close-stay"
                     style="flex:1;padding:11px 14px;border-radius:13px;background:#FAF6EE;border:1px solid #E5DAC3;color:#544630;font-size:13px;font-weight:800;cursor:pointer;">
@@ -795,14 +802,19 @@ window.MathLabCommon = {
                 </button>
                 <button type="button" id="btn-modal-go-home"
                     style="flex:1.4;padding:11px 16px;border-radius:13px;background:#7C4EC6;border:1px solid #643AA8;color:#FFFFFF;font-size:14px;font-weight:900;cursor:pointer;">
-                    🏠 메인으로
+                    ${isStuMode ? "📚 다음 수업 선택" : "🏠 메인으로"}
                 </button>
             `;
             document.getElementById("btn-modal-close-stay").onclick = () => {
                 document.getElementById("lab-complete-modal").classList.add("hidden");
             };
             document.getElementById("btn-modal-go-home").onclick = () => {
-                this.goHome();
+                if (isStuMode) {
+                    const d = urlParams.get("date") || "";
+                    window.location.href = d ? `../index.html?today=${encodeURIComponent(d)}` : "../index.html";
+                } else {
+                    this.goHome();
+                }
             };
         } else {
             emojiEl.textContent = "🎉";
@@ -851,3 +863,85 @@ window.MathLabCommon = {
         this.maybeAutoOpenStrategyModal(config.topicId, config.currentStage || 1);
     }
 };
+
+
+// 통합 교무실 실시간 모니터링 및 구글 시트 날짜별 탭 연동 모듈
+(function() {
+  const MATH_LOGS_KEY = "math_lab_logs_v1";
+  const MATH_GAS_KEY = "math_lab_gas_url_v1";
+  const ACTIVE_STUDENT_KEY = "thinking_series_student_num_v1";
+  const params = new URLSearchParams(window.location.search);
+
+  function getSid() {
+    return params.get("sid") || localStorage.getItem(ACTIVE_STUDENT_KEY) || "자유학습";
+  }
+  function getDateStr() {
+    return params.get("date") || params.get("class") || new Date().toISOString().slice(0, 10);
+  }
+  function getGasUrl() {
+    return params.get("gas") || localStorage.getItem(MATH_GAS_KEY) || "";
+  }
+
+  window.MathLabTelemetry = {
+    record(topicId, stageNum, problemIdx, status = "solving", extra = {}) {
+      const meta = MathLabCommon.getTopicMeta(topicId);
+      const sid = getSid();
+      const dateStr = getDateStr();
+      const key = `${sid}|${dateStr}|math_${topicId}|${stageNum - 1}|${problemIdx}`;
+      let logs = [];
+      try { logs = JSON.parse(localStorage.getItem(MATH_LOGS_KEY) || "[]"); } catch (e) {}
+      const idx = logs.findIndex(item => item.key === key);
+      const prev = idx !== -1 ? logs[idx] : { attempts: 0, resets: 0, hints: 0, elapsedSec: 0 };
+      const nowStr = new Date().toTimeString().slice(0, 8);
+
+      const attempts = extra.attempts !== undefined ? extra.attempts : (prev.attempts + (extra.incAttempt ? 1 : 0));
+      const hints = extra.hints !== undefined ? extra.hints : (prev.hints + (extra.incHint ? 1 : 0));
+      const resets = extra.resets !== undefined ? extra.resets : (prev.resets + (extra.incReset ? 1 : 0));
+      const finalStatus = status === "done" ? "done" : ((attempts >= 5 || hints >= 2) ? "help" : "solving");
+
+      const rec = {
+        key,
+        date: dateStr,
+        series: "math",
+        studentId: sid,
+        studentName: `${sid}번`,
+        className: dateStr,
+        topicId: `math_${topicId}`,
+        topicTitle: meta.title,
+        levelIdx: stageNum - 1,
+        levelTitle: `${stageNum}단계`,
+        problemIdx,
+        problemNum: problemIdx + 1,
+        status: finalStatus,
+        attempts,
+        resets,
+        hints,
+        elapsedSec: prev.elapsedSec || 0,
+        updatedAt: nowStr
+      };
+
+      if (idx !== -1) logs[idx] = rec;
+      else logs.push(rec);
+      try { localStorage.setItem(MATH_LOGS_KEY, JSON.stringify(logs)); } catch (e) {}
+
+      const gasUrl = getGasUrl();
+      if (gasUrl && gasUrl.startsWith("http")) {
+        fetch(gasUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "upsert", record: rec })
+        }).catch(() => {});
+      }
+    }
+  };
+
+  // Wrap showSolveCompleteModal to automatically log completion
+  const origModal = MathLabCommon.showSolveCompleteModal.bind(MathLabCommon);
+  MathLabCommon.showSolveCompleteModal = function(opts) {
+    if (opts && opts.topicId) {
+      window.MathLabTelemetry.record(opts.topicId, opts.stageNum || 1, opts.problemIndex || 0, "done", { incAttempt: true });
+    }
+    return origModal(opts);
+  };
+})();

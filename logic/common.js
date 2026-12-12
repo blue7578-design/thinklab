@@ -893,12 +893,19 @@ function openSuccessModal(customDescOrHtml, previewHtml, isHtmlDesc = false) {
     previewEl.classList.remove("flex");
   }
 
-  // 마지막 단계 마지막 문제를 풀면 '메인으로' 버튼 배치
+  // 마지막 단계 마지막 문제를 풀면 '메인으로' 또는 학생 모드 시 '다음 수업 선택' 버튼 배치
   const nextBtn = document.getElementById("successNextBtn");
   if (isFinalProblem) {
-    nextBtn.innerHTML = `<span>🏠</span> <span>메인으로</span>`;
+    nextBtn.innerHTML = isStudentMode ? `<span>📚</span> <span>다음 수업 선택</span>` : `<span>🏠</span> <span>메인으로</span>`;
     nextBtn.className = "py-3 px-4 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95 flex items-center justify-center gap-1.5";
-    nextBtn.onclick = () => { window.location.href = "home.html"; };
+    nextBtn.onclick = () => {
+      if (isStudentMode) {
+        const d = urlParams.get("date") || "";
+        window.location.href = d ? `../index.html?today=${encodeURIComponent(d)}` : "../index.html";
+      } else {
+        window.location.href = "home.html";
+      }
+    };
   } else {
     nextBtn.textContent = "다음 문제 →";
     nextBtn.className = "py-3 px-4 rounded-2xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs sm:text-sm font-extrabold shadow-sm transition cursor-pointer active:scale-95";
@@ -965,3 +972,129 @@ window.addEventListener("DOMContentLoaded", () => {
   renderWorkspace(true);
   openStageGuideModal(false);
 });
+
+
+// 통합 교무실 실시간 모니터링 및 구글 시트 날짜별 탭 연동 모듈 (논리 탐정단)
+(function() {
+  const LOGIC_LOGS_KEY = "logic_detective_logs_v1";
+  const LOGIC_GAS_KEY = "logic_detective_gas_url_v1";
+  const ACTIVE_STUDENT_KEY = "thinking_series_student_num_v1";
+  let currentRecord = null;
+  let startedAt = Date.now();
+
+  function getSid() {
+    return urlParams.get("sid") || localStorage.getItem(ACTIVE_STUDENT_KEY) || "자유학습";
+  }
+  function getDateStr() {
+    return urlParams.get("date") || urlParams.get("class") || new Date().toISOString().slice(0, 10);
+  }
+  function getGasUrl() {
+    return urlParams.get("gas") || localStorage.getItem(LOGIC_GAS_KEY) || "";
+  }
+  function nowTime() {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+  }
+
+  function syncRecord(statusOverride = null, inc = {}) {
+    const topic = TOPICS_META.find(t => t.id === ACTIVE_TOPIC_ID);
+    if (!topic) return;
+    const sid = getSid();
+    const dateStr = getDateStr();
+    const topicSlug = urlParams.get("topic") || `logic_${topic.id}`;
+    const key = `${sid}|${dateStr}|${topicSlug}|${activeStageIdx}|${currentProblemIdx}`;
+
+    let logs = [];
+    try { logs = JSON.parse(localStorage.getItem(LOGIC_LOGS_KEY) || "[]"); } catch (e) {}
+    const idx = logs.findIndex(item => item.key === key);
+    const prev = idx !== -1 ? logs[idx] : { attempts: 0, resets: 0, hints: 0, elapsedSec: 0, status: "solving" };
+
+    const now = Date.now();
+    const delta = Math.floor((now - startedAt) / 1000);
+    if (delta > 0) startedAt = now;
+
+    const attempts = (prev.attempts || 0) + (inc.attempt || 0);
+    const resets = (prev.resets || 0) + (inc.reset || 0);
+    const hints = (prev.hints || 0) + (inc.hint || 0);
+    const elapsedSec = (prev.elapsedSec || 0) + Math.max(0, delta);
+
+    let status = statusOverride || prev.status || "solving";
+    if (status !== "done") {
+      status = (attempts >= 5 || hints >= 2) ? "help" : "solving";
+    }
+
+    const rec = {
+      key,
+      date: dateStr,
+      series: "logic",
+      studentId: sid,
+      studentName: `${sid}번`,
+      className: dateStr,
+      topicId: topicSlug,
+      topicTitle: topic.title,
+      levelIdx: activeStageIdx,
+      levelTitle: `${activeStageIdx + 1}단계`,
+      problemIdx: currentProblemIdx,
+      problemNum: currentProblemIdx + 1,
+      status,
+      attempts,
+      resets,
+      hints,
+      elapsedSec,
+      updatedAt: nowTime()
+    };
+
+    if (idx !== -1) logs[idx] = rec;
+    else logs.push(rec);
+    try { localStorage.setItem(LOGIC_LOGS_KEY, JSON.stringify(logs)); } catch (e) {}
+
+    const gasUrl = getGasUrl();
+    if (gasUrl && gasUrl.startsWith("http")) {
+      fetch(gasUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "upsert", record: rec })
+      }).catch(() => {});
+    }
+  }
+
+  const origRenderWorkspace = window.renderWorkspace;
+  window.renderWorkspace = function(resetBoard = true) {
+    origRenderWorkspace(resetBoard);
+    if (resetBoard) {
+      startedAt = Date.now();
+      syncRecord(null, {});
+    }
+  };
+
+  const origMarkSolved = window.markCurrentSolved;
+  window.markCurrentSolved = function() {
+    origMarkSolved();
+    syncRecord("done", { attempt: 1 });
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    if (typeof window.showHintStep === "function") {
+      const origHint = window.showHintStep;
+      window.showHintStep = function() {
+        syncRecord(null, { hint: 1 });
+        return origHint.apply(this, arguments);
+      };
+    }
+    if (typeof window.resetCurrentProblem === "function") {
+      const origReset = window.resetCurrentProblem;
+      window.resetCurrentProblem = function() {
+        syncRecord(null, { reset: 1 });
+        return origReset.apply(this, arguments);
+      };
+    }
+    if (typeof window.checkCurrentAnswer === "function") {
+      const origCheck = window.checkCurrentAnswer;
+      window.checkCurrentAnswer = function() {
+        syncRecord(null, { attempt: 1 });
+        return origCheck.apply(this, arguments);
+      };
+    }
+  });
+})();

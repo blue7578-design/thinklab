@@ -39,7 +39,7 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
-    <!-- 상단 헤더 -->
+    <!-- 상단 헤더 (교무실 버튼 제거, 도형 탐구 완료 현황 표시) -->
     <header class="w-full bg-[#FBF8F1]/95 backdrop-blur-md border-b border-[#DFD3BE] sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 md:h-15 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 sm:gap-3">
@@ -60,16 +60,11 @@
 
             <div class="flex items-center gap-2 sm:gap-2.5">
                 <span id="student-profile-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-[#E8F2DF] text-[#3B5E26] border border-[#C3DBA9]">
-                    🎒 학생
+                    🎒 0000번
                 </span>
-                <button id="btn-teacher-center" onclick="openTeacherModal('assign')"
-                    class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#5C4532] hover:bg-[#463324] text-white text-xs font-extrabold shadow-xs transition cursor-pointer active:scale-95">
-                    <span>🏫</span>
-                    <span>교무실</span>
-                </button>
                 <div class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F2ECE0] border border-[#DFD3BE] text-xs font-bold text-[#5C5346]">
                     <span class="text-[#D99426]">★</span>
-                    <span class="hidden sm:inline">탐험 완료</span>
+                    <span>탐구 완료</span>
                     <span id="header-solved-count" class="text-[#B45309] font-black">0</span>
                     <span class="text-[#9C9283]">/ <span id="header-total-count">547</span></span>
                 </div>
@@ -82,66 +77,8 @@
         <section class="relative wood-frame hero-banner-bg rounded-2xl mb-6 overflow-visible">
             <div class="relative rounded-[13px] overflow-hidden min-h-[126px] sm:min-h-[144px] md:min-h-[156px] flex items-center">
                 <img src="./shape-hero.png" alt="도형 퍼즐 조각을 탐험하는 어린이"
-                    onerror="this.style.display='none'; document.getElementById('fallback-forest-illus').classList.remove('hidden');"
+                    onerror="this.style.display='none'"
                     class="absolute inset-0 w-full h-full object-cover object-right select-none pointer-events-none" />
-
-                <svg id="fallback-forest-illus" class="hidden absolute right-0 top-0 h-full w-[58%] sm:w-[54%] object-cover pointer-events-none select-none" viewBox="0 0 560 220" preserveAspectRatio="xMaxYMid slice">
-                    <defs>
-                        <linearGradient id="forestSky" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stop-color="#EEF4E6" stop-opacity="0"/>
-                            <stop offset="35%" stop-color="#DCE9CF" stop-opacity="0.85"/>
-                            <stop offset="100%" stop-color="#C8DEC0" stop-opacity="1"/>
-                        </linearGradient>
-                        <linearGradient id="sunBeam" x1="0.8" y1="0" x2="0.2" y2="1">
-                            <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.7"/>
-                            <stop offset="100%" stop-color="#FEF3C7" stop-opacity="0"/>
-                        </linearGradient>
-                    </defs>
-                    <rect width="560" height="220" fill="url(#forestSky)"/>
-                    <polygon points="440,0 560,0 320,220 180,220" fill="url(#sunBeam)"/>
-                    <circle cx="510" cy="30" r="65" fill="#9BB889" opacity="0.45"/>
-                    <circle cx="445" cy="18" r="48" fill="#82A370" opacity="0.4"/>
-                    <circle cx="545" cy="95" r="55" fill="#769864" opacity="0.4"/>
-                    <path d="M160 185 Q340 162 560 178 L560 220 L140 220 Z" fill="#D5B88E"/>
-                    <path d="M180 198 Q360 176 560 192 L560 220 L160 220 Z" fill="#C4A375"/>
-                    <g transform="translate(230, 138)">
-                        <polygon points="18,0 36,36 0,36" fill="#E07A5F" stroke="#7C3A27" stroke-width="2"/>
-                        <ellipse cx="18" cy="36" rx="18" ry="5" fill="#C86349" stroke="#7C3A27" stroke-width="1.8"/>
-                    </g>
-                    <g transform="translate(278, 146)">
-                        <rect x="0" y="8" width="24" height="24" rx="3" fill="#F2CC8F" stroke="#8C6229" stroke-width="2"/>
-                        <polygon points="0,8 10,0 34,0 24,8" fill="#F8DFB4" stroke="#8C6229" stroke-width="2"/>
-                        <polygon points="24,8 34,0 34,24 24,32" fill="#DDA95F" stroke="#8C6229" stroke-width="2"/>
-                    </g>
-                    <g transform="translate(335, 58)">
-                        <path d="M18 68 Q10 95 22 115 L56 115 Q66 95 58 68 Z" fill="#6B9068" stroke="#3B5338" stroke-width="2"/>
-                        <circle cx="38" cy="44" r="21" fill="#FDE0C8" stroke="#7C5438" stroke-width="2"/>
-                        <path d="M16 38 Q18 14 38 14 Q58 14 60 38 Q48 30 38 32 Q26 30 16 38 Z" fill="#5D4037"/>
-                        <ellipse cx="38" cy="24" rx="28" ry="7" fill="#C9A26B" stroke="#6E4E26" stroke-width="2"/>
-                        <path d="M21 23 Q23 8 38 8 Q53 8 55 23 Z" fill="#D9B47E" stroke="#6E4E26" stroke-width="2"/>
-                        <circle cx="31" cy="44" r="2.3" fill="#3D2C22"/>
-                        <circle cx="45" cy="44" r="2.3" fill="#3D2C22"/>
-                        <path d="M34 51 Q38 55 42 51" fill="none" stroke="#8C4A32" stroke-width="2" stroke-linecap="round"/>
-                        <polygon points="56,74 72,66 76,84 60,90" fill="#F4A261" stroke="#7C4418" stroke-width="2"/>
-                    </g>
-                    <g transform="translate(425, 66)">
-                        <path d="M16 64 Q10 92 20 112 L52 112 Q62 92 56 64 Z" fill="#E08E6D" stroke="#783D26" stroke-width="2"/>
-                        <circle cx="36" cy="42" r="19" fill="#FDE0C8" stroke="#7C5438" stroke-width="2"/>
-                        <path d="M16 38 Q16 14 36 14 Q56 14 56 38 Q45 28 36 30 Q25 28 16 38 Z" fill="#6D4C41"/>
-                        <circle cx="56" cy="28" r="8" fill="#6D4C41"/>
-                        <circle cx="30" cy="42" r="2.2" fill="#3D2C22"/>
-                        <circle cx="42" cy="42" r="2.2" fill="#3D2C22"/>
-                        <path d="M32 49 Q36 53 40 49" fill="none" stroke="#8C4A32" stroke-width="2" stroke-linecap="round"/>
-                        <circle cx="12" cy="68" r="10" fill="#E0F2FE" fill-opacity="0.7" stroke="#5C4532" stroke-width="2.5"/>
-                        <line x1="5" y1="75" x2="-3" y2="85" stroke="#5C4532" stroke-width="3" stroke-linecap="round"/>
-                    </g>
-                    <g transform="translate(495, 148)">
-                        <rect x="0" y="14" width="22" height="22" rx="3" fill="#81B29A" stroke="#355847" stroke-width="2"/>
-                        <rect x="22" y="14" width="22" height="22" rx="3" fill="#E07A5F" stroke="#7C3A27" stroke-width="2"/>
-                        <rect x="11" y="-8" width="22" height="22" rx="3" fill="#F2CC8F" stroke="#8C6229" stroke-width="2"/>
-                    </g>
-                </svg>
-
                 <div class="absolute inset-0 bg-gradient-to-r from-[#F6F2E9] via-[#F6F2E9]/92 sm:via-[#F6F2E9]/68 to-transparent pointer-events-none"></div>
 
                 <div class="relative z-10 w-full md:w-[54%] px-5 py-4 sm:px-8 sm:py-5">
@@ -174,7 +111,6 @@
             </div>
         </section>
 
-        <!-- 주제 목록 섹션 헤더 -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 px-1">
             <div class="flex items-center gap-2">
                 <div class="w-7 h-7 rounded-lg bg-[#EFE7D6] border border-[#DFD3BE] flex items-center justify-center text-sm shadow-2xs">🧭</div>
@@ -194,99 +130,23 @@
 
     <div id="toast-box" class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-[#2F2A24] text-white border border-[#9A7644] text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">알림 메시지</div>
 
-    <!-- 학생 입장 모달 -->
-    <div id="student-entry-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-[#FCF9F2] border-2 border-[#7A592C] rounded-3xl max-w-md w-full p-6 shadow-2xl animate-celebrate">
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6B9679] to-[#4B7432] text-white flex items-center justify-center text-2xl shadow-xs">🎒</div>
-                <div>
-                    <span id="entry-class-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#E8F2DF] text-[#3B5E26] border border-[#C3DBA9]">도형 탐험 수업</span>
-                    <h3 class="text-xl font-black text-[#2F2A24] mt-0.5">탐험대원 입장하기</h3>
-                </div>
-            </div>
-            <p class="text-xs sm:text-sm text-[#574B3E] mb-4 leading-relaxed">선생님이 배정한 <strong id="entry-assigned-summary" class="text-[#4B7432]">도형 탐험</strong> 과제를 시작합니다.<br>반·번호와 이름을 입력하고 시작 버튼을 눌러주세요!</p>
-            <div class="flex flex-col gap-3 mb-5">
-                <div><label class="block text-xs font-bold text-[#5C4E42] mb-1">학번 (반 · 번호)</label><input id="student-id-input" type="text" placeholder="예: 2반 5번" class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#DFD3BE] focus:border-[#4B7432] focus:outline-none text-sm font-bold text-[#2F2A24]" /></div>
-                <div><label class="block text-xs font-bold text-[#5C4E42] mb-1">이름</label><input id="student-name-input" type="text" placeholder="예: 김민준" onkeydown="if(event.key==='Enter') submitStudentEntry()" class="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#DFD3BE] focus:border-[#4B7432] focus:outline-none text-sm font-bold text-[#2F2A24]" /></div>
-            </div>
-            <button onclick="submitStudentEntry()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#5C8544] to-[#4B7432] hover:from-[#4B7432] hover:to-[#3A5B25] text-white font-extrabold text-base shadow-md transition active:scale-95 cursor-pointer">🧭 탐험 시작하기</button>
-        </div>
-    </div>
-
-    <!-- 교무실 (교사 관리 센터) 모달 -->
-    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-[#FCF9F2] border-2 border-[#DFD3BE] rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden animate-celebrate">
-            <div class="bg-gradient-to-r from-[#F4EFE4] to-[#E8F2DF] border-b border-[#DFD3BE] px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
-                <div class="flex items-center gap-2.5"><span class="text-2xl">🏫</span><div><h3 class="text-lg sm:text-xl font-black text-[#2F2A24] leading-tight">교무실 · 수업 관리 센터</h3><p class="text-xs text-[#6B5A45]">주제·단계 잠금 링크를 생성하고 학생 해결 과정을 모니터링합니다</p></div></div>
-                <button onclick="closeTeacherModal()" class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-[#DFD3BE] text-[#6E5D4F] hover:text-rose-600 font-bold text-base flex items-center justify-center transition cursor-pointer">✕</button>
-            </div>
-            <div class="bg-[#F2ECE0] border-b border-[#DFD3BE] px-5 pt-2.5 flex items-center gap-2 shrink-0">
-                <button id="tab-btn-assign" onclick="switchTeacherTab('assign')" class="px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-[#4B7432] border-[#DFD3BE] cursor-pointer">🔗 ① 수업 배정 및 학생 링크 생성</button>
-                <button id="tab-btn-monitor" onclick="switchTeacherTab('monitor')" class="px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-[#E5DAC4] text-[#6E5D4F] border-transparent hover:bg-white/60 cursor-pointer">📊 ② 학생 해결과정 모니터링</button>
-            </div>
-            <div id="teacher-panel-assign" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4 bg-white">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-[#FAF6EE] border border-[#DFD3BE] rounded-2xl p-4 flex flex-col gap-3">
-                        <h4 class="text-base font-extrabold text-[#2F2A24]">1️⃣ 수업 범위 지정</h4>
-                        <div><label class="block text-xs font-bold text-[#6E5D4F] mb-1">학급 / 수업명</label><input id="assign-class-input" type="text" value="도형 탐험 수업 1교시" oninput="updateGeneratedStudentUrl()" class="w-full px-3 py-2 rounded-xl bg-white border border-[#D4C5AE] focus:border-[#4B7432] focus:outline-none text-sm font-bold text-[#2F2A24]" /></div>
-                        <div><label class="block text-xs font-bold text-[#6E5D4F] mb-1">도형 탐험 주제 선택</label><select id="assign-topic-select" onchange="onAssignTopicChange()" class="w-full px-3 py-2 rounded-xl bg-white border border-[#D4C5AE] focus:border-[#4B7432] focus:outline-none text-sm font-bold text-[#2F2A24]"></select></div>
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5"><label class="text-xs font-bold text-[#6E5D4F]">허용할 단계 선택</label><div class="flex items-center gap-1.5 text-[11px] font-bold"><button type="button" onclick="toggleAllAssignLevels(true)" class="text-[#4B7432] hover:underline cursor-pointer">전체 선택</button><span class="text-slate-300">|</span><button type="button" onclick="toggleAllAssignLevels(false)" class="text-slate-500 hover:underline cursor-pointer">전체 해제</button></div></div>
-                            <div id="assign-levels-box" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-white border border-[#DFD3BE] rounded-xl p-3"></div>
-                        </div>
-                    </div>
-                    <div class="bg-[#F4F8F0] border border-[#C3DBA9] rounded-2xl p-4 flex flex-col justify-between gap-3">
-                        <div class="flex flex-col gap-3">
-                            <div class="flex items-center justify-between"><h4 class="text-base font-extrabold text-[#2F2A24]">2️⃣ 구글 시트 연동 & 학생 링크</h4><span id="assign-code-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#4B7432] text-white">수업코드 #BRI-1</span></div>
-                            <div class="bg-white border border-[#C3DBA9] rounded-xl p-2.5">
-                                <div class="flex items-center justify-between mb-1"><label class="text-[11px] font-bold text-[#3B5E26]">🌐 Google Apps Script 웹앱 URL (선택)</label><span id="gas-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">미연결</span></div>
-                                <input id="assign-gas-url" type="url" oninput="onGasUrlInput(this.value)" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-2.5 py-1.5 rounded-lg bg-[#FAF6EE] border border-[#D4C5AE] focus:border-[#4B7432] focus:outline-none text-xs font-mono text-slate-700" />
-                            </div>
-                            <div><label class="block text-[11px] font-bold text-[#6E5D4F] mb-1">생성된 학생 전용 접속 URL</label><textarea id="generated-student-url" rows="2" readonly class="w-full p-2.5 rounded-xl bg-white border border-[#C3DBA9] text-xs font-mono text-slate-700 focus:outline-none resize-none"></textarea></div>
-                        </div>
-                        <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                            <button onclick="copyGeneratedStudentUrl()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#4B7432] hover:bg-[#3A5B25] text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"><span>📋</span><span>학생 링크 복사</span></button>
-                            <button onclick="previewStudentMode()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#B47B38] hover:bg-[#936228] text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer"><span>🎒</span><span>학생 화면 미리보기</span></button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div id="teacher-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4 bg-white">
-                <div class="border border-[#DFD3BE] rounded-2xl overflow-x-auto bg-white">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead><tr class="bg-[#F4EDE0] border-b border-[#DFD3BE] text-[#5C4E42] font-bold"><th class="py-2.5 px-3">상태</th><th class="py-2.5 px-3">학번 · 이름</th><th class="py-2.5 px-3">수업명</th><th class="py-2.5 px-3">주제 · 단계 · 문항</th><th class="py-2.5 px-3 text-center">시도/배치</th><th class="py-2.5 px-3 text-center">다시하기</th><th class="py-2.5 px-3 text-center">힌트</th><th class="py-2.5 px-3 text-center">소요시간</th><th class="py-2.5 px-3">최근 활동</th></tr></thead>
-                        <tbody id="mon-logs-tbody" class="divide-y divide-[#EFE6D5]"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <script>
         const STORAGE_KEY = 'shape_explorer_progress_v1';
-        const LOGS_STORAGE_KEY = 'shape_explorer_logs_v1';
-        const GAS_URL_STORAGE_KEY = 'shape_explorer_gas_url_v1';
-        let sessionConfig = { isStudentMode: false, isPreview: false, className: '자유 탐험', assignedTopic: null, allowedLevels: null, studentId: '', studentName: '', gasUrl: '' };
-
-        function showToast(msg) {
-            const box = document.getElementById('toast-box'); if (!box) return;
-            box.textContent = msg; box.classList.remove('opacity-0');
-            clearTimeout(box._timer); box._timer = setTimeout(() => box.classList.add('opacity-0'), 2500);
-        }
+        const ACTIVE_STUDENT_KEY = 'thinking_series_student_num_v1';
 
         const TOPICS = [
-            { id: 'brick', num: 1, title: '창의력 블릭', sub: '어긋난 벽돌 조각으로 모양 채우기 (1~5단계)', tag: '조각 맞추기', iconBg: '#C47451', accentBg: '#F9ECE6', accentText: '#8E492B', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="3" y1="9.3" x2="21" y2="9.3"/><line x1="3" y1="14.7" x2="21" y2="14.7"/><line x1="12" y1="4" x2="12" y2="9.3"/><line x1="8" y1="9.3" x2="8" y2="14.7"/><line x1="16" y1="9.3" x2="16" y2="14.7"/><line x1="12" y1="14.7" x2="12" y2="20"/></svg>` },
-            { id: 'sutile', num: 2, title: '수타일', sub: '숫자 블록 회전·뒤집기로 가로·세로 목표 합 채우기 (1~4단계)', tag: '수·공간 융합', iconBg: '#6B9679', accentBg: '#E7F3EB', accentText: '#3A6648', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="7" height="4" rx="1.2"/><rect x="4" y="10.5" width="12" height="4" rx="1.2"/><rect x="4" y="16" width="16" height="4" rx="1.2"/></svg>` },
-            { id: 'tetromino', num: 3, title: '테트로미노', sub: '4칸 조각 회전·뒤집기로 모양 완성하기 (1~4단계)', tag: '회전·뒤집기', iconBg: '#6E88AE', accentBg: '#E8EFF8', accentText: '#3D567A', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h4V6h6v4h4v6H5v-6z"/></svg>` },
-            { id: 'pentomino', num: 4, title: '펜토미노', sub: '12가지 5칸 조각 조합 & 트리플 도전 (1~4단계)', tag: '공간 조합', iconBg: '#5F8FA2', accentBg: '#E5F1F6', accentText: '#335E70', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5V4z"/></svg>` },
-            { id: 'geoboard', num: 5, title: '기하판', sub: '점판에 고무줄 걸어 다각형 조건·넓이 완성하기 (1~4단계)', tag: '다각형 탐구', iconBg: '#6C9154', accentBg: '#EAF2E1', accentText: '#3F5E24', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="1.3" fill="currentColor"/><circle cx="12" cy="6" r="1.3" fill="currentColor"/><circle cx="18" cy="6" r="1.3" fill="currentColor"/><polygon points="12 6 18 18 6 18"/></svg>` },
-            { id: 'mirror', num: 6, title: '거울 대칭', sub: '세로축 · 연속 접기 · 대각선 대칭 완성하기 (1~5단계)', tag: '선대칭·접기', iconBg: '#867EA8', accentBg: '#EEEBF6', accentText: '#514973', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2.5 2.5"/><polygon points="9 6 4 12 9 18 9 6"/><polygon points="15 6 20 12 15 18 15 6"/></svg>` },
-            { id: 'rotate', num: 7, title: '도형 돌리기', sub: '색칠 칸 · 다각형 · 연속 3단계 · 중심점 회전 (1~4단계)', tag: '회전 이동', iconBg: '#C8924C', accentBg: '#F9EFE0', accentText: '#8C5B1B', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>` },
-            { id: 'congruent', num: 8, title: '합동도형', sub: '모양과 크기가 같은 합동 찾기 & 똑같이 나누기 (1~4단계)', tag: '합동·분할', iconBg: '#678198', accentBg: '#E7EEF4', accentText: '#3A5268', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="4 6 11 6 11 11 8 11 8 18 4 18"/><polygon points="13 6 17 6 17 13 20 13 20 18 13 18"/></svg>` },
-            { id: 'perimeter', num: 9, title: '도형의 둘레', sub: '사각·삼각·육각 단위 도형으로 둘레 구하고 만들기 (1~4단계)', tag: '둘레 측정', iconBg: '#7A9763', accentBg: '#ECF3E5', accentText: '#466131', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h10v6h6v8H4V5z"/></svg>` },
-            { id: 'area', num: 10, title: '도형의 넓이', sub: '성냥개비 도형 넓이 세기 & 옮겨 만들기 (1~4단계)', tag: '넓이 탐구', iconBg: '#BF747A', accentBg: '#F8E9EA', accentText: '#8A4248', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>` },
-            { id: 'cube', num: 11, title: '쌓기나무', sub: '입체 개수 세기 · 층수 적기 · 위·앞·옆 모양과 직접 쌓기 (1~5단계)', tag: '입체 추론', iconBg: '#947B5E', accentBg: '#F3ECE2', accentText: '#624E36', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>` },
-            { id: 'net', num: 12, title: '펼친그림', sub: '펼친 그림 접어 정육면체·직육면체 완성하기 (1~5단계)', tag: '전개도 입체', iconBg: '#B37862', accentBg: '#F6EBE6', accentText: '#7D4935', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5"/><rect x="3" y="8" width="6" height="5"/><rect x="9" y="8" width="6" height="5"/><rect x="15" y="8" width="6" height="5"/><rect x="9" y="13" width="6" height="5"/></svg>` }
+            { id: 'brick', num: 1, title: '창의력 블릭', sub: '어긋난 벽돌 조각으로 모양 채우기 (1~5단계)', tag: '조각 맞추기', iconBg: '#C47451', accentBg: '#F9ECE6', accentText: '#8E492B', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="3" y1="9.3" x2="21" y2="9.3"/><line x1="3" y1="14.7" x2="21" y2="14.7"/></svg>` },
+            { id: 'sutile', num: 2, title: '수타일', sub: '숫자 블록 회전·뒤집기로 가로·세로 목표 합 채우기 (1~4단계)', tag: '수·공간 융합', iconBg: '#6B9679', accentBg: '#E7F3EB', accentText: '#3A6648', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="7" height="4" rx="1.2"/><rect x="4" y="10.5" width="12" height="4" rx="1.2"/><rect x="4" y="16" width="16" height="4" rx="1.2"/></svg>` },
+            { id: 'tetromino', num: 3, title: '테트로미노', sub: '4칸 조각 회전·뒤집기로 모양 완성하기 (1~4단계)', tag: '회전·뒤집기', iconBg: '#6E88AE', accentBg: '#E8EFF8', accentText: '#3D567A', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 10h4V6h6v4h4v6H5v-6z"/></svg>` },
+            { id: 'pentomino', num: 4, title: '펜토미노', sub: '12가지 5칸 조각 조합 & 트리플 도전 (1~4단계)', tag: '공간 조합', iconBg: '#5F8FA2', accentBg: '#E5F1F6', accentText: '#335E70', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5V4z"/></svg>` },
+            { id: 'geoboard', num: 5, title: '기하판', sub: '점판에 고무줄 걸어 다각형 조건·넓이 완성하기 (1~4단계)', tag: '다각형 탐구', iconBg: '#6C9154', accentBg: '#EAF2E1', accentText: '#3F5E24', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 6 18 18 6 18"/></svg>` },
+            { id: 'mirror', num: 6, title: '거울 대칭', sub: '세로축 · 연속 접기 · 대각선 대칭 완성하기 (1~5단계)', tag: '선대칭·접기', iconBg: '#867EA8', accentBg: '#EEEBF6', accentText: '#514973', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2.5 2.5"/><polygon points="9 6 4 12 9 18 9 6"/><polygon points="15 6 20 12 15 18 15 6"/></svg>` },
+            { id: 'rotate', num: 7, title: '도형 돌리기', sub: '색칠 칸 · 다각형 · 연속 3단계 · 중심점 회전 (1~4단계)', tag: '회전 이동', iconBg: '#C8924C', accentBg: '#F9EFE0', accentText: '#8C5B1B', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>` },
+            { id: 'congruent', num: 8, title: '합동도형', sub: '모양과 크기가 같은 합동 찾기 & 똑같이 나누기 (1~4단계)', tag: '합동·분할', iconBg: '#678198', accentBg: '#E7EEF4', accentText: '#3A5268', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="4 6 11 6 11 11 8 11 8 18 4 18"/><polygon points="13 6 17 6 17 13 20 13 20 18 13 18"/></svg>` },
+            { id: 'perimeter', num: 9, title: '도형의 둘레', sub: '사각·삼각·육각 단위 도형으로 둘레 구하고 만들기 (1~4단계)', tag: '둘레 측정', iconBg: '#7A9763', accentBg: '#ECF3E5', accentText: '#466131', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h10v6h6v8H4V5z"/></svg>` },
+            { id: 'area', num: 10, title: '도형의 넓이', sub: '성냥개비 도형 넓이 세기 & 옮겨 만들기 (1~4단계)', tag: '넓이 탐구', iconBg: '#BF747A', accentBg: '#F8E9EA', accentText: '#8A4248', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2.5"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>` },
+            { id: 'cube', num: 11, title: '쌓기나무', sub: '입체 개수 세기 · 층수 적기 · 위·앞·옆 모양과 직접 쌓기 (1~5단계)', tag: '입체 추론', iconBg: '#947B5E', accentBg: '#F3ECE2', accentText: '#624E36', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>` },
+            { id: 'net', num: 12, title: '펼친그림', sub: '펼친 그림 접어 정육면체·직육면체 완성하기 (1~5단계)', tag: '전개도 입체', iconBg: '#B37862', accentBg: '#F6EBE6', accentText: '#7D4935', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="5"/><rect x="3" y="8" width="6" height="5"/><rect x="9" y="8" width="6" height="5"/><rect x="15" y="8" width="6" height="5"/><rect x="9" y="13" width="6" height="5"/></svg>` }
         ];
 
         const TOPIC_LEVEL_META = {
@@ -316,6 +176,13 @@
             document.getElementById('header-total-count').textContent = total;
             const pctEl = document.getElementById('hero-progress-percent');
             if (pctEl) pctEl.textContent = `${total > 0 ? Math.round((solved / total) * 100) : 0}%`;
+
+            const sid = localStorage.getItem(ACTIVE_STUDENT_KEY) || '';
+            const badge = document.getElementById('student-profile-badge');
+            if (badge && sid.length === 4) {
+                badge.textContent = `🎒 ${sid}번`;
+                badge.classList.remove('hidden');
+            }
         }
         function goMainHub() { window.location.href = '../index.html'; }
         function openTopic(topicId) {
@@ -358,65 +225,7 @@
                     </article>`;
             }).join('');
         }
-        function loadMonitorLogs() { try { return JSON.parse(localStorage.getItem(LOGS_STORAGE_KEY) || '[]'); } catch (e) { return []; } }
-        function getActiveGasUrl() { return sessionConfig.gasUrl || localStorage.getItem(GAS_URL_STORAGE_KEY) || ''; }
-        function initTeacherModalSelectors() {
-            const topicSel = document.getElementById('assign-topic-select');
-            if (topicSel && topicSel.options.length === 0) topicSel.innerHTML = TOPICS.map(t => `<option value="${t.id}">${t.num}. ${t.title}</option>`).join('');
-            onAssignTopicChange();
-        }
-        function onGasUrlInput(val) { sessionConfig.gasUrl = val.trim(); try { localStorage.setItem(GAS_URL_STORAGE_KEY, sessionConfig.gasUrl); } catch (e) {} updateGeneratedStudentUrl(); }
-        function openTeacherModal(tabName = 'assign') { initTeacherModalSelectors(); document.getElementById('teacher-modal').classList.remove('hidden'); switchTeacherTab(tabName); }
-        function closeTeacherModal() { document.getElementById('teacher-modal').classList.add('hidden'); }
-        function switchTeacherTab(tabName) {
-            const isAssign = tabName === 'assign';
-            document.getElementById('teacher-panel-assign').classList.toggle('hidden', !isAssign);
-            document.getElementById('teacher-panel-monitor').classList.toggle('hidden', isAssign);
-            if (!isAssign) renderMonitorDashboard();
-        }
-        function onAssignTopicChange() {
-            const topicId = document.getElementById('assign-topic-select').value;
-            const lvls = TOPIC_LEVEL_META[topicId] || [];
-            document.getElementById('assign-levels-box').innerHTML = lvls.map((l, idx) => `<label class="flex items-center gap-2 p-2 rounded-lg border border-[#E5D9C3] cursor-pointer"><input type="checkbox" value="${idx}" checked onchange="updateGeneratedStudentUrl()" class="assign-level-chk w-4 h-4 accent-[#4B7432]" /><div class="text-xs"><div class="font-bold">${l.title}</div><div class="text-[10px] text-[#7A6B58]">${l.count}문항</div></div></label>`).join('');
-            updateGeneratedStudentUrl();
-        }
-        function toggleAllAssignLevels(c) { document.querySelectorAll('.assign-level-chk').forEach(el => el.checked = c); updateGeneratedStudentUrl(); }
-        function updateGeneratedStudentUrl() {
-            const className = document.getElementById('assign-class-input').value.trim() || '도형 탐험 수업';
-            const topicId = document.getElementById('assign-topic-select').value;
-            const levels = Array.from(document.querySelectorAll('.assign-level-chk:checked')).map(el => Number(el.value));
-            const tIdx = TOPICS.findIndex(t => t.id === topicId);
-            const baseUrl = window.location.href.split('?')[0].replace(/[^/]*$/, `topic${tIdx >= 0 ? tIdx + 1 : 1}.html`);
-            const params = new URLSearchParams({ mode: 'student', class: className, topic: topicId, levels: levels.length ? levels.join(',') : '0' });
-            document.getElementById('generated-student-url').value = `${baseUrl}?${params.toString()}`;
-            document.getElementById('assign-code-badge').textContent = `수업코드 #${topicId.slice(0, 3).toUpperCase()}-${levels.map(i => i + 1).join('') || '1'}`;
-        }
-        function copyGeneratedStudentUrl() { const ta = document.getElementById('generated-student-url'); ta.select(); try { document.execCommand('copy'); showToast('📋 학생 전용 잠금 링크가 복사되었습니다!'); } catch (e) {} }
-        function previewStudentMode() {
-            const className = document.getElementById('assign-class-input').value.trim() || '도형 탐험 수업';
-            const topicId = document.getElementById('assign-topic-select').value;
-            const levels = Array.from(document.querySelectorAll('.assign-level-chk:checked')).map(el => Number(el.value));
-            if (!levels.length) return;
-            closeTeacherModal();
-            sessionConfig = { isStudentMode: true, isPreview: true, className, assignedTopic: topicId, allowedLevels: levels, studentId: '미리보기', studentName: '테스트학생', gasUrl: getActiveGasUrl() };
-            document.getElementById('student-id-input').value = '미리보기';
-            document.getElementById('student-name-input').value = '테스트학생';
-            document.getElementById('student-entry-modal').classList.remove('hidden');
-        }
-        function submitStudentEntry() {
-            const sId = document.getElementById('student-id-input').value.trim(), sName = document.getElementById('student-name-input').value.trim();
-            if (!sId || !sName) return;
-            const tIdx = TOPICS.findIndex(t => t.id === sessionConfig.assignedTopic);
-            const params = new URLSearchParams({ mode: 'student', class: sessionConfig.className, topic: sessionConfig.assignedTopic, levels: sessionConfig.allowedLevels.join(','), sid: sId, sname: sName });
-            if (sessionConfig.isPreview) params.set('preview', '1');
-            window.location.href = `topic${tIdx >= 0 ? tIdx + 1 : 1}.html?${params.toString()}`;
-        }
-        function renderMonitorDashboard() {
-            const logs = loadMonitorLogs(), tbody = document.getElementById('mon-logs-tbody');
-            if (!logs.length) { tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-[#8C7B6B]">기록된 데이터가 없습니다.</td></tr>`; return; }
-            tbody.innerHTML = logs.map(item => `<tr><td class="py-2.5 px-3">${item.status === 'done' ? '🟢 완료' : '🟡 풀이중'}</td><td class="py-2.5 px-3 font-bold">${item.studentId} ${item.studentName}</td><td class="py-2.5 px-3">${item.className}</td><td class="py-2.5 px-3 font-bold">${item.topicTitle} · ${item.levelTitle} · ${item.problemNum}번</td><td class="py-2.5 px-3 text-center">${item.attempts}회</td><td class="py-2.5 px-3 text-center">${item.resets}회</td><td class="py-2.5 px-3 text-center">${item.hints}회</td><td class="py-2.5 px-3 text-center">${item.elapsedSec}초</td><td class="py-2.5 px-3">${item.updatedAt || '-'}</td></tr>`).join('');
-        }
-        window.onload = function () { loadProgressFromStorage(); initTeacherModalSelectors(); updateGlobalSolvedHeader(); renderDashboard(); };
+        window.onload = function () { loadProgressFromStorage(); updateGlobalSolvedHeader(); renderDashboard(); };
         window.addEventListener('pageshow', () => { loadProgressFromStorage(); updateGlobalSolvedHeader(); renderDashboard(); });
     </script>
 </body>

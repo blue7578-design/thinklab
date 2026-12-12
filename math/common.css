@@ -621,3 +621,6 @@ body.topic-workspace-body {
     padding: 2px 0 !important;
   }
 }
+
+/* 통합 교무실 정책: 하위 문제 페이지에서 교무실 버튼 숨김 */
+#btn-teacher-center { display: none !important; }

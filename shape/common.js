@@ -918,10 +918,15 @@ function openTopicSuccessModal(descText, reflectionText = null) {
     if (isFinalProblem) {
       nextBtn.innerHTML = `<span>🏠</span> <span>메인으로</span>`;
       nextBtn.className = "py-3 px-4 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer active:scale-95 flex items-center justify-center gap-1.5";
+      nextBtn.innerHTML = sessionConfig.isStudentMode ? `<span>📚</span> <span>다음 수업 선택</span>` : `<span>🏠</span> <span>메인으로</span>`;
       nextBtn.onclick = () => {
         closeSuccessModal();
-        if (!sessionConfig.isStudentMode) window.location.href = "home.html";
-        else showToast("🎉 배정된 모든 탐험 문제를 완료했습니다!");
+        if (!sessionConfig.isStudentMode) {
+          window.location.href = "home.html";
+        } else {
+          const d = new URLSearchParams(window.location.search).get("date") || "";
+          window.location.href = d ? `../index.html?today=${encodeURIComponent(d)}` : "../index.html";
+        }
       };
     } else {
       nextBtn.textContent = "다음 문제 →";
@@ -1021,8 +1026,9 @@ function startAttemptTracking(topicKey, lIdx, pIdx) {
   const key = `${sId}_${sName}|${sessionConfig.className}|${topicKey}|${lIdx}|${pIdx}`;
   const logs = loadMonitorLogs();
   const existing = logs.find(item => item.key === key);
+  const lessonDate = new URLSearchParams(window.location.search).get("date") || sessionConfig.className || new Date().toISOString().slice(0, 10);
   activeAttemptTracker = {
-    key, studentId: sId, studentName: sName, className: sessionConfig.className || "자유 탐험",
+    key, date: lessonDate, series: "shape", studentId: sId, studentName: sName, className: lessonDate,
     topicId: topicKey, topicTitle: meta.title, levelIdx: lIdx, levelTitle: stg.name,
     problemIdx: pIdx, problemNum: pIdx + 1,
     status: existing && existing.status === "done" ? "done" : "solving",

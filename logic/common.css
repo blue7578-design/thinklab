@@ -48,3 +48,6 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #94A3B8;
 }
+
+/* 통합 교무실 정책: 하위 문제 페이지에서 교무실 버튼 숨김 */
+#btn-teacher-center { display: none !important; }
