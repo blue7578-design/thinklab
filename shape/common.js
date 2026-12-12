@@ -3,7 +3,7 @@ const STORAGE_KEY = Journal.scope("shape_explorer_progress_v1");
 const LOGS_STORAGE_KEY = "shape_explorer_logs_v1";
 const GAS_URL_STORAGE_KEY = "shape_explorer_gas_url_v1";
 
-// 12개 주제 공통 메타데이터 및 단계별 규칙 & 필승 전략
+// 12개 주제 공통 메타데이터 및 단계별 규칙과 전략
 const TOPICS_META = [
   {
     id: 1, key: "brick", title: "창의력 블릭",
@@ -254,11 +254,11 @@ function injectCommonWorkspaceLayout() {
 
             <div id="level-tabs" class="grid grid-cols-4 gap-1 mb-1.5 shrink-0"></div>
 
-            <!-- 📖 규칙 & 필승 전략 버튼 -->
+            <!-- 📖 규칙과 전략 버튼 -->
             <button onclick="openStageGuideModal(true)"
               class="w-full py-1 px-2 mb-1.5 rounded-lg bg-[#FEF9E7] hover:bg-[#FEF3C7] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309] flex items-center justify-center gap-1 transition cursor-pointer shrink-0">
               <span>📖</span>
-              <span>규칙 &amp; 필승 전략</span>
+              <span>규칙과 전략</span>
             </button>
 
             <div class="flex flex-col min-h-0 flex-1 overflow-hidden">
@@ -317,7 +317,7 @@ function injectCommonWorkspaceLayout() {
                 class="hidden px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#FFEDD5] border border-[#FCD9BD] text-[#9A3412] font-extrabold text-xs items-center gap-1 transition active:scale-95 cursor-pointer">
                 <span>📐</span> <span id="btn-area-grid-label">보조 점선 보기</span>
               </button>
-              <div class="study-tools"><button id="btn-hint" onclick="handleTopicHintClick()"
+              <div class="study-tools"><button id="btn-hint" onclick="Study.toggle()"
                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer active:scale-95">
                 <span>💡</span> <span>힌트</span>
               </button>
@@ -370,12 +370,12 @@ function injectCommonWorkspaceLayout() {
 
     <div id="drag-ghost"></div>
 
-    <!-- 단계별 규칙 & 필승 전략 모달 -->
+    <!-- 단계별 규칙과 전략 모달 -->
     <div id="stageGuideModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
       <div class="bg-white border-2 border-[#FED7AA] rounded-3xl max-w-lg w-full p-6 shadow-2xl animate-celebrate">
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#EAE3D5]">
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] text-xs font-extrabold">📖 규칙 &amp; 필승 전략</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] text-xs font-extrabold">📖 규칙과 전략</span>
             <h3 id="stageGuideModalTitle" class="text-base sm:text-lg font-black text-[#2F2A24]"></h3>
           </div>
           <button onclick="closeStageGuideModal()" class="w-8 h-8 rounded-full bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] font-bold flex items-center justify-center cursor-pointer">✕</button>
@@ -652,10 +652,11 @@ function openStageGuideModal(forceOpen = false) {
   visitedStageSet.add(key);
 
   const stage = topicMeta.stages[stageIdx] || topicMeta.stages[0];
-  document.getElementById("stageGuideModalTitle").textContent = stage.guideTitle || `${stage.name} 규칙 & 필승 전략`;
+  document.getElementById("stageGuideModalTitle").textContent = stage.guideTitle || `${stage.name} 규칙과 전략`;
   document.getElementById("stageGuideModalRule").textContent = stage.guideRule || stage.mission;
   document.getElementById("stageGuideModalStrategy").textContent = stage.guideStrategy || topicMeta.tip;
 
+  Study.guide(stageIdx);
   const modal = document.getElementById("stageGuideModal");
   modal.classList.remove("hidden");
   modal.classList.add("flex");
@@ -920,6 +921,7 @@ function openTopicSuccessModal(descText, reflectionText = null) {
     }
   }
 
+  Study.success(document.getElementById("success-next-btn").parentElement);
   document.getElementById("success-modal").classList.remove("hidden");
 }
 
