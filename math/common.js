@@ -498,7 +498,7 @@ const MATH_TOPICS_META = [
     }
 ];
 
-const MATH_STORAGE_KEY = "math_lab_platform_v5_225_grade3";
+const MATH_STORAGE_KEY = Journal.scope("math_lab_platform_v5_225_grade3");
 const MATH_STAGE_NAMES = ["1단계: 기초 탐색", "2단계: 구조 확장", "3단계: 창의 심화"];
 
 window.MathLabCommon = {
@@ -884,6 +884,7 @@ window.MathLabCommon = {
 
   window.MathLabTelemetry = {
     record(topicId, stageNum, problemIdx, status = "solving", extra = {}) {
+      if(Journal.free) return;
       const meta = MathLabCommon.getTopicMeta(topicId);
       const sid = getSid();
       const dateStr = getDateStr();
@@ -940,7 +941,7 @@ window.MathLabCommon = {
   const origModal = MathLabCommon.showSolveCompleteModal.bind(MathLabCommon);
   MathLabCommon.showSolveCompleteModal = function(opts) {
     if (opts && opts.topicId) {
-      window.MathLabTelemetry.record(opts.topicId, opts.stageNum || 1, opts.problemIndex || 0, "done", { incAttempt: true });
+      Journal.event("solved"); window.MathLabTelemetry.record(opts.topicId, opts.stageNum || 1, opts.problemIndex || 0, "done", { incAttempt: true });
     }
     return origModal(opts);
   };

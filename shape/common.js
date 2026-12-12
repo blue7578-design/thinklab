@@ -1,5 +1,5 @@
 // common.js - 도형 탐험대 12개 주제 공통 레이아웃, 진행률, 교사 관리 및 모니터링 모듈
-const STORAGE_KEY = "shape_explorer_progress_v1";
+const STORAGE_KEY = Journal.scope("shape_explorer_progress_v1");
 const LOGS_STORAGE_KEY = "shape_explorer_logs_v1";
 const GAS_URL_STORAGE_KEY = "shape_explorer_gas_url_v1";
 
@@ -1003,6 +1003,7 @@ function formatNowTime() {
   return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
 }
 function startAttemptTracking(topicKey, lIdx, pIdx) {
+  Journal.visit(lIdx,pIdx); if(Journal.free) return;
   const meta = getTopicMetaByKey(topicKey);
   const stg = meta.stages[lIdx];
   if (!stg) return;
@@ -1041,6 +1042,7 @@ function persistCurrentAttempt() {
   sendRecordToGas(record);
 }
 function recordTelemetryEvent(eventType) {
+  Journal.event(eventType);
   if (!activeAttemptTracker) return;
   if (eventType === "attempt") activeAttemptTracker.attempts += 1;
   else if (eventType === "reset") activeAttemptTracker.resets += 1;

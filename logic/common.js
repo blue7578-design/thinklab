@@ -1,5 +1,5 @@
 // common.js - 12개 주제 공통 레이아웃 및 로직 모듈 (최종 확정본)
-const STORAGE_KEY = "logic_detective_progress_v1";
+const STORAGE_KEY = Journal.scope("logic_detective_progress_v1");
 
 // 12개 주제 공통 메타데이터 및 단계별 규칙 & 필승 전략 (학년 표기 100% 제거)
 const TOPICS_META = [
@@ -678,7 +678,7 @@ function loadProgress() {
     };
     let migrated = false;
     Object.entries(legacyKeys).forEach(([tid, lKey]) => {
-      const lRaw = localStorage.getItem(lKey);
+      const lRaw = localStorage.getItem(Journal.scope(lKey));
       if (lRaw) {
         const lParsed = JSON.parse(lRaw);
         if (Array.isArray(lParsed)) {
@@ -984,6 +984,10 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   function syncRecord(statusOverride = null, inc = {}) {
+    Journal.visit(activeStageIdx,currentProblemIdx);
+    if(statusOverride==="done") Journal.event("solved",typeof getTwinPartnerIdx==="function"?getTwinPartnerIdx(activeStageIdx,currentProblemIdx):null);
+    else if(Object.keys(inc).length) Journal.event(Object.keys(inc)[0]);
+    if(Journal.free) return;
     const topic = TOPICS_META.find(t => t.id === ACTIVE_TOPIC_ID);
     if (!topic) return;
     const sid = getSid();

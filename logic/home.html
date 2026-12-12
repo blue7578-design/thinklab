@@ -67,7 +67,7 @@
             background: #9E8E74;
         }
     </style>
-</head>
+<script src="../journal.js"></script></head>
 <body class="min-h-screen flex flex-col">
 
     <!-- 상단 네비게이션 바 -->
@@ -437,7 +437,7 @@
         /* =========================================================================
            1. 공통 상태 & 논리 탐정단 12주제 정의
            ========================================================================= */
-        const STORAGE_KEY = 'logic_detective_progress_v1';
+        const STORAGE_KEY = Journal.scope('logic_detective_progress_v1');
         const LOGS_STORAGE_KEY = 'logic_detective_logs_v1';
         const GAS_URL_STORAGE_KEY = 'logic_detective_gas_url_v1';
 

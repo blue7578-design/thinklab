@@ -38,7 +38,7 @@
         }
     </style>
     <script src="./catalog.js"></script>
-</head>
+<script src="../journal.js"></script></head>
 <body class="min-h-screen flex flex-col">
     <!-- 상단 헤더 (교무실 버튼 제거, 도형 탐구 완료 현황 표시) -->
     <header class="w-full bg-[#FBF8F1]/95 backdrop-blur-md border-b border-[#DFD3BE] sticky top-0 z-30">
@@ -132,7 +132,7 @@
     <div id="toast-box" class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-[#2F2A24] text-white border border-[#9A7644] text-xs font-semibold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">알림 메시지</div>
 
     <script>
-        const STORAGE_KEY = 'shape_explorer_progress_v1';
+        const STORAGE_KEY = Journal.scope('shape_explorer_progress_v1');
         const ACTIVE_STUDENT_KEY = 'thinking_series_student_num_v1';
 
         const TOPICS = [

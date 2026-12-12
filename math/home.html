@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
+<head><script src="../journal.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>생각을 키워요 - 수리 연구소</title>
@@ -709,7 +709,7 @@
         /* =========================================================================
          * 2. 전역 상태 및 로컬스토리지 관리
          * ========================================================================= */
-        const STORAGE_KEY = "math_lab_platform_v5_225_grade3";
+        const STORAGE_KEY = Journal.scope("math_lab_platform_v5_225_grade3");
         const STAGE_NAMES = ["1단계: 기초 탐색", "2단계: 구조 확장", "3단계: 창의 심화"];
 
         const state = {

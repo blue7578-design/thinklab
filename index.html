@@ -79,7 +79,7 @@
         }
     </style>
     <script src="shape/catalog.js"></script>
-</head>
+<link rel="stylesheet" href="book.css"><script src="journal.js"></script><script defer src="book.js"></script></head>
 <body class="min-h-screen flex flex-col font-sans antialiased">
 
     <!-- 상단 공통 헤더 (교무실은 index 화면에만 유지, 전체 누적현황 삭제) -->
@@ -98,7 +98,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <span id="hub-student-badge" class="hidden text-xs font-extrabold px-3 py-1.5 rounded-full bg-[#E8F2DF] text-[#3B5E26] border border-[#C3DBA9]">
+                <button id="openBook" class="wood-btn" onclick="Book.open()">나의 탐구 기록</button><span id="hub-student-badge" role="button" tabindex="0" onclick="Book.login()" class="hidden text-xs font-extrabold px-3 py-1.5 rounded-full bg-[#E8F2DF] text-[#3B5E26] border border-[#C3DBA9]">
                     🎒 0000번
                 </span>
                                 <button type="button" id="pwa-install-btn" onclick="triggerPwaInstall()"
@@ -166,7 +166,7 @@
         <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-stretch">
 
             <!-- 1) 도형 탐험대 카드 -->
-            <article onclick="location.href='shape/home.html'"
+            <article onclick="Book.enter('shape')"
                 class="series-card card-border-shape relative rounded-[22px] overflow-hidden cursor-pointer select-none flex flex-col justify-between group">
                 <div class="relative h-36 sm:h-40 w-full overflow-hidden bg-[#DCECF0]">
                     <img src="images/card-shape.png"
@@ -204,7 +204,7 @@
             </article>
 
             <!-- 2) 수리 연구소 카드 -->
-            <article onclick="location.href='math/home.html'"
+            <article onclick="Book.enter('math')"
                 class="series-card card-border-math relative rounded-[22px] overflow-hidden cursor-pointer select-none flex flex-col justify-between group">
                 <div class="relative h-36 sm:h-40 w-full overflow-hidden bg-[#F3E5C8]">
                     <img src="images/card-math.png"
@@ -242,7 +242,7 @@
             </article>
 
             <!-- 3) 논리 탐정단 카드 -->
-            <article onclick="location.href='logic/home.html'"
+            <article onclick="Book.enter('logic')"
                 class="series-card card-border-logic relative rounded-[22px] overflow-hidden cursor-pointer select-none flex flex-col justify-between group">
                 <div class="relative h-36 sm:h-40 w-full overflow-hidden bg-[#E3ECE4]">
                     <img src="images/card-logic.png"
@@ -523,7 +523,7 @@
             </div>
 
             <!-- 탭 2: 통합 학생 해결과정 모니터링 (학생번호순 최근활동 1개씩 + 클릭 시 누적기록 + 참여학생수 통계 + 도움필요 셀 색상) -->
-            <div id="hub-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+            <div id="hub-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4"><div id="bookMonitor"></div><h3>기존 수업 기록</h3>
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-[#FDFBF7] border border-[#EADBC8] rounded-2xl p-3.5">
                     <div class="flex items-center gap-4">
                         <div class="bg-[#FAF4E8] border border-[#EADBC8] rounded-xl px-4 py-2">
@@ -816,6 +816,7 @@
         }
 
         function closeHubTeacherModal() {
+            window.Book?.clearTeacher();
             document.getElementById('hub-teacher-modal').classList.add('hidden');
             if (hubPollTimer) { clearInterval(hubPollTimer); hubPollTimer = null; }
             updateHeroBannerBadge();
@@ -1066,7 +1067,7 @@
                 document.getElementById('student-num-input').focus();
                 return;
             }
-            localStorage.setItem(ACTIVE_STUDENT_KEY, val);
+            Journal.login(val);Book.prepare();
             updateHeroBannerBadge();
             renderTodayLessonsList();
             showToast(`🎒 ${val}번 학생으로 확인되었습니다. 아래 수업을 선택하세요!`);
@@ -1122,9 +1123,7 @@
 
             container.innerHTML = list.map((lesson, idx) => {
                 // 해당 학생번호가 이 주제에서 완료한 문항 수 확인
-                const doneCount = sid.length === 4
-                    ? allLogs.filter(log => String(log.studentId) === sid && String(log.topicId).includes(String(lesson.topicId)) && log.status === 'done').length
-                    : 0;
+                const doneCount = sid === Journal.sid() && sid ? Book.lessonCount(lesson) : 0;
 
                 return `
                     <button type="button" onclick="launchLesson('${lesson.id}')"
@@ -1153,7 +1152,7 @@
                 document.getElementById('student-num-input').focus();
                 return;
             }
-            localStorage.setItem(ACTIVE_STUDENT_KEY, sid);
+            Journal.login(sid);Book.prepare();
 
             const lesson = loadDeployedLessons().find(l => l.id === lessonId);
             if (!lesson) return;
@@ -1215,6 +1214,7 @@
         }
 
         function renderHubMonitorDashboard() {
+            if(!document.getElementById("hub-teacher-modal").classList.contains("hidden")) window.Book?.monitor();
             const allLogs = loadAllSeriesLogs();
             const filterDate = document.getElementById('hub-mon-filter-date').value;
 

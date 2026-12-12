@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
+<head><script src="../journal.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>생각을 키워요 시리즈 - 수리 연구소 플랫폼</title>
@@ -807,7 +807,7 @@
         /* =========================================================================
          * 4. 전역 상태 및 로컬스토리지 관리
          * ========================================================================= */
-        const STORAGE_KEY = "math_lab_platform_v5_225_grade3";
+        const STORAGE_KEY = Journal.scope("math_lab_platform_v5_225_grade3");
         const STAGE_NAMES = ["1단계: 기초 탐색", "2단계: 구조 확장", "3단계: 창의 심화"];
 
         const state = {
@@ -864,6 +864,7 @@
                     lockedByTopic[t.id] = t.locked;
                 });
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    ...JSON.parse(localStorage.getItem(STORAGE_KEY)||"{}"),
                     completedByTopic,
                     lockedByTopic,
                     t1: { savedSolutions: state.t1.savedSolutions, solvedMap: state.t1.solvedMap },
@@ -1507,6 +1508,7 @@
         }
 
         function startAttemptTracking(topicNum, stageNum, problemIdx) {
+            Journal.visit(stageNum-1,problemIdx); if(Journal.free) return;
             const topicObj = topicsData.find(t => t.id === topicNum);
             if (!topicObj) return;
             const sId = sessionConfig.studentId || '자유연구';
@@ -1569,6 +1571,7 @@
         }
 
         function recordTelemetryEvent(eventType) {
+  Journal.event(eventType);
             if (!activeAttemptTracker) return;
             if (eventType === 'attempt') activeAttemptTracker.attempts += 1;
             else if (eventType === 'reset') activeAttemptTracker.resets += 1;

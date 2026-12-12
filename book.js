@@ -1,0 +1,192 @@
+window.Book=(()=>{
+ const J=Journal,ls=localStorage,$=s=>document.querySelector(s),areas=['shape','math','logic'];
+ const names=['도형 탐험대','수리 연구소','논리 탐정단'],books=['탐험 수첩','연구 보고서','탐정 노트'],awards=['탐험 배지','연구 인증서','사건 해결 카드'];
+ const ranks=[['동배지','은배지','금배지','다이아 배지'],['기초 연구원','전문 연구원','수석 연구원'],['견습 탐정','정식 탐정','수석 탐정','명탐정']];
+ const top=['전설의 탐험가','수학 박사','전설의 명탐정'];
+ const info=(a,t)=>HUB_CATALOG[a]?.topics[t-1], title=(a,t)=>info(a,t).title.replace(/^\d+\.\s*/,'');
+ const counts=(a,t)=>a==='shape'?ShapeCatalog.counts[info(a,t).id]:info(a,t).levels.map(()=>a==='math'?15:12);
+ const valid=r=>areas.includes(r?.a)&&Number.isInteger(r.t)&&info(r.a,r.t)&&Number.isInteger(r.l)&&Number.isInteger(r.p)&&r.p>=0&&r.p<counts(r.a,r.t)[r.l]&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&['task','free'].includes(r.mode);
+ const code=r=>[r.a,r.t,r.l,r.p].join('/'),sum=arr=>arr.reduce((a,b)=>a+b,0);
+ const sorted=rows=>rows.filter(valid).sort((a,b)=>b.at-a.at);
+ const list=(s=J.sid())=>sorted(Object.values(J.read(s)));
+ const dlg=document.createElement('dialog');dlg.id='logBook';document.body.append(dlg);
+ let tab=0,which=0,page=0,focus=0,filter='',cloud={},dateFilter='';
+ function stats(rows){
+  const done=new Set(rows.filter(r=>r.done).map(code));
+  return areas.map((a,i)=>{
+   const topics=HUB_CATALOG[a].topics.map((_,idx)=>{
+    const t=idx+1, stages=counts(a,t).map((n,l)=>{
+     const left=Array.from({length:n},(_,p)=>({a,t,l,p})).filter(r=>!done.has(code(r)));
+     return {n,l,left};
+    });
+    const n=sum(stages.map(x=>x.n)),d=n-sum(stages.map(x=>x.left.length)),level=stages.filter(x=>!x.left.length).length;
+    return {t,n,d,stages,level,rank:level?ranks[i][level-1]:d?'도전 중':'미획득'};
+   });
+   const n=sum(topics.map(x=>x.n)),d=sum(topics.map(x=>x.d)),earned=topics.filter(x=>x.level).length;
+   const last=rows.find(r=>r.a===a);
+   const next=rows.find(r=>r.a===a&&!done.has(code(r)))||topics[last?.t-1]?.stages[last?.l]?.left.find(x=>x.p>last.p)||topics[last?.t-1]?.stages.find(x=>x.left.length)?.left[0]||topics.flatMap(x=>x.stages).find(x=>x.left.length)?.left[0];
+   return {topics,n,d,earned,next,pct:d===n?100:Math.min(99.9,Math.round(d*1000/n)/10)};
+  });
+ }
+ // 이전 수업 기록 중 학년도와 학생번호가 명확한 것만 가져온다.
+ function migrate(){
+  const s=J.sid();if(!s||ls['converted'+J.prefix+s])return;
+  const data=J.read(s);
+  for(const r of loadAllSeriesLogs()){
+   if(String(r.studentId)!==s||!/^\d{4}-\d\d-\d\d$/.test(r.date)||r.date<J.year+'-03-01'||r.date>=(J.year+1)+'-03-01')continue;
+   const a=r.series,t=HUB_CATALOG[a]?.topics.findIndex(x=>x.id===String(r.topicId)||a+'_'+parseInt(x.file.slice(5))===r.topicId)+1;
+   const row={a,t,date:r.date,l:+r.levelIdx,p:+r.problemIdx,mode:'task',at:Date.parse(r.date+'T00:00:00+09:00'),sec:+r.elapsedSec||0,hints:+r.hints||0,tries:+r.attempts||0,resets:+r.resets||0,done:r.status==='done',dirty:true};
+   if(valid(row)&&!Object.values(data).some(x=>code(x)===code(row)&&x.date===r.date&&x.mode==='task'))data['old|'+r.date+'|'+code(row)]=row;
+  }
+  ls[J.prefix+s]=JSON.stringify(data);ls['converted'+J.prefix+s]='1';
+ }
+ function restore(){
+  if(!J.sid())return;
+  const state=stats(list()),keys=['shape_explorer_progress_v1','math_lab_platform_v5_225_grade3','logic_detective_progress_v1'];
+  areas.forEach((a,i)=>{
+   const k=J.scope(keys[i]),obj=JSON.parse(ls[k]||'{}');
+   for(const {t,stages} of state[i].topics){
+    const id=info(a,t).id;
+    if(i===0)obj[id]=[];
+    if(i===1){(obj.completedByTopic??={})[t]=stages.map(s=>s.n-s.left.length);(obj['t'+t]??={}).solvedMap={}}
+    if(i===2)obj[t]=stages.map(()=>[]);
+    for(const {n,l,left} of stages)for(let p=0;p<n;p++)if(!left.some(r=>r.p===p)){
+     if(i===0)obj[id].push(l+'-'+p);
+     else if(i===1)obj['t'+t].solvedMap[(l+1)+'-'+p]=true;
+     else obj[t][l].push(p+1);
+    }
+   }
+   ls[k]=JSON.stringify(obj);
+  });
+ }
+ function badge(){
+  const b=$('#hub-student-badge');b.textContent=J.sid()+'번 · 전환';b.classList.toggle('hidden',!J.sid());
+  $('#openBook').textContent='나의 탐구 기록';
+ }
+ async function prepare(){
+  const s=J.sid();if(!s)return;
+  migrate();restore();badge();
+  if(ls[J.token(s)]){
+   await J.sync(s);
+   if(s===J.sid()){restore();if(dlg.open&&$('#bookBody'))draw()}
+  }
+ }
+ function show(html){dlg.innerHTML='<button class="bkClose" aria-label="닫기" onclick="this.closest(\'dialog\').close()">×</button>'+html;if(!dlg.open)dlg.showModal()}
+ function login(a){
+  show(`<form id="bkLogin"><h2>탐구 대원 확인</h2><p>학년 · 반 · 번호를 네 자리로 입력하세요.</p>
+  <input aria-label="학생번호" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required placeholder="예시 4205">
+  <button class="bkPrimary">기록하며 시작하기</button>
+  ${a?'<button type="button" id="bkGuest">기록 없이 둘러보기</button>':''}
+  ${J.sid()?'<button type="button" id="bkOut">현재 학생 종료</button>':''}
+  <details><summary>다른 기기의 기록 연결</summary><input type="url" placeholder="기록용 웹 앱 주소" aria-label="기록용 웹 앱 주소"><input type="password" placeholder="선생님이 준 개인 연결 키" autocomplete="off"></details></form>`);
+  const form=$('#bkLogin');form[0].focus();
+  form.onsubmit=async e=>{
+   e.preventDefault();const [num,url,secret]=form.querySelectorAll('input');
+   if(secret.value||url.value){
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url.value)||!secret.value.trim())return alert('기록용 웹 앱 주소와 개인 연결 키를 확인하세요.');
+    if(ls.bookServer&&ls.bookServer!==url.value)return alert('다른 학교 연결 주소가 등록되어 있습니다.');
+    const previous=ls.bookServer;ls.bookServer=url.value;form.querySelector('button').disabled=true;
+    try{await J.remote({sid:num.value,secret:secret.value.trim(),rows:[],pull:false});ls[J.token(num.value)]=secret.value.trim()}
+    catch(err){ls.bookServer=previous||'';form.querySelector('button').disabled=false;return alert('연결에 실패했습니다. 학생번호와 연결 키를 확인하세요.')}
+   }
+   J.login(num.value);await prepare();dlg.close();if(a)enter(a);else open();
+  };
+  if(a)$('#bkGuest').onclick=()=>{J.login('');location.href=a+'/home.html'};
+  if($('#bkOut'))$('#bkOut').onclick=()=>{J.login('');badge();dlg.close();location.reload()};
+ }
+ function enter(a){if(!J.sid())return login(a);restore();location.href=a+'/home.html'}
+ function open(){if(!J.sid())return login();tab=page=focus=0;draw();prepare()}
+ function route(r){
+  if(!r)return '';
+  const p=new URLSearchParams({level:r.l,item:r.p});
+  if(r.mode==='task'&&r.lesson){
+   const lesson=loadDeployedLessons().find(x=>String(x.id)===r.lesson&&x.series===r.a);
+   const date=lesson?.date||r.taskDate||r.date;
+   const levels=lesson?.levels.join(',')||r.levels||String(r.l+(r.a==='math'?1:0));
+   for(const [key,value] of Object.entries({mode:'student',lessonId:r.lesson,levels,date,class:date,topic:info(r.a,r.t).id,sid:J.sid(),sname:J.sid()+'번'}))p.set(key,value);
+  }
+  return r.a+'/topic'+r.t+'.html?'+p;
+ }
+ const symbols=['▦ ⑨ ◩ ✚ △ ◧ ↻ ◈ ⬡ ▧ ◫ ◇','± ➜ ½ △ ⚙ ⚖ ◆ ✦ ⌘ ▦ ⑮ ✧','● ▤ ✂ ▩ ▥ ∞ ✹ ★ ⋈ ◈ ♠ ⑨'].map(x=>x.split(' '));
+ const tone=a=>'class="bkTone '+a+'"';
+ function draw(){
+  const rows=list(),all=stats(rows),done=sum(all.map(x=>x.d)),earned=sum(all.map(x=>x.earned));
+  show(`<header><h2>나의 탐구 기록</h2><button onclick="Book.login()">${J.sid()}번 · 학생 전환</button><small>${J.status(J.sid())}</small></header>
+  <nav>${['나의 성장 기록','보상 컬렉션'].map((x,i)=>`<button data-tab="${i}" aria-pressed="${i===tab}">${x}</button>`).join('')}</nav>
+  <section id="bookBody"></section>`);
+  const body=$('#bookBody');
+  if(!tab){
+   const recent=[...new Map([...rows].reverse().map(r=>[code(r),r])).values()].sort((a,b)=>b.at-a.at).slice(0,3);
+   body.innerHTML=`<div class="bkStats">해결 <b>${done}문항</b> 보상 <b>${earned} / 36개</b> 탐구한 날 <b>${new Set(rows.map(r=>r.date)).size}일</b></div>
+   <div class="bkCards">${all.map(({pct,d,n,next,earned},i)=>`<article ${tone(areas[i])}><div class="bkArt"><span>${names[i]}</span></div>
+   <div class="bkPad"><p>${d} / ${n}문항 <b>${pct}%</b></p><div class="bkTrack"><div style="width:${pct}%"></div></div>
+   <button data-book="${i}">${d===n?top[i]:awards[i]+' '+earned+'개'}  ›</button>
+   <a href="${route(next)||areas[i]+'/home.html'}">${d===n?'다시 도전':rows.some(r=>r.a===areas[i])?'이어하기':'시작하기'} →</a></div></article>`).join('')}</div>
+   <h3>최근 탐구 활동</h3>${recent.map(r=>`<a class="bkRow" href="${route(r)}"><small>${r.mode==='task'?'오늘의 학습':'자유탐구'}</small><strong>${title(r.a,r.t)}</strong> ${r.l+1}단계 ${r.p+1}번 <b>${r.done?'해결 완료':'도전 중'} ›</b></a>`).join('')||'<p>첫 문제를 열면 여기에 탐구 발자국이 남아요.</p>'}`;
+  }else{
+   const a=areas[which],s=all[which],cur=s.topics[focus],next=cur.stages.find(x=>x.left.length);
+   body.innerHTML=`<div class="bkShelves">${books.map((b,i)=>`<button data-book="${i}" aria-pressed="${i===which}">${b} · ${all[i].earned}/12</button>`).join('')}</div>
+   <div ${tone(a)}><div class="bkGrid">${s.topics.slice(page*6,page*6+6).map(({t,level,rank,d,n})=>`<button data-topic="${t-1}" aria-pressed="${focus===t-1}"><span style="background-position:${(t-1)%4*33}% ${Math.floor((t-1)/4)*50}%" class="bkSeal ${level?'':'locked'}"><em style="--shade:${['#746654','#ae632d','#7d8b99','#cc8d14','#158c9e'][level]}">${symbols[which][t-1]}</em><i>${t}</i></span><span>${title(a,t)}<small>${rank} · ${d}/${n}</small></span></button>`).join('')}</div>
+   <div class="bkPages">${[0,1].map(i=>`<button data-page="${i}" aria-pressed="${page===i}">${i?'7 – 12':'1 – 6'} 주제</button>`).join('')}</div>
+   <div class="bkDetail"><b>${title(a,focus+1)} · ${awards[which]}</b>
+   <p>${cur.stages.map(x=>(x.left.length?'○':'✓')+' '+(x.l+1)+'단계 '+(x.n-x.left.length)+'/'+x.n).join('　')}</p>
+   ${next?`<a href="${route(next.left[0])}">${next.l+1}단계 ${next.left.length}문항 더 풀고 ${ranks[which][cur.level]} 받기 →</a>`:'모든 단계를 해결했어요!'} </div></div>`;
+  }
+ }
+ dlg.addEventListener('click',e=>{
+  const d=e.target.closest('button')?.dataset;if(!d)return;
+  if('tab'in d)tab=+d.tab;
+  else if('book'in d){tab=1;which=+d.book;focus=page=0}
+  else if('topic'in d)focus=+d.topic;
+  else if('page'in d){page=+d.page;focus=page*6}
+  else return;draw();
+ });
+ function lessonCount(lesson){
+  return new Set(list().filter(r=>r.done&&r.mode==='task'&&r.a===lesson.series&&info(r.a,r.t).id===String(lesson.topicId)&&(r.lesson?r.lesson===String(lesson.id):r.date===lesson.date)&&lesson.levels.map(Number).includes(r.l+(r.a==='math'?1:0))).map(code)).size;
+ }
+ const stateLabel=r=>r.done?'완료':r.hints>=2||r.tries>=5?'도움 필요':'도전 중';
+ function monitor(){
+  const box=$('#bookMonitor');if(!box)return;
+  const expanded=new Set([...box.querySelectorAll('details[open]')].map(el=>el.dataset.sid));
+  const students=[...new Set([...Object.keys(ls).filter(k=>k.startsWith(J.prefix)).map(k=>k.slice(J.prefix.length)),...Object.keys(cloud)])].filter(s=>/^\d{4}$/.test(s)).sort();
+  const csv=[['학생번호','날짜','활동','영역','주제','단계','문항','상태','시도','힌트','초','도형 달성률','수리 달성률','논리 달성률','보상 수']];
+  let n=0;
+  const contents=students.map(s=>{
+   const data={...cloud[s]};
+   for(const [k,r] of Object.entries(J.read(s)))if(!data[k]||r.at>=data[k].at)data[k]=r;
+   const rows=sorted(Object.values(data)).filter(r=>(!filter||r.mode===filter)&&(!dateFilter||r.date===dateFilter));
+   if(!rows.length)return '';n++;
+   const all=stats(rows),aw=sum(all.map(x=>x.earned)),sec=sum(rows.map(x=>x.sec)),pending=rows.filter(x=>!x.done);
+   const details=rows.map(r=>{
+    const fields=[r.date,r.mode==='task'?'과제':'자유탐구',names[areas.indexOf(r.a)],title(r.a,r.t),r.l+1,r.p+1,stateLabel(r),r.tries,r.hints,r.sec];
+    csv.push([s,...fields,...all.map(x=>x.pct+'%'),aw]);
+    return `<p class="${stateLabel(r)==='도움 필요'?'bkHelp':''}">${fields.slice(0,4).join(' · ')}　${r.l+1}단계 ${r.p+1}번　${fields[6]} · 시도 ${r.tries} · 힌트 ${r.hints} · ${r.sec}초</p>`;
+   }).join('');
+   return `<details data-sid="${s}" ${expanded.has(s)?"open":""}><summary><b>${s}번</b>　${all.map((x,i)=>names[i].slice(0,2)+' '+x.pct+'%').join('　')}　보상 ${aw}개　미완료 ${pending.length}건　도움 ${pending.filter(r=>stateLabel(r)==='도움 필요').length}건<br>최근 활동 ${rows[0].date} · ${Math.floor(sec/60)}분 ${sec%60}초</summary>${details}</details>`;
+  }).join('');
+  box.innerHTML=`<h3>${J.year}학년도 탐구 기록 · ${n}명</h3>
+   <select aria-label="활동 구분"><option value="">전체 활동</option><option value="task">오늘의 학습</option><option value="free">자유탐구</option></select>
+   <input aria-label="탐구 날짜" type="date" value="${dateFilter}"><button id="bkCsv">CSV 다운로드</button><button id="bkFetch">다른 기기 기록 불러오기</button>
+   <p>선택한 기간과 활동 기준입니다. 학생번호를 누르면 문항별 기록이 보입니다.</p>${contents||'아직 기록이 없습니다.'}`;
+  const sel=box.querySelector('select');sel.value=filter;sel.onchange=()=>{filter=sel.value;monitor()};
+  box.querySelector('input').onchange=e=>{dateFilter=e.target.value;monitor()};
+  $('#bkCsv').onclick=()=>{
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='탐구기록-'+J.day()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  $('#bkFetch').onclick=async()=>{
+   const url=prompt('탐구 기록용 Apps Script 웹 앱 주소',ls.bookServer||'');if(!url)return;
+   if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)||(ls.bookServer&&ls.bookServer!==url))return alert('기록용 주소를 확인해 주세요.');
+   const secret=prompt('교사용 연결 키');if(!secret)return;
+   const previous=ls.bookServer;ls.bookServer=url;
+   try{const rows=await J.remote({secret,teacher:true});cloud={};for(const [s,k,r] of rows)if(/^\d{4}$/.test(s)&&valid(r))(cloud[s]??={})[k]=r;monitor()}
+   catch{ls.bookServer=previous||'';alert('주소와 교사용 연결 키를 확인하세요.')}
+  };
+ }
+ addEventListener('pageshow',e=>{badge();prepare();if(e.persisted&&dlg.open){if(J.sid()&&$('#bookBody'))draw();else dlg.close()}});
+
+ 
+ addEventListener('storage',e=>{if(e.key===ACTIVE_STUDENT_KEY){dlg.close();badge()}});
+ $('#hub-student-badge').onkeydown=e=>{if(e.key==='Enter')login()};
+ function clearTeacher(){cloud={};$('#bookMonitor').replaceChildren()}
+ return {open,login,enter,monitor,lessonCount,prepare,clearTeacher};
+})();
