@@ -71,7 +71,7 @@
                     <span class="text-[#D99426]">★</span>
                     <span class="hidden sm:inline">탐험 완료</span>
                     <span id="header-solved-count" class="text-[#B45309] font-black">0</span>
-                    <span class="text-[#9C9283]">/ <span id="header-total-count">521</span></span>
+                    <span class="text-[#9C9283]">/ <span id="header-total-count">547</span></span>
                 </div>
             </div>
         </div>
@@ -80,7 +80,7 @@
     <main id="dashboard-view" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 md:py-5">
         <!-- 히어로 배너 -->
         <section class="relative wood-frame hero-banner-bg rounded-2xl mb-6 overflow-visible">
-            <div class="relative rounded-[13px] overflow-hidden min-h-[146px] sm:min-h-[168px] md:min-h-[186px] flex items-center">
+            <div class="relative rounded-[13px] overflow-hidden min-h-[126px] sm:min-h-[144px] md:min-h-[156px] flex items-center">
                 <img src="./shape-hero.png" alt="도형 퍼즐 조각을 탐험하는 어린이"
                     onerror="this.style.display='none'; document.getElementById('fallback-forest-illus').classList.remove('hidden');"
                     class="absolute inset-0 w-full h-full object-cover object-right select-none pointer-events-none" />
@@ -144,14 +144,14 @@
 
                 <div class="absolute inset-0 bg-gradient-to-r from-[#F6F2E9] via-[#F6F2E9]/92 sm:via-[#F6F2E9]/68 to-transparent pointer-events-none"></div>
 
-                <div class="relative z-10 w-full md:w-[58%] px-5 py-4 sm:px-8 sm:py-5">
-                    <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                <div class="relative z-10 w-full md:w-[54%] px-5 py-4 sm:px-8 sm:py-5">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E8F2DF] border border-[#C3DBA9] text-[11px] font-extrabold text-[#3B5E26] shadow-2xs">
                             <span>🌲</span>
                             <span>공간지각 · 기하 탐구</span>
                         </span>
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/90 border border-[#DFD3BE] text-[11px] font-bold text-[#6E5D4F]">
-                            12개 주제 · 521문항
+                            12개 주제 · 547문항
                         </span>
                         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B47B38] text-white text-[11px] font-extrabold shadow-2xs">
                             <span>달성률</span>
@@ -159,7 +159,7 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-baseline gap-2.5 mb-1.5">
+                    <div class="flex flex-wrap items-baseline gap-2.5 mb-1">
                         <h1 class="text-xl sm:text-2xl md:text-[26px] font-black text-[#2F2A24] tracking-tight leading-tight">
                             도형 탐험대 <span class="text-[#4B7432]">숲속 아지트</span>
                         </h1>
@@ -284,7 +284,7 @@
             { id: 'rotate', num: 7, title: '도형 돌리기', sub: '색칠 칸 · 다각형 · 연속 3단계 · 중심점 회전 (1~4단계)', tag: '회전 이동', iconBg: '#C8924C', accentBg: '#F9EFE0', accentText: '#8C5B1B', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>` },
             { id: 'congruent', num: 8, title: '합동도형', sub: '모양과 크기가 같은 합동 찾기 & 똑같이 나누기 (1~4단계)', tag: '합동·분할', iconBg: '#678198', accentBg: '#E7EEF4', accentText: '#3A5268', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="4 6 11 6 11 11 8 11 8 18 4 18"/><polygon points="13 6 17 6 17 13 20 13 20 18 13 18"/></svg>` },
             { id: 'perimeter', num: 9, title: '도형의 둘레', sub: '사각·삼각·육각 단위 도형으로 둘레 구하고 만들기 (1~4단계)', tag: '둘레 측정', iconBg: '#7A9763', accentBg: '#ECF3E5', accentText: '#466131', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h10v6h6v8H4V5z"/></svg>` },
-            { id: 'area', num: 10, title: '도형의 넓이', sub: '성냥개비 도형 넓이 세기 & 옮겨 만들기 (1~5단계)', tag: '넓이 탐구', iconBg: '#BF747A', accentBg: '#F8E9EA', accentText: '#8A4248', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>` },
+            { id: 'area', num: 10, title: '도형의 넓이', sub: '성냥개비 도형 넓이 세기 & 옮겨 만들기 (1~4단계)', tag: '넓이 탐구', iconBg: '#BF747A', accentBg: '#F8E9EA', accentText: '#8A4248', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>` },
             { id: 'cube', num: 11, title: '쌓기나무', sub: '입체 개수 세기 · 층수 적기 · 위·앞·옆 모양과 직접 쌓기 (1~5단계)', tag: '입체 추론', iconBg: '#947B5E', accentBg: '#F3ECE2', accentText: '#624E36', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>` },
             { id: 'net', num: 12, title: '펼친그림', sub: '펼친 그림 접어 정육면체·직육면체 완성하기 (1~5단계)', tag: '전개도 입체', iconBg: '#B37862', accentBg: '#F6EBE6', accentText: '#7D4935', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5"/><rect x="3" y="8" width="6" height="5"/><rect x="9" y="8" width="6" height="5"/><rect x="15" y="8" width="6" height="5"/><rect x="9" y="13" width="6" height="5"/></svg>` }
         ];
@@ -296,10 +296,10 @@
             pentomino: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계 (트리플)', count: 6 }],
             geoboard: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
             mirror: [{ title: '1단계', count: 12 }, { title: '2단계', count: 6 }, { title: '3단계', count: 8 }, { title: '4단계', count: 12 }, { title: '5단계 (심화)', count: 14 }],
-            rotate: [{ title: '1단계', count: 8 }, { title: '2단계', count: 8 }, { title: '3단계', count: 2 }, { title: '4단계', count: 6 }],
+            rotate: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 4 }, { title: '4단계', count: 12 }],
             congruent: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
             perimeter: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 16 }, { title: '4단계', count: 12 }],
-            area: [{ title: '1단계', count: 9 }, { title: '2단계', count: 12 }, { title: '3단계', count: 6 }, { title: '4단계', count: 8 }, { title: '5단계 (탐구)', count: 3 }],
+            area: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
             cube: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 8 }, { title: '4단계', count: 8 }, { title: '5단계 (추론)', count: 8 }],
             net: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }, { title: '5단계', count: 12 }]
         };

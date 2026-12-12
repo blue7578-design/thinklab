@@ -3,7 +3,7 @@ const STORAGE_KEY = "shape_explorer_progress_v1";
 const LOGS_STORAGE_KEY = "shape_explorer_logs_v1";
 const GAS_URL_STORAGE_KEY = "shape_explorer_gas_url_v1";
 
-// 12개 주제 공통 메타데이터 및 단계별 규칙 & 필승 전략 (총 521문항)
+// 12개 주제 공통 메타데이터 및 단계별 규칙 & 필승 전략 (총 547문항)
 const TOPICS_META = [
   {
     id: 1, key: "brick", title: "창의력 블릭",
@@ -71,10 +71,10 @@ const TOPICS_META = [
     id: 7, key: "rotate", title: "도형 돌리기",
     tip: "시계방향 90° 회전하면 '위쪽 변 → 오른쪽 변, 오른쪽 변 → 아래쪽 변'으로 한 바퀴씩 돌아갑니다!",
     stages: [
-      { name: "1단계", count: 8, mission: "왼쪽 격자의 색칠된 모양을 화살표 방향과 각도만큼 돌려 오른쪽 격자에 색칠하세요.", guideTitle: "1단계 · 색칠 칸 회전 이동", guideRule: "제시된 회전 방향(시계/반시계)과 각도(90°, 180°, 270°)만큼 격자 전체를 돌렸을 때 색칠되는 칸을 칠하세요.", guideStrategy: "격자 판 전체를 고개만 살짝 기울여 돌린다고 상상해 보세요. 왼쪽 위 모서리가 어디로 이동하는지 먼저 기준을 잡으세요!" },
-      { name: "2단계", count: 8, mission: "왼쪽 모눈 위 다각형을 화살표 방향과 각도만큼 돌려 오른쪽 모눈의 꼭짓점을 이어 그리세요.", guideTitle: "2단계 · 다각형 선분 돌리기", guideRule: "오른쪽 모눈판의 격자점을 차례로 눌러 회전된 다각형의 모든 변을 연결한 뒤 [정답 확인]을 누르세요.", guideStrategy: "도형의 가장 긴 수직·수평 변이 90° 회전 후 수평·수직 변으로 바뀌는 것부터 먼저 그리면 나머지 꼭짓점이 쉽게 보입니다!" },
-      { name: "3단계", count: 2, mission: "원래 모양에서 출발해 ① 시계 90° → ② 시계 180° → ③ 시계 270° 세 격자판을 차례로 완성하세요.", guideTitle: "3단계 · 연속 3단계 회전 완성", guideRule: "세 개의 격자판 모두에 각각 90°, 180°, 270° 회전한 다각형을 완성해야 합니다.", guideStrategy: "①번(90°)을 완성한 뒤, ①번 모양을 다시 시계방향으로 90° 돌리면 ②번(180°)이 됩니다!" },
-      { name: "4단계", count: 6, mission: "모눈 한가운데 회전의 중심(●)을 기준으로 지정된 각도와 방향만큼 돌린 모양을 그리세요.", guideTitle: "4단계 · 중심점(●) 기준 회전", guideRule: "가운데 중심점(●)을 고정한 채 도형을 회전시킨 위치를 그립니다.", guideStrategy: "중심점(●)에서 각 꼭짓점까지 '오른쪽 몇 칸, 위 몇 칸' 떨어져 있는지 세어 90°씩 방향을 돌려 찍어보세요!" }
+      { name: "1단계", count: 12, mission: "왼쪽 격자의 색칠된 모양을 화살표 방향과 각도만큼 돌려 오른쪽 격자에 색칠하세요.", guideTitle: "1단계 · 색칠 칸 회전 이동", guideRule: "제시된 회전 방향(시계/반시계)과 각도(90°, 180°, 270°)만큼 격자 전체를 돌렸을 때 색칠되는 칸을 칠하세요.", guideStrategy: "격자 판 전체를 고개만 살짝 기울여 돌린다고 상상해 보세요. 왼쪽 위 모서리가 어디로 이동하는지 먼저 기준을 잡으세요!" },
+      { name: "2단계", count: 12, mission: "왼쪽 모눈 위 다각형을 화살표 방향과 각도만큼 돌려 오른쪽 모눈의 꼭짓점을 이어 그리세요.", guideTitle: "2단계 · 다각형 선분 돌리기", guideRule: "오른쪽 모눈판의 격자점을 차례로 눌러 회전된 다각형의 모든 변을 연결한 뒤 [정답 확인]을 누르세요.", guideStrategy: "도형의 가장 긴 수직·수평 변이 90° 회전 후 수평·수직 변으로 바뀌는 것부터 먼저 그리면 나머지 꼭짓점이 쉽게 보입니다!" },
+      { name: "3단계", count: 4, mission: "원래 모양에서 출발해 ① 시계 90° → ② 시계 180° → ③ 시계 270° 세 격자판을 차례로 완성하세요.", guideTitle: "3단계 · 연속 3단계 회전 완성", guideRule: "세 개의 격자판 모두에 각각 90°, 180°, 270° 회전한 다각형을 완성해야 합니다.", guideStrategy: "①번(90°)을 완성한 뒤, ①번 모양을 다시 시계방향으로 90° 돌리면 ②번(180°)이 됩니다!" },
+      { name: "4단계", count: 12, mission: "모눈 한가운데 회전의 중심(●)을 기준으로 지정된 각도와 방향만큼 돌린 모양을 그리세요.", guideTitle: "4단계 · 중심점(●) 기준 회전", guideRule: "가운데 중심점(●)을 고정한 채 도형을 회전시킨 위치를 그립니다.", guideStrategy: "중심점(●)에서 각 꼭짓점까지 '오른쪽 몇 칸, 위 몇 칸' 떨어져 있는지 세어 90°씩 방향을 돌려 찍어보세요!" }
     ]
   },
   {
@@ -101,11 +101,10 @@ const TOPICS_META = [
     id: 10, key: "area", title: "도형의 넓이",
     tip: "성냥개비 도형의 넓이를 셀 때는 [📐 보조 점선 보기]를 켜면 안쪽에 들어가는 단위 칸이 선명하게 보여요!",
     stages: [
-      { name: "1단계", count: 9, mission: "작은 정사각형 1개의 넓이를 1이라 할 때, 성냥개비로 둘러싸인 도형의 넓이를 구하세요.", guideTitle: "1단계 · 성냥개비 도형 넓이 구하기 (사각)", guideRule: "성냥개비 테두리 안쪽에 들어가는 단위 정사각형의 개수를 세어 입력칸에 적으세요.", guideStrategy: "툴바의 [📐 보조 점선 보기]를 누르거나 도형 안쪽 칸을 터치하면 번호를 매기며 쉽게 셀 수 있습니다!" },
+      { name: "1단계", count: 12, mission: "작은 정사각형 1개의 넓이를 1이라 할 때, 성냥개비로 둘러싸인 도형의 넓이를 구하세요.", guideTitle: "1단계 · 성냥개비 도형 넓이 구하기 (사각)", guideRule: "성냥개비 테두리 안쪽에 들어가는 단위 정사각형의 개수를 세어 입력칸에 적으세요.", guideStrategy: "툴바의 [📐 보조 점선 보기]를 누르거나 도형 안쪽 칸을 터치하면 번호를 매기며 쉽게 셀 수 있습니다!" },
       { name: "2단계", count: 12, mission: "작은 정삼각형 1개의 넓이를 1이라 할 때, 성냥개비 도형의 넓이를 구하세요.", guideTitle: "2단계 · 성냥개비 도형 넓이 구하기 (삼각)", guideRule: "정삼각형 모눈 위 성냥개비 도형 안에 들어가는 단위 정삼각형 개수를 세어 입력합니다.", guideStrategy: "위를 향한 정삼각형(▲)과 아래를 향한 정삼각형(▼)을 각각 나누어 세어 더하면 실수하지 않습니다!" },
-      { name: "3단계", count: 6, mission: "성냥개비를 정해진 개수만큼만 움직여 목표 넓이의 닫힌 모양을 만드세요. (사각 모눈)", guideTitle: "3단계 · 성냥개비 이동으로 넓이 바꾸기 (사각)", guideRule: "기존 성냥개비를 클릭해 집은 뒤 빈 점선에 놓아 이동 횟수 안에 목표 넓이의 닫힌 다각형을 만듭니다.", guideStrategy: "모서리의 성냥개비 2개를 안쪽으로 꺾어 접으면 둘레는 그대로인데 넓이만 1칸씩 줄어듭니다!" },
-      { name: "4단계", count: 8, mission: "정삼각형 모눈 위 성냥개비를 정해진 개수만큼 움직여 목표 넓이를 만드세요.", guideTitle: "4단계 · 성냥개비 이동으로 넓이 바꾸기 (삼각)", guideRule: "정해진 이동 횟수만큼 성냥개비를 옮겨 목표 넓이의 닫힌 다각형을 완성합니다.", guideStrategy: "큰 정삼각형의 꼭짓점 2개를 안쪽으로 접어 넣으면 정삼각형 1칸만큼 넓이가 줄어듭니다!" },
-      { name: "5단계", count: 3, mission: "성냥개비 12개(둘레 12)를 모두 사용해 문제에 제시된 목표 넓이의 닫힌 도형을 만드세요.", guideTitle: "5단계 · 같은 둘레(12) · 다른 넓이 탐구", guideRule: "성냥개비 12개로 끊어짐 없는 하나의 닫힌 도형을 만들어 목표 넓이(9, 7, 5 등)를 완성합니다.", guideStrategy: "3×3 정사각형(넓이 9)에서 시작해 모서리를 계단처럼 안으로 접어 넣으면 넓이가 줄어듭니다!" }
+      { name: "3단계", count: 12, mission: "사각 모눈 위 성냥개비를 정해진 개수만큼 움직이거나 배치해 목표 넓이의 닫힌 도형을 만드세요.", guideTitle: "3단계 · 사각 성냥개비 넓이 조작 & 둘레·넓이 탐구", guideRule: "1~9번은 성냥개비를 정해진 개수만큼 움직여 목표 넓이를 만들고, 10~12번은 성냥개비 12개(둘레 12)를 모두 사용해 목표 넓이의 닫힌 도형을 만듭니다.", guideStrategy: "모서리의 성냥개비 2개를 안쪽으로 꺾어 접으면 둘레는 그대로인데 넓이만 1칸씩 줄어듭니다!" },
+      { name: "4단계", count: 12, mission: "정삼각형 모눈 위 성냥개비를 정해진 개수만큼 움직여 목표 넓이의 닫힌 모양을 만드세요.", guideTitle: "4단계 · 삼각 성냥개비 넓이 조작", guideRule: "정해진 이동 횟수만큼 성냥개비를 옮겨 목표 넓이의 닫힌 다각형을 완성합니다.", guideStrategy: "큰 정삼각형이나 사다리꼴의 꼭짓점 2개를 안쪽으로 접어 넣으면 정삼각형 1칸만큼 넓이가 줄어듭니다!" }
     ]
   },
   {
@@ -200,7 +199,7 @@ function injectCommonWorkspaceLayout() {
 
   document.body.innerHTML = `
     <header class="w-full bg-white/95 backdrop-blur-md border-b border-[#E5DEC9] sticky top-0 z-30 shrink-0">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-13 flex items-center justify-between gap-2">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-2">
         <div onclick="goHome()" title="도형 탐험대 홈으로 이동" class="flex items-center gap-2.5 cursor-pointer group">
           <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F97316] to-[#EA580C] flex items-center justify-center shadow-sm text-white group-hover:scale-105 transition">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -226,57 +225,55 @@ function injectCommonWorkspaceLayout() {
             <span class="text-[#F59E0B]">★</span>
             <span>완료</span>
             <span id="header-solved-count" class="text-[#EA580C] font-extrabold">0</span>
-            <span class="text-[#9C9283]">/ <span id="header-total-count">521</span></span>
+            <span class="text-[#9C9283]">/ <span id="header-total-count">547</span></span>
           </div>
         </div>
       </div>
     </header>
 
-    <section id="game-view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-2.5 md:h-[calc(100dvh-3.25rem)] md:overflow-hidden">
+    <section id="game-view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-2 md:h-[calc(100dvh-2.75rem)] md:overflow-hidden">
       <div class="flex flex-col md:flex-row gap-3 items-stretch h-full">
 
-        <!-- 좌측 사이드바 -->
-        <aside class="w-full md:w-[238px] lg:w-[258px] shrink-0 bg-white rounded-3xl border border-[#E5DEC9] p-3.5 lg:p-4 flex flex-col justify-between shadow-xs md:overflow-y-auto">
-          <div>
-            <button id="btn-go-home" onclick="goHome()"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] transition cursor-pointer mb-2.5 active:scale-95">
-              <span>←</span>
-              <span>메인으로</span>
-            </button>
-
-            <div class="flex items-center gap-2 mb-2.5 pb-2.5 border-b border-[#F3EFE6]">
-              <span id="game-topic-badge" class="px-2 py-0.5 rounded-lg bg-[#FFF0E5] text-[#C2410C] text-xs font-extrabold shrink-0">주제 1</span>
-              <h2 id="game-topic-title" class="text-base font-black text-[#2F2A24] tracking-tight truncate">창의력 블릭</h2>
+        <!-- 좌측 사이드바 (태블릿 브라우저 실제 뷰포트 560~650px에서도 하단 탐험 포인트가 100% 보이도록 최적화) -->
+        <aside id="shape-sidebar" class="w-full md:w-[244px] lg:w-[260px] shrink-0 bg-white rounded-2xl border border-[#E5DEC9] p-2.5 flex flex-col justify-between gap-1.5 shadow-xs md:h-full md:max-h-full md:min-h-0 md:overflow-hidden">
+          <div class="flex flex-col min-h-0 flex-1 overflow-hidden">
+            <div class="flex items-center justify-between gap-1.5 mb-1 shrink-0">
+              <button id="btn-go-home" onclick="goHome()"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-[11px] font-bold text-[#5C5346] transition cursor-pointer active:scale-95">
+                <span>←</span>
+                <span>메인으로</span>
+              </button>
+              <span id="game-topic-badge" class="px-2 py-0.5 rounded-md bg-[#FFF0E5] text-[#C2410C] text-[11px] font-extrabold shrink-0">주제 1</span>
             </div>
 
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
-              <span id="level-progress-text" class="text-xs font-extrabold text-[#EA580C]">0 / 12 완료</span>
+            <div class="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-[#F3EFE6] shrink-0">
+              <h2 id="game-topic-title" class="text-sm lg:text-base font-black text-[#2F2A24] tracking-tight truncate">창의력 블릭</h2>
+              <span id="level-progress-text" class="text-[11px] font-extrabold text-[#EA580C] shrink-0">0 / 12 완료</span>
             </div>
 
-            <div id="level-tabs" class="grid grid-cols-3 gap-1.5 mb-2.5"></div>
+            <div id="level-tabs" class="grid grid-cols-3 gap-1 mb-1.5 shrink-0"></div>
 
-            <!-- 📖 규칙 & 필승 전략 버튼 (단계 첫 진입 시 모달 자동 오픈) -->
+            <!-- 📖 규칙 & 필승 전략 버튼 -->
             <button onclick="openStageGuideModal(true)"
-              class="w-full py-2 px-3 mb-3 rounded-xl bg-[#FEF9E7] hover:bg-[#FEF3C7] border border-[#FDE68A] text-xs font-extrabold text-[#B45309] flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs active:scale-95">
+              class="w-full py-1 px-2 mb-1.5 rounded-lg bg-[#FEF9E7] hover:bg-[#FEF3C7] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309] flex items-center justify-center gap-1 transition cursor-pointer shrink-0">
               <span>📖</span>
               <span>규칙 &amp; 필승 전략</span>
             </button>
 
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <span id="stage-desc-label" class="text-xs font-extrabold text-[#475569]">1단계:</span>
-                <span id="level-rule-badge" class="text-[10px] font-extrabold text-[#C2410C] bg-[#FFF0E5] px-2 py-0.5 rounded-md border border-[#FED7AA]">도전</span>
+            <div class="flex flex-col min-h-0 flex-1 overflow-hidden">
+              <div class="flex items-center justify-between mb-1 shrink-0">
+                <span id="stage-desc-label" class="text-[11px] font-extrabold text-[#475569]">1단계:</span>
+                <span id="level-rule-badge" class="text-[10px] font-extrabold text-[#C2410C] bg-[#FFF0E5] px-1.5 py-0.5 rounded border border-[#FED7AA]">도전</span>
               </div>
-              <div id="problem-tabs" class="grid grid-cols-4 gap-1.5"></div>
+              <div id="problem-tabs" class="grid grid-cols-5 gap-1 overflow-y-auto pr-0.5 min-h-0 flex-1 content-start"></div>
             </div>
           </div>
 
-          <!-- 하단 컴팩트 💡 탐험 포인트 -->
-          <div class="mt-3 pt-2.5 border-t border-[#F3EFE6]">
-            <div class="rounded-xl bg-[#FFF7F0] border border-[#FED7AA] px-2.5 py-2">
-              <div class="text-[11px] font-extrabold text-[#C2410C] mb-0.5">💡 탐험 포인트</div>
-              <p id="wsTopicTip" class="text-[11px] text-[#5C4E40] leading-snug"></p>
+          <!-- 하단 컴팩트 💡 탐험 포인트 (항상 하단에 고정 표시) -->
+          <div class="pt-1.5 border-t border-[#F3EFE6] shrink-0">
+            <div class="rounded-xl bg-[#FFF7F0] border border-[#FED7AA] px-2.5 py-1.5">
+              <div class="text-[11px] font-extrabold text-[#C2410C] leading-tight mb-0.5">💡 탐험 포인트</div>
+              <p id="wsTopicTip" class="text-[10.5px] text-[#5C4E40] leading-snug line-clamp-3"></p>
             </div>
           </div>
         </aside>
@@ -836,7 +833,7 @@ function renderLevelAndProblemTabs() {
     const active = idx === curL;
     return `
       <button onclick="loadTopicProblemByIndex(${idx}, 0, true)" ${isLocked ? "disabled" : ""}
-        class="py-1.5 px-1 rounded-xl text-xs font-extrabold transition ${
+        class="py-1 px-1 rounded-xl text-xs font-extrabold transition ${
           isLocked
             ? "bg-slate-100 text-slate-300 border border-slate-200 cursor-not-allowed"
             : active
@@ -878,7 +875,7 @@ function renderLevelAndProblemTabs() {
     }
     qHtml += `
       <button onclick="loadTopicProblemByIndex(${curL}, ${idx}, false)"
-        class="h-8.5 lg:h-9 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
+        class="h-6 lg:h-7 rounded-full text-[11px] font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
         ${solved && !active ? "✓" : idx + 1}
       </button>
     `;
