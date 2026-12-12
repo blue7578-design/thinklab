@@ -51,3 +51,116 @@ body {
 
 /* 통합 교무실 정책: 하위 문제 페이지에서 교무실 버튼 숨김 */
 #btn-teacher-center { display: none !important; }
+
+/* 풀이 화면의 터치 영역과 글자 크기 */
+#wsStageButtons, #wsQuestionGrid {
+ display:grid !important; gap:6px !important;
+ grid-template-columns: repeat(4, minmax(0,1fr)) !important;
+}
+#wsQuestionGrid {grid-template-columns:repeat(4,minmax(0,1fr)) !important;}
+#wsStageButtons button, #wsQuestionGrid button {
+ height:clamp(38px,5.8dvh,46px) !important; padding:0 1px !important;
+ font-size:clamp(14px,1.8dvh,16px) !important; line-height:1.1 !important;
+ white-space:nowrap; touch-action:manipulation;
+}
+#wsActionButtons {justify-content:flex-end !important;gap:6px !important;max-width:100%;}
+#wsActionButtons > button {
+ min-height:40px !important; padding:5px 10px !important; font-size:14px !important;
+ line-height:1.25 !important; border-radius:12px !important;white-space:nowrap;
+}
+#wsActionButtons > button:is(#btn-hint,#btn-reset,[onclick*="Hint"],[onclick^="reset"],[onclick^="clearPizza"]) {min-width:80px;}
+#wsMissionText {
+ font-size:clamp(16px,1.4vw,16.5px) !important;line-height:1.42 !important;
+ white-space:normal !important;overflow-wrap:anywhere;word-break:keep-all;
+}
+
+#wsFeedbackBox {font-size:14px;align-self:flex-start;}
+#wsTopicTip, #shape-sidebar #wsTopicTip {font-size:13px !important;line-height:1.42 !important;}
+aside:has(#wsStageButtons) + div, #shape-sidebar + div {min-width:0;}
+@media(min-width:768px){
+ #shape-sidebar + div, aside:has(#wsStageButtons) + div {padding:10px;gap:8px;}
+ #board-viewport:has(.geo-one,.geo-wide,.geo-pair), #wsBoardArea:has(.bead-panel) {
+  container-type:size; min-height:265px; padding:0;
+ }
+}
+
+.bead-panel {--space:calc(100vw - 108px);padding:12px!important;}
+.bead-cell {width:clamp(32px,calc((var(--space) + var(--gap)) / var(--n) - var(--gap)),var(--limit));aspect-ratio:1;}
+.bead-ball {width:56%;aspect-ratio:1;}
+@media(min-width:768px){
+ .bead-panel {--space:min(100cqw - 44px,100cqh - 44px); padding:18px!important;}
+}
+
+/* 태블릿 방향별 배치 */
+@media(min-width:768px) and (orientation:portrait) {
+ #workspaceView > div {display:flex!important;flex-direction:column!important;gap:9px!important;}
+ #workspaceView aside {width:100%!important;height:auto!important;flex:none!important;padding:10px 12px!important;display:block!important;}
+ #workspaceView aside > div:first-child {display:grid;grid-template-columns: minmax(232px,36%) 1fr; column-gap:18px;row-gap:4px;align-items:center;}
+ #workspaceView aside > div:first-child > * {grid-column:1;margin:0!important;min-height:0;}
+ #workspaceView aside > div:first-child > :last-child {grid-column:2;grid-row:1 / span 6;align-self:center;}
+ #workspaceView aside #wsQuestionGrid {grid-template-columns:repeat(6,minmax(0,1fr))!important;flex:auto!important;}
+ #workspaceView aside #wsQuestionGrid button, #workspaceView aside #wsStageButtons button {height:42px!important;}
+ #workspaceView aside > div:last-child {padding:0!important;margin-top:6px!important;border:0;}
+ #workspaceView aside > div:last-child > div {display:flex;align-items:center;gap:10px;padding:6px 10px;}
+ #workspaceView aside > div:last-child > div > :first-child {flex-shrink:0;margin:0;}
+ #workspaceView aside + div {flex:1;min-height:0;width:100%;}
+}
+@media(min-width:768px) and (max-height:680px) {
+ #workspaceView aside {padding:7px 9px!important;}
+ #workspaceView aside #wsStageButtons button,#workspaceView aside #wsQuestionGrid button {height:40px!important;}
+}
+
+@media(min-width:768px) and (orientation:landscape) and (max-width:1000px) {
+ #workspaceView > div > aside {width:222px;}
+}
+@media(min-width:768px) and (max-height:680px) {
+ #workspaceView > div > aside + div {padding:6px;gap:5px;}
+ #workspaceView > div > aside + div > .border-dashed {padding:6px 10px;}
+ #workspaceView > div > aside + div > div:first-child {padding:4px 8px;}
+}
+#board-viewport, #wsBoardArea {align-items:safe center;justify-content:safe center;}
+
+@media(min-width:768px) and (max-width:1023px) {
+ #wsBoardArea > .lg\:flex-row {flex-direction:row;}
+}
+@media(min-width:768px) and (max-width:1023px) {
+ #wsBoardArea .lg\:grid-cols-12 {grid-template-columns:repeat(12,minmax(0,1fr));}
+ #wsBoardArea .lg\:col-span-7 {grid-column:span 7;}
+ #wsBoardArea .lg\:col-span-5 {grid-column:span 5;}
+}
+@media(min-width:768px) and (max-height:680px) {
+ #wsBoardArea > div:has(#patternReasonTextarea) {max-width:min(100%,80dvh);gap:4px;}
+ #wsBoardArea > div:has(#patternReasonTextarea) > div {padding:5px;}
+ #patternReasonTextarea {min-height:44px;max-height:54px;}
+}
+#wsBoardArea textarea {font-size:16px;scroll-margin:24px;}
+
+/* 두 도구를 한 묶음으로 유지해 다른 버튼의 표시 여부와 관계없이 오른쪽에 둔다. */
+#wsActionButtons, #top-tray-bar > div:last-child {margin-inline-start:auto;}
+.study-tools {
+ display:grid;grid-template-columns:96px 112px;gap:6px;align-items:center;
+ order:10;flex:none;max-width:100%;
+}
+body .study-tools > button {
+ width:100%!important;height:44px!important;min-height:44px!important;
+ font-size:14px!important;line-height:1.2!important;padding:0 4px!important;
+ border-radius:12px!important;justify-content:center;white-space:nowrap;touch-action:manipulation;
+}
+.study-tools button:focus-visible {outline:3px solid #385d8b;outline-offset:2px;}
+@media(max-width:480px) {
+ .study-tools {grid-template-columns:78px 108px;}
+}
+@media(min-width:768px){
+ #level-tabs button,#wsStageButtons button,#lab-common-sidebar .stage-tabs-bar button,
+ #shape-sidebar #problem-tabs button,#wsQuestionGrid button,#lab-common-sidebar .problem-num-grid button{
+  min-height:44px!important;
+ }
+ #wsMissionText,[id$="TopMissionText"] {font-size:16.5px!important;}
+}
+
+@media(min-width:768px) {
+ #wsBoardArea {padding-block:0;}
+ #workspaceView .border-dashed > div:first-child:has(#wsMissionText) {gap:4px;}
+ #workspaceView div:has(> #wsMissionText) {padding:4px 10px;}
+ #workspaceView div:has(> #wsActionButtons) {gap:4px;}
+}

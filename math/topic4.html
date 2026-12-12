@@ -106,6 +106,7 @@
 <link rel="stylesheet" href="common-tablet.css">
     <link rel="stylesheet" href="./common.css" />
     <script src="./common.js"></script>
+    <script defer src="../tablet-board.js"></script>
 </head>
 <body class="topic-workspace-body min-h-screen flex flex-col font-sans antialiased selection:bg-lavender-200 selection:text-lavender-800">
 
@@ -133,7 +134,7 @@
                         <span id="t4SavedCountBadge" class="px-1.5 py-0.2 rounded-full bg-white text-lavender-700 text-[11px] font-black">0</span>
                     </button>
 
-                    <button type="button" onclick="toggleT4Hint()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#B45309] border border-[#FCD34D] shadow-2xs transition-colors cursor-pointer">
+                    <div class="study-tools"><button type="button" onclick="toggleT4Hint()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#B45309] border border-[#FCD34D] shadow-2xs transition-colors cursor-pointer">
                         <span>💡</span>
                         <span>힌트</span>
                     </button>
@@ -141,7 +142,7 @@
                     <button type="button" onclick="resetPyramidInputs()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] shadow-2xs transition-colors cursor-pointer">
                         <span>🔄</span>
                         <span>빈칸 초기화</span>
-                    </button>
+                    </button></div>
                 </div>
 
                 <!-- 2. 하단 메인 화이트 캔버스 카드 -->
@@ -258,14 +259,7 @@
                                 <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-amber-50 border border-amber-400 inline-block"></span>합계 불일치</span>
                             </div>
 
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="goToPrevT4Problem()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-beige-100 hover:bg-beige-200 text-beige-800 transition-colors cursor-pointer">
-                                    ← 이전
-                                </button>
-                                <button type="button" onclick="goToNextT4Problem()" class="px-4 py-1.5 rounded-xl text-xs font-extrabold text-white bg-lavender-600 hover:bg-lavender-700 shadow-xs transition-colors cursor-pointer">
-                                    다음 문제 →
-                                </button>
-                            </div>
+
                         </div>
 
                     </div>

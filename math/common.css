@@ -624,3 +624,134 @@ body.topic-workspace-body {
 
 /* 통합 교무실 정책: 하위 문제 페이지에서 교무실 버튼 숨김 */
 #btn-teacher-center { display: none !important; }
+
+/* 풀이 화면의 터치 영역과 글자 크기 */
+#lab-common-sidebar .stage-tabs-bar, #lab-common-sidebar .problem-num-grid {
+ display:grid !important; gap:6px !important;
+ grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+}
+#lab-common-sidebar .problem-num-grid {grid-template-columns:repeat(5,minmax(0,1fr)) !important;}
+#lab-common-sidebar .stage-tabs-bar button, #lab-common-sidebar .problem-num-grid button {
+ height:clamp(38px,5.8dvh,46px) !important; padding:0 1px !important;
+ font-size:clamp(14px,1.8dvh,16px) !important; line-height:1.1 !important;
+ white-space:nowrap; touch-action:manipulation;
+}
+.lab-main-column .top-control-strip {justify-content:flex-end !important;gap:6px !important;max-width:100%;}
+.lab-main-column .top-control-strip > button {
+ min-height:40px !important; padding:5px 10px !important; font-size:14px !important;
+ line-height:1.25 !important; border-radius:12px !important;white-space:nowrap;
+}
+.lab-main-column .top-control-strip > button:is(#btn-hint,#btn-reset,[onclick*="Hint"],[onclick^="reset"],[onclick^="clearPizza"]) {min-width:80px;}
+[id$="TopMissionText"] {
+ font-size:clamp(16px,1.4vw,16.5px) !important;line-height:1.42 !important;
+ white-space:normal !important;overflow-wrap:anywhere;word-break:keep-all;
+}
+
+#lab-common-sidebar {overflow-y:auto!important;}
+#lab-common-sidebar .compact-tip-box {font-size:13px;line-height:1.4;}
+.lab-main-column .top-control-strip > button:has(+button[onclick*="Hint"]) {margin-right:auto;}
+
+/* 태블릿 방향별 배치 */
+@media(min-width:768px) and (orientation:portrait) {
+ .lab-workspace {display:flex!important;flex-direction:column!important;gap:9px!important;}
+ #lab-common-sidebar {width:100%!important;height:auto!important;flex:none!important;padding:10px 12px!important;display:block!important;}
+ #lab-common-sidebar > div:first-child {display:grid;grid-template-columns: minmax(232px,36%) 1fr; column-gap:18px;row-gap:4px;align-items:center;}
+ #lab-common-sidebar > div:first-child > * {grid-column:1;margin:0!important;min-height:0;}
+ #lab-common-sidebar > div:first-child > :last-child {grid-column:2;grid-row:1 / span 6;align-self:center;}
+ #lab-common-sidebar .problem-num-grid {grid-template-columns:repeat(6,minmax(0,1fr))!important;flex:auto!important;}
+ #lab-common-sidebar .problem-num-grid button, #lab-common-sidebar .stage-tabs-bar button {height:42px!important;}
+ .sidebar-bottom-group {padding:0!important;margin-top:6px!important;border:0;}
+ .sidebar-bottom-group > div {display:flex;align-items:center;gap:10px;padding:6px 10px;}
+ .sidebar-bottom-group > div > :first-child {flex-shrink:0;margin:0;}
+ #lab-common-sidebar + div {flex:1;min-height:0;width:100%;}
+}
+@media(min-width:768px) and (max-height:680px) {
+ #lab-common-sidebar {padding:7px 9px!important;}
+ #lab-common-sidebar .stage-tabs-bar button,#lab-common-sidebar .problem-num-grid button {height:40px!important;}
+}
+
+.lab-main-column .main-canvas-dashed {overflow:auto;overscroll-behavior:contain;}
+.lab-main-column .problem-stage-body {justify-content:safe center;align-items:safe center;}
+@media(min-width:768px) and (orientation:portrait) {
+ #lab-common-sidebar .problem-num-grid {grid-template-columns:repeat(5,minmax(0,1fr))!important;}
+}
+@media(min-width:768px) and (max-width:1050px) and (orientation:landscape) {
+ .lab-main-column .main-canvas-dashed .problem-stage-body > div:first-child > div:last-child {min-width:210px!important;}
+ .lab-main-column .main-canvas-dashed #t12VaultCard {min-width:290px!important;}
+ .lab-main-column .main-canvas-dashed #t12MissionColumn {min-width:210px!important;flex-basis:215px!important;}
+}
+@media(min-width:768px) and (max-width:1366px) {
+ .lab-main-column .main-canvas-dashed .problem-stage-body > div:first-child {
+  flex-direction:row!important;align-items:flex-start!important;gap:12px!important;
+  justify-content:safe center!important;flex:none;
+ }
+ .lab-main-column .main-canvas-dashed .problem-stage-body > div:first-child > div:first-child {
+  max-width:min(54%,410px)!important;min-width:0!important;padding:10px!important;gap:6px!important;
+ }
+ .lab-main-column .main-canvas-dashed .problem-stage-body > div:first-child > div:last-child {
+  min-width:0!important;flex:1 1 0!important;padding:0!important;
+ }
+ .lab-main-column .problem-stage-body button[onclick^="submit"],
+ .lab-main-column .problem-stage-body button[onclick*="Hint"] {padding:8px 10px!important;min-height:42px;}
+ .lab-main-column .problem-stage-body #t11MagicBoard {max-width:clamp(230px,40dvh,340px)!important;}
+ .lab-main-column .problem-stage-body #t12VaultCard {flex:auto!important;width:54%!important;}
+ .lab-main-column .problem-stage-body #t12MissionColumn {width:auto!important;max-width:44%!important;}
+ .lab-main-column .problem-stage-body > div > div:last-child > div:first-child {padding:10px!important;}
+ .lab-main-column .problem-stage-body {overscroll-behavior:contain;scroll-padding:12px;}
+ .lab-main-column .problem-stage-body input {font-size:max(16px,1em);}
+}
+@media(min-width:768px) and (max-height:680px) {
+ .lab-workspace .lab-main-column {padding:5px 7px;gap:5px;}
+ .lab-main-column .top-control-strip {padding:4px 7px!important;}
+ .lab-main-column .problem-section-card .main-canvas-dashed {padding:5px 8px!important;}
+ .lab-main-column .problem-stage-body + div {padding-top:4px!important;margin-top:3px!important;}
+ .lab-main-column .problem-stage-body {padding:0!important;}
+}
+
+/* 두 도구를 한 묶음으로 유지해 다른 버튼의 표시 여부와 관계없이 오른쪽에 둔다. */
+#wsActionButtons, #top-tray-bar > div:last-child {margin-inline-start:auto;}
+.study-tools {
+ display:grid;grid-template-columns:96px 112px;gap:6px;align-items:center;
+ order:10;flex:none;max-width:100%;
+}
+body .study-tools > button {
+ width:100%!important;height:44px!important;min-height:44px!important;
+ font-size:14px!important;line-height:1.2!important;padding:0 4px!important;
+ border-radius:12px!important;justify-content:center;white-space:nowrap;touch-action:manipulation;
+}
+.study-tools button:focus-visible {outline:3px solid #385d8b;outline-offset:2px;}
+@media(max-width:480px) {
+ .study-tools {grid-template-columns:78px 108px;}
+}
+@media(min-width:768px){
+ #level-tabs button,#wsStageButtons button,#lab-common-sidebar .stage-tabs-bar button,
+ #shape-sidebar #problem-tabs button,#wsQuestionGrid button,#lab-common-sidebar .problem-num-grid button{
+  min-height:44px!important;
+ }
+ #wsMissionText,[id$="TopMissionText"] {font-size:16.5px!important;}
+}
+
+.lab-main-column .top-control-strip .study-tools {margin-left:auto;}
+@media(min-width:768px) and (max-width:1180px) and (orientation:landscape) {
+ .lab-workspace:has(#lab-common-sidebar) {grid-template-columns:252px minmax(0,1fr)!important;}
+ #lab-common-sidebar .problem-num-grid {gap:4px!important;}
+}
+
+@media(min-width:768px) and (max-height:820px){
+ .lab-main-column .problem-header-row {flex-direction:row;align-items:center;justify-content:space-between;gap:8px!important;}
+ .lab-main-column .problem-header-top-line {display:contents;}
+ .lab-main-column .problem-code-badge {flex:none;white-space:nowrap;}
+ .lab-main-column .problem-status-pill {order:2;flex:none;max-width:25%;white-space:normal;word-break:keep-all;line-height:1.25;}
+ .lab-main-column .problem-stage-body {padding-block:0;justify-content:safe center!important;}
+ .lab-main-column .problem-stage-body + div {padding-top:3px!important;margin-top:2px!important;}
+ .lab-main-column .top-control-strip {padding-block:4px!important;}
+}
+@media(min-width:768px){
+ #t5ObservationTable {max-height:none!important;}
+ #t5ObservationTable > div {margin-block:1px!important;padding-block:2px!important;}
+ #t10WindowBoard {flex:none;max-width:min(360px,52dvh)!important;}
+ :is(#t10WindowBoard,#t11MagicBoard) .grid-cols-3 {grid-template-columns:repeat(3,minmax(0,1fr));}
+ :is(#t10WindowBoard,#t11MagicBoard) .grid-rows-3 {grid-template-rows:repeat(3,minmax(0,1fr));}
+ #t11MagicBoard .grid-cols-4 {grid-template-columns:repeat(4,minmax(0,1fr));}
+ #t11MagicBoard .grid-rows-4 {grid-template-rows:repeat(4,minmax(0,1fr));}
+}

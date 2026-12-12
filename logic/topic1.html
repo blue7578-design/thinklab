@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
   <link rel="stylesheet" href="common.css" />
+    <script defer src="../tablet-board.js"></script>
 </head>
 <body>
   <script>
@@ -55,11 +56,11 @@
       }
       document.getElementById("wsStatusPill").textContent = `채운 구슬: ${currentTotal} / ${targetTotal}개`;
 
-      let cellSizeClass = N === 3 ? "w-16 h-16 sm:w-20 sm:h-20" : N === 5 ? "w-11 h-11 sm:w-13 sm:h-13" : "w-13 h-13 sm:w-15 sm:h-15";
-      let beadSizeClass = N === 3 ? "w-9 h-9 sm:w-11 sm:h-11" : N === 5 ? "w-6 h-6 sm:w-7 sm:h-7" : "w-7 h-7 sm:w-8 sm:h-8";
+      let cellSizeClass = "bead-cell";
+      let beadSizeClass = "bead-ball";
       let badgeSizeClass = N === 5 ? "w-8 h-8 sm:w-9 sm:h-9 text-xs sm:text-sm" : "w-9 h-9 sm:w-10 sm:h-10 text-sm sm:text-base";
 
-      let html = `<div class="inline-flex flex-col items-center select-none bg-white p-3.5 sm:p-5 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
+      let html = `<div style="--n:${N+1};--gap:${N===5?5:7}px;--limit:${N===3?104:N===4?78:68}px" class="bead-panel inline-flex flex-col items-center select-none bg-white p-3.5 sm:p-5 rounded-3xl border border-[#EAE3D5] shadow-2xs">`;
       html += `<div style="display:grid;grid-template-columns:repeat(${N + 1}, minmax(0, 1fr));gap:${N === 5 ? "5px" : "7px"};align-items:center;justify-items:center;"><div></div>`;
 
       for (let c = 0; c < N; c++) {

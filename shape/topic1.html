@@ -7,8 +7,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
+    <script defer src="../tablet-board.js"></script>
 </head>
 <body>
+    <script src="./catalog.js"></script>
     <script src="./common.js"></script>
     <script>
         activeTopic = "brick";
@@ -259,41 +261,7 @@
             return null;
         }
 
-        const ALL_FIVE_BRICKS = ['green', 'blue', 'yellow', 'red', 'purple'];
-        const BRICK_STAGE_SPECS = [
-            {
-                title: '1단계',
-                ruleBadge: '3조각 모두 사용',
-                requiredCount: 3,
-                pieceSets: [
-                    ['green', 'blue', 'yellow'], ['yellow', 'blue', 'green'], ['green', 'blue', 'red'], ['green', 'yellow', 'purple'],
-                    ['blue', 'yellow', 'red'], ['green', 'red', 'purple'], ['blue', 'red', 'purple'], ['yellow', 'red', 'purple'],
-                    ['green', 'blue', 'purple'], ['green', 'red', 'yellow'], ['blue', 'yellow', 'purple'], ['red', 'blue', 'green']
-                ]
-            },
-            {
-                title: '2단계',
-                ruleBadge: '4조각 모두 사용',
-                requiredCount: 4,
-                pieceSets: [
-                    ['green', 'blue', 'yellow', 'red'], ['purple', 'yellow', 'green', 'blue'], ['green', 'red', 'purple', 'yellow'], ['blue', 'red', 'yellow', 'purple'],
-                    ['green', 'blue', 'red', 'purple'], ['yellow', 'blue', 'red', 'green'], ['green', 'purple', 'blue', 'yellow'], ['purple', 'red', 'yellow', 'green'],
-                    ['yellow', 'purple', 'blue', 'red'], ['green', 'red', 'blue', 'yellow'], ['purple', 'blue', 'red', 'green'], ['yellow', 'green', 'blue', 'purple']
-                ]
-            },
-            {
-                title: '3단계',
-                ruleBadge: '5조각 모두 사용',
-                requiredCount: 5,
-                pieceSets: Array.from({ length: 12 }, () => ALL_FIVE_BRICKS)
-            },
-            {
-                title: '4단계 (선택)',
-                ruleBadge: '5개 중 4개 선택',
-                requiredCount: 4,
-                pieceSets: Array.from({ length: 12 }, () => ALL_FIVE_BRICKS)
-            }
-        ];
+        const BRICK_STAGE_SPECS = ShapeCatalog.levels("brick");
 
         const VERIFIED_BRICK_LEVELS = (() => {
             const seenShapes = new Set();

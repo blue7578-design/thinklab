@@ -539,14 +539,14 @@ function injectCommonLayout() {
 
             <div id="wsActionButtons" class="flex flex-wrap items-center gap-1.5">
               ${extraToolbarHtml}
-              <button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer active:scale-95">
+              <div class="study-tools"><button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer active:scale-95">
                 <span>💡</span>
                 <span>힌트</span>
               </button>
               <button onclick="resetCurrentProblem()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#E6F7F2] hover:bg-[#D1F2E8] border border-[#BCEBE0] text-xs font-extrabold text-[#0F766E] transition cursor-pointer active:scale-95">
                 <span>🔄</span>
                 <span>다시하기</span>
-              </button>
+              </button></div>
               <button onclick="checkCurrentAnswer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
                 <span>✨</span>
                 <span>정답 확인</span>
@@ -579,18 +579,8 @@ function injectCommonLayout() {
             <!-- 각 주제별 퍼즐 보드가 그려지는 영역 -->
             <div id="wsBoardArea" class="flex-1 flex flex-col items-center justify-center my-auto py-1.5"></div>
 
-            <!-- 하단 피드백 및 이전/다음 문제 이동 -->
-            <div class="pt-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-              <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl whitespace-pre-line hidden"></div>
-              <div class="flex items-center gap-2 ml-auto">
-                <button id="wsPrevBtn" onclick="prevProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                  ← 이전 문제
-                </button>
-                <button id="wsNextBtn" onclick="nextProblem()" class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                  다음 문제 →
-                </button>
-              </div>
-            </div>
+            <!-- 풀이 피드백 -->
+            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl whitespace-pre-line hidden"></div>
           </div>
         </div>
       </div>
@@ -824,7 +814,7 @@ function renderWorkspace(resetBoard = true) {
           ? "bg-[#0D9488] text-white shadow-xs cursor-pointer"
           : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9] cursor-pointer"
       }">
-        ${isLocked ? "🔒" : st.name}
+        <span title="${st.name}">${isLocked ? "🔒" : (idx + 1) + "단계"}</span>
       </button>
     `;
   }).join("");
@@ -852,10 +842,7 @@ function renderWorkspace(resetBoard = true) {
   }
   document.getElementById("wsQuestionGrid").innerHTML = qHtml;
 
-  document.getElementById("wsPrevBtn").disabled = currentProblemIdx === 0;
-  let nextIdx = currentProblemIdx + 1;
-  if (partnerIdx !== null && partnerIdx === nextIdx) nextIdx++;
-  document.getElementById("wsNextBtn").disabled = nextIdx >= stage.count;
+
   document.getElementById("wsFeedbackBox").classList.add("hidden");
 
   if (typeof renderTopicPuzzle === "function") {

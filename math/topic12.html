@@ -91,6 +91,7 @@
     <link rel="stylesheet" href="common-tablet.css">
     <link rel="stylesheet" href="./common.css" />
     <script src="./common.js"></script>
+    <script defer src="../tablet-board.js"></script>
 </head>
 <body class="topic-workspace-body min-h-screen flex flex-col font-sans antialiased selection:bg-lavender-200 selection:text-lavender-800">
 
@@ -115,7 +116,7 @@
                         <span id="t12SavedCountBadge" class="px-1.5 py-0.2 rounded-full bg-white text-lavender-700 text-[11px] font-black">0</span>
                     </button>
 
-                    <button type="button" onclick="toggleT12Hint()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FFFDF9] hover:bg-beige-100 text-gray-800 border border-[#DFD4BF] shadow-2xs transition-colors cursor-pointer">
+                    <div class="study-tools"><button type="button" onclick="toggleT12Hint()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FFFDF9] hover:bg-beige-100 text-gray-800 border border-[#DFD4BF] shadow-2xs transition-colors cursor-pointer">
                         <span>💡</span>
                         <span>힌트</span>
                     </button>
@@ -123,7 +124,7 @@
                     <button type="button" onclick="resetT12Inputs()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] shadow-2xs transition-colors cursor-pointer">
                         <span>🔄</span>
                         <span>선택 초기화</span>
-                    </button>
+                    </button></div>
                 </div>
 
                 <!-- 2. 하단 메인 화이트 캔버스 카드 -->
@@ -209,14 +210,7 @@
 
                         <div class="pt-3 mt-2 border-t border-beige-100 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-beige-700">
                             <span>단서의 [자리 일치]와 [숫자만 일치]를 비교해 다이얼을 맞추고, 오른쪽 숫자 패드로 소거해 보세요!</span>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="goToPrevT12Problem()" class="px-3 py-1.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 transition-colors cursor-pointer">
-                                    ← 이전
-                                </button>
-                                <button type="button" onclick="goToNextT12Problem()" class="px-4 py-1.5 rounded-xl text-white bg-lavender-600 hover:bg-lavender-700 shadow-xs transition-colors cursor-pointer">
-                                    다음 문제 →
-                                </button>
-                            </div>
+
                         </div>
 
                     </div>

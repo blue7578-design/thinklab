@@ -37,6 +37,7 @@
             background: linear-gradient(105deg, #F4EFE4 0%, #EFE9DA 45%, #E4ECDC 100%);
         }
     </style>
+    <script src="./catalog.js"></script>
 </head>
 <body class="min-h-screen flex flex-col">
     <!-- 상단 헤더 (교무실 버튼 제거, 도형 탐구 완료 현황 표시) -->
@@ -66,7 +67,7 @@
                     <span class="text-[#D99426]">★</span>
                     <span>탐구 완료</span>
                     <span id="header-solved-count" class="text-[#B45309] font-black">0</span>
-                    <span class="text-[#9C9283]">/ <span id="header-total-count">543</span></span>
+                    <span class="text-[#9C9283]">/ <span id="header-total-count">…</span></span>
                 </div>
             </div>
         </div>
@@ -88,7 +89,7 @@
                             <span>공간지각 · 기하 탐구</span>
                         </span>
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/90 border border-[#DFD3BE] text-[11px] font-bold text-[#6E5D4F]">
-                            12개 주제 · 543문항
+                            12개 주제 · <span data-shape-total>…</span>문항
                         </span>
                         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B47B38] text-white text-[11px] font-extrabold shadow-2xs">
                             <span>달성률</span>
@@ -149,25 +150,13 @@
             { id: 'net', num: 12, title: '펼친그림', sub: '펼친 그림 접어 정육면체·직육면체 완성하기 (1~4단계)', tag: '전개도 입체', iconBg: '#B37862', accentBg: '#F6EBE6', accentText: '#7D4935', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="5"/><rect x="3" y="8" width="6" height="5"/><rect x="9" y="8" width="6" height="5"/><rect x="15" y="8" width="6" height="5"/><rect x="9" y="13" width="6" height="5"/></svg>` }
         ];
 
-        const TOPIC_LEVEL_META = {
-            brick: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계 (선택)', count: 12 }],
-            sutile: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
-            tetromino: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
-            pentomino: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계 (트리플)', count: 6 }],
-            geoboard: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
-            mirror: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계 (심화)', count: 12 }],
-            rotate: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 4 }, { title: '4단계', count: 12 }],
-            congruent: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
-            perimeter: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 16 }, { title: '4단계', count: 12 }],
-            area: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
-            cube: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계 (추론)', count: 12 }],
-            net: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }]
-        };
+        const TOPIC_LEVEL_META = Object.fromEntries(Object.entries(ShapeCatalog.counts)
+            .map(([key, counts]) => [key, counts.map(count => ({ count }))]));
 
         let progressData = {};
         function loadProgressFromStorage() { try { progressData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { progressData = {}; } }
-        function getTopicSolvedSet(topicId) { return new Set(Array.isArray(progressData[topicId]) ? progressData[topicId] : []); }
-        function getTotalProblemCount() { return Object.values(TOPIC_LEVEL_META).reduce((sum, lvls) => sum + lvls.reduce((a, l) => a + l.count, 0), 0); }
+        function getTopicSolvedSet(topicId) { return new Set(Array.isArray(progressData[topicId]) ? progressData[topicId].filter(id => ShapeCatalog.valid(topicId, id)) : []); }
+        function getTotalProblemCount() { return ShapeCatalog.total; }
         function updateGlobalSolvedHeader() {
             let solved = 0;
             Object.keys(TOPIC_LEVEL_META).forEach(tid => { solved += getTopicSolvedSet(tid).size; });

@@ -1,10 +1,11 @@
 // 생각을 키워요 PWA 서비스 워커
 // 수정 후 앱에 새 버전을 반영하려면 아래 CACHE_VERSION 숫자만 올려주세요 (예: v1 -> v2)
-const CACHE_VERSION = 'thinking-series-v1';
+const CACHE_VERSION = 'thinking-series-v5';
 
 const CORE_ASSETS = [
   './',
   './index.html',
+  './tablet-board.js',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -14,6 +15,7 @@ const CORE_ASSETS = [
   './images/card-logic.png',
   './shape/home.html',
   './shape/common.css',
+  './shape/catalog.js',
   './shape/common.js',
   './math/home.html',
   './math/common.css',
@@ -38,7 +40,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))
+        keys.filter((key) => key.startsWith('thinking-series-') && key !== CACHE_VERSION).map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())
   );

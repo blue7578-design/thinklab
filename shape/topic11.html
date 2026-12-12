@@ -7,8 +7,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
+    <script defer src="../tablet-board.js"></script>
 </head>
 <body>
+    <script src="./catalog.js"></script>
     <script src="./common.js"></script>
     <script>
         activeTopic = "cube";
@@ -39,84 +41,7 @@ function computeCubeViews(grid) {
             return { top, front, side, total, maxH };
         }
 
-        const CUBE_LEVELS = [
-            {
-                level: 1, title: '1단계', mode: 'countCubes',
-                desc: '쌓기나무로 쌓은 입체 모양을 보고 전체 쌓기나무 개수를 직접 입력하세요',
-                ruleBadge: '쌓기나무 개수 세기 (12문항)',
-                problems: [
-                    { grid: [[1,0,0],[2,1,0],[1,1,0]] },
-                    { grid: [[2,1,0],[1,1,0],[1,0,0]] },
-                    { grid: [[0,2,0],[1,2,1],[0,1,0]] },
-                    { grid: [[2,0,0],[2,1,0],[1,1,1]] },
-                    { grid: [[3,1,0],[2,1,0],[1,0,0]] },
-                    { grid: [[2,2,0],[1,1,0],[1,0,1]] },
-                    { grid: [[3,2,1],[1,1,0],[1,0,0]] },
-                    { grid: [[2,1,1],[2,2,0],[1,0,0]] },
-                    { grid: [[3,2,0],[2,1,1],[1,1,0]] },
-                    { grid: [[3,1,0],[3,2,1],[1,1,0]] },
-                    { grid: [[3,2,1],[2,2,0],[1,1,1]] },
-                    { grid: [[4,2,1],[3,2,1],[2,1,0]] }
-                ]
-            },
-            {
-                level: 2, title: '2단계', mode: 'inputPlan',
-                desc: '입체 모양을 보고 위에서 본 모양(바닥 칸)에 쌓인 층수를 숫자로 직접 입력하세요',
-                ruleBadge: '위에서 본 모양에 층수 적기 (12문항)',
-                problems: [
-                    { grid: [[2,1,0],[1,0,0],[1,1,0]] },
-                    { grid: [[1,2,0],[2,1,0],[0,1,0]] },
-                    { grid: [[2,1,1],[1,0,0],[1,0,0]] },
-                    { grid: [[3,1,0],[2,1,0],[1,0,0]] },
-                    { grid: [[2,2,0],[1,1,1],[0,1,0]] },
-                    { grid: [[3,2,0],[1,1,0],[1,0,1]] },
-                    { grid: [[2,1,2],[1,2,1],[0,1,0]] },
-                    { grid: [[3,2,1],[2,1,0],[1,0,0]] },
-                    { grid: [[3,1,1],[2,2,0],[1,0,1]] },
-                    { grid: [[3,2,0],[2,2,1],[1,1,0]] },
-                    { grid: [[4,2,1],[2,1,0],[1,1,0]] },
-                    { grid: [[3,3,1],[2,1,1],[1,2,0]] }
-                ]
-            },
-            {
-                level: 3, title: '3단계', mode: 'drawViews',
-                desc: '입체 모양을 위 · 앞 · 옆(오른쪽)에서 바라본 모양을 각각 색칠하여 완성하세요',
-                ruleBadge: '위·앞·옆에서 본 모양 그리기 (12문항)',
-                problems: [
-                    { grid: [[2,1,0],[1,0,0],[1,1,0]] },
-                    { grid: [[1,2,0],[2,1,0],[0,1,0]] },
-                    { grid: [[2,1,1],[1,0,0],[1,0,0]] },
-                    { grid: [[3,1,0],[2,1,0],[1,0,0]] },
-                    { grid: [[2,2,0],[1,1,1],[0,1,0]] },
-                    { grid: [[3,2,0],[1,1,0],[1,0,1]] },
-                    { grid: [[2,1,2],[1,2,1],[0,1,0]] },
-                    { grid: [[3,2,1],[2,1,0],[1,0,0]] },
-                    { grid: [[3,1,1],[2,2,0],[1,0,1]] },
-                    { grid: [[3,2,0],[2,2,1],[1,1,0]] },
-                    { grid: [[3,2,1],[2,2,0],[1,1,1]] },
-                    { grid: [[4,2,1],[2,1,0],[1,1,0]] }
-                ]
-            },
-            {
-                level: 4, title: '4단계 (직접 · 추론 쌓기)', mode: 'mixedBuild',
-                desc: '1~4번은 설계도를 보고 직접 쌓고, 5~12번은 위 · 앞 · 옆 모양 세 가지를 만족하도록 추론해 쌓으세요!',
-                ruleBadge: '설계도 및 세 방향 추론 쌓기 (12문항)',
-                problems: [
-                    { subMode: 'buildFromPlan', label: '설계도 보고 쌓기 ①', grid: [[2,1,0],[1,0,0],[1,1,0]] },
-                    { subMode: 'buildFromPlan', label: '설계도 보고 쌓기 ②', grid: [[3,1,0],[2,1,0],[1,0,0]] },
-                    { subMode: 'buildFromPlan', label: '설계도 보고 쌓기 ③', grid: [[3,2,0],[1,1,0],[1,0,1]] },
-                    { subMode: 'buildFromPlan', label: '설계도 보고 쌓기 ④', grid: [[3,2,1],[2,2,0],[1,1,1]] },
-                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ①', grid: [[2,1,0],[1,0,0],[1,1,0]] },
-                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ②', grid: [[1,2,0],[2,1,0],[0,1,0]] },
-                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ③', grid: [[2,1,1],[1,0,0],[1,0,0]] },
-                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ④', grid: [[3,1,0],[2,1,0],[1,0,0]] },
-                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ⑤', grid: [[2,2,0],[1,1,1],[0,1,0]] },
-                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ⑥', grid: [[3,2,0],[1,1,0],[1,0,1]] },
-                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ⑦', grid: [[2,1,2],[1,2,1],[0,1,0]] },
-                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ⑧', grid: [[3,2,1],[2,1,0],[1,0,0]] }
-                ]
-            }
-        ];
+        const CUBE_LEVELS = ShapeCatalog.levels("cube");
 
         CUBE_LEVELS.forEach(lvl => {
             lvl.problems.forEach((p, idx) => {
@@ -427,7 +352,7 @@ function renderIsometricCubeSvg(grid, interactive = false, showDirArrows = true)
 
             return `<div class="bg-white border-2 ${interactive ? 'border-lime-300' : 'border-[#E6D8C5]'} rounded-2xl p-3 shadow-inner flex flex-col items-center justify-center">
                 ${titleBadge}
-                <svg width="${Math.ceil(w)}" height="${Math.ceil(h)}" class="select-none overflow-visible">${svg}</svg>
+                <svg viewBox="0 0 ${Math.ceil(w)} ${Math.ceil(h)}" width="${Math.ceil(w)}" height="${Math.ceil(h)}" class="select-none overflow-visible">${svg}</svg>
             </div>`;
         }
 
@@ -496,7 +421,7 @@ function renderIsometricCubeSvg(grid, interactive = false, showDirArrows = true)
                 { key: 'front', title: '앞에서 본 모양', sub: '바닥선', activeBg: 'bg-orange-400 border-orange-700' },
                 { key: 'side', title: '옆에서 본 모양', sub: '앞 ◀ ─ ▶ 뒤', activeBg: 'bg-emerald-400 border-emerald-700' }
             ];
-            return `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            return `<div class="cube-views grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 ${configs.map(cfg => {
                     const mat = prob.views[cfg.key];
                     const rows = mat.length, cols = mat[0].length;

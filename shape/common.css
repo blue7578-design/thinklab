@@ -217,3 +217,142 @@ body {
 
 /* 통합 교무실 정책: 하위 문제 페이지에서 교무실 버튼 숨김 */
 #btn-teacher-center { display: none !important; }
+
+/* 풀이 화면의 터치 영역과 글자 크기 */
+#level-tabs, #shape-sidebar #problem-tabs {
+ display:grid !important; gap:6px !important;
+ grid-template-columns: repeat(4, minmax(0,1fr)) !important;
+}
+#shape-sidebar #problem-tabs {grid-template-columns:repeat(4,minmax(0,1fr)) !important;}
+#level-tabs button, #shape-sidebar #problem-tabs button {
+ height:clamp(38px,5.8dvh,46px) !important; padding:0 1px !important;
+ font-size:clamp(14px,1.8dvh,16px) !important; line-height:1.1 !important;
+ white-space:nowrap; touch-action:manipulation;
+}
+#top-tray-bar > div:last-child {justify-content:flex-end !important;gap:6px !important;max-width:100%;}
+#top-tray-bar > div:last-child > button {
+ min-height:40px !important; padding:5px 10px !important; font-size:14px !important;
+ line-height:1.25 !important; border-radius:12px !important;white-space:nowrap;
+}
+#top-tray-bar > div:last-child > button:is(#btn-hint,#btn-reset,[onclick*="Hint"],[onclick^="reset"],[onclick^="clearPizza"]) {min-width:80px;}
+#wsMissionText {
+ font-size:clamp(16px,1.4vw,16.5px) !important;line-height:1.42 !important;
+ white-space:normal !important;overflow-wrap:anywhere;word-break:keep-all;
+}
+
+#wsFeedbackBox {font-size:14px;align-self:flex-start;}
+#wsTopicTip, #shape-sidebar #wsTopicTip {font-size:13px !important;line-height:1.42 !important;}
+aside:has(#wsStageButtons) + div, #shape-sidebar + div {min-width:0;}
+@media(min-width:768px){
+ #shape-sidebar + div, aside:has(#wsStageButtons) + div {padding:10px;gap:8px;}
+ #board-viewport:has(.geo-one,.geo-wide,.geo-pair), #wsBoardArea:has(.bead-panel) {
+  container-type:size; min-height:265px; padding:0;
+ }
+}
+
+#shape-sidebar button[onclick^="openStage"] {min-height:34px;font-size:13px;}
+#level-progress-text,#stage-desc-label,#level-rule-badge {font-size:12px;}
+#puzzle-board-wrapper:has(.geo-one,.geo-wide,.geo-pair){width:100%;}
+:is(.geo-one,.geo-wide,.geo-pair) svg {height:auto;touch-action:none;}
+.geo-one svg {width:min(420px,calc(100vw - 100px));}
+.geo-wide svg,.geo-pair svg {max-width:calc(100vw - 100px);}
+@media(min-width:768px){
+ .geo-one svg {width:min(420px,100cqw - 42px,100cqh - 36px);}
+ .geo-pair svg {width:min(400px,50cqw - 58px,100cqh - 70px);}
+ .geo-wide svg {width:min(680px,100cqw - 42px,185cqh - 145px);}
+ #puzzle-board-wrapper:has(.geo-one):has(>div:nth-child(2)) > div:nth-child(2){max-width:min(19rem,40cqw);}
+ #puzzle-board-wrapper:has(>div:nth-child(2)) .geo-one svg {width:min(420px,60cqw - 60px,100cqh - 36px);}
+}
+
+/* 태블릿 방향별 배치 */
+@media(min-width:768px) and (orientation:portrait) {
+ #game-view > div {display:flex!important;flex-direction:column!important;gap:9px!important;}
+ #shape-sidebar {width:100%!important;height:auto!important;flex:none!important;padding:10px 12px!important;display:block!important;}
+ #shape-sidebar > div:first-child {display:grid;grid-template-columns: minmax(232px,36%) 1fr; column-gap:18px;row-gap:4px;align-items:center;}
+ #shape-sidebar > div:first-child > * {grid-column:1;margin:0!important;min-height:0;}
+ #shape-sidebar > div:first-child > :last-child {grid-column:2;grid-row:1 / span 6;align-self:center;}
+ #shape-sidebar #problem-tabs {grid-template-columns:repeat(6,minmax(0,1fr))!important;flex:auto!important;}
+ #shape-sidebar #problem-tabs button, #shape-sidebar #level-tabs button {height:42px!important;}
+ #shape-sidebar > div:last-child {padding:0!important;margin-top:6px!important;border:0;}
+ #shape-sidebar > div:last-child > div {display:flex;align-items:center;gap:10px;padding:6px 10px;}
+ #shape-sidebar > div:last-child > div > :first-child {flex-shrink:0;margin:0;}
+ #shape-sidebar + div {flex:1;min-height:0;width:100%;}
+}
+@media(min-width:768px) and (max-height:680px) {
+ #shape-sidebar {padding:7px 9px!important;}
+ #shape-sidebar #level-tabs button,#shape-sidebar #problem-tabs button {height:40px!important;}
+}
+
+@media(min-width:768px) and (orientation:landscape) and (max-width:1000px) {
+ #game-view > div > aside {width:222px;}
+}
+@media(min-width:768px) and (max-height:680px) {
+ #game-view > div > aside + div {padding:6px;gap:5px;}
+ #game-view > div > aside + div > .border-dashed {padding:6px 10px;}
+ #game-view > div > aside + div > div:first-child {padding:4px 8px;}
+}
+#board-viewport, #wsBoardArea {align-items:safe center;justify-content:safe center;}
+
+#puzzle-board-wrapper:has(> .geoboard-wood) {width:100%;gap:8px;}
+@media(min-width:768px) and (max-height:760px) {
+ #puzzle-board-wrapper:has(> .geoboard-wood) > .geoboard-wood {padding:6px;}
+ #puzzle-board-wrapper:has(> .geoboard-wood) svg {width:auto; height:clamp(88px,16dvh,122px);}
+ #puzzle-board-wrapper:has(> .geoboard-wood) > div:nth-child(2) {gap:6px;}
+}
+@media(min-width:768px) and (max-width:1100px) {
+ #puzzle-board-wrapper:has(> .geoboard-wood) > div:nth-child(2) svg {max-width:clamp(90px,12vw,135px);height:auto;}
+}
+
+/* 두 도구를 한 묶음으로 유지해 다른 버튼의 표시 여부와 관계없이 오른쪽에 둔다. */
+#wsActionButtons, #top-tray-bar > div:last-child {margin-inline-start:auto;}
+.study-tools {
+ display:grid;grid-template-columns:96px 112px;gap:6px;align-items:center;
+ order:10;flex:none;max-width:100%;
+}
+body .study-tools > button {
+ width:100%!important;height:44px!important;min-height:44px!important;
+ font-size:14px!important;line-height:1.2!important;padding:0 4px!important;
+ border-radius:12px!important;justify-content:center;white-space:nowrap;touch-action:manipulation;
+}
+.study-tools button:focus-visible {outline:3px solid #385d8b;outline-offset:2px;}
+@media(max-width:480px) {
+ .study-tools {grid-template-columns:78px 108px;}
+}
+@media(min-width:768px){
+ #level-tabs button,#wsStageButtons button,#lab-common-sidebar .stage-tabs-bar button,
+ #shape-sidebar #problem-tabs button,#wsQuestionGrid button,#lab-common-sidebar .problem-num-grid button{
+  min-height:44px!important;
+ }
+ #wsMissionText,[id$="TopMissionText"] {font-size:16.5px!important;}
+}
+
+/* 조각 목록은 변환 도구 아래에서 작업 영역의 폭 전체를 사용한다. */
+@media(min-width:768px){
+ #top-tray-bar:has(.piece-card) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;padding:4px 6px;}
+ #top-tray-bar:has(.piece-card) > div:first-child {display:contents;}
+ #top-tray-bar:has(.piece-card) #tray-instruction {padding:3px 4px;white-space:normal;word-break:keep-all;line-height:1.2;}
+ #top-tray-bar:has(.piece-card) > div:last-child {grid-area:1/2;gap:4px!important;}
+ #top-tray-bar:has(.piece-card) > div:last-child > button {font-size:13px!important;padding:4px 6px!important;}
+ #pieces-tray:has(.piece-card) {grid-column:1/-1;grid-row:2;justify-content:center;gap:4px;}
+ #pieces-tray .piece-card {padding:3px 5px;min-width:44px;min-height:44px;}
+ #pieces-tray:has(.piece-card:nth-child(10)) .piece-card {padding:2px;}
+ #puzzle-board-wrapper:has([data-side="2"]) {gap:6px;flex-wrap:nowrap;}
+ #puzzle-board-wrapper:has([data-side="2"]) > div {padding:4px;flex-shrink:0;}
+ #board-viewport {padding-block:0;}
+ #game-view .border-dashed > div:first-child:has(#wsMissionText) {gap:4px;}
+ #game-view div:has(> #wsMissionText) {padding:4px 10px;}
+}
+@media(min-width:768px) and (max-width:1000px) and (orientation:landscape){
+ #top-tray-bar:has(.piece-card) > div:last-child > button > span:first-child {display:none;}
+}
+@media(min-width:768px) {
+ #puzzle-board-wrapper .rotation-grid {display:grid;grid-template-columns:repeat(2,max-content);gap:5px 18px;justify-items:end;}
+ .rotation-grid > div:first-child,.rotation-grid > div > div:last-child {padding:3px 5px;gap:1px;}
+}
+@media(min-width:768px) and (orientation:landscape){
+ #puzzle-board-wrapper:has(>.cube-views){flex-wrap:nowrap;gap:8px;}
+ #puzzle-board-wrapper:has(>.cube-views)>div:first-child {padding:5px;min-width:0;}
+ #puzzle-board-wrapper:has(>.cube-views)>div:first-child svg {max-width:100%;height:auto;}
+ #puzzle-board-wrapper>.cube-views {flex:none;gap:5px;}
+ #puzzle-board-wrapper>.cube-views>div {padding:5px;}
+}

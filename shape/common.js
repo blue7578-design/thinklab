@@ -9,124 +9,128 @@ const TOPICS_META = [
     id: 1, key: "brick", title: "창의력 블릭",
     tip: "벽돌은 짝수 줄과 홀수 줄이 반 칸씩 어긋나 있어요. 가로가 긴 조각부터 기준을 잡아보세요!",
     stages: [
-      { name: "1단계", count: 12, mission: "주어진 3조각을 모두 사용하여 빈칸 없이 모양을 완성하세요.", guideTitle: "1단계 · 창의력 블릭 기본 규칙", guideRule: "위쪽 바구니에 주어진 3개의 벽돌 조각을 모두 사용하여 아래 목표 모양을 빈틈없이 채워야 합니다.", guideStrategy: "벽돌 격자는 줄마다 반 칸씩 어긋나 있습니다. 3칸 일자(초록색)가 들어갈 수 있는 긴 줄부터 먼저 자리를 잡아보세요!" },
-      { name: "2단계", count: 12, mission: "주어진 4조각을 모두 사용하여 빈칸 없이 모양을 완성하세요.", guideTitle: "2단계 · 4조각 입체 조합 추리", guideRule: "제시된 4개의 벽돌 조각을 모두 사용해 12칸짜리 목표 모양을 완성합니다.", guideStrategy: "삐쭉하게 튀어나온 한 칸짜리 돌출부는 대각선 모양 조각(빨강·노랑·보라)의 끝부분만 들어갈 수 있습니다!" },
-      { name: "3단계", count: 12, mission: "주어진 5조각을 모두 사용하여 빈칸 없이 모양을 완성하세요.", guideTitle: "3단계 · 5조각 전체 마스터", guideRule: "5가지 색깔 벽돌 조각을 모두 사용하여 15칸 모양을 빈틈없이 채워야 합니다.", guideStrategy: "파랑색과 보라색 조각의 평평한 밑변을 바깥 테두리에 먼저 맞추면 쉽습니다!" },
-      { name: "4단계 (선택)", count: 12, mission: "제시된 5조각 중 알맞은 4조각만 골라 모양을 완성하세요.", guideTitle: "4단계 · 5개 중 4개 선택 추리", guideRule: "5개의 조각 중 4개를 골라 12칸 모양을 완성합니다.", guideStrategy: "전체 15칸에서 빠지는 1조각(3칸)이 어떤 모양일지 역으로 상상해 보세요!" }
+      { name: "1단계", mission: "주어진 3조각을 모두 사용하여 빈칸 없이 모양을 완성하세요.", guideTitle: "1단계 · 창의력 블릭 기본 규칙", guideRule: "위쪽 바구니에 주어진 3개의 벽돌 조각을 모두 사용하여 아래 목표 모양을 빈틈없이 채워야 합니다.", guideStrategy: "벽돌 격자는 줄마다 반 칸씩 어긋나 있습니다. 3칸 일자(초록색)가 들어갈 수 있는 긴 줄부터 먼저 자리를 잡아보세요!" },
+      { name: "2단계", mission: "주어진 4조각을 모두 사용하여 빈칸 없이 모양을 완성하세요.", guideTitle: "2단계 · 4조각 입체 조합 추리", guideRule: "제시된 4개의 벽돌 조각을 모두 사용해 12칸짜리 목표 모양을 완성합니다.", guideStrategy: "삐쭉하게 튀어나온 한 칸짜리 돌출부는 대각선 모양 조각(빨강·노랑·보라)의 끝부분만 들어갈 수 있습니다!" },
+      { name: "3단계", mission: "주어진 5조각을 모두 사용하여 빈칸 없이 모양을 완성하세요.", guideTitle: "3단계 · 5조각 전체 마스터", guideRule: "5가지 색깔 벽돌 조각을 모두 사용하여 15칸 모양을 빈틈없이 채워야 합니다.", guideStrategy: "파랑색과 보라색 조각의 평평한 밑변을 바깥 테두리에 먼저 맞추면 쉽습니다!" },
+      { name: "4단계 (선택)", mission: "제시된 5조각 중 알맞은 4조각만 골라 모양을 완성하세요.", guideTitle: "4단계 · 5개 중 4개 선택 추리", guideRule: "5개의 조각 중 4개를 골라 12칸 모양을 완성합니다.", guideStrategy: "전체 15칸에서 빠지는 1조각(3칸)이 어떤 모양일지 역으로 상상해 보세요!" }
     ]
   },
   {
     id: 2, key: "sutile", title: "수타일",
     tip: "숫자 블록을 선택한 뒤 [90° 돌리기]로 방향을 바꿔 목표 합을 맞춰보세요! 3단계부터는 뒤집기와 별표(★×2) 칸도 등장합니다.",
     stages: [
-      { name: "1단계", count: 12, mission: "1~2칸 숫자 조각을 회전해 배치하고 표시된 목표 합을 완성하세요.", guideTitle: "1단계 · 작은 판 & 한 방향 합 기초", guideRule: "1~6번은 가로합 또는 세로합 한쪽만 맞추면 정답이며, 7~12번부터 가로합과 세로합을 함께 맞춥니다.", guideStrategy: "고정된 숫자가 있는 줄부터 남은 합이 얼마인지 계산하면 들어갈 조각이 바로 보입니다!" },
-      { name: "2단계", count: 12, mission: "꺾인 트로미노(3칸) 조각을 [90° 돌리기]로 회전시켜 가로·세로 목표 합을 완성하세요.", guideTitle: "2단계 · 꺾인 조각 회전 연습", guideRule: "ㄱ자·일자 모양 3칸 조각을 회전시켜 빈칸을 채우고 가로·세로 목표 합을 맞춥니다. (뒤집기 없이 회전만으로 해결됩니다)", guideStrategy: "꺾인 꼭짓점 칸은 가로줄과 세로줄에 동시에 더해지므로 교차점 숫자부터 맞춰보세요!" },
-      { name: "3단계", count: 12, mission: "조각을 돌리고 뒤집어 가로·세로 목표 합을 완성하세요. (보너스 ★×2 · 함정 조각 포함)", guideTitle: "3단계 · 뒤집기 · 보너스 칸 · 4칸 블록", guideRule: "[좌우·상하 뒤집기]를 활용해 4칸 블록을 배치합니다. 노란 별표(★×2) 칸은 숫자가 2배로 계산되며, 후반부에는 함정 조각이 섞여 있습니다.", guideStrategy: "별표(×2) 칸에는 큰 숫자를 배치하고, 합을 초과시키는 함정 조각은 먼저 제외하세요!" },
-      { name: "4단계", count: 12, mission: "격자를 꽉 채우지 않고 빈칸(0)을 남겨 가로·세로 목표 합을 만족하도록 조각을 배치하세요.", guideTitle: "4단계 · 빈칸(0) 허용 마스터 추리", guideRule: "4단계에서는 판을 가득 채우지 않으며, 조각이 놓이지 않은 빈칸은 0으로 계산됩니다. 주어진 조각으로 목표 합만 정확히 맞추세요.", guideStrategy: "목표 합이 큰 줄이나 별표(★×2) 칸이 있는 위치부터 조각이 지나가도록 설계해 보세요!" }
+      { name: "1단계", mission: "1~2칸 숫자 조각을 회전해 배치하고 표시된 목표 합을 완성하세요.", guideTitle: "1단계 · 작은 판 & 한 방향 합 기초", guideRule: "1~6번은 가로합 또는 세로합 한쪽만 맞추면 정답이며, 7~12번부터 가로합과 세로합을 함께 맞춥니다.", guideStrategy: "고정된 숫자가 있는 줄부터 남은 합이 얼마인지 계산하면 들어갈 조각이 바로 보입니다!" },
+      { name: "2단계", mission: "꺾인 트로미노(3칸) 조각을 [90° 돌리기]로 회전시켜 가로·세로 목표 합을 완성하세요.", guideTitle: "2단계 · 꺾인 조각 회전 연습", guideRule: "ㄱ자·일자 모양 3칸 조각을 회전시켜 빈칸을 채우고 가로·세로 목표 합을 맞춥니다. (뒤집기 없이 회전만으로 해결됩니다)", guideStrategy: "꺾인 꼭짓점 칸은 가로줄과 세로줄에 동시에 더해지므로 교차점 숫자부터 맞춰보세요!" },
+      { name: "3단계", mission: "조각을 돌리고 뒤집어 가로·세로 목표 합을 완성하세요. (보너스 ★×2 · 함정 조각 포함)", guideTitle: "3단계 · 뒤집기 · 보너스 칸 · 4칸 블록", guideRule: "[좌우·상하 뒤집기]를 활용해 4칸 블록을 배치합니다. 노란 별표(★×2) 칸은 숫자가 2배로 계산되며, 후반부에는 함정 조각이 섞여 있습니다.", guideStrategy: "별표(×2) 칸에는 큰 숫자를 배치하고, 합을 초과시키는 함정 조각은 먼저 제외하세요!" },
+      { name: "4단계", mission: "격자를 꽉 채우지 않고 빈칸(0)을 남겨 가로·세로 목표 합을 만족하도록 조각을 배치하세요.", guideTitle: "4단계 · 빈칸(0) 허용 마스터 추리", guideRule: "4단계에서는 판을 가득 채우지 않으며, 조각이 놓이지 않은 빈칸은 0으로 계산됩니다. 주어진 조각으로 목표 합만 정확히 맞추세요.", guideStrategy: "목표 합이 큰 줄이나 별표(★×2) 칸이 있는 위치부터 조각이 지나가도록 설계해 보세요!" }
     ]
   },
   {
     id: 3, key: "tetromino", title: "테트로미노",
     tip: "테트로미노는 4칸짜리 조각이에요. [90° 돌리기]와 [좌우·상하 뒤집기]로 빈칸 모양과 맞춰보세요!",
     stages: [
-      { name: "1단계", count: 12, mission: "주어진 3조각을 돌리고 뒤집어 도형을 빈틈없이 완성하세요. (12칸)", guideTitle: "1단계 · 테트로미노 기본 규칙", guideRule: "4개의 정사각형이 이어진 테트로미노 3조각을 모두 사용해 12칸 도형을 채웁니다.", guideStrategy: "ㄱ자(L)나 ㅗ자(T)처럼 꺾인 조각을 구석 모서리에 먼저 끼워 맞추세요!" },
-      { name: "2단계", count: 12, mission: "주어진 4조각을 돌리고 뒤집어 도형을 빈틈없이 완성하세요. (16칸)", guideTitle: "2단계 · 4조각 16칸 조합", guideRule: "4개의 테트로미노 조각을 회전·반전하여 16칸 도형을 완성합니다.", guideStrategy: "2×2 정사각형(O) 조각이 있다면 2×2 공간이 확보되는 위치부터 먼저 고정하세요!" },
-      { name: "3단계", count: 12, mission: "제시된 5조각 중 알맞은 4조각만 골라 도형을 완성하세요. (16칸)", guideTitle: "3단계 · 5개 중 4조각 선별 추리", guideRule: "5개의 조각 중 4개만 사용하여 16칸 도형을 완성해야 합니다.", guideStrategy: "일자(I) 4칸 막대가 들어갈 자리가 있는지 먼저 확인하면 탈락할 조각을 쉽게 찾을 수 있습니다!" },
-      { name: "4단계", count: 12, mission: "같은 모양 조각들을 회전·반전해 대칭 및 복합 도형을 완성하세요.", guideTitle: "4단계 · 동일 조각 대칭 조합", guideRule: "모양이 같은 조각 여러 개를 서로 다른 방향으로 돌려 대칭 도형을 완성합니다.", guideStrategy: "도형을 반으로 나누어 한쪽을 채운 뒤, 나머지 조각을 180° 회전하거나 뒤집어 대칭으로 배치해 보세요!" }
+      { name: "1단계", mission: "주어진 3조각을 돌리고 뒤집어 도형을 빈틈없이 완성하세요. (12칸)", guideTitle: "1단계 · 테트로미노 기본 규칙", guideRule: "4개의 정사각형이 이어진 테트로미노 3조각을 모두 사용해 12칸 도형을 채웁니다.", guideStrategy: "ㄱ자(L)나 ㅗ자(T)처럼 꺾인 조각을 구석 모서리에 먼저 끼워 맞추세요!" },
+      { name: "2단계", mission: "주어진 4조각을 돌리고 뒤집어 도형을 빈틈없이 완성하세요. (16칸)", guideTitle: "2단계 · 4조각 16칸 조합", guideRule: "4개의 테트로미노 조각을 회전·반전하여 16칸 도형을 완성합니다.", guideStrategy: "2×2 정사각형(O) 조각이 있다면 2×2 공간이 확보되는 위치부터 먼저 고정하세요!" },
+      { name: "3단계", mission: "제시된 5조각 중 알맞은 4조각만 골라 도형을 완성하세요. (16칸)", guideTitle: "3단계 · 5개 중 4조각 선별 추리", guideRule: "5개의 조각 중 4개만 사용하여 16칸 도형을 완성해야 합니다.", guideStrategy: "일자(I) 4칸 막대가 들어갈 자리가 있는지 먼저 확인하면 탈락할 조각을 쉽게 찾을 수 있습니다!" },
+      { name: "4단계", mission: "같은 모양 조각들을 회전·반전해 대칭 및 복합 도형을 완성하세요.", guideTitle: "4단계 · 동일 조각 대칭 조합", guideRule: "모양이 같은 조각 여러 개를 서로 다른 방향으로 돌려 대칭 도형을 완성합니다.", guideStrategy: "도형을 반으로 나누어 한쪽을 채운 뒤, 나머지 조각을 180° 회전하거나 뒤집어 대칭으로 배치해 보세요!" }
     ]
   },
   {
     id: 4, key: "pentomino", title: "펜토미노",
     tip: "펜토미노는 5칸짜리 조각이에요. 십자가(X)나 U자 조각처럼 특징이 뚜렷한 조각부터 자리를 잡아보세요!",
     stages: [
-      { name: "1단계", count: 12, mission: "주어진 3조각을 돌리고 뒤집어 도형을 빈틈없이 완성하세요. (15칸)", guideTitle: "1단계 · 펜토미노 기본 규칙", guideRule: "5개의 정사각형으로 이루어진 펜토미노 3조각을 모두 사용해 15칸 도형을 완성합니다.", guideStrategy: "각 조각에는 알파벳 별명(P, U, L, T, W 등)이 붙어 있어요. 구석의 1칸짜리 빈틈이 생기지 않도록 조심하세요!" },
-      { name: "2단계", count: 12, mission: "주어진 4조각을 돌리고 뒤집어 도형을 빈틈없이 완성하세요. (20칸)", guideTitle: "2단계 · 4조각 20칸 공간 추리", guideRule: "4개의 펜토미노 조각을 모두 사용해 20칸 직사각형 또는 다각형을 채웁니다.", guideStrategy: "U자 조각 안쪽의 1칸 홈에는 튀어나온 꼭지가 있는 조각(P, T, L 등)을 맞물려 끼워 넣어야 합니다!" },
-      { name: "3단계", count: 12, mission: "주어진 5조각 중 알맞은 4조각을 선택해 도형을 완성하세요. (20칸)", guideTitle: "3단계 · 5개 중 4조각 선택 추리", guideRule: "5개의 펜토미노 중 4개만 골라 20칸 도형을 완성합니다.", guideStrategy: "폭이 3칸 이상인 조각(X, T, W, U, F)이 목표 도형의 좁은 통로에 들어갈 수 있는지 먼저 점검하세요!" },
-      { name: "4단계", count: 6, mission: "12조각 중 서로 다른 2조각씩을 사용해 같은 10칸 모양을 3가지 방법으로 완성하세요!", guideTitle: "4단계 · 트리플 3가지 해법 도전", guideRule: "세 개의 보드에 각각 서로 다른 펜토미노 2조각씩을 조합해 똑같은 모양 3개를 동시에 완성해야 합니다.", guideStrategy: "한 보드에서 사용한 조각은 다른 보드에서 중복 사용할 수 없습니다. 10칸을 5칸+5칸으로 가르는 세 가지 절단선을 떠올려 보세요!" }
+      { name: "1단계", mission: "주어진 3조각을 돌리고 뒤집어 도형을 빈틈없이 완성하세요. (15칸)", guideTitle: "1단계 · 펜토미노 기본 규칙", guideRule: "5개의 정사각형으로 이루어진 펜토미노 3조각을 모두 사용해 15칸 도형을 완성합니다.", guideStrategy: "각 조각에는 알파벳 별명(P, U, L, T, W 등)이 붙어 있어요. 구석의 1칸짜리 빈틈이 생기지 않도록 조심하세요!" },
+      { name: "2단계", mission: "주어진 4조각을 돌리고 뒤집어 도형을 빈틈없이 완성하세요. (20칸)", guideTitle: "2단계 · 4조각 20칸 공간 추리", guideRule: "4개의 펜토미노 조각을 모두 사용해 20칸 직사각형 또는 다각형을 채웁니다.", guideStrategy: "U자 조각 안쪽의 1칸 홈에는 튀어나온 꼭지가 있는 조각(P, T, L 등)을 맞물려 끼워 넣어야 합니다!" },
+      { name: "3단계", mission: "주어진 5조각 중 알맞은 4조각을 선택해 도형을 완성하세요. (20칸)", guideTitle: "3단계 · 5개 중 4조각 선택 추리", guideRule: "5개의 펜토미노 중 4개만 골라 20칸 도형을 완성합니다.", guideStrategy: "폭이 3칸 이상인 조각(X, T, W, U, F)이 목표 도형의 좁은 통로에 들어갈 수 있는지 먼저 점검하세요!" },
+      { name: "4단계", mission: "12조각 중 서로 다른 2조각씩을 사용해 같은 10칸 모양을 3가지 방법으로 완성하세요!", guideTitle: "4단계 · 트리플 3가지 해법 도전", guideRule: "세 개의 보드에 각각 서로 다른 펜토미노 2조각씩을 조합해 똑같은 모양 3개를 동시에 완성해야 합니다.", guideStrategy: "한 보드에서 사용한 조각은 다른 보드에서 중복 사용할 수 없습니다. 10칸을 5칸+5칸으로 가르는 세 가지 절단선을 떠올려 보세요!" }
     ]
   },
   {
     id: 5, key: "geoboard", title: "기하판",
     tip: "🟠 닿는 핀(꼭짓점+변 위 핀), 🟢 안에 있는 핀, 🟣 들어간 꼭짓점을 구분해 조건에 맞게 고무줄을 걸어보세요!",
     stages: [
-      { name: "1단계", count: 12, mission: "주어진 핀을 보고 도형을 완성할 마지막 핀을 고르세요.", guideTitle: "1단계 · 빠진 꼭짓점 찾기", guideRule: "주어진 번호 핀들을 보고 미션 조건에 맞는 도형을 완성할 나머지 핀을 선택합니다. (11~12번은 조건을 만족하는 핀을 모두 선택)", guideStrategy: "정사각형·평행사변형은 마주 보는 변의 가로·세로 칸 이동량이 서로 같다는 점을 이용해 마지막 꼭짓점을 찾아보세요!" },
-      { name: "2단계", count: 12, mission: "빈 핀을 순서대로 누르고 첫 번째 핀을 다시 눌러 고무줄을 닫으세요.", guideTitle: "2단계 · 고무줄 하나로 도형 만들기", guideRule: "꼭짓점을 차례로 찍은 뒤 처음 시작한 핀을 다시 눌러 도형을 닫고 [정답 확인]을 누르세요.", guideStrategy: "변의 한가운데 지나는 핀도 '닿는 핀' 개수에 포함됩니다. 하단 실시간 핀 카운터를 확인하며 조절해 보세요!" },
-      { name: "3단계", count: 12, mission: "제시된 도형을 바꾸거나 같은 조건의 다른 두 도형을 만드세요.", guideTitle: "3단계 · 도형 바꾸기와 다른 답 찾기", guideRule: "1~10번은 꼭짓점을 드래그하거나 새로 그려 도형 나를 완성하고, 11~12번은 두 판에 서로 다른 도형을 완성합니다.", guideStrategy: "꼭짓점 하나를 한 칸 옮길 때는 원래 꼭짓점을 원하는 핀으로 직접 드래그하면 편리합니다!" },
-      { name: "4단계", count: 12, mission: "빨간 고무줄과 파란 고무줄이 서로 닿지 않게 두 도형을 만드세요.", guideTitle: "4단계 · 고무줄 두 개로 도형 만들기", guideRule: "빨간 고무줄과 파란 고무줄이 같은 핀을 공유하거나 교차하지 않도록 떨어뜨려 두 도형을 완성합니다.", guideStrategy: "빨간 도형을 먼저 닫아 완성하면 자동으로 파란 고무줄 모드로 전환됩니다. 두 도형의 닿는 핀·안쪽 핀 합계를 확인하세요!" }
+      { name: "1단계", mission: "주어진 핀을 보고 도형을 완성할 마지막 핀을 고르세요.", guideTitle: "1단계 · 빠진 꼭짓점 찾기", guideRule: "주어진 번호 핀들을 보고 미션 조건에 맞는 도형을 완성할 나머지 핀을 선택합니다. (11~12번은 조건을 만족하는 핀을 모두 선택)", guideStrategy: "정사각형·평행사변형은 마주 보는 변의 가로·세로 칸 이동량이 서로 같다는 점을 이용해 마지막 꼭짓점을 찾아보세요!" },
+      { name: "2단계", mission: "빈 핀을 순서대로 누르고 첫 번째 핀을 다시 눌러 고무줄을 닫으세요.", guideTitle: "2단계 · 고무줄 하나로 도형 만들기", guideRule: "꼭짓점을 차례로 찍은 뒤 처음 시작한 핀을 다시 눌러 도형을 닫고 [정답 확인]을 누르세요.", guideStrategy: "변의 한가운데 지나는 핀도 '닿는 핀' 개수에 포함됩니다. 하단 실시간 핀 카운터를 확인하며 조절해 보세요!" },
+      { name: "3단계", mission: "제시된 도형을 바꾸거나 같은 조건의 다른 두 도형을 만드세요.", guideTitle: "3단계 · 도형 바꾸기와 다른 답 찾기", guideRule: "1~10번은 꼭짓점을 드래그하거나 새로 그려 도형 나를 완성하고, 11~12번은 두 판에 서로 다른 도형을 완성합니다.", guideStrategy: "꼭짓점 하나를 한 칸 옮길 때는 원래 꼭짓점을 원하는 핀으로 직접 드래그하면 편리합니다!" },
+      { name: "4단계", mission: "빨간 고무줄과 파란 고무줄이 서로 닿지 않게 두 도형을 만드세요.", guideTitle: "4단계 · 고무줄 두 개로 도형 만들기", guideRule: "빨간 고무줄과 파란 고무줄이 같은 핀을 공유하거나 교차하지 않도록 떨어뜨려 두 도형을 완성합니다.", guideStrategy: "빨간 도형을 먼저 닫아 완성하면 자동으로 파란 고무줄 모드로 전환됩니다. 두 도형의 닿는 핀·안쪽 핀 합계를 확인하세요!" }
     ]
   },
   {
     id: 6, key: "mirror", title: "거울 대칭",
     tip: "대칭선(접는 선)에서 떨어진 칸 수가 양쪽에서 똑같아야 해요. 대각선 접기는 가로와 세로가 서로 바뀝니다!",
     stages: [
-      { name: "1단계", count: 12, mission: "가운데 세로선을 따라 접었을 때 겹치는 오른쪽 칸을 터치·드래그해 색칠하세요. (8×6)", guideTitle: "1단계 · 세로축 거울 대칭", guideRule: "파란색 세로선을 거울로 보았을 때 왼쪽 그림과 대칭이 되는 오른쪽 칸을 모두 색칠한 뒤 [정답 확인]을 누르세요.", guideStrategy: "접는 선 바로 옆 칸부터 한 칸, 두 칸 거리를 세어 반대편 같은 거리의 칸을 칠하면 실수하지 않습니다!" },
-      { name: "2단계", count: 12, mission: "번호 순서(① → ② → ③)대로 종이를 연속으로 접었을 때 색칠된 칸이 겹치는 위치를 모두 칠하세요. (16×8)", guideTitle: "2단계 · 다방향 연속 접기 추리", guideRule: "①번 선으로 먼저 접어 대칭을 만들고, 그 결과 전체를 다시 ②번, ③번 선으로 차례대로 접어 최종 겹치는 칸을 찾습니다.", guideStrategy: "한 번에 암산하기 어렵다면 [💡 힌트] 버튼을 눌러 ①단계, ②단계 접힌 중간 모습을 차례로 확인해 보세요!" },
-      { name: "3단계", count: 12, mission: "대각선을 따라 접었을 때 겹치는 칸을 색칠해 대칭을 완성하세요. (8×8)", guideTitle: "3단계 · 대각선 대칭 기초", guideRule: "기울어진 대각선을 기준으로 반대편 대칭 위치의 칸을 모두 색칠합니다.", guideStrategy: "대각선(↖↘) 대칭에서는 '오른쪽으로 2칸, 아래로 1칸' 떨어진 칸이 반대편에서는 '아래로 2칸, 오른쪽으로 1칸' 위치로 이동합니다!" },
-      { name: "4단계 (심화 · 빅퍼즐)", count: 12, mission: "대각선 대칭 심화(8×8)와 대형 픽셀 그림 대칭(12×12 · 16×16)을 완성하세요.", guideTitle: "4단계 · 대각선 심화 & 대형 픽셀 아트", guideRule: "고난도 대각선 대칭과 큰 격자에서 대칭축을 기준으로 숨겨진 그림의 나머지 절반을 완성합니다.", guideStrategy: "한 줄씩 위에서 아래로 내려오며 대칭축 기준 칸 수를 세어 드래그로 쭉 칠해 보세요!" }
+      { name: "1단계", mission: "가운데 세로선을 따라 접었을 때 겹치는 오른쪽 칸을 터치·드래그해 색칠하세요. (8×6)", guideTitle: "1단계 · 세로축 거울 대칭", guideRule: "파란색 세로선을 거울로 보았을 때 왼쪽 그림과 대칭이 되는 오른쪽 칸을 모두 색칠한 뒤 [정답 확인]을 누르세요.", guideStrategy: "접는 선 바로 옆 칸부터 한 칸, 두 칸 거리를 세어 반대편 같은 거리의 칸을 칠하면 실수하지 않습니다!" },
+      { name: "2단계", mission: "번호 순서(① → ② → ③)대로 종이를 연속으로 접었을 때 색칠된 칸이 겹치는 위치를 모두 칠하세요. (16×8)", guideTitle: "2단계 · 다방향 연속 접기 추리", guideRule: "①번 선으로 먼저 접어 대칭을 만들고, 그 결과 전체를 다시 ②번, ③번 선으로 차례대로 접어 최종 겹치는 칸을 찾습니다.", guideStrategy: "한 번에 암산하기 어렵다면 [💡 힌트] 버튼을 눌러 ①단계, ②단계 접힌 중간 모습을 차례로 확인해 보세요!" },
+      { name: "3단계", mission: "대각선을 따라 접었을 때 겹치는 칸을 색칠해 대칭을 완성하세요. (8×8)", guideTitle: "3단계 · 대각선 대칭 기초", guideRule: "기울어진 대각선을 기준으로 반대편 대칭 위치의 칸을 모두 색칠합니다.", guideStrategy: "대각선(↖↘) 대칭에서는 '오른쪽으로 2칸, 아래로 1칸' 떨어진 칸이 반대편에서는 '아래로 2칸, 오른쪽으로 1칸' 위치로 이동합니다!" },
+      { name: "4단계 (심화 · 빅퍼즐)", mission: "대각선 대칭 심화(8×8)와 대형 픽셀 그림 대칭(12×12 · 16×16)을 완성하세요.", guideTitle: "4단계 · 대각선 심화 & 대형 픽셀 아트", guideRule: "고난도 대각선 대칭과 큰 격자에서 대칭축을 기준으로 숨겨진 그림의 나머지 절반을 완성합니다.", guideStrategy: "한 줄씩 위에서 아래로 내려오며 대칭축 기준 칸 수를 세어 드래그로 쭉 칠해 보세요!" }
     ]
   },
   {
     id: 7, key: "rotate", title: "도형 돌리기",
     tip: "시계방향 90° 회전하면 '위쪽 변 → 오른쪽 변, 오른쪽 변 → 아래쪽 변'으로 한 바퀴씩 돌아갑니다!",
     stages: [
-      { name: "1단계", count: 12, mission: "왼쪽 격자의 색칠된 모양을 화살표 방향과 각도만큼 돌려 오른쪽 격자에 색칠하세요.", guideTitle: "1단계 · 색칠 칸 회전 이동", guideRule: "제시된 회전 방향(시계/반시계)과 각도(90°, 180°, 270°)만큼 격자 전체를 돌렸을 때 색칠되는 칸을 칠하세요.", guideStrategy: "격자 판 전체를 고개만 살짝 기울여 돌린다고 상상해 보세요. 왼쪽 위 모서리가 어디로 이동하는지 먼저 기준을 잡으세요!" },
-      { name: "2단계", count: 12, mission: "왼쪽 모눈 위 다각형을 화살표 방향과 각도만큼 돌려 오른쪽 모눈의 꼭짓점을 이어 그리세요.", guideTitle: "2단계 · 다각형 선분 돌리기", guideRule: "오른쪽 모눈판의 격자점을 차례로 눌러 회전된 다각형의 모든 변을 연결한 뒤 [정답 확인]을 누르세요.", guideStrategy: "도형의 가장 긴 수직·수평 변이 90° 회전 후 수평·수직 변으로 바뀌는 것부터 먼저 그리면 나머지 꼭짓점이 쉽게 보입니다!" },
-      { name: "3단계", count: 4, mission: "원래 모양에서 출발해 ① 시계 90° → ② 시계 180° → ③ 시계 270° 세 격자판을 차례로 완성하세요.", guideTitle: "3단계 · 연속 3단계 회전 완성", guideRule: "세 개의 격자판 모두에 각각 90°, 180°, 270° 회전한 다각형을 완성해야 합니다.", guideStrategy: "①번(90°)을 완성한 뒤, ①번 모양을 다시 시계방향으로 90° 돌리면 ②번(180°)이 됩니다!" },
-      { name: "4단계", count: 12, mission: "모눈 한가운데 회전의 중심(●)을 기준으로 지정된 각도와 방향만큼 돌린 모양을 그리세요.", guideTitle: "4단계 · 중심점(●) 기준 회전", guideRule: "가운데 중심점(●)을 고정한 채 도형을 회전시킨 위치를 그립니다.", guideStrategy: "중심점(●)에서 각 꼭짓점까지 '오른쪽 몇 칸, 위 몇 칸' 떨어져 있는지 세어 90°씩 방향을 돌려 찍어보세요!" }
+      { name: "1단계", mission: "왼쪽 격자의 색칠된 모양을 화살표 방향과 각도만큼 돌려 오른쪽 격자에 색칠하세요.", guideTitle: "1단계 · 색칠 칸 회전 이동", guideRule: "제시된 회전 방향(시계/반시계)과 각도(90°, 180°, 270°)만큼 격자 전체를 돌렸을 때 색칠되는 칸을 칠하세요.", guideStrategy: "격자 판 전체를 고개만 살짝 기울여 돌린다고 상상해 보세요. 왼쪽 위 모서리가 어디로 이동하는지 먼저 기준을 잡으세요!" },
+      { name: "2단계", mission: "왼쪽 모눈 위 다각형을 화살표 방향과 각도만큼 돌려 오른쪽 모눈의 꼭짓점을 이어 그리세요.", guideTitle: "2단계 · 다각형 선분 돌리기", guideRule: "오른쪽 모눈판의 격자점을 차례로 눌러 회전된 다각형의 모든 변을 연결한 뒤 [정답 확인]을 누르세요.", guideStrategy: "도형의 가장 긴 수직·수평 변이 90° 회전 후 수평·수직 변으로 바뀌는 것부터 먼저 그리면 나머지 꼭짓점이 쉽게 보입니다!" },
+      { name: "3단계", mission: "원래 모양에서 출발해 ① 시계 90° → ② 시계 180° → ③ 시계 270° 세 격자판을 차례로 완성하세요.", guideTitle: "3단계 · 연속 3단계 회전 완성", guideRule: "세 개의 격자판 모두에 각각 90°, 180°, 270° 회전한 다각형을 완성해야 합니다.", guideStrategy: "①번(90°)을 완성한 뒤, ①번 모양을 다시 시계방향으로 90° 돌리면 ②번(180°)이 됩니다!" },
+      { name: "4단계", mission: "모눈 한가운데 회전의 중심(●)을 기준으로 지정된 각도와 방향만큼 돌린 모양을 그리세요.", guideTitle: "4단계 · 중심점(●) 기준 회전", guideRule: "가운데 중심점(●)을 고정한 채 도형을 회전시킨 위치를 그립니다.", guideStrategy: "중심점(●)에서 각 꼭짓점까지 '오른쪽 몇 칸, 위 몇 칸' 떨어져 있는지 세어 90°씩 방향을 돌려 찍어보세요!" }
     ]
   },
   {
     id: 8, key: "congruent", title: "합동도형",
     tip: "합동은 돌리거나 뒤집었을 때 모양과 크기가 완전히 겹치는 도형이에요. 차지하는 칸 수부터 먼저 세어보세요!",
     stages: [
-      { name: "1단계", count: 12, mission: "기준 도형을 돌리거나 뒤집었을 때 모양과 크기가 완전히 겹치는 합동 도형을 고르세요.", guideTitle: "1단계 · 합동 조각 찾기", guideRule: "보기 ①~④ 중 기준 도형과 모양과 크기가 완전히 같은 도형 1개를 선택하세요.", guideStrategy: "먼저 격자 칸 수(넓이)가 다른 보기를 탈락시킨 뒤, 가장 긴 변의 길이와 직각·예각 모양을 비교하세요!" },
-      { name: "2단계", count: 12, mission: "점판 위에 기준 도형과 모양과 크기가 같은 합동 도형을 직접 그리세요.", guideTitle: "2단계 · 합동 도형 직접 그리기", guideRule: "기준 도형을 평행 이동, 회전, 또는 뒤집기 한 합동 도형을 오른쪽 점판에 완성하세요.", guideStrategy: "기준 도형의 직각을 낀 두 변의 길이를 먼저 옮겨 그린 뒤 나머지 꼭짓점을 연결하면 정확합니다!" },
-      { name: "3단계", count: 12, mission: "격자 도형의 점선을 눌러 똑같은 모양과 크기의 2개 합동 조각으로 나누세요.", guideTitle: "3단계 · 도형을 2개의 합동으로 나누기", guideRule: "전체 도형을 합동인 2개의 조각으로 나누는 경계선을 그어야 합니다.", guideStrategy: "전체 칸 수를 2로 나눈 값이 한 조각의 칸 수입니다. 도형의 한가운데 점을 기준으로 점대칭 선을 그어보세요!" },
-      { name: "4단계", count: 12, mission: "격자 도형을 모양과 크기가 같은 3~4개의 합동 조각으로 분할하세요.", guideTitle: "4단계 · 3~4개 합동 조각 분할하기", guideRule: "전체 칸 수를 조각 수(3개 또는 4개)로 나눈 크기만큼 똑같은 모양이 나오도록 경계선을 그으세요.", guideStrategy: "튀어나온 구석 칸이 어떤 모양의 일부가 되어야 전체가 똑같이 나뉠지 먼저 한 조각의 틀을 정해보세요!" }
+      { name: "1단계", mission: "기준 도형을 돌리거나 뒤집었을 때 모양과 크기가 완전히 겹치는 합동 도형을 고르세요.", guideTitle: "1단계 · 합동 조각 찾기", guideRule: "보기 ①~④ 중 기준 도형과 모양과 크기가 완전히 같은 도형 1개를 선택하세요.", guideStrategy: "먼저 격자 칸 수(넓이)가 다른 보기를 탈락시킨 뒤, 가장 긴 변의 길이와 직각·예각 모양을 비교하세요!" },
+      { name: "2단계", mission: "점판 위에 기준 도형과 모양과 크기가 같은 합동 도형을 직접 그리세요.", guideTitle: "2단계 · 합동 도형 직접 그리기", guideRule: "기준 도형을 평행 이동, 회전, 또는 뒤집기 한 합동 도형을 오른쪽 점판에 완성하세요.", guideStrategy: "기준 도형의 직각을 낀 두 변의 길이를 먼저 옮겨 그린 뒤 나머지 꼭짓점을 연결하면 정확합니다!" },
+      { name: "3단계", mission: "격자 도형의 점선을 눌러 똑같은 모양과 크기의 2개 합동 조각으로 나누세요.", guideTitle: "3단계 · 도형을 2개의 합동으로 나누기", guideRule: "전체 도형을 합동인 2개의 조각으로 나누는 경계선을 그어야 합니다.", guideStrategy: "전체 칸 수를 2로 나눈 값이 한 조각의 칸 수입니다. 도형의 한가운데 점을 기준으로 점대칭 선을 그어보세요!" },
+      { name: "4단계", mission: "격자 도형을 모양과 크기가 같은 3~4개의 합동 조각으로 분할하세요.", guideTitle: "4단계 · 3~4개 합동 조각 분할하기", guideRule: "전체 칸 수를 조각 수(3개 또는 4개)로 나눈 크기만큼 똑같은 모양이 나오도록 경계선을 그으세요.", guideStrategy: "튀어나온 구석 칸이 어떤 모양의 일부가 되어야 전체가 똑같이 나뉠지 먼저 한 조각의 틀을 정해보세요!" }
     ]
   },
   {
     id: 9, key: "perimeter", title: "도형의 둘레",
     tip: "도형 안쪽에서 서로 맞닿아 숨어버린 변은 둘레에 포함되지 않아요! 바깥 테두리 변만 콕콕 눌러 세어보세요.",
     stages: [
-      { name: "1단계", count: 12, mission: "정사각형 조각으로 이루어진 도형의 바깥 둘레 길이를 세어 입력칸에 적으세요. (한 변 = 1)", guideTitle: "1단계 · 정사각형 도형의 둘레 구하기", guideRule: "도형의 가장 바깥쪽 테두리 변의 길이를 모두 더해 입력칸에 숫자를 적고 [정답 확인]을 누르세요.", guideStrategy: "계단 모양으로 들어간 안쪽 모서리의 변도 바깥 공기와 닿아 있다면 모두 둘레에 포함됩니다!" },
-      { name: "2단계", count: 12, mission: "정삼각형 · 정육각형 조각 도형의 바깥 둘레 길이를 구해 입력칸에 적으세요. (한 변 = 1)", guideTitle: "2단계 · 삼각 · 육각 도형의 둘레 구하기", guideRule: "정삼각형 또는 정육각형 타일이 이어진 모양의 바깥 테두리 변 개수를 세어 입력합니다.", guideStrategy: "정육각형 두 개가 한 변을 맞대면 맞닿은 2변이 사라져 둘레가 6+6-2 = 10이 됩니다!" },
-      { name: "3단계", count: 16, mission: "주어진 도형 주위의 점선 칸 중 한 곳을 눌러 분홍 조각 1개를 붙여 목표 둘레를 만드세요.", guideTitle: "3단계 · 조각 1개 붙여 목표 둘레 만들기", guideRule: "점선 후보 칸 중 알맞은 위치를 선택해 목표 둘레 길이를 정확히 맞춥니다.", guideStrategy: "기존 도형과 변을 1개만 맞대면 둘레가 늘어나고, 오목한 홈에 끼워 변을 2~3개 동시에 맞대면 둘레가 줄어듭니다!" },
-      { name: "4단계", count: 12, mission: "정해진 개수의 타일로 목표 둘레를 갖는 서로 다른 모양 2개를 왼쪽·오른쪽 판에 각각 만드세요.", guideTitle: "4단계 · 같은 둘레 · 다른 모양 2개 구성", guideRule: "두 판 모두 타일 개수와 목표 둘레를 만족하되, 돌리거나 뒤집어도 서로 다른 모양이어야 합니다.", guideStrategy: "타일을 길쭉하게 한 줄로 이으면 둘레가 최대가 되고, 2×2처럼 뭉쳐서 붙이면 둘레가 작아집니다!" }
+      { name: "1단계", mission: "정사각형 조각으로 이루어진 도형의 바깥 둘레 길이를 세어 입력칸에 적으세요. (한 변 = 1)", guideTitle: "1단계 · 정사각형 도형의 둘레 구하기", guideRule: "도형의 가장 바깥쪽 테두리 변의 길이를 모두 더해 입력칸에 숫자를 적고 [정답 확인]을 누르세요.", guideStrategy: "계단 모양으로 들어간 안쪽 모서리의 변도 바깥 공기와 닿아 있다면 모두 둘레에 포함됩니다!" },
+      { name: "2단계", mission: "정삼각형 · 정육각형 조각 도형의 바깥 둘레 길이를 구해 입력칸에 적으세요. (한 변 = 1)", guideTitle: "2단계 · 삼각 · 육각 도형의 둘레 구하기", guideRule: "정삼각형 또는 정육각형 타일이 이어진 모양의 바깥 테두리 변 개수를 세어 입력합니다.", guideStrategy: "정육각형 두 개가 한 변을 맞대면 맞닿은 2변이 사라져 둘레가 6+6-2 = 10이 됩니다!" },
+      { name: "3단계", mission: "주어진 도형 주위의 점선 칸 중 한 곳을 눌러 분홍 조각 1개를 붙여 목표 둘레를 만드세요.", guideTitle: "3단계 · 조각 1개 붙여 목표 둘레 만들기", guideRule: "점선 후보 칸 중 알맞은 위치를 선택해 목표 둘레 길이를 정확히 맞춥니다.", guideStrategy: "기존 도형과 변을 1개만 맞대면 둘레가 늘어나고, 오목한 홈에 끼워 변을 2~3개 동시에 맞대면 둘레가 줄어듭니다!" },
+      { name: "4단계", mission: "정해진 개수의 타일로 목표 둘레를 갖는 서로 다른 모양 2개를 왼쪽·오른쪽 판에 각각 만드세요.", guideTitle: "4단계 · 같은 둘레 · 다른 모양 2개 구성", guideRule: "두 판 모두 타일 개수와 목표 둘레를 만족하되, 돌리거나 뒤집어도 서로 다른 모양이어야 합니다.", guideStrategy: "타일을 길쭉하게 한 줄로 이으면 둘레가 최대가 되고, 2×2처럼 뭉쳐서 붙이면 둘레가 작아집니다!" }
     ]
   },
   {
     id: 10, key: "area", title: "도형의 넓이",
     tip: "성냥개비 도형의 넓이를 셀 때는 [📐 보조 점선 보기]를 켜면 안쪽에 들어가는 단위 칸이 선명하게 보여요!",
     stages: [
-      { name: "1단계", count: 12, mission: "작은 정사각형 1개의 넓이를 1이라 할 때, 성냥개비로 둘러싸인 도형의 넓이를 구하세요.", guideTitle: "1단계 · 성냥개비 도형 넓이 구하기 (사각)", guideRule: "성냥개비 테두리 안쪽에 들어가는 단위 정사각형의 개수를 세어 입력칸에 적으세요.", guideStrategy: "툴바의 [📐 보조 점선 보기]를 누르거나 도형 안쪽 칸을 터치하면 번호를 매기며 쉽게 셀 수 있습니다!" },
-      { name: "2단계", count: 12, mission: "작은 정삼각형 1개의 넓이를 1이라 할 때, 성냥개비 도형의 넓이를 구하세요.", guideTitle: "2단계 · 성냥개비 도형 넓이 구하기 (삼각)", guideRule: "정삼각형 모눈 위 성냥개비 도형 안에 들어가는 단위 정삼각형 개수를 세어 입력합니다.", guideStrategy: "위를 향한 정삼각형(▲)과 아래를 향한 정삼각형(▼)을 각각 나누어 세어 더하면 실수하지 않습니다!" },
-      { name: "3단계", count: 12, mission: "사각 모눈 위 성냥개비를 정해진 개수만큼 움직이거나 배치해 목표 넓이의 닫힌 도형을 만드세요.", guideTitle: "3단계 · 사각 성냥개비 넓이 조작 & 둘레·넓이 탐구", guideRule: "1~9번은 성냥개비를 정해진 개수만큼 움직여 목표 넓이를 만들고, 10~12번은 성냥개비 12개(둘레 12)를 모두 사용해 목표 넓이의 닫힌 도형을 만듭니다.", guideStrategy: "모서리의 성냥개비 2개를 안쪽으로 꺾어 접으면 둘레는 그대로인데 넓이만 1칸씩 줄어듭니다!" },
-      { name: "4단계", count: 12, mission: "정삼각형 모눈 위 성냥개비를 정해진 개수만큼 움직여 목표 넓이의 닫힌 모양을 만드세요.", guideTitle: "4단계 · 삼각 성냥개비 넓이 조작", guideRule: "정해진 이동 횟수만큼 성냥개비를 옮겨 목표 넓이의 닫힌 다각형을 완성합니다.", guideStrategy: "큰 정삼각형이나 사다리꼴의 꼭짓점 2개를 안쪽으로 접어 넣으면 정삼각형 1칸만큼 넓이가 줄어듭니다!" }
+      { name: "1단계", mission: "작은 정사각형 1개의 넓이를 1이라 할 때, 성냥개비로 둘러싸인 도형의 넓이를 구하세요.", guideTitle: "1단계 · 성냥개비 도형 넓이 구하기 (사각)", guideRule: "성냥개비 테두리 안쪽에 들어가는 단위 정사각형의 개수를 세어 입력칸에 적으세요.", guideStrategy: "툴바의 [📐 보조 점선 보기]를 누르거나 도형 안쪽 칸을 터치하면 번호를 매기며 쉽게 셀 수 있습니다!" },
+      { name: "2단계", mission: "작은 정삼각형 1개의 넓이를 1이라 할 때, 성냥개비 도형의 넓이를 구하세요.", guideTitle: "2단계 · 성냥개비 도형 넓이 구하기 (삼각)", guideRule: "정삼각형 모눈 위 성냥개비 도형 안에 들어가는 단위 정삼각형 개수를 세어 입력합니다.", guideStrategy: "위를 향한 정삼각형(▲)과 아래를 향한 정삼각형(▼)을 각각 나누어 세어 더하면 실수하지 않습니다!" },
+      { name: "3단계", mission: "사각 모눈 위 성냥개비를 정해진 개수만큼 움직이거나 배치해 목표 넓이의 닫힌 도형을 만드세요.", guideTitle: "3단계 · 사각 성냥개비 넓이 조작 & 둘레·넓이 탐구", guideRule: "1~9번은 성냥개비를 정해진 개수만큼 움직여 목표 넓이를 만들고, 10~12번은 성냥개비 12개(둘레 12)를 모두 사용해 목표 넓이의 닫힌 도형을 만듭니다.", guideStrategy: "모서리의 성냥개비 2개를 안쪽으로 꺾어 접으면 둘레는 그대로인데 넓이만 1칸씩 줄어듭니다!" },
+      { name: "4단계", mission: "정삼각형 모눈 위 성냥개비를 정해진 개수만큼 움직여 목표 넓이의 닫힌 모양을 만드세요.", guideTitle: "4단계 · 삼각 성냥개비 넓이 조작", guideRule: "정해진 이동 횟수만큼 성냥개비를 옮겨 목표 넓이의 닫힌 다각형을 완성합니다.", guideStrategy: "큰 정삼각형이나 사다리꼴의 꼭짓점 2개를 안쪽으로 접어 넣으면 정삼각형 1칸만큼 넓이가 줄어듭니다!" }
     ]
   },
   {
     id: 11, key: "cube", title: "쌓기나무",
     tip: "뒤쪽에 가려져 보이지 않는 쌓기나무도 공중에 떠 있을 수 없으므로 아래층에 반드시 받치고 있어요!",
     stages: [
-      { name: "1단계", count: 12, mission: "쌓기나무로 쌓은 입체 모양을 보고, 보이지 않는 아래층까지 포함한 전체 개수를 입력하세요.", guideTitle: "1단계 · 쌓기나무 전체 개수 세기", guideRule: "입체 그림을 보고 바닥에 숨은 쌓기나무까지 모두 세어 전체 개수를 입력합니다.", guideStrategy: "1층, 2층, 3층으로 층별로 나누어 세거나 [💡 힌트] 버튼을 눌러 층별 단면 분해도를 확인해 보세요!" },
-      { name: "2단계", count: 12, mission: "입체 모양을 보고 오른쪽 위에서 본 모양(바닥 칸)에 각 자리의 층수를 숫자로 입력하세요.", guideTitle: "2단계 · 위에서 본 모양에 층수 적기", guideRule: "위에서 내려다본 바닥 설계도의 각 칸에 쌓인 높이(1, 2, 3층)를 입력하고 [정답 확인]을 누르세요.", guideStrategy: "앞줄과 오른쪽 줄의 높이를 먼저 적은 뒤, 가려진 뒤쪽 칸의 높이를 비교하세요!" },
-      { name: "3단계", count: 12, mission: "입체 모양을 위 · 앞 · 옆(오른쪽)에서 바라본 모양을 각각 색칠하여 완성하세요.", guideTitle: "3단계 · 위 · 앞 · 옆에서 본 모양 그리기", guideRule: "세 방향에서 각각 바라보았을 때 보이는 칸을 눌러 색칠한 뒤 [정답 확인]을 누릅니다.", guideStrategy: "• 위: 바닥 위치 그대로\n• 앞: 각 세로줄 최대 층수\n• 옆: 각 가로줄 최대 층수만큼 색칠합니다!" },
-      { name: "4단계 (직접 · 추론 쌓기)", count: 12, mission: "설계도(1~4번) 또는 위·앞·옆 모양 세 가지 조건(5~12번)을 만족하도록 쌓기나무를 직접 쌓아 올리세요!", guideTitle: "4단계 · 설계도 및 세 방향 추론 쌓기", guideRule: "1~4번은 설계도의 층수대로, 5~12번은 위·앞·옆 모양 조건과 동시에 일치하도록 입체 판에 쌓기나무를 쌓습니다.", guideStrategy: "5~12번에서는 먼저 '위에서 본 모양' 위치에 모두 1층씩 깔아둔 뒤, '앞'과 '옆'에서 본 최대 높이에 맞게 층수를 올려보세요!" }
+      { name: "1단계", mission: "쌓기나무로 쌓은 입체 모양을 보고, 보이지 않는 아래층까지 포함한 전체 개수를 입력하세요.", guideTitle: "1단계 · 쌓기나무 전체 개수 세기", guideRule: "입체 그림을 보고 바닥에 숨은 쌓기나무까지 모두 세어 전체 개수를 입력합니다.", guideStrategy: "1층, 2층, 3층으로 층별로 나누어 세거나 [💡 힌트] 버튼을 눌러 층별 단면 분해도를 확인해 보세요!" },
+      { name: "2단계", mission: "입체 모양을 보고 오른쪽 위에서 본 모양(바닥 칸)에 각 자리의 층수를 숫자로 입력하세요.", guideTitle: "2단계 · 위에서 본 모양에 층수 적기", guideRule: "위에서 내려다본 바닥 설계도의 각 칸에 쌓인 높이(1, 2, 3층)를 입력하고 [정답 확인]을 누르세요.", guideStrategy: "앞줄과 오른쪽 줄의 높이를 먼저 적은 뒤, 가려진 뒤쪽 칸의 높이를 비교하세요!" },
+      { name: "3단계", mission: "입체 모양을 위 · 앞 · 옆(오른쪽)에서 바라본 모양을 각각 색칠하여 완성하세요.", guideTitle: "3단계 · 위 · 앞 · 옆에서 본 모양 그리기", guideRule: "세 방향에서 각각 바라보았을 때 보이는 칸을 눌러 색칠한 뒤 [정답 확인]을 누릅니다.", guideStrategy: "• 위: 바닥 위치 그대로\n• 앞: 각 세로줄 최대 층수\n• 옆: 각 가로줄 최대 층수만큼 색칠합니다!" },
+      { name: "4단계 (직접 · 추론 쌓기)", mission: "설계도(1~4번) 또는 위·앞·옆 모양 세 가지 조건(5~12번)을 만족하도록 쌓기나무를 직접 쌓아 올리세요!", guideTitle: "4단계 · 설계도 및 세 방향 추론 쌓기", guideRule: "1~4번은 설계도의 층수대로, 5~12번은 위·앞·옆 모양 조건과 동시에 일치하도록 입체 판에 쌓기나무를 쌓습니다.", guideStrategy: "5~12번에서는 먼저 '위에서 본 모양' 위치에 모두 1층씩 깔아둔 뒤, '앞'과 '옆'에서 본 최대 높이에 맞게 층수를 올려보세요!" }
     ]
   },
   {
     id: 12, key: "net", title: "펼친그림",
     tip: "전개도를 접을 때는 기준이 되는 밑면 하나를 바닥에 고정해 두고, 양옆과 위아래 면을 하나씩 세워보세요!",
     stages: [
-      { name: "1단계", count: 12, mission: "다음 4개의 펼친그림 중 접었을 때 면이 겹치지 않고 정육면체가 되는 것을 고르세요.", guideTitle: "1단계 · 정육면체 전개도 찾기", guideRule: "정사각형 6개로 이루어진 펼친그림 중 접었을 때 완벽한 정육면체가 되는 보기 1개를 고르세요.", guideStrategy: "정사각형 4개가 일렬로 길게 이어져 있을 때, 나머지 2개는 반드시 그 줄의 양쪽(위와 아래)에 하나씩 붙어 있어야 합니다!" },
-      { name: "2단계", count: 12, mission: "펼친그림을 접어 정육면체를 만들었을 때, 표시된 면과 서로 마주 보는(평행한) 면을 찾으세요.", guideTitle: "2단계 · 마주 보는 면(평행면) 찾기", guideRule: "기준 면과 접었을 때 정반대편에서 마주 보게 되는 면을 선택합니다.", guideStrategy: "일렬로 놓인 칸에서는 '한 칸 건너뛴 면'이 마주 보는 면입니다!" },
-      { name: "3단계", count: 12, mission: "정육면체 전개도를 접었을 때, 무늬와 화살표가 올바른 방향으로 만나는 전개도를 고르세요.", guideTitle: "3단계 · 무늬와 방향 일치 추리", guideRule: "입체 그림에 그려진 도형·화살표의 위치와 방향이 접었을 때 똑같이 나오는 전개도를 고릅니다.", guideStrategy: "화살표 머리(끝점)가 어느 면의 모서리를 가리키고 있는지 기준 면과의 인접 관계를 비교해 보세요!" },
-      { name: "4단계", count: 12, mission: "전개도를 접었을 때 표시된 꼭짓점 또는 모서리와 서로 만나는 위치를 찾으세요.", guideTitle: "4단계 · 만나는 꼭짓점과 모서리 찾기", guideRule: "접었을 때 같은 위치에서 맞닿는 꼭짓점이나 모서리를 고릅니다.", guideStrategy: "전개도에서 90° 안쪽으로 꺾인 두 변(ㄱ자 모서리)은 접었을 때 항상 서로 맞붙게 됩니다!" },
-      { name: "5단계", count: 12, mission: "직육면체 전개도에서 빠진 나머지 한 면의 알맞은 위치와 크기를 선택해 완성하세요.", guideTitle: "5단계 · 직육면체 빠진 면 채우기", guideRule: "직육면체는 마주 보는 세 쌍의 면이 각각 합동인 직사각형이어야 합니다.", guideStrategy: "이미 그려진 5개의 면 중 짝이 없는 1개의 면과 가로·세로 길이가 똑같은 직사각형이 들어갈 자리를 찾으세요!" }
+      { name: "1단계", mission: "다음 4개의 펼친그림 중 접었을 때 면이 겹치지 않고 정육면체가 되는 것을 고르세요.", guideTitle: "1단계 · 정육면체 전개도 찾기", guideRule: "정사각형 6개로 이루어진 펼친그림 중 접었을 때 완벽한 정육면체가 되는 보기 1개를 고르세요.", guideStrategy: "정사각형 4개가 일렬로 길게 이어져 있을 때, 나머지 2개는 반드시 그 줄의 양쪽(위와 아래)에 하나씩 붙어 있어야 합니다!" },
+      { name: "2단계", mission: "펼친그림을 접어 정육면체를 만들었을 때, 표시된 면과 서로 마주 보는(평행한) 면을 찾으세요.", guideTitle: "2단계 · 마주 보는 면(평행면) 찾기", guideRule: "기준 면과 접었을 때 정반대편에서 마주 보게 되는 면을 선택합니다.", guideStrategy: "일렬로 놓인 칸에서는 '한 칸 건너뛴 면'이 마주 보는 면입니다!" },
+      { name: "3단계", mission: "정육면체 전개도를 접었을 때, 무늬와 화살표가 올바른 방향으로 만나는 전개도를 고르세요.", guideTitle: "3단계 · 무늬와 방향 일치 추리", guideRule: "입체 그림에 그려진 도형·화살표의 위치와 방향이 접었을 때 똑같이 나오는 전개도를 고릅니다.", guideStrategy: "화살표 머리(끝점)가 어느 면의 모서리를 가리키고 있는지 기준 면과의 인접 관계를 비교해 보세요!" },
+      { name: "4단계", mission: "전개도를 접었을 때 표시된 꼭짓점 또는 모서리와 서로 만나는 위치를 찾으세요.", guideTitle: "4단계 · 만나는 꼭짓점과 모서리 찾기", guideRule: "접었을 때 같은 위치에서 맞닿는 꼭짓점이나 모서리를 고릅니다.", guideStrategy: "전개도에서 90° 안쪽으로 꺾인 두 변(ㄱ자 모서리)은 접었을 때 항상 서로 맞붙게 됩니다!" },
     ]
   }
 ];
+for (const topic of TOPICS_META) {
+  topic.stages = ShapeCatalog.counts[topic.key].map((count, i) => ({
+    name: (i + 1) + "단계", ...topic.stages[i], count
+  }));
+}
 
 let activeTopic = "brick";
 let activeStageIdx = 0;
@@ -222,7 +226,7 @@ function injectCommonWorkspaceLayout() {
             <span class="text-[#F59E0B]">★</span>
             <span>완료</span>
             <span id="header-solved-count" class="text-[#EA580C] font-extrabold">0</span>
-            <span class="text-[#9C9283]">/ <span id="header-total-count">543</span></span>
+            <span class="text-[#9C9283]">/ <span id="header-total-count">…</span></span>
           </div>
         </div>
       </div>
@@ -248,7 +252,7 @@ function injectCommonWorkspaceLayout() {
               <span id="level-progress-text" class="text-[11px] font-extrabold text-[#EA580C] shrink-0">0 / 12 완료</span>
             </div>
 
-            <div id="level-tabs" class="grid grid-cols-3 gap-1 mb-1.5 shrink-0"></div>
+            <div id="level-tabs" class="grid grid-cols-4 gap-1 mb-1.5 shrink-0"></div>
 
             <!-- 📖 규칙 & 필승 전략 버튼 -->
             <button onclick="openStageGuideModal(true)"
@@ -313,14 +317,14 @@ function injectCommonWorkspaceLayout() {
                 class="hidden px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#FFEDD5] border border-[#FCD9BD] text-[#9A3412] font-extrabold text-xs items-center gap-1 transition active:scale-95 cursor-pointer">
                 <span>📐</span> <span id="btn-area-grid-label">보조 점선 보기</span>
               </button>
-              <button id="btn-hint" onclick="handleTopicHintClick()"
+              <div class="study-tools"><button id="btn-hint" onclick="handleTopicHintClick()"
                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer active:scale-95">
                 <span>💡</span> <span>힌트</span>
               </button>
               <button id="btn-reset" onclick="resetCurrentBoard()"
                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-[#FFEDD5] border border-[#FCD9BD] text-xs font-extrabold text-[#C2410C] transition cursor-pointer active:scale-95">
                 <span>🔄</span> <span>다시하기</span>
-              </button>
+              </button></div>
               <button id="btn-topic-check" onclick="handleTopicManualCheck()"
                 class="hidden inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-extrabold transition cursor-pointer shadow-xs active:scale-95">
                 <span>✨</span> <span id="btn-check-label">정답 확인</span>
@@ -358,19 +362,7 @@ function injectCommonWorkspaceLayout() {
 
             <div id="live-metrics-bar" class="hidden w-full pt-1.5 border-t border-[#EFE5D5] flex flex-wrap items-center justify-center gap-2 text-xs shrink-0"></div>
 
-            <div class="pt-1 flex items-center justify-between gap-2 shrink-0">
-              <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
-              <div class="flex items-center gap-2 ml-auto">
-                <button id="wsPrevBtn" onclick="goPrevProblem()"
-                  class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                  ← 이전 문제
-                </button>
-                <button id="wsNextBtn" onclick="goNextProblem()"
-                  class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-[#F7F3EA] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] disabled:opacity-40 transition cursor-pointer active:scale-95">
-                  다음 문제 →
-                </button>
-              </div>
-            </div>
+            <div id="wsFeedbackBox" class="text-xs font-extrabold px-3.5 py-1.5 rounded-xl hidden"></div>
           </div>
         </div>
       </div>
@@ -724,7 +716,7 @@ function getTotalProblemCount() {
     const meta = getTopicMetaByKey(sessionConfig.assignedTopic);
     return sessionConfig.allowedLevels.reduce((acc, lIdx) => acc + (meta.stages[lIdx] ? meta.stages[lIdx].count : 0), 0);
   }
-  return TOPICS_META.reduce((sum, t) => sum + t.stages.reduce((a, s) => a + s.count, 0), 0);
+  return ShapeCatalog.total;
 }
 
 function updateGlobalSolvedHeader() {
@@ -734,10 +726,10 @@ function updateGlobalSolvedHeader() {
     const allowedSet = new Set(sessionConfig.allowedLevels);
     sSet.forEach(k => {
       const lIdx = Number(String(k).split("-")[0]);
-      if (allowedSet.has(lIdx)) solved++;
+      if (allowedSet.has(lIdx) && ShapeCatalog.valid(sessionConfig.assignedTopic, k)) solved++;
     });
   } else {
-    solved = TOPICS_META.reduce((sum, t) => sum + getTopicStateSolvedSet(t.key).size, 0);
+    solved = TOPICS_META.reduce((sum, t) => sum + [...getTopicStateSolvedSet(t.key)].filter(id => ShapeCatalog.valid(t.key, id)).length, 0);
   }
   const elSolved = document.getElementById("header-solved-count");
   const elTotal = document.getElementById("header-total-count");
@@ -837,7 +829,7 @@ function renderLevelAndProblemTabs() {
             ? "bg-[#EA580C] text-white shadow-xs cursor-pointer"
             : "bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] border border-[#E5DEC9] cursor-pointer"
         }">
-        ${isLocked ? "🔒" : st.name}
+        <span title="${st.name}">${isLocked ? "🔒" : (idx + 1) + "단계"}</span>
       </button>
     `;
   }).join("");
@@ -879,10 +871,7 @@ function renderLevelAndProblemTabs() {
   }
   document.getElementById("problem-tabs").innerHTML = qHtml;
 
-  const prevBtn = document.getElementById("wsPrevBtn");
-  const nextBtn = document.getElementById("wsNextBtn");
-  if (prevBtn) prevBtn.disabled = curP <= 0;
-  if (nextBtn) nextBtn.disabled = curP + 1 >= curStage.count;
+
 }
 
 function openTopicSuccessModal(descText, reflectionText = null) {
@@ -1253,7 +1242,13 @@ window.addEventListener("DOMContentLoaded", () => {
     const className = params.get("class") || "도형 탐험 수업";
     const gasParam = params.get("gas") || "";
     const levelsRaw = params.get("levels");
-    const allowedLevels = levelsRaw ? levelsRaw.split(",").map(v => Number(v)).filter(n => !isNaN(n) && n >= 0) : [0];
+    const allowedLevels = [...new Set((levelsRaw || "0").split(",")
+      .filter(v => /^\d+$/.test(v)).map(Number)
+      .filter(n => n < ShapeCatalog.counts[activeTopic].length))];
+    if (!allowedLevels.length) {
+      document.body.innerHTML = '<main style="padding:2rem">선택한 단계에 문제가 없습니다. 선생님께 수업 단계를 다시 확인해 달라고 말씀드리세요. <a href="../index.html">처음으로</a></main>';
+      return;
+    }
     const isPreview = params.get("preview") === "1";
     const sid = params.get("sid") || "", sname = params.get("sname") || "";
     if (sid && sname) {
