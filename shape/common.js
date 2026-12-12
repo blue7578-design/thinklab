@@ -200,7 +200,7 @@ function injectCommonWorkspaceLayout() {
 
   document.body.innerHTML = `
     <header class="w-full bg-white/95 backdrop-blur-md border-b border-[#E5DEC9] sticky top-0 z-30 shrink-0">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-13 flex items-center justify-between gap-2">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-11 flex items-center justify-between gap-2">
         <div onclick="goHome()" title="도형 탐험대 홈으로 이동" class="flex items-center gap-2.5 cursor-pointer group">
           <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#F97316] to-[#EA580C] flex items-center justify-center shadow-sm text-white group-hover:scale-105 transition">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
@@ -232,53 +232,49 @@ function injectCommonWorkspaceLayout() {
       </div>
     </header>
 
-    <section id="game-view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-2 md:h-[calc(100dvh-3.25rem)] md:overflow-hidden">
+    <section id="game-view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-2 md:h-[calc(100dvh-2.75rem)] md:overflow-hidden">
       <div class="flex flex-col md:flex-row gap-3 items-stretch h-full">
 
-        <!-- 좌측 사이드바 (태블릿 가로모드에서 하단 탐험 포인트가 가려지지 않도록 상단 컴팩트 + 문제번호 내부 스크롤 구조) -->
-        <aside id="shape-sidebar" class="w-full md:w-[244px] lg:w-[260px] shrink-0 bg-white rounded-3xl border border-[#E5DEC9] p-3 lg:p-3.5 flex flex-col justify-between gap-2 shadow-xs md:h-full md:min-h-0 md:overflow-hidden">
-          <div class="flex flex-col min-h-0 flex-1">
-            <div class="flex items-center justify-between gap-1.5 mb-1.5 shrink-0">
+        <!-- 좌측 사이드바 (태블릿 브라우저 실제 뷰포트 560~650px에서도 하단 탐험 포인트가 100% 보이도록 최적화) -->
+        <aside id="shape-sidebar" class="w-full md:w-[244px] lg:w-[260px] shrink-0 bg-white rounded-2xl border border-[#E5DEC9] p-2.5 flex flex-col justify-between gap-1.5 shadow-xs md:h-full md:max-h-full md:min-h-0 md:overflow-hidden">
+          <div class="flex flex-col min-h-0 flex-1 overflow-hidden">
+            <div class="flex items-center justify-between gap-1.5 mb-1 shrink-0">
               <button id="btn-go-home" onclick="goHome()"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-xs font-bold text-[#5C5346] transition cursor-pointer active:scale-95">
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#F7F3EA] hover:bg-[#EFE9DC] border border-[#E5DEC9] text-[11px] font-bold text-[#5C5346] transition cursor-pointer active:scale-95">
                 <span>←</span>
                 <span>메인으로</span>
               </button>
-              <span id="game-topic-badge" class="px-2 py-0.5 rounded-lg bg-[#FFF0E5] text-[#C2410C] text-xs font-extrabold shrink-0">주제 1</span>
+              <span id="game-topic-badge" class="px-2 py-0.5 rounded-md bg-[#FFF0E5] text-[#C2410C] text-[11px] font-extrabold shrink-0">주제 1</span>
             </div>
 
-            <div class="flex items-center gap-2 mb-2 pb-1.5 border-b border-[#F3EFE6] shrink-0">
-              <h2 id="game-topic-title" class="text-base font-black text-[#2F2A24] tracking-tight truncate">창의력 블릭</h2>
+            <div class="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-[#F3EFE6] shrink-0">
+              <h2 id="game-topic-title" class="text-sm lg:text-base font-black text-[#2F2A24] tracking-tight truncate">창의력 블릭</h2>
+              <span id="level-progress-text" class="text-[11px] font-extrabold text-[#EA580C] shrink-0">0 / 12 완료</span>
             </div>
 
-            <div class="flex items-center justify-between mb-1 shrink-0">
-              <span class="text-xs font-extrabold text-[#475569]">단계 선택</span>
-              <span id="level-progress-text" class="text-xs font-extrabold text-[#EA580C]">0 / 12 완료</span>
-            </div>
+            <div id="level-tabs" class="grid grid-cols-3 gap-1 mb-1.5 shrink-0"></div>
 
-            <div id="level-tabs" class="grid grid-cols-3 gap-1 mb-2 shrink-0"></div>
-
-            <!-- 📖 규칙 & 필승 전략 버튼 (단계 첫 진입 시 모달 자동 오픈) -->
+            <!-- 📖 규칙 & 필승 전략 버튼 -->
             <button onclick="openStageGuideModal(true)"
-              class="w-full py-1.5 px-2.5 mb-2 rounded-xl bg-[#FEF9E7] hover:bg-[#FEF3C7] border border-[#FDE68A] text-xs font-extrabold text-[#B45309] flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs active:scale-95 shrink-0">
+              class="w-full py-1 px-2 mb-1.5 rounded-lg bg-[#FEF9E7] hover:bg-[#FEF3C7] border border-[#FDE68A] text-[11px] font-extrabold text-[#B45309] flex items-center justify-center gap-1 transition cursor-pointer shrink-0">
               <span>📖</span>
               <span>규칙 &amp; 필승 전략</span>
             </button>
 
-            <div class="flex flex-col min-h-0 flex-1">
+            <div class="flex flex-col min-h-0 flex-1 overflow-hidden">
               <div class="flex items-center justify-between mb-1 shrink-0">
-                <span id="stage-desc-label" class="text-xs font-extrabold text-[#475569]">1단계:</span>
-                <span id="level-rule-badge" class="text-[10px] font-extrabold text-[#C2410C] bg-[#FFF0E5] px-2 py-0.5 rounded-md border border-[#FED7AA]">도전</span>
+                <span id="stage-desc-label" class="text-[11px] font-extrabold text-[#475569]">1단계:</span>
+                <span id="level-rule-badge" class="text-[10px] font-extrabold text-[#C2410C] bg-[#FFF0E5] px-1.5 py-0.5 rounded border border-[#FED7AA]">도전</span>
               </div>
-              <div id="problem-tabs" class="grid grid-cols-4 gap-1 overflow-y-auto pr-0.5 min-h-0"></div>
+              <div id="problem-tabs" class="grid grid-cols-5 gap-1 overflow-y-auto pr-0.5 min-h-0 flex-1 content-start"></div>
             </div>
           </div>
 
           <!-- 하단 컴팩트 💡 탐험 포인트 (항상 하단에 고정 표시) -->
-          <div class="pt-2 border-t border-[#F3EFE6] shrink-0">
-            <div class="rounded-xl bg-[#FFF7F0] border border-[#FED7AA] px-2.5 py-2">
-              <div class="text-[11px] font-extrabold text-[#C2410C] mb-0.5">💡 탐험 포인트</div>
-              <p id="wsTopicTip" class="text-[11px] text-[#5C4E40] leading-snug"></p>
+          <div class="pt-1.5 border-t border-[#F3EFE6] shrink-0">
+            <div class="rounded-xl bg-[#FFF7F0] border border-[#FED7AA] px-2.5 py-1.5">
+              <div class="text-[11px] font-extrabold text-[#C2410C] leading-tight mb-0.5">💡 탐험 포인트</div>
+              <p id="wsTopicTip" class="text-[10.5px] text-[#5C4E40] leading-snug line-clamp-3"></p>
             </div>
           </div>
         </aside>
@@ -880,7 +876,7 @@ function renderLevelAndProblemTabs() {
     }
     qHtml += `
       <button onclick="loadTopicProblemByIndex(${curL}, ${idx}, false)"
-        class="h-7 lg:h-7.5 rounded-full text-xs font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
+        class="h-6 lg:h-7 rounded-full text-[11px] font-extrabold transition cursor-pointer flex items-center justify-center ${btnClass}">
         ${solved && !active ? "✓" : idx + 1}
       </button>
     `;
