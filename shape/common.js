@@ -916,7 +916,6 @@ function openTopicSuccessModal(descText, reflectionText = null) {
   const nextBtn = document.getElementById("success-next-btn");
   if (nextBtn) {
     if (isFinalProblem) {
-      nextBtn.innerHTML = `<span>🏠</span> <span>메인으로</span>`;
       nextBtn.className = "py-3 px-4 rounded-2xl bg-[#F59E0B] hover:bg-[#D97706] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer active:scale-95 flex items-center justify-center gap-1.5";
       nextBtn.innerHTML = sessionConfig.isStudentMode ? `<span>📚</span> <span>다음 수업 선택</span>` : `<span>🏠</span> <span>메인으로</span>`;
       nextBtn.onclick = () => {
@@ -1239,8 +1238,7 @@ function exportMonitorLogsCsv() {
   const header = ["상태", "학번", "이름", "수업명", "주제", "단계", "문항번호", "시도횟수", "다시하기횟수", "힌트사용횟수", "소요시간(초)", "최근활동시각"];
   const statusMap = { done: "완료", solving: "풀이중", help: "도움필요" };
   const rows = logs.map(l => [statusMap[l.status] || l.status, `"${l.studentId}"`, `"${l.studentName}"`, `"${l.className}"`, `"${l.topicTitle}"`, `"${l.levelTitle}"`, l.problemNum, l.attempts, l.resets, l.hints, l.elapsedSec, `"${l.updatedAt}"`].join(","));
-  const blob = new Blob(["﻿" + [header.join(","), ...rows].join("
-")], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\uFEFF" + [header.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a"); link.href = url; link.download = `도형탐험대_해결과정_${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
