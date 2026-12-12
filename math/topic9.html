@@ -1129,9 +1129,9 @@
                         ? `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-sans text-xs font-extrabold">○ 통과</span>`
                         : chosen === "X"
                             ? `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-sans text-xs font-extrabold">× 탈락</span>`
-                            : `<span class="inline-flex items-center justify-center w-8 h-7 rounded-full bg-amber-100 text-amber-800 border-2 border-amber-400 font-mono text-sm font-black">?</span>`;
+                            : `<span class="inline-flex items-center justify-center w-8 h-7 rounded-full bg-white text-lavender-700 border-2 border-lavender-400 font-mono text-sm font-black">?</span>`;
                     return `
-                        <div class="grid grid-cols-4 gap-2 items-center px-3 py-2.5 rounded-2xl bg-amber-50/95 border-2 border-amber-300 text-center font-mono text-base font-black shadow-2xs">
+                        <div class="grid grid-cols-4 gap-2 items-center px-3 py-2.5 rounded-2xl !bg-[#FAF6EE] border-2 !border-[#D4C3A3] text-center font-mono text-base font-black shadow-2xs">
                             <span class="text-gray-900">${triple[0]}</span>
                             <span class="text-gray-900">${triple[1]}</span>
                             <span class="text-gray-900">${triple[2]}</span>
@@ -1142,7 +1142,7 @@
             } else if (prob.challenge.type === "FILL") {
                 const dispVals = prob.challenge.vals.map(v => v === "?" ? (state.t9.fillInput !== "" ? state.t9.fillInput : "?") : v);
                 previewEl.innerHTML = `
-                    <div class="grid grid-cols-4 gap-2 items-center px-3 py-2.5 rounded-2xl bg-lavender-50/95 border-2 border-lavender-300 text-center font-mono text-base font-black shadow-2xs">
+                    <div class="grid grid-cols-4 gap-2 items-center px-3 py-2.5 rounded-2xl !bg-[#FAF6EE] border-2 !border-[#D4C3A3] text-center font-mono text-base font-black shadow-2xs">
                         ${dispVals.map((v, idx) => prob.challenge.vals[idx] === "?"
                             ? `<span class="text-lavender-700 underline decoration-2">${v}</span>`
                             : `<span class="text-gray-900">${v}</span>`
@@ -1153,7 +1153,7 @@
             } else {
                 const dVals = state.t9.designInputs.map(v => v !== "" ? v : "?");
                 previewEl.innerHTML = `
-                    <div class="grid grid-cols-4 gap-2 items-center px-3 py-2.5 rounded-2xl bg-lavender-50/95 border-2 border-lavender-300 text-center font-mono text-base font-black shadow-2xs">
+                    <div class="grid grid-cols-4 gap-2 items-center px-3 py-2.5 rounded-2xl !bg-[#FAF6EE] border-2 !border-[#D4C3A3] text-center font-mono text-base font-black shadow-2xs">
                         ${dVals.map(v => `<span class="text-lavender-700">${v}</span>`).join("")}
                         <span><span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-sans text-xs font-extrabold">○ 통과</span></span>
                     </div>

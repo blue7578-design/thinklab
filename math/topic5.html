@@ -143,60 +143,63 @@
                 <div class="problem-section-card">
                     <div class="main-canvas-dashed flex-1 p-4 sm:p-6 flex flex-col justify-between relative">
                         
-                        <div class="problem-header-row">
+                        <div class="problem-header-row shrink-0">
                             <div class="problem-header-top-line">
                                 <div class="problem-code-badge">
                                     <span id="t5CanvasHeaderTitle">1-1</span>
                                 </div>
+                                <span id="t5CanvasStatusPill" class="problem-status-pill">
+                                    실험 횟수: 무제한
+                                </span>
+                            </div>
+                            <div class="yellow-mission-banner">
+                                <span class="yellow-mission-tag">미션</span>
                                 <span id="t5TopMissionText" class="truncate">관찰 기록표의 입력과 출력 규칙을 추리해 물음표(?)를 맞히세요!</span>
                             </div>
-                            <span id="t5CanvasStatusPill" class="problem-status-pill">
-                                실험 횟수: 무제한
-                            </span>
                         </div>
 
                         <div class="problem-stage-body w-full">
-                            <div class="w-full max-w-[960px] flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8">
+                            <div id="t5MainSplitContainer" class="w-full max-w-[920px] flex flex-col md:flex-row items-center md:items-stretch justify-center gap-3.5 lg:gap-6 my-auto">
                                 
-                                <!-- 좌측: 비밀 계산 기계 본체 & 큰 관찰 기록표 -->
-                                <div class="w-full max-w-[490px] shrink-0 bg-gradient-to-b from-[#F1EEFA] to-[#E5DFF6] rounded-3xl p-4 sm:p-5 border-2 border-[#C7BAE8] shadow-[0_8px_24px_rgba(110,85,180,0.08)] flex flex-col gap-4">
-                                    <div class="flex items-center justify-between">
-                                        <span class="px-2.5 py-0.5 rounded-full bg-white text-[11px] font-extrabold text-lavender-700 border border-lavender-200">
+                                <!-- 좌측: 비밀 계산 기계 본체 & 관찰 기록표 (태블릿 비율 최적화) -->
+                                <div class="w-full md:w-[54%] max-w-[440px] shrink-0 bg-gradient-to-b from-[#F1EEFA] to-[#E5DFF6] rounded-2xl p-3 lg:p-4 border-2 border-[#C7BAE8] shadow-[0_6px_18px_rgba(110,85,180,0.07)] flex flex-col justify-between gap-2.5">
+                                    <div class="flex items-center justify-between shrink-0">
+                                        <span class="px-2 py-0.5 rounded-full bg-white text-[10px] font-extrabold text-lavender-700 border border-lavender-200">
                                             ⚙️ SECRET MATH BOX
                                         </span>
-                                        <span id="t5MachineTypeBadge" class="px-2.5 py-0.5 rounded-full bg-white text-[11px] font-bold text-beige-700 border border-beige-200">
+                                        <span id="t5MachineTypeBadge" class="px-2 py-0.5 rounded-full bg-white text-[10px] font-bold text-beige-700 border border-beige-200">
                                             단일 변환 기계
                                         </span>
                                     </div>
 
-                                    <!-- 첨부 이미지 도안 반영: 왼쪽 깔때기 위 박스 / 오른쪽 깔때기 아래 박스 -->
-                                    <div id="t5MachineDiagram" class="rounded-2xl bg-white/95 border-2 border-lavender-200 p-4 flex flex-col items-center justify-center shadow-2xs"></div>
+                                    <!-- 비밀 계산 기계 다이어그램 (컴팩트 스케일) -->
+                                    <div id="t5MachineDiagram" class="rounded-xl bg-white/95 border-2 border-lavender-200 p-2.5 lg:p-3 flex flex-col items-center justify-center shadow-2xs shrink-0"></div>
 
                                     <!-- 관찰 기록표 -->
-                                    <div class="rounded-2xl bg-white/95 border-2 border-beige-200 p-4">
-                                        <div class="text-sm font-extrabold text-gray-800 mb-2.5 flex items-center justify-between">
+                                    <div class="rounded-xl bg-white/95 border-2 border-beige-200 p-2.5 lg:p-3 flex-1 min-h-0 flex flex-col">
+                                        <div class="text-xs font-extrabold text-gray-800 mb-1.5 flex items-center justify-between shrink-0">
                                             <span>📊 입출력 관찰 기록표 (기존 단서)</span>
-                                            <span class="text-xs font-bold text-beige-600">입력 → 출력</span>
+                                            <span class="text-[11px] font-bold text-beige-600">입력 → 출력</span>
                                         </div>
-                                        <div id="t5ObservationTable" class="space-y-2.5 max-h-56 overflow-y-auto pr-1"></div>
+                                        <div id="t5ObservationTable" class="space-y-1.5 max-h-36 lg:max-h-44 overflow-y-auto pr-1"></div>
                                     </div>
                                 </div>
 
                                 <!-- 우측: 숫자 입력 창 + 정답 확인 버튼 + 힌트(숫자 투입 실험기) -->
-                                <div class="flex-1 w-full max-w-[400px] flex flex-col gap-4 pt-1">
+                                <div class="flex-1 w-full md:w-[46%] max-w-[380px] flex flex-col justify-center gap-2.5">
                                     
                                     <!-- 미지수 숫자 입력 및 정답 확인 카드 -->
-                                    <div class="rounded-3xl bg-beige-50/95 border-2 border-beige-200 p-5 space-y-4 shadow-2xs">
-                                        <div id="t5ChallengeFields" class="space-y-3"></div>
+                                    <div class="rounded-2xl bg-beige-50/95 border-2 border-beige-200 p-3.5 lg:p-4 space-y-2.5 shadow-2xs">
+                                        <div id="t5ChallengeFields" class="space-y-2"></div>
 
                                         <button type="button" onclick="submitSecretMachineAnswer()"
-                                            class="w-full py-3.5 px-5 rounded-2xl text-sm sm:text-base font-extrabold text-white bg-gradient-to-r from-[#7E6BC4] to-[#644FB0] hover:from-[#644FB0] hover:to-[#533F9B] shadow-md transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2">
+                                            class="w-full py-2.5 lg:py-3 px-4 rounded-xl text-sm font-extrabold text-white bg-gradient-to-r from-[#7E6BC4] to-[#644FB0] hover:from-[#644FB0] hover:to-[#533F9B] shadow-sm transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-1.5">
                                             <span>✅</span>
                                             <span>정답 확인하기</span>
                                         </button>
 
                                         <!-- 상단 [💡 힌트] 버튼을 누르면 정답 확인하기 아래에 나타나는 숫자 투입 실험기 -->
-                                        <div id="t5HintLabDrawer" class="hidden pt-3 border-t border-beige-200 space-y-2.5 animate-panel">
+                                        <div id="t5HintLabDrawer" class="hidden pt-2.5 border-t border-beige-200 space-y-2 animate-panel">
                                             <div class="flex items-center justify-between">
                                                 <span class="text-xs font-extrabold text-gray-800">🔬 숫자 투입 실험기</span>
                                                 <div class="flex items-center gap-2">
@@ -204,16 +207,16 @@
                                                     <button type="button" onclick="toggleT5Hint()" class="text-[11px] font-bold text-gray-400 hover:text-gray-700 cursor-pointer">닫기 ✕</button>
                                                 </div>
                                             </div>
-                                            <div class="flex items-center gap-2">
+                                            <div class="flex items-center gap-1.5">
                                                 <input id="t5TestInput" type="number" min="0" max="999" placeholder="투입 숫자"
                                                     onkeydown="if(event.key==='Enter') runSecretMachineTest()"
-                                                    class="flex-1 h-11 rounded-xl bg-white border-2 border-lavender-300 focus:border-lavender-600 focus:outline-none px-3 font-mono text-base font-black text-gray-800 text-center" />
+                                                    class="flex-1 h-9 lg:h-10 rounded-xl bg-white border-2 border-lavender-300 focus:border-lavender-600 focus:outline-none px-2.5 font-mono text-sm font-black text-gray-800 text-center" />
                                                 <button type="button" id="t5RunTestBtn" onclick="runSecretMachineTest()"
-                                                    class="h-11 px-4 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-[#7E6BC4] to-[#644FB0] hover:from-[#644FB0] hover:to-[#533F9B] shadow-xs transition-all active:scale-95 cursor-pointer shrink-0">
+                                                    class="h-9 lg:h-10 px-3 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-[#7E6BC4] to-[#644FB0] hover:from-[#644FB0] hover:to-[#533F9B] shadow-xs transition-all active:scale-95 cursor-pointer shrink-0">
                                                     ⚙️ 기계 작동
                                                 </button>
                                             </div>
-                                            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                            <div class="flex flex-wrap items-center gap-1 pt-0.5">
                                                 <span class="text-[10px] font-bold text-beige-600">빠른 투입:</span>
                                                 <button type="button" onclick="quickTestMachine(1)" class="px-2 py-0.5 rounded-lg bg-white hover:bg-lavender-100 text-[11px] font-mono font-extrabold text-gray-700 border border-beige-200 cursor-pointer">1</button>
                                                 <button type="button" onclick="quickTestMachine(2)" class="px-2 py-0.5 rounded-lg bg-white hover:bg-lavender-100 text-[11px] font-mono font-extrabold text-gray-700 border border-beige-200 cursor-pointer">2</button>
@@ -226,20 +229,20 @@
                                     </div>
 
                                     <!-- 해결된 규칙 요약 카드 -->
-                                    <div id="t5SolvedRuleBox" class="hidden rounded-2xl bg-emerald-50 border border-emerald-300 px-4 py-3 text-xs sm:text-sm font-extrabold text-emerald-800 text-center"></div>
+                                    <div id="t5SolvedRuleBox" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs font-extrabold text-emerald-800 text-center"></div>
 
                                     <!-- 탐구 일지 드로어 -->
-                                    <div id="t5NotebookDrawer" class="hidden rounded-2xl bg-lavender-50/70 border border-lavender-200 px-4 py-3.5 shadow-2xs animate-panel">
-                                        <div class="flex items-center justify-between mb-2">
+                                    <div id="t5NotebookDrawer" class="hidden rounded-xl bg-lavender-50/70 border border-lavender-200 px-3 py-2.5 shadow-2xs animate-panel">
+                                        <div class="flex items-center justify-between mb-1.5">
                                             <span class="text-xs font-extrabold text-gray-800">📋 이 단계에서 밝혀낸 비밀 규칙</span>
                                             <button type="button" onclick="toggleT5NotebookDrawer()" class="text-xs text-lavender-600 font-bold cursor-pointer">닫기 ✕</button>
                                         </div>
-                                        <div id="t5SavedRulesList" class="space-y-1.5 max-h-40 overflow-y-auto text-xs font-bold text-gray-700"></div>
+                                        <div id="t5SavedRulesList" class="space-y-1 max-h-28 overflow-y-auto text-xs font-bold text-gray-700"></div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div id="t5FeedbackBanner" class="hidden mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold leading-relaxed text-center shadow-xs animate-pop"></div>
+                            <div id="t5FeedbackBanner" class="hidden mt-2.5 max-w-xl w-full px-4 py-2 rounded-full text-xs font-extrabold leading-relaxed text-center shadow-xs animate-pop"></div>
                         </div>
 
                         <div class="pt-3 mt-2 border-t border-beige-100 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-beige-700">
@@ -1048,16 +1051,87 @@
         }
 
         function buildSecretMachineSvg(leftLabel, rightLabel, isPipeline) {
+            if (isPipeline) {
+                return `
+                    <div class="w-full flex flex-col items-center">
+                        <div class="w-full flex items-center justify-center gap-1 sm:gap-1.5 py-1">
+                            <!-- 투입 숫자 -->
+                            <div class="min-w-[44px] h-9 px-2 rounded-xl bg-white border-2 border-[#6D28D9] shadow-xs flex items-center justify-center font-mono text-base font-black text-gray-800 shrink-0">
+                                ${leftLabel}
+                            </div>
+                            <span class="text-lavender-500 font-black text-xs">→</span>
+
+                            <!-- 기계 A (축소형) -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-[10px] font-extrabold text-beige-700 mb-0.5">기계 A</span>
+                                <svg class="w-24 sm:w-28 h-14" viewBox="0 0 240 136" fill="none">
+                                    <path d="M16 40H64L50 64H30L16 40Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+                                    <rect x="12" y="34" width="56" height="8" rx="4" fill="#E2E8F0" stroke="#1E293B" stroke-width="4"/>
+                                    <path d="M34 64V84C34 89 38 92 43 92H68V78H46V64H34Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+                                    <rect x="68" y="12" width="104" height="112" rx="24" fill="#B8C4CC" stroke="#1E293B" stroke-width="5.5"/>
+                                    <g stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round">
+                                        <line x1="88" y1="42" x2="110" y2="54"/>
+                                        <circle cx="105" cy="36" r="3.5" fill="#FFFFFF" stroke="none"/>
+                                        <circle cx="93" cy="59" r="3.5" fill="#FFFFFF" stroke="none"/>
+                                        <line x1="130" y1="38" x2="150" y2="58"/>
+                                        <line x1="150" y1="38" x2="130" y2="58"/>
+                                        <line x1="99" y1="78" x2="99" y2="102"/>
+                                        <line x1="87" y1="90" x2="111" y2="90"/>
+                                        <line x1="129" y1="94" x2="151" y2="84"/>
+                                    </g>
+                                    <path d="M172 42H198C203 42 206 45 206 50V70H194V56H172V42Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+                                    <path d="M190 70H210L224 96H176L190 70Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+                                    <rect x="172" y="96" width="56" height="8" rx="4" fill="#E2E8F0" stroke="#1E293B" stroke-width="4"/>
+                                </svg>
+                            </div>
+
+                            <span class="text-lavender-600 font-black text-sm">→</span>
+
+                            <!-- 기계 B (축소형) -->
+                            <div class="flex flex-col items-center">
+                                <span class="text-[10px] font-extrabold text-beige-700 mb-0.5">기계 B</span>
+                                <svg class="w-24 sm:w-28 h-14" viewBox="0 0 240 136" fill="none">
+                                    <path d="M16 40H64L50 64H30L16 40Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+                                    <rect x="12" y="34" width="56" height="8" rx="4" fill="#E2E8F0" stroke="#1E293B" stroke-width="4"/>
+                                    <path d="M34 64V84C34 89 38 92 43 92H68V78H46V64H34Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+                                    <rect x="68" y="12" width="104" height="112" rx="24" fill="#94A3B8" stroke="#1E293B" stroke-width="5.5"/>
+                                    <g stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round">
+                                        <line x1="88" y1="42" x2="110" y2="54"/>
+                                        <circle cx="105" cy="36" r="3.5" fill="#FFFFFF" stroke="none"/>
+                                        <circle cx="93" cy="59" r="3.5" fill="#FFFFFF" stroke="none"/>
+                                        <line x1="130" y1="38" x2="150" y2="58"/>
+                                        <line x1="150" y1="38" x2="130" y2="58"/>
+                                        <line x1="99" y1="78" x2="99" y2="102"/>
+                                        <line x1="87" y1="90" x2="111" y2="90"/>
+                                        <line x1="129" y1="94" x2="151" y2="84"/>
+                                    </g>
+                                    <path d="M172 42H198C203 42 206 45 206 50V70H194V56H172V42Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+                                    <path d="M190 70H210L224 96H176L190 70Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="5" stroke-linejoin="round"/>
+                                    <rect x="172" y="96" width="56" height="8" rx="4" fill="#E2E8F0" stroke="#1E293B" stroke-width="4"/>
+                                </svg>
+                            </div>
+
+                            <span class="text-lavender-500 font-black text-xs">→</span>
+                            <!-- 배출 숫자 -->
+                            <div class="min-w-[44px] h-9 px-2 rounded-xl bg-white border-2 border-[#6D28D9] shadow-xs flex items-center justify-center font-mono text-base font-black text-lavender-700 shrink-0">
+                                ${rightLabel}
+                            </div>
+                        </div>
+                        <div class="mt-1 px-3 py-0.5 rounded-full bg-beige-100 border border-beige-300 text-[11px] font-extrabold text-beige-800">2단 직렬 연결: 기계 A 통과 → 기계 B 통과</div>
+                    </div>
+                `;
+            }
+
             return `
                 <div class="w-full flex flex-col items-center">
-                    <div class="relative w-full max-w-[380px] flex items-center justify-center py-2">
-                        <!-- 왼쪽 깔때기 바로 위쪽 보라색 테두리 사각 박스 -->
-                        <div class="absolute left-2 sm:left-4 top-0 z-10 min-w-[74px] h-14 px-3 rounded-2xl bg-white border-[3px] border-[#6D28D9] shadow-sm flex items-center justify-center font-mono text-xl sm:text-2xl font-black text-gray-800">
+                    <div class="relative w-full max-w-[330px] flex items-center justify-center py-1">
+                        <!-- 왼쪽 깔때기 바로 위쪽 사각 박스 -->
+                        <div class="absolute left-2 sm:left-4 top-0 z-10 min-w-[60px] h-10 lg:h-11 px-2.5 rounded-xl bg-white border-[2.5px] border-[#6D28D9] shadow-sm flex items-center justify-center font-mono text-lg lg:text-xl font-black text-gray-800">
                             ${leftLabel}
                         </div>
 
                         <!-- 중앙 비밀 계산 기계 SVG -->
-                        <svg class="w-64 sm:w-72 h-40 my-4" viewBox="0 0 240 136" fill="none">
+                        <svg class="w-52 lg:w-60 h-28 lg:h-32 my-2.5" viewBox="0 0 240 136" fill="none">
                             <path d="M16 40H64L50 64H30L16 40Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
                             <rect x="12" y="34" width="56" height="8" rx="4" fill="#E2E8F0" stroke="#1E293B" stroke-width="3.5"/>
                             <path d="M34 64V84C34 89 38 92 43 92H68V78H46V64H34Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
@@ -1078,11 +1152,10 @@
                         </svg>
 
                         <!-- 오른쪽 배출 깔때기 바로 아래쪽 보라색 테두리 사각 박스 -->
-                        <div class="absolute right-2 sm:right-4 bottom-0 z-10 min-w-[74px] h-14 px-3 rounded-2xl bg-white border-[3px] border-[#6D28D9] shadow-sm flex items-center justify-center font-mono text-xl sm:text-2xl font-black text-lavender-700">
+                        <div class="absolute right-2 sm:right-4 bottom-0 z-10 min-w-[60px] h-10 lg:h-11 px-2.5 rounded-xl bg-white border-[2.5px] border-[#6D28D9] shadow-sm flex items-center justify-center font-mono text-lg lg:text-xl font-black text-lavender-700">
                             ${rightLabel}
                         </div>
                     </div>
-                    ${isPipeline ? `<div class="mt-1 px-3 py-1 rounded-full bg-lavender-50 border border-lavender-200 text-[11px] font-extrabold text-lavender-700">2단 직렬 연결: 기계 A 통과 후 기계 B 통과</div>` : ""}
                 </div>
             `;
         }
@@ -1142,7 +1215,7 @@
                 ...state.t5.customLogs.map(lg => ({ ...lg, isCustom: true }))
             ];
             document.getElementById("t5ObservationTable").innerHTML = allRows.map(row => `
-                <div class="px-4 py-2.5 rounded-2xl border ${row.isCustom ? 'bg-lavender-50/90 border-lavender-300' : 'bg-beige-50/90 border-beige-200'} flex items-center justify-center gap-4 font-mono text-lg sm:text-xl font-black">
+                <div class="px-3 py-1.5 rounded-xl border ${row.isCustom ? 'bg-lavender-50/90 border-lavender-300' : 'bg-beige-50/90 border-beige-200'} flex items-center justify-center gap-3 font-mono text-base lg:text-lg font-black">
                     <span class="text-gray-800">${row.inVal}</span>
                     <span class="text-gray-400 font-bold">→</span>
                     ${prob.isPipeline && row.midVal !== undefined ? `<span class="text-xs px-2 py-0.5 rounded-lg bg-white border border-lavender-200 text-lavender-600">(${row.midVal})</span><span class="text-gray-400 font-bold">→</span>` : ""}
@@ -1152,10 +1225,10 @@
 
             document.getElementById("t5ChallengeFields").innerHTML = prob.challenges.map((ch, i) => `
                 <div class="space-y-1.5">
-                    ${prob.challenges.length > 1 ? `<div class="text-xs font-extrabold text-beige-700 text-center">${ch.type === "FWD" ? `${ch.given} → ?` : `? → ${ch.given}`}</div>` : ""}
+                    ${prob.challenges.length > 1 ? `<div class="py-1 px-3 rounded-xl bg-white border border-beige-300 font-mono text-base lg:text-lg font-black text-gray-800 text-center shadow-2xs">${ch.type === "FWD" ? `${ch.given} → <span class="text-lavender-700">?</span>` : `<span class="text-lavender-700">?</span> → ${ch.given}`}</div>` : ""}
                     <input id="t5-ans-${i}" type="number" inputmode="numeric" placeholder="정답 입력"
                         onkeydown="if(event.key==='Enter') submitSecretMachineAnswer()"
-                        class="w-full h-14 rounded-2xl bg-white border-2 border-lavender-400 focus:border-lavender-600 focus:outline-none text-center font-mono text-2xl font-black text-gray-800 shadow-2xs" />
+                        class="w-full h-11 lg:h-12 rounded-xl bg-white border-2 border-lavender-400 focus:border-lavender-600 focus:outline-none text-center font-mono text-xl font-black text-gray-800 shadow-2xs" />
                 </div>
             `).join("");
 

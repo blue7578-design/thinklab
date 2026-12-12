@@ -200,42 +200,18 @@
                                         <div id="t8ExtraCondBanner" class="hidden w-full px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-xs font-extrabold text-amber-900 text-center"></div>
                                     </div>
 
-                                    <!-- 세 꼭짓점(위, 왼쪽 아래, 오른쪽 아래) 입력 카드 -->
+                                    <!-- 세 변 단서 일치 점검표 & 확인 버튼 카드 (가나다 입력창 제거됨) -->
                                     <div class="rounded-3xl bg-beige-50/95 border-2 border-beige-200 p-4 sm:p-5 space-y-4 shadow-2xs">
                                         <div class="flex items-center justify-between text-xs font-extrabold text-gray-700">
-                                            <span>🔢 세 꼭짓점 숫자 입력 (자연수)</span>
+                                            <span>📋 실시간 변 단서 점검표</span>
                                             <span id="t8CurrentSumLabel" class="font-mono text-xs font-extrabold text-lavender-700">세 수의 합: —</span>
-                                        </div>
-
-                                        <div class="grid grid-cols-3 gap-2.5">
-                                            <div class="rounded-2xl bg-white border-2 border-beige-200 p-2.5 flex flex-col items-center gap-1.5">
-                                                <span class="px-2 py-0.5 rounded-full bg-lavender-100 text-lavender-700 text-[11px] font-extrabold">위 (가)</span>
-                                                <input id="t8-inp-0" type="text" inputmode="numeric" maxlength="3"
-                                                    oninput="updateT8VertexInput(0, this.value)"
-                                                    placeholder="?"
-                                                    class="w-full h-11 rounded-xl bg-beige-50 border-2 border-lavender-300 focus:border-lavender-600 focus:outline-none text-center font-mono text-lg font-black text-gray-800" />
-                                            </div>
-                                            <div class="rounded-2xl bg-white border-2 border-beige-200 p-2.5 flex flex-col items-center gap-1.5">
-                                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">왼쪽 아래 (나)</span>
-                                                <input id="t8-inp-1" type="text" inputmode="numeric" maxlength="3"
-                                                    oninput="updateT8VertexInput(1, this.value)"
-                                                    placeholder="?"
-                                                    class="w-full h-11 rounded-xl bg-beige-50 border-2 border-lavender-300 focus:border-lavender-600 focus:outline-none text-center font-mono text-lg font-black text-gray-800" />
-                                            </div>
-                                            <div class="rounded-2xl bg-white border-2 border-beige-200 p-2.5 flex flex-col items-center gap-1.5">
-                                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">오른쪽 아래 (다)</span>
-                                                <input id="t8-inp-2" type="text" inputmode="numeric" maxlength="3"
-                                                    oninput="updateT8VertexInput(2, this.value)"
-                                                    placeholder="?"
-                                                    class="w-full h-11 rounded-xl bg-beige-50 border-2 border-lavender-300 focus:border-lavender-600 focus:outline-none text-center font-mono text-lg font-black text-gray-800" />
-                                            </div>
                                         </div>
 
                                         <!-- 실시간 세 변 단서 일치 점검표 -->
                                         <div id="t8SideCheckList" class="space-y-1.5 text-xs font-bold"></div>
 
                                         <button type="button" onclick="submitT8Solution()"
-                                            class="w-full py-3 px-5 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-[#C88A55] to-[#A86D3B] hover:from-[#A86D3B] hover:to-[#8D582C] shadow-md transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2">
+                                            class="w-full py-3 px-5 rounded-2xl text-sm font-extrabold text-white bg-lavender-600 hover:bg-lavender-700 border border-lavender-700 shadow-md transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2">
                                             <span>✨</span>
                                             <span>꼭짓점 비밀 확인하기</span>
                                         </button>
@@ -1021,6 +997,7 @@
             startAttemptTracking(8, stage, index);
             const prob = getCurrentT8Problem();
             state.t8.inputs = prob.fixedVertices.map(v => (v > 0 ? v : ""));
+            state.t8.edgeGuesses = ["", "", ""];
             document.getElementById("t8FeedbackBanner").classList.add("hidden");
             renderTopic8View();
         }
@@ -1037,61 +1014,100 @@
             refreshT8LiveStatus();
         }
 
+        function updateT8EdgeGuessInput(eIdx, rawVal) {
+            if (!state.t8.edgeGuesses) state.t8.edgeGuesses = ["", "", ""];
+            const cleaned = rawVal.replace(/[^0-9]/g, "");
+            state.t8.edgeGuesses[eIdx] = cleaned === "" ? "" : parseInt(cleaned, 10);
+        }
+
         function buildT8TriangleDiagramSVG(prob) {
+            if (!state.t8.edgeGuesses) state.t8.edgeGuesses = ["", "", ""];
             const vals = state.t8.inputs.map(v => (v === "" || isNaN(v) ? null : Number(v)));
             const vCoords = [
                 { x: 170, y: 40, name: "가" },
                 { x: 46, y: 246, name: "나" },
                 { x: 294, y: 246, name: "다" }
             ];
-            // 변 중앙 네모 위치: [왼쪽(가-나), 바닥(나-다), 오른쪽(가-다)]
             const edgeCoords = [
                 { x: 108, y: 143 },
                 { x: 170, y: 246 },
                 { x: 232, y: 143 }
             ];
 
+            // 사각형(변 단서) 확대: 82 x 42 (동그라미와 거리 축소)
             const edgesHtml = prob.clues.map((clue, i) => {
                 const [op, val] = clue;
                 const ec = edgeCoords[i];
                 const isSum = op === "+";
                 const isHidden = op === "?";
-                const bg = isHidden ? "#F1F5F9" : isSum ? "#EDE9FE" : "#FEF3C7";
-                const stroke = isHidden ? "#94A3B8" : isSum ? "#7C3AED" : "#D97706";
+                const bg = isHidden ? "#FFFFFF" : isSum ? "#EDE9FE" : "#FEF3C7";
+                const stroke = isHidden ? "#7C3AED" : isSum ? "#7C3AED" : "#D97706";
                 const textFill = isHidden ? "#64748B" : isSum ? "#5B21B6" : "#B45309";
                 const label = isHidden ? "?" : `${isSum ? "합" : "차"} ${val}`;
 
+                if (isHidden) {
+                    const edgeVal = state.t8.edgeGuesses[i] !== "" ? state.t8.edgeGuesses[i] : "";
+                    return `
+                        <g>
+                            <rect x="${ec.x - 41}" y="${ec.y - 21}" width="82" height="42" rx="12" fill="${bg}" stroke="${stroke}" stroke-width="3" stroke-dasharray="4 3"/>
+                            <foreignObject x="${ec.x - 38}" y="${ec.y - 18}" width="76" height="36">
+                                <input xmlns="http://www.w3.org/1999/xhtml" type="text" inputmode="numeric" maxlength="3"
+                                    value="${edgeVal}"
+                                    oninput="updateT8EdgeGuessInput(${i}, this.value)"
+                                    placeholder="?"
+                                    style="width:100%;height:100%;text-align:center;background:transparent;border:none;outline:none;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:900;color:#5B21B6;" />
+                            </foreignObject>
+                        </g>
+                    `;
+                }
+
                 return `
                     <g>
-                        <rect x="${ec.x - 34}" y="${ec.y - 16}" width="68" height="32" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="2.5"/>
-                        <text x="${ec.x}" y="${ec.y + 5}" text-anchor="middle" fill="${textFill}" font-family="Noto Sans KR, sans-serif" font-size="13" font-weight="800">
+                        <rect x="${ec.x - 41}" y="${ec.y - 21}" width="82" height="42" rx="12" fill="${bg}" stroke="${stroke}" stroke-width="3"/>
+                        <text x="${ec.x}" y="${ec.y + 6}" text-anchor="middle" fill="${textFill}" font-family="Noto Sans KR, sans-serif" font-size="15" font-weight="900">
                             ${label}
                         </text>
                     </g>
                 `;
             }).join("");
 
+            // 동그라미(꼭짓점) 확대: r = 34 (삼각형 크기는 170,40 - 46,246 - 294,246 그대로 유지)
             const verticesHtml = vCoords.map((vc, i) => {
                 const isFixed = prob.fixedVertices[i] > 0;
                 const val = vals[i];
                 const fill = isFixed ? "#FEF3C7" : val !== null ? "#FFFFFF" : "#F8FAFC";
-                const stroke = isFixed ? "#D97706" : val !== null ? "#8B5CF6" : "#94A3B8";
+                const stroke = isFixed ? "#D97706" : val !== null ? "#7C3AED" : "#64748B";
                 const dash = !isFixed && val === null ? `stroke-dasharray="4 3"` : "";
-                const textFill = isFixed ? "#92400E" : val !== null ? "#1F2937" : "#94A3B8";
-                const display = val !== null ? val : vc.name;
+                const textFill = isFixed ? "#92400E" : "#1F2937";
 
+                if (isFixed) {
+                    return `
+                        <g>
+                            <circle cx="${vc.x}" cy="${vc.y}" r="34" fill="${fill}" stroke="${stroke}" stroke-width="3.5"/>
+                            <text x="${vc.x}" y="${vc.y + 7}" text-anchor="middle" fill="${textFill}" font-family="JetBrains Mono, monospace" font-size="20" font-weight="900">
+                                ${val}
+                            </text>
+                        </g>
+                    `;
+                }
+
+                const inpVal = state.t8.inputs[i] !== "" ? state.t8.inputs[i] : "";
                 return `
                     <g>
-                        <circle cx="${vc.x}" cy="${vc.y}" r="25" fill="${fill}" stroke="${stroke}" stroke-width="3" ${dash}/>
-                        <text x="${vc.x}" y="${vc.y + 6}" text-anchor="middle" fill="${textFill}" font-family="JetBrains Mono, monospace" font-size="16" font-weight="800">
-                            ${display}
-                        </text>
+                        <circle cx="${vc.x}" cy="${vc.y}" r="34" fill="${fill}" stroke="${stroke}" stroke-width="3.5" ${dash}/>
+                        <foreignObject x="${vc.x - 28}" y="${vc.y - 22}" width="56" height="44">
+                            <input xmlns="http://www.w3.org/1999/xhtml" id="t8-circle-inp-${i}" type="text" inputmode="numeric" maxlength="3"
+                                value="${inpVal}"
+                                oninput="updateT8VertexInput(${i}, this.value)"
+                                placeholder="${vc.name}"
+                                style="width:100%;height:100%;text-align:center;background:transparent;border:none;outline:none;font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:900;color:#1F2937;" />
+                        </foreignObject>
                     </g>
                 `;
             }).join("");
 
             return `
-                <svg class="w-full max-w-[340px] h-auto select-none" viewBox="0 0 340 288">
+                <svg class="w-full max-w-[350px] h-auto select-none" viewBox="0 -4 340 296">
                     <polygon points="170,40 46,246 294,246" fill="rgba(255,253,249,0.75)" stroke="#B8A27E" stroke-width="4" stroke-linejoin="round"/>
                     ${edgesHtml}
                     ${verticesHtml}
@@ -1103,7 +1119,21 @@
             const prob = getCurrentT8Problem();
             const vals = state.t8.inputs.map(v => (v === "" || isNaN(v) ? null : Number(v)));
 
+            const activeEl = document.activeElement;
+            const activeId = activeEl && activeEl.id ? activeEl.id : null;
+            const selStart = activeEl && typeof activeEl.selectionStart === "number" ? activeEl.selectionStart : null;
+
             document.getElementById("t8TriangleDiagram").innerHTML = buildT8TriangleDiagramSVG(prob);
+
+            if (activeId) {
+                const restored = document.getElementById(activeId);
+                if (restored) {
+                    restored.focus();
+                    if (selStart !== null && restored.setSelectionRange) {
+                        try { restored.setSelectionRange(selStart, selStart); } catch (e) {}
+                    }
+                }
+            }
 
             const allFilled = vals.every(n => n !== null);
             const sumVal = allFilled ? vals.reduce((a, b) => a + b, 0) : null;

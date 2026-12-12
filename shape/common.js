@@ -1235,8 +1235,7 @@ function exportMonitorLogsCsv() {
   const header = ["상태", "학번", "이름", "수업명", "주제", "단계", "문항번호", "시도횟수", "다시하기횟수", "힌트사용횟수", "소요시간(초)", "최근활동시각"];
   const statusMap = { done: "완료", solving: "풀이중", help: "도움필요" };
   const rows = logs.map(l => [statusMap[l.status] || l.status, `"${l.studentId}"`, `"${l.studentName}"`, `"${l.className}"`, `"${l.topicTitle}"`, `"${l.levelTitle}"`, l.problemNum, l.attempts, l.resets, l.hints, l.elapsedSec, `"${l.updatedAt}"`].join(","));
-  const blob = new Blob(["﻿" + [header.join(","), ...rows].join("
-")], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\uFEFF" + [header.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a"); link.href = url; link.download = `도형탐험대_해결과정_${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);

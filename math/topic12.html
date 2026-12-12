@@ -1479,8 +1479,29 @@
                 ? ["천의 자리", "백의 자리", "십의 자리", "일의 자리"]
                 : ["백의 자리", "십의 자리", "일의 자리"];
 
-            // 1. 단서 카드 목록
-            const cluesHtml = prob.clues.map((clue, cIdx) => {
+            // 1. 단서 카드 목록 (조건이 2개일 때 윗쪽부터 제시하고 3번째 조건칸은 빈 칸으로 유지)
+            const totalClueSlots = Math.max(3, prob.clues.length);
+            const cluesHtml = Array.from({ length: totalClueSlots }, (_, cIdx) => {
+                const clue = prob.clues[cIdx];
+                if (!clue) {
+                    const emptyBoxes = Array.from({ length: prob.digits }, () => `
+                        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-beige-50/60 border border-dashed border-beige-300 flex items-center justify-center font-mono text-sm font-bold text-beige-400">
+                            -
+                        </span>
+                    `).join("");
+                    return `
+                        <div class="px-3 py-2 rounded-xl bg-white/60 border border-dashed border-beige-300 flex items-center justify-around gap-3 min-h-[52px]">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-extrabold text-beige-400 w-5">#${cIdx + 1}</span>
+                                <div class="flex items-center gap-1">
+                                    ${emptyBoxes}
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-beige-50 border border-beige-200 text-[11px] font-bold text-beige-500">추가 단서 없음</span>
+                        </div>
+                    `;
+                }
+
                 const isHintHighlight = state.t12.showHintClue && cIdx === prob.hintClueIdx;
                 const digitBoxes = clue.guess.map(d => `
                     <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-beige-50 border border-gray-700 flex items-center justify-center font-mono text-base font-black text-gray-900">
@@ -1515,17 +1536,17 @@
                 `;
             }).join("");
 
-            // 2. 하단 금고 다이얼 입력 슬롯
+            // 2. 하단 금고 다이얼 입력 슬롯 (가로 길이 1.5배 확대: w-16 sm:w-[72px])
             const dialsHtml = Array.from({ length: prob.digits }, (_, idx) => {
                 const val = state.t12.dialValues[idx];
                 const displayVal = (val !== null && val !== undefined) ? val : "";
                 return `
                     <div class="flex flex-col items-center gap-1">
                         <button type="button" onclick="stepT12Dial(${idx}, 1)"
-                            class="w-11 sm:w-12 h-5 rounded-t-lg bg-white hover:bg-lavender-100 border border-b-0 border-gray-700 text-[10px] font-black text-gray-700 flex items-center justify-center transition-colors cursor-pointer">
+                            class="w-16 sm:w-[72px] h-5 rounded-t-lg bg-white hover:bg-lavender-100 border border-b-0 border-gray-700 text-[10px] font-black text-gray-700 flex items-center justify-center transition-colors cursor-pointer">
                             ▲
                         </button>
-                        <div class="w-11 sm:w-12 h-10 sm:h-11 bg-amber-50 border-x-2 border-gray-700 flex items-center justify-center">
+                        <div class="w-16 sm:w-[72px] h-10 sm:h-11 bg-amber-50 border-x-2 border-gray-700 flex items-center justify-center">
                             <input type="text" inputmode="numeric" maxlength="1"
                                 value="${displayVal}"
                                 oninput="updateT12DialInput(${idx}, this.value)"
@@ -1533,7 +1554,7 @@
                                 class="w-full h-full text-center bg-transparent font-mono text-xl sm:text-2xl font-black text-amber-900 placeholder-amber-500 focus:outline-none" />
                         </div>
                         <button type="button" onclick="stepT12Dial(${idx}, -1)"
-                            class="w-11 sm:w-12 h-5 rounded-b-lg bg-white hover:bg-lavender-100 border border-t-0 border-gray-700 text-[10px] font-black text-gray-700 flex items-center justify-center transition-colors cursor-pointer">
+                            class="w-16 sm:w-[72px] h-5 rounded-b-lg bg-white hover:bg-lavender-100 border border-t-0 border-gray-700 text-[10px] font-black text-gray-700 flex items-center justify-center transition-colors cursor-pointer">
                             ▼
                         </button>
                     </div>

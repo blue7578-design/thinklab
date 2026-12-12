@@ -1079,20 +1079,22 @@
 
             document.getElementById("t1CalcKeypad").innerHTML = allButtons.map(btn => {
                 if (btn === "C") {
-                    return `<button type="button" onclick="resetCalculatorInput(false)" class="h-12 rounded-2xl font-mono text-base font-black bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 cursor-pointer active:scale-95">C</button>`;
+                    return `<button type="button" onclick="resetCalculatorInput(false)" class="h-12 rounded-2xl font-mono text-base font-black bg-rose-100 hover:bg-rose-200 text-rose-700 border-2 border-b-4 border-rose-300 shadow-sm cursor-pointer active:translate-y-0.5 active:border-b-2 transition-all">C</button>`;
                 }
                 if (btn === "=") {
-                    return `<button type="button" onclick="evaluateCalculatorEquals()" class="h-12 rounded-2xl font-mono text-lg font-black bg-gradient-to-r from-lavender-600 to-lavender-700 hover:from-lavender-700 hover:to-lavender-800 text-white shadow-sm cursor-pointer active:scale-95">=</button>`;
+                    return `<button type="button" onclick="evaluateCalculatorEquals()" class="h-12 rounded-2xl font-mono text-lg font-black bg-gradient-to-b from-lavender-500 to-lavender-700 hover:from-lavender-600 hover:to-lavender-800 text-white border-2 border-b-4 border-lavender-900 shadow-md cursor-pointer active:translate-y-0.5 active:border-b-2 transition-all">=</button>`;
                 }
                 const isEnabled = availablePool.includes(btn) && btn !== state.t1.bannedOp;
                 const isOp = ["+", "-", "×", "÷"].includes(btn);
                 if (!isEnabled) {
-                    return `<button type="button" disabled class="h-12 rounded-2xl font-mono text-base font-bold bg-gray-200/70 text-gray-400 border border-gray-300/60 cursor-not-allowed opacity-60">${btn}</button>`;
+                    return `<button type="button" disabled class="h-12 rounded-2xl font-mono text-base font-bold bg-gray-200/60 text-gray-400 border border-gray-300/60 cursor-not-allowed opacity-50">${btn}</button>`;
                 }
                 return `
                     <button type="button" onclick="pressCalcKey('${btn}')"
-                        class="h-12 rounded-2xl font-mono text-lg font-black transition-all cursor-pointer active:scale-95 shadow-2xs
-                        ${isOp ? 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300' : 'bg-white hover:bg-lavender-50 text-gray-800 border border-lavender-200'}">
+                        class="h-12 rounded-2xl font-mono text-xl font-black transition-all cursor-pointer active:translate-y-0.5 active:border-b-2 shadow-md
+                        ${isOp
+                            ? 'bg-gradient-to-b from-amber-50 to-amber-100 hover:from-amber-100 hover:to-amber-200 text-amber-900 border-2 border-b-4 border-amber-400 ring-1 ring-amber-200'
+                            : 'bg-gradient-to-b from-white to-lavender-50/70 hover:from-lavender-50 hover:to-lavender-100 text-gray-900 border-2 border-b-4 border-lavender-400 ring-1 ring-lavender-200'}">
                         ${btn}
                     </button>
                 `;
