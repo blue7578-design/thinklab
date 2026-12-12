@@ -3,7 +3,7 @@ const STORAGE_KEY = "shape_explorer_progress_v1";
 const LOGS_STORAGE_KEY = "shape_explorer_logs_v1";
 const GAS_URL_STORAGE_KEY = "shape_explorer_gas_url_v1";
 
-// 12개 주제 공통 메타데이터 및 단계별 규칙 & 필승 전략 (총 547문항)
+// 12개 주제 공통 메타데이터 및 단계별 규칙 & 필승 전략
 const TOPICS_META = [
   {
     id: 1, key: "brick", title: "창의력 블릭",
@@ -12,8 +12,7 @@ const TOPICS_META = [
       { name: "1단계", count: 12, mission: "주어진 3조각을 모두 사용하여 빈칸 없이 모양을 완성하세요.", guideTitle: "1단계 · 창의력 블릭 기본 규칙", guideRule: "위쪽 바구니에 주어진 3개의 벽돌 조각을 모두 사용하여 아래 목표 모양을 빈틈없이 채워야 합니다.", guideStrategy: "벽돌 격자는 줄마다 반 칸씩 어긋나 있습니다. 3칸 일자(초록색)가 들어갈 수 있는 긴 줄부터 먼저 자리를 잡아보세요!" },
       { name: "2단계", count: 12, mission: "주어진 4조각을 모두 사용하여 빈칸 없이 모양을 완성하세요.", guideTitle: "2단계 · 4조각 입체 조합 추리", guideRule: "제시된 4개의 벽돌 조각을 모두 사용해 12칸짜리 목표 모양을 완성합니다.", guideStrategy: "삐쭉하게 튀어나온 한 칸짜리 돌출부는 대각선 모양 조각(빨강·노랑·보라)의 끝부분만 들어갈 수 있습니다!" },
       { name: "3단계", count: 12, mission: "주어진 5조각을 모두 사용하여 빈칸 없이 모양을 완성하세요.", guideTitle: "3단계 · 5조각 전체 마스터", guideRule: "5가지 색깔 벽돌 조각을 모두 사용하여 15칸 모양을 빈틈없이 채워야 합니다.", guideStrategy: "파랑색과 보라색 조각의 평평한 밑변을 바깥 테두리에 먼저 맞추면 쉽습니다!" },
-      { name: "4단계", count: 9, mission: "제시된 5조각 중 알맞은 3조각만 골라 모양을 완성하세요.", guideTitle: "4단계 · 5개 중 3개 선택 추리", guideRule: "5개의 조각 중 딱 3개만 선택해 9칸 모양을 완성해야 합니다.", guideStrategy: "목표 모양의 전체 높이와 가로 폭을 먼저 살펴보고, 들어갈 수 없는 형태의 조각을 먼저 제외해 보세요!" },
-      { name: "5단계", count: 9, mission: "제시된 5조각 중 알맞은 4조각만 골라 모양을 완성하세요.", guideTitle: "5단계 · 5개 중 4개 선택 추리", guideRule: "5개의 조각 중 4개를 골라 12칸 모양을 완성합니다.", guideStrategy: "전체 15칸에서 빠지는 1조각(3칸)이 어떤 모양일지 역으로 상상해 보세요!" }
+      { name: "4단계 (선택)", count: 12, mission: "제시된 5조각 중 알맞은 4조각만 골라 모양을 완성하세요.", guideTitle: "4단계 · 5개 중 4개 선택 추리", guideRule: "5개의 조각 중 4개를 골라 12칸 모양을 완성합니다.", guideStrategy: "전체 15칸에서 빠지는 1조각(3칸)이 어떤 모양일지 역으로 상상해 보세요!" }
     ]
   },
   {
@@ -33,7 +32,7 @@ const TOPICS_META = [
       { name: "1단계", count: 12, mission: "주어진 3조각을 돌리고 뒤집어 도형을 빈틈없이 완성하세요. (12칸)", guideTitle: "1단계 · 테트로미노 기본 규칙", guideRule: "4개의 정사각형이 이어진 테트로미노 3조각을 모두 사용해 12칸 도형을 채웁니다.", guideStrategy: "ㄱ자(L)나 ㅗ자(T)처럼 꺾인 조각을 구석 모서리에 먼저 끼워 맞추세요!" },
       { name: "2단계", count: 12, mission: "주어진 4조각을 돌리고 뒤집어 도형을 빈틈없이 완성하세요. (16칸)", guideTitle: "2단계 · 4조각 16칸 조합", guideRule: "4개의 테트로미노 조각을 회전·반전하여 16칸 도형을 완성합니다.", guideStrategy: "2×2 정사각형(O) 조각이 있다면 2×2 공간이 확보되는 위치부터 먼저 고정하세요!" },
       { name: "3단계", count: 12, mission: "제시된 5조각 중 알맞은 4조각만 골라 도형을 완성하세요. (16칸)", guideTitle: "3단계 · 5개 중 4조각 선별 추리", guideRule: "5개의 조각 중 4개만 사용하여 16칸 도형을 완성해야 합니다.", guideStrategy: "일자(I) 4칸 막대가 들어갈 자리가 있는지 먼저 확인하면 탈락할 조각을 쉽게 찾을 수 있습니다!" },
-      { name: "4단계", count: 6, mission: "같은 모양 조각들을 회전·반전해 대칭 및 복합 도형을 완성하세요.", guideTitle: "4단계 · 동일 조각 대칭 조합", guideRule: "모양이 같은 조각 여러 개를 서로 다른 방향으로 돌려 대칭 도형을 완성합니다.", guideStrategy: "도형을 반으로 나누어 한쪽을 채운 뒤, 나머지 조각을 180° 회전하거나 뒤집어 대칭으로 배치해 보세요!" }
+      { name: "4단계", count: 12, mission: "같은 모양 조각들을 회전·반전해 대칭 및 복합 도형을 완성하세요.", guideTitle: "4단계 · 동일 조각 대칭 조합", guideRule: "모양이 같은 조각 여러 개를 서로 다른 방향으로 돌려 대칭 도형을 완성합니다.", guideStrategy: "도형을 반으로 나누어 한쪽을 채운 뒤, 나머지 조각을 180° 회전하거나 뒤집어 대칭으로 배치해 보세요!" }
     ]
   },
   {
@@ -61,10 +60,9 @@ const TOPICS_META = [
     tip: "대칭선(접는 선)에서 떨어진 칸 수가 양쪽에서 똑같아야 해요. 대각선 접기는 가로와 세로가 서로 바뀝니다!",
     stages: [
       { name: "1단계", count: 12, mission: "가운데 세로선을 따라 접었을 때 겹치는 오른쪽 칸을 터치·드래그해 색칠하세요. (8×6)", guideTitle: "1단계 · 세로축 거울 대칭", guideRule: "파란색 세로선을 거울로 보았을 때 왼쪽 그림과 대칭이 되는 오른쪽 칸을 모두 색칠한 뒤 [정답 확인]을 누르세요.", guideStrategy: "접는 선 바로 옆 칸부터 한 칸, 두 칸 거리를 세어 반대편 같은 거리의 칸을 칠하면 실수하지 않습니다!" },
-      { name: "2단계", count: 6, mission: "번호 순서(① → ② → ③)대로 종이를 연속으로 접었을 때 색칠된 칸이 겹치는 위치를 모두 칠하세요.", guideTitle: "2단계 · 연속 접기 추리 기초", guideRule: "①번 선으로 먼저 접어 대칭을 만들고, 그 결과 전체를 다시 ②번, ③번 선으로 차례대로 접어 최종 겹치는 칸을 찾습니다.", guideStrategy: "한 번에 암산하기 어렵다면 [💡 힌트] 버튼을 눌러 ①단계, ②단계 접힌 중간 모습을 차례로 확인해 보세요!" },
-      { name: "3단계", count: 8, mission: "기준 위치와 접는 방향이 바뀌는 고난도 연속 접기 결과를 완성하세요. (16×8)", guideTitle: "3단계 · 다방향 연속 접기 심화", guideRule: "가로 접기와 세로 접기가 섞인 순서대로 모든 대칭 칸을 찾아 색칠합니다.", guideStrategy: "접을 때마다 색칠된 칸의 개수가 2배씩 늘어납니다. 총 칸 수가 2배 → 4배 → 8배가 되는지 세어보세요!" },
-      { name: "4단계", count: 12, mission: "대각선을 따라 접었을 때 겹치는 칸을 색칠해 대칭을 완성하세요. (8×8)", guideTitle: "4단계 · 대각선 대칭 추리", guideRule: "기울어진 대각선을 기준으로 반대편 대칭 위치의 칸을 모두 색칠합니다.", guideStrategy: "대각선(↖↘) 대칭에서는 '오른쪽으로 2칸, 아래로 1칸' 떨어진 칸이 반대편에서는 '아래로 2칸, 오른쪽으로 1칸' 위치로 이동합니다!" },
-      { name: "5단계", count: 14, mission: "대각선 대칭 심화(8×8)와 대형 픽셀 그림 대칭(12×12 · 16×16)을 완성하세요.", guideTitle: "5단계 · 대형 대칭 픽셀 아트", guideRule: "큰 격자에서 대칭축을 기준으로 숨겨진 그림의 나머지 절반을 완성합니다.", guideStrategy: "한 줄씩 위에서 아래로 내려오며 대칭축 기준 좌우 칸 수를 세어 드래그로 쭉 칠해 보세요!" }
+      { name: "2단계", count: 12, mission: "번호 순서(① → ② → ③)대로 종이를 연속으로 접었을 때 색칠된 칸이 겹치는 위치를 모두 칠하세요. (16×8)", guideTitle: "2단계 · 다방향 연속 접기 추리", guideRule: "①번 선으로 먼저 접어 대칭을 만들고, 그 결과 전체를 다시 ②번, ③번 선으로 차례대로 접어 최종 겹치는 칸을 찾습니다.", guideStrategy: "한 번에 암산하기 어렵다면 [💡 힌트] 버튼을 눌러 ①단계, ②단계 접힌 중간 모습을 차례로 확인해 보세요!" },
+      { name: "3단계", count: 12, mission: "대각선을 따라 접었을 때 겹치는 칸을 색칠해 대칭을 완성하세요. (8×8)", guideTitle: "3단계 · 대각선 대칭 기초", guideRule: "기울어진 대각선을 기준으로 반대편 대칭 위치의 칸을 모두 색칠합니다.", guideStrategy: "대각선(↖↘) 대칭에서는 '오른쪽으로 2칸, 아래로 1칸' 떨어진 칸이 반대편에서는 '아래로 2칸, 오른쪽으로 1칸' 위치로 이동합니다!" },
+      { name: "4단계 (심화 · 빅퍼즐)", count: 12, mission: "대각선 대칭 심화(8×8)와 대형 픽셀 그림 대칭(12×12 · 16×16)을 완성하세요.", guideTitle: "4단계 · 대각선 심화 & 대형 픽셀 아트", guideRule: "고난도 대각선 대칭과 큰 격자에서 대칭축을 기준으로 숨겨진 그림의 나머지 절반을 완성합니다.", guideStrategy: "한 줄씩 위에서 아래로 내려오며 대칭축 기준 칸 수를 세어 드래그로 쭉 칠해 보세요!" }
     ]
   },
   {
@@ -113,9 +111,8 @@ const TOPICS_META = [
     stages: [
       { name: "1단계", count: 12, mission: "쌓기나무로 쌓은 입체 모양을 보고, 보이지 않는 아래층까지 포함한 전체 개수를 입력하세요.", guideTitle: "1단계 · 쌓기나무 전체 개수 세기", guideRule: "입체 그림을 보고 바닥에 숨은 쌓기나무까지 모두 세어 전체 개수를 입력합니다.", guideStrategy: "1층, 2층, 3층으로 층별로 나누어 세거나 [💡 힌트] 버튼을 눌러 층별 단면 분해도를 확인해 보세요!" },
       { name: "2단계", count: 12, mission: "입체 모양을 보고 오른쪽 위에서 본 모양(바닥 칸)에 각 자리의 층수를 숫자로 입력하세요.", guideTitle: "2단계 · 위에서 본 모양에 층수 적기", guideRule: "위에서 내려다본 바닥 설계도의 각 칸에 쌓인 높이(1, 2, 3층)를 입력하고 [정답 확인]을 누르세요.", guideStrategy: "앞줄과 오른쪽 줄의 높이를 먼저 적은 뒤, 가려진 뒤쪽 칸의 높이를 비교하세요!" },
-      { name: "3단계", count: 8, mission: "입체 모양을 위 · 앞 · 옆(오른쪽)에서 바라본 모양을 각각 색칠하여 완성하세요.", guideTitle: "3단계 · 위 · 앞 · 옆에서 본 모양 그리기", guideRule: "세 방향에서 각각 바라보았을 때 보이는 칸을 눌러 색칠한 뒤 [정답 확인]을 누릅니다.", guideStrategy: "• 위: 바닥 위치 그대로\n• 앞: 각 세로줄 최대 층수\n• 옆: 각 가로줄 최대 층수만큼 색칠합니다!" },
-      { name: "4단계", count: 8, mission: "층수가 적힌 바닥 설계도를 보고 오른쪽 3D 판에 쌓기나무를 똑같이 쌓아 올리세요.", guideTitle: "4단계 · 설계도 보고 직접 쌓기", guideRule: "오른쪽 입체 바닥의 칸을 터치할 때마다 1층씩 쌓입니다. 설계도의 숫자와 똑같은 높이로 쌓으세요.", guideStrategy: "설계도의 위쪽 줄이 입체 판의 뒤쪽, 아래쪽 줄이 앞쪽입니다!" },
-      { name: "5단계", count: 8, mission: "위 · 앞 · 옆에서 본 모양 세 가지를 모두 만족하도록 쌓기나무를 직접 쌓아 올리세요!", guideTitle: "5단계 · 세 방향 모양 보고 추론 쌓기", guideRule: "제시된 위·앞·옆 모양 조건과 동시에 일치하도록 입체 판에 쌓기나무를 쌓습니다.", guideStrategy: "먼저 '위에서 본 모양' 위치에 모두 1층씩 깔아둔 뒤, '앞'과 '옆'에서 본 최대 높이에 맞게 층수를 올려보세요!" }
+      { name: "3단계", count: 12, mission: "입체 모양을 위 · 앞 · 옆(오른쪽)에서 바라본 모양을 각각 색칠하여 완성하세요.", guideTitle: "3단계 · 위 · 앞 · 옆에서 본 모양 그리기", guideRule: "세 방향에서 각각 바라보았을 때 보이는 칸을 눌러 색칠한 뒤 [정답 확인]을 누릅니다.", guideStrategy: "• 위: 바닥 위치 그대로\n• 앞: 각 세로줄 최대 층수\n• 옆: 각 가로줄 최대 층수만큼 색칠합니다!" },
+      { name: "4단계 (직접 · 추론 쌓기)", count: 12, mission: "설계도(1~4번) 또는 위·앞·옆 모양 세 가지 조건(5~12번)을 만족하도록 쌓기나무를 직접 쌓아 올리세요!", guideTitle: "4단계 · 설계도 및 세 방향 추론 쌓기", guideRule: "1~4번은 설계도의 층수대로, 5~12번은 위·앞·옆 모양 조건과 동시에 일치하도록 입체 판에 쌓기나무를 쌓습니다.", guideStrategy: "5~12번에서는 먼저 '위에서 본 모양' 위치에 모두 1층씩 깔아둔 뒤, '앞'과 '옆'에서 본 최대 높이에 맞게 층수를 올려보세요!" }
     ]
   },
   {
@@ -225,7 +222,7 @@ function injectCommonWorkspaceLayout() {
             <span class="text-[#F59E0B]">★</span>
             <span>완료</span>
             <span id="header-solved-count" class="text-[#EA580C] font-extrabold">0</span>
-            <span class="text-[#9C9283]">/ <span id="header-total-count">547</span></span>
+            <span class="text-[#9C9283]">/ <span id="header-total-count">543</span></span>
           </div>
         </div>
       </div>
@@ -1238,7 +1235,8 @@ function exportMonitorLogsCsv() {
   const header = ["상태", "학번", "이름", "수업명", "주제", "단계", "문항번호", "시도횟수", "다시하기횟수", "힌트사용횟수", "소요시간(초)", "최근활동시각"];
   const statusMap = { done: "완료", solving: "풀이중", help: "도움필요" };
   const rows = logs.map(l => [statusMap[l.status] || l.status, `"${l.studentId}"`, `"${l.studentName}"`, `"${l.className}"`, `"${l.topicTitle}"`, `"${l.levelTitle}"`, l.problemNum, l.attempts, l.resets, l.hints, l.elapsedSec, `"${l.updatedAt}"`].join(","));
-  const blob = new Blob(["\uFEFF" + [header.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["﻿" + [header.join(","), ...rows].join("
+")], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a"); link.href = url; link.download = `도형탐험대_해결과정_${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);

@@ -66,7 +66,7 @@
                     <span class="text-[#D99426]">★</span>
                     <span>탐구 완료</span>
                     <span id="header-solved-count" class="text-[#B45309] font-black">0</span>
-                    <span class="text-[#9C9283]">/ <span id="header-total-count">547</span></span>
+                    <span class="text-[#9C9283]">/ <span id="header-total-count">543</span></span>
                 </div>
             </div>
         </div>
@@ -88,7 +88,7 @@
                             <span>공간지각 · 기하 탐구</span>
                         </span>
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/90 border border-[#DFD3BE] text-[11px] font-bold text-[#6E5D4F]">
-                            12개 주제 · 547문항
+                            12개 주제 · 543문항
                         </span>
                         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#B47B38] text-white text-[11px] font-extrabold shadow-2xs">
                             <span>달성률</span>
@@ -135,33 +135,33 @@
         const ACTIVE_STUDENT_KEY = 'thinking_series_student_num_v1';
 
         const TOPICS = [
-            { id: 'brick', num: 1, title: '창의력 블릭', sub: '어긋난 벽돌 조각으로 모양 채우기 (1~5단계)', tag: '조각 맞추기', iconBg: '#C47451', accentBg: '#F9ECE6', accentText: '#8E492B', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="3" y1="9.3" x2="21" y2="9.3"/><line x1="3" y1="14.7" x2="21" y2="14.7"/></svg>` },
+            { id: 'brick', num: 1, title: '창의력 블릭', sub: '어긋난 벽돌 조각으로 모양 채우기 (1~4단계)', tag: '조각 맞추기', iconBg: '#C47451', accentBg: '#F9ECE6', accentText: '#8E492B', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="3" y1="9.3" x2="21" y2="9.3"/><line x1="3" y1="14.7" x2="21" y2="14.7"/></svg>` },
             { id: 'sutile', num: 2, title: '수타일', sub: '숫자 블록 회전·뒤집기로 가로·세로 목표 합 채우기 (1~4단계)', tag: '수·공간 융합', iconBg: '#6B9679', accentBg: '#E7F3EB', accentText: '#3A6648', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="7" height="4" rx="1.2"/><rect x="4" y="10.5" width="12" height="4" rx="1.2"/><rect x="4" y="16" width="16" height="4" rx="1.2"/></svg>` },
             { id: 'tetromino', num: 3, title: '테트로미노', sub: '4칸 조각 회전·뒤집기로 모양 완성하기 (1~4단계)', tag: '회전·뒤집기', iconBg: '#6E88AE', accentBg: '#E8EFF8', accentText: '#3D567A', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 10h4V6h6v4h4v6H5v-6z"/></svg>` },
             { id: 'pentomino', num: 4, title: '펜토미노', sub: '12가지 5칸 조각 조합 & 트리플 도전 (1~4단계)', tag: '공간 조합', iconBg: '#5F8FA2', accentBg: '#E5F1F6', accentText: '#335E70', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5V4z"/></svg>` },
             { id: 'geoboard', num: 5, title: '기하판', sub: '점판에 고무줄 걸어 다각형 조건·넓이 완성하기 (1~4단계)', tag: '다각형 탐구', iconBg: '#6C9154', accentBg: '#EAF2E1', accentText: '#3F5E24', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 6 18 18 6 18"/></svg>` },
-            { id: 'mirror', num: 6, title: '거울 대칭', sub: '세로축 · 연속 접기 · 대각선 대칭 완성하기 (1~5단계)', tag: '선대칭·접기', iconBg: '#867EA8', accentBg: '#EEEBF6', accentText: '#514973', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2.5 2.5"/><polygon points="9 6 4 12 9 18 9 6"/><polygon points="15 6 20 12 15 18 15 6"/></svg>` },
+            { id: 'mirror', num: 6, title: '거울 대칭', sub: '세로축 · 연속 접기 · 대각선 대칭 완성하기 (1~4단계)', tag: '선대칭·접기', iconBg: '#867EA8', accentBg: '#EEEBF6', accentText: '#514973', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2.5 2.5"/><polygon points="9 6 4 12 9 18 9 6"/><polygon points="15 6 20 12 15 18 15 6"/></svg>` },
             { id: 'rotate', num: 7, title: '도형 돌리기', sub: '색칠 칸 · 다각형 · 연속 3단계 · 중심점 회전 (1~4단계)', tag: '회전 이동', iconBg: '#C8924C', accentBg: '#F9EFE0', accentText: '#8C5B1B', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>` },
             { id: 'congruent', num: 8, title: '합동도형', sub: '모양과 크기가 같은 합동 찾기 & 똑같이 나누기 (1~4단계)', tag: '합동·분할', iconBg: '#678198', accentBg: '#E7EEF4', accentText: '#3A5268', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="4 6 11 6 11 11 8 11 8 18 4 18"/><polygon points="13 6 17 6 17 13 20 13 20 18 13 18"/></svg>` },
             { id: 'perimeter', num: 9, title: '도형의 둘레', sub: '사각·삼각·육각 단위 도형으로 둘레 구하고 만들기 (1~4단계)', tag: '둘레 측정', iconBg: '#7A9763', accentBg: '#ECF3E5', accentText: '#466131', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h10v6h6v8H4V5z"/></svg>` },
             { id: 'area', num: 10, title: '도형의 넓이', sub: '성냥개비 도형 넓이 세기 & 옮겨 만들기 (1~4단계)', tag: '넓이 탐구', iconBg: '#BF747A', accentBg: '#F8E9EA', accentText: '#8A4248', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2.5"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="4" y1="12" x2="20" y2="12"/></svg>` },
-            { id: 'cube', num: 11, title: '쌓기나무', sub: '입체 개수 세기 · 층수 적기 · 위·앞·옆 모양과 직접 쌓기 (1~5단계)', tag: '입체 추론', iconBg: '#947B5E', accentBg: '#F3ECE2', accentText: '#624E36', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>` },
-            { id: 'net', num: 12, title: '펼친그림', sub: '펼친 그림 접어 정육면체·직육면체 완성하기 (1~5단계)', tag: '전개도 입체', iconBg: '#B37862', accentBg: '#F6EBE6', accentText: '#7D4935', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="5"/><rect x="3" y="8" width="6" height="5"/><rect x="9" y="8" width="6" height="5"/><rect x="15" y="8" width="6" height="5"/><rect x="9" y="13" width="6" height="5"/></svg>` }
+            { id: 'cube', num: 11, title: '쌓기나무', sub: '입체 개수 세기 · 층수 적기 · 위·앞·옆 모양과 직접 쌓기 (1~4단계)', tag: '입체 추론', iconBg: '#947B5E', accentBg: '#F3ECE2', accentText: '#624E36', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>` },
+            { id: 'net', num: 12, title: '펼친그림', sub: '펼친 그림 접어 정육면체·직육면체 완성하기 (1~4단계)', tag: '전개도 입체', iconBg: '#B37862', accentBg: '#F6EBE6', accentText: '#7D4935', svg: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="5"/><rect x="3" y="8" width="6" height="5"/><rect x="9" y="8" width="6" height="5"/><rect x="15" y="8" width="6" height="5"/><rect x="9" y="13" width="6" height="5"/></svg>` }
         ];
 
         const TOPIC_LEVEL_META = {
-            brick: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계 (선택)', count: 9 }, { title: '5단계 (선택)', count: 9 }],
+            brick: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계 (선택)', count: 12 }],
             sutile: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
-            tetromino: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 6 }],
+            tetromino: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
             pentomino: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계 (트리플)', count: 6 }],
             geoboard: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
-            mirror: [{ title: '1단계', count: 12 }, { title: '2단계', count: 6 }, { title: '3단계', count: 8 }, { title: '4단계', count: 12 }, { title: '5단계 (심화)', count: 14 }],
+            mirror: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계 (심화)', count: 12 }],
             rotate: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 4 }, { title: '4단계', count: 12 }],
             congruent: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
             perimeter: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 16 }, { title: '4단계', count: 12 }],
             area: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }],
-            cube: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 8 }, { title: '4단계', count: 8 }, { title: '5단계 (추론)', count: 8 }],
-            net: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }, { title: '5단계', count: 12 }]
+            cube: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계 (추론)', count: 12 }],
+            net: [{ title: '1단계', count: 12 }, { title: '2단계', count: 12 }, { title: '3단계', count: 12 }, { title: '4단계', count: 12 }]
         };
 
         let progressData = {};

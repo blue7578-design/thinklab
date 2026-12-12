@@ -1,0 +1,64 @@
+// 생각을 키워요 PWA 서비스 워커
+// 수정 후 앱에 새 버전을 반영하려면 아래 CACHE_VERSION 숫자만 올려주세요 (예: v1 -> v2)
+const CACHE_VERSION = 'thinking-series-v1';
+
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './images/banner.jpg',
+  './images/card-shape.png',
+  './images/card-math.png',
+  './images/card-logic.png',
+  './shape/home.html',
+  './shape/common.css',
+  './shape/common.js',
+  './math/home.html',
+  './math/common.css',
+  './math/common.js',
+  './logic/home.html',
+  './logic/common.css',
+  './logic/common.js'
+];
+
+self.addEventListener('install', (event) => {
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_VERSION).then((cache) => {
+      return Promise.allSettled(
+        CORE_ASSETS.map((url) => cache.add(url).catch(() => null))
+      );
+    })
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key))
+      )
+    ).then(() => self.clients.claim())
+  );
+});
+
+// 네트워크 우선(Network-First) 전략: 온라인이면 항상 최신 수정본을 받아오고, 오프라인이면 캐시 사용
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== location.origin) return;
+
+  event.respondWith(
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const clone = response.clone();
+          caches.open(CACHE_VERSION).then((cache) => cache.put(event.request, clone));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
+  );
+});

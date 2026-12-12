@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>생각을 키워요 시리즈 - 통합 학습 플랫폼</title>
+    <meta name="theme-color" content="#926338">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="생각을 키워요">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,6 +100,10 @@
                 <span id="hub-student-badge" class="hidden text-xs font-extrabold px-3 py-1.5 rounded-full bg-[#E8F2DF] text-[#3B5E26] border border-[#C3DBA9]">
                     🎒 0000번
                 </span>
+                                <button type="button" id="pwa-install-btn" onclick="triggerPwaInstall()"
+                    class="hidden px-3 py-1.5 rounded-xl bg-[#E8F2DF] hover:bg-[#DCE9CF] text-[#3B5E26] border border-[#C3DBA9] font-extrabold text-xs sm:text-sm flex items-center gap-1 transition active:scale-95 cursor-pointer">
+                    <span>📲</span> <span>앱 설치</span>
+                </button>
                 <button type="button" onclick="openHubTeacherGate('assign')"
                     class="wood-btn px-3.5 py-1.5 rounded-xl text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
                     <span>🏫</span> <span>교무실</span>
@@ -1349,6 +1359,52 @@
             }
         });
         window.addEventListener('pageshow', updateHeroBannerBadge);
+
+        // PWA 서비스 워커 등록 및 태블릿 홈 화면 앱 설치 지원
+        let deferredInstallPrompt = null;
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('pwa-install-btn');
+            if (btn) btn.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const btn = document.getElementById('pwa-install-btn');
+            if (btn) btn.classList.add('hidden');
+            showToast('🎉 태블릿 홈 화면에 [생각을 키워요] 앱이 설치되었습니다!');
+        });
+
+        // iOS/iPadOS Safari 감지 시 설치 안내 버튼 표시
+        window.addEventListener('DOMContentLoaded', () => {
+            const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            if (isIos && !isStandalone) {
+                const btn = document.getElementById('pwa-install-btn');
+                if (btn) btn.classList.remove('hidden');
+            }
+        });
+
+        async function triggerPwaInstall() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted') {
+                    deferredInstallPrompt = null;
+                }
+            } else {
+                showToast('📲 Safari 상단 [공유(□↑)] 버튼을 누른 뒤 [홈 화면에 추가]를 선택하세요!');
+            }
+        }
+
     </script>
 </body>
 </html>
