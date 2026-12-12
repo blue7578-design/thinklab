@@ -53,23 +53,19 @@ function computeMirrorSolution(prob) {
                 ]
             },
             {
-                level: 2, title: '2단계', desc: '번호 순서(① 가로 → ② 세로 → ③ 세로)대로 연속 접기 기초 (16×8)', ruleBadge: '연속 접기 기초 (6문항)',
+                level: 2, title: '2단계', desc: '번호 순서(① 가로 → ② 세로 → ③ 세로)대로 연속 접기 (16×8)', ruleBadge: '연속 접기 (12문항)',
                 problems: [
+                    // 1~4번: 고정 세로축(pos: 3) 기초
                     { cols: 16, rows: 8, color: '#F0ABFC', border: '#C026D3', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 3, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[2,2],[1,3],[2,3]] },
                     { cols: 16, rows: 8, color: '#86EFAC', border: '#16A34A', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 3, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[1,2],[2,2],[1,3]] },
-                    { cols: 16, rows: 8, color: '#67E8F9', border: '#0891B2', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 3, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[2,2],[1,3]] },
-                    { cols: 16, rows: 8, color: '#93C5FD', border: '#2563EB', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 3, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[1,2],[2,3]] },
                     { cols: 16, rows: 8, color: '#FCD34D', border: '#D97706', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 3, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[1,2],[1,3]] },
-                    { cols: 16, rows: 8, color: '#FDA4AF', border: '#E11D48', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 3, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[1,1],[0,2],[2,2],[1,3]] }
-                ]
-            },
-            {
-                level: 3, title: '3단계', desc: '기준 위치와 접는 방향이 바뀌는 고난도 연속 접기 (16×8)', ruleBadge: '연속 접기 심화 (8문항)',
-                problems: [
-                    { cols: 16, rows: 8, color: '#F0ABFC', border: '#C026D3', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 12, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[12,1],[13,1],[14,2],[12,3],[14,3]] },
+                    { cols: 16, rows: 8, color: '#FDA4AF', border: '#E11D48', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 3, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[1,1],[0,2],[2,2],[1,3]] },
+                    // 5~7번: 좌측 확장 축(pos: 4) 중급
                     { cols: 16, rows: 8, color: '#D8B4FE', border: '#9333EA', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 4, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[1,1],[1,2],[2,2],[3,2],[3,3]] },
                     { cols: 16, rows: 8, color: '#FDA4AF', border: '#E11D48', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 4, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[2,1],[1,2],[2,2],[3,2],[1,3]] },
                     { cols: 16, rows: 8, color: '#86EFAC', border: '#16A34A', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 4, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[2,1],[1,2],[3,3]] },
+                    // 8~12번: 우측 기준 축(pos: 12) 심화
+                    { cols: 16, rows: 8, color: '#F0ABFC', border: '#C026D3', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 12, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[12,1],[13,1],[14,2],[12,3],[14,3]] },
                     { cols: 16, rows: 8, color: '#D8B4FE', border: '#9333EA', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 12, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[13,0],[12,1],[13,2],[15,2],[12,3],[14,3]] },
                     { cols: 16, rows: 8, color: '#67E8F9', border: '#0891B2', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 12, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[14,1],[13,2],[14,2],[12,3],[14,3]] },
                     { cols: 16, rows: 8, color: '#FCD34D', border: '#D97706', folds: [{ type: 'h', pos: 4, label: '①' }, { type: 'v', pos: 12, label: '②' }, { type: 'v', pos: 8, label: '③' }], given: [[12,1],[14,1],[12,2],[12,3],[13,3],[14,3]] },
@@ -77,7 +73,7 @@ function computeMirrorSolution(prob) {
                 ]
             },
             {
-                level: 4, title: '4단계', desc: '대각선을 따라 접었을 때 겹치는 칸 색칠하기 (8×8)', ruleBadge: '대각선 대칭 기초 (12문항)',
+                level: 3, title: '3단계', desc: '대각선을 따라 접었을 때 겹치는 칸 색칠하기 (8×8)', ruleBadge: '대각선 대칭 기초 (12문항)',
                 problems: [
                     { cols: 8, rows: 8, color: '#FCD34D', border: '#D97706', folds: [{ type: 'diag_bl_tr', label: '①' }], given: [[1,0],[2,0],[0,1],[2,1],[3,1],[2,2],[1,3],[2,3],[1,4]] },
                     { cols: 8, rows: 8, color: '#86EFAC', border: '#16A34A', folds: [{ type: 'diag_bl_tr', label: '①' }], given: [[0,0],[0,1],[1,1],[2,1],[3,1],[1,2],[0,3],[1,3],[0,4]] },
@@ -94,7 +90,7 @@ function computeMirrorSolution(prob) {
                 ]
             },
             {
-                level: 5, title: '5단계 (심화 · 빅퍼즐)', desc: '대각선 대칭 심화(8×8)와 대형 그림 대칭 완성하기(12×12 · 16×16)', ruleBadge: '대각선 심화 (14문항)',
+                level: 4, title: '4단계 (심화 · 빅퍼즐)', desc: '대각선 대칭 심화(8×8)와 대형 그림 대칭 완성하기(12×12 · 16×16)', ruleBadge: '대각선 심화 · 빅퍼즐 (12문항)',
                 problems: [
                     { cols: 8, rows: 8, color: '#F0ABFC', border: '#C026D3', folds: [{ type: 'diag_bl_tr', label: '①' }], given: [[6,3],[5,4],[4,5],[5,5],[5,6],[7,6],[4,7],[6,7]] },
                     { cols: 8, rows: 8, color: '#86EFAC', border: '#16A34A', folds: [{ type: 'diag_bl_tr', label: '①' }], given: [[3,0],[0,1],[1,1],[2,1],[1,2],[0,3],[1,3],[1,4],[2,4]] },
@@ -105,9 +101,7 @@ function computeMirrorSolution(prob) {
                     { cols: 8, rows: 8, color: '#93C5FD', border: '#2563EB', folds: [{ type: 'diag_tl_br', label: '①' }], given: [[4,0],[7,0],[5,1],[6,1],[4,2],[5,2],[6,3],[6,4]] },
                     { cols: 8, rows: 8, color: '#67E8F9', border: '#0891B2', folds: [{ type: 'diag_tl_br', label: '①' }], given: [[6,0],[4,1],[6,1],[3,2],[4,2],[5,2],[5,3],[6,3],[7,4],[6,5]] },
                     { cols: 8, rows: 8, color: '#FDBA74', border: '#D97706', folds: [{ type: 'diag_bl_tr', label: '①' }], given: [[6,3],[5,4],[7,4],[5,5],[6,5],[7,6],[5,7],[6,7]] },
-                    { cols: 8, rows: 8, color: '#A3E635', border: '#4D7C0F', folds: [{ type: 'diag_bl_tr', label: '①' }], given: [[5,4],[7,4],[4,5],[5,5],[7,5],[5,6],[6,6],[5,7],[7,7]] },
                     { cols: 8, rows: 8, color: '#D8B4FE', border: '#9333EA', folds: [{ type: 'diag_bl_tr', label: '①' }], given: [[4,4],[5,4],[6,4],[3,5],[4,5],[3,6],[5,6],[3,7],[6,7]] },
-                    { cols: 8, rows: 8, color: '#FDE047', border: '#CA8A04', folds: [{ type: 'diag_bl_tr', label: '①' }], given: [[6,3],[5,4],[4,5],[5,5],[7,5],[6,6],[5,7],[7,7]] },
                     { label: '🐶 빅 퍼즐 1 (12×12)', cols: 12, rows: 12, color: '#FDA4AF', border: '#E11D48', folds: [{ type: 'diag_tl_br', label: '①' }], given: [[1,4],[3,4],[2,5],[0,6],[2,6],[4,6],[1,7],[2,7],[3,7],[1,8],[2,8],[3,8],[6,8],[1,9],[3,9],[7,9],[0,10],[1,10],[2,10],[3,10],[4,10],[5,10],[6,10]] },
                     { label: '🌀 빅 퍼즐 2 (16×16)', cols: 16, rows: 16, color: '#93C5FD', border: '#2563EB', folds: [{ type: 'diag_bl_tr', label: '①' }], given: [[4,1],[5,1],[3,2],[4,2],[5,2],[2,3],[3,3],[4,3],[5,3],[3,4],[4,4],[5,4],[6,4],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5],[3,6],[4,6],[5,6],[6,6],[4,7],[5,7],[6,7],[7,7],[5,8],[6,8],[4,9],[5,9]] }
                 ]

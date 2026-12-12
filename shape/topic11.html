@@ -81,7 +81,7 @@ function computeCubeViews(grid) {
             {
                 level: 3, title: '3단계', mode: 'drawViews',
                 desc: '입체 모양을 위 · 앞 · 옆(오른쪽)에서 바라본 모양을 각각 색칠하여 완성하세요',
-                ruleBadge: '위·앞·옆에서 본 모양 그리기 (8문항)',
+                ruleBadge: '위·앞·옆에서 본 모양 그리기 (12문항)',
                 problems: [
                     { grid: [[2,1,0],[1,0,0],[1,1,0]] },
                     { grid: [[1,2,0],[2,1,0],[0,1,0]] },
@@ -90,37 +90,30 @@ function computeCubeViews(grid) {
                     { grid: [[2,2,0],[1,1,1],[0,1,0]] },
                     { grid: [[3,2,0],[1,1,0],[1,0,1]] },
                     { grid: [[2,1,2],[1,2,1],[0,1,0]] },
-                    { grid: [[3,2,1],[2,1,0],[1,0,0]] }
-                ]
-            },
-            {
-                level: 4, title: '4단계', mode: 'buildFromPlan',
-                desc: '층수가 적힌 바닥 설계도를 보고 오른쪽 3D 판에 쌓기나무를 똑같이 쌓아 올리세요',
-                ruleBadge: '설계도 보고 직접 쌓기 (8문항)',
-                problems: [
-                    { grid: [[2,1,0],[1,0,0],[1,1,0]] },
-                    { grid: [[1,2,0],[2,1,0],[0,1,0]] },
-                    { grid: [[3,1,0],[2,1,0],[1,0,0]] },
-                    { grid: [[2,2,0],[1,1,1],[0,1,0]] },
-                    { grid: [[3,2,0],[1,1,0],[1,0,1]] },
-                    { grid: [[2,1,2],[1,2,1],[0,1,0]] },
                     { grid: [[3,2,1],[2,1,0],[1,0,0]] },
-                    { grid: [[3,2,1],[2,2,0],[1,1,1]] }
+                    { grid: [[3,1,1],[2,2,0],[1,0,1]] },
+                    { grid: [[3,2,0],[2,2,1],[1,1,0]] },
+                    { grid: [[3,2,1],[2,2,0],[1,1,1]] },
+                    { grid: [[4,2,1],[2,1,0],[1,1,0]] }
                 ]
             },
             {
-                level: 5, title: '5단계 (추론 쌓기)', mode: 'buildFromViews',
-                desc: '위 · 앞 · 옆에서 본 모양 세 가지를 모두 만족하도록 쌓기나무를 직접 쌓아 올리세요!',
-                ruleBadge: '위·앞·옆 모양 보고 추론해 쌓기 (8문항)',
+                level: 4, title: '4단계 (직접 · 추론 쌓기)', mode: 'mixedBuild',
+                desc: '1~4번은 설계도를 보고 직접 쌓고, 5~12번은 위 · 앞 · 옆 모양 세 가지를 만족하도록 추론해 쌓으세요!',
+                ruleBadge: '설계도 및 세 방향 추론 쌓기 (12문항)',
                 problems: [
-                    { label: '위·앞·옆 조건 만족하기 ①', grid: [[2,1,0],[1,0,0],[1,1,0]] },
-                    { label: '위·앞·옆 조건 만족하기 ②', grid: [[1,2,0],[2,1,0],[0,1,0]] },
-                    { label: '위·앞·옆 조건 만족하기 ③', grid: [[2,1,1],[1,0,0],[1,0,0]] },
-                    { label: '위·앞·옆 조건 만족하기 ④', grid: [[3,1,0],[2,1,0],[1,0,0]] },
-                    { label: '위·앞·옆 조건 만족하기 ⑤', grid: [[2,2,0],[1,1,1],[0,1,0]] },
-                    { label: '위·앞·옆 조건 만족하기 ⑥', grid: [[3,2,0],[1,1,0],[1,0,1]] },
-                    { label: '위·앞·옆 조건 만족하기 ⑦', grid: [[2,1,2],[1,2,1],[0,1,0]] },
-                    { label: '위·앞·옆 조건 만족하기 ⑧', grid: [[3,2,1],[2,1,0],[1,0,0]] }
+                    { subMode: 'buildFromPlan', label: '설계도 보고 쌓기 ①', grid: [[2,1,0],[1,0,0],[1,1,0]] },
+                    { subMode: 'buildFromPlan', label: '설계도 보고 쌓기 ②', grid: [[3,1,0],[2,1,0],[1,0,0]] },
+                    { subMode: 'buildFromPlan', label: '설계도 보고 쌓기 ③', grid: [[3,2,0],[1,1,0],[1,0,1]] },
+                    { subMode: 'buildFromPlan', label: '설계도 보고 쌓기 ④', grid: [[3,2,1],[2,2,0],[1,1,1]] },
+                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ①', grid: [[2,1,0],[1,0,0],[1,1,0]] },
+                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ②', grid: [[1,2,0],[2,1,0],[0,1,0]] },
+                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ③', grid: [[2,1,1],[1,0,0],[1,0,0]] },
+                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ④', grid: [[3,1,0],[2,1,0],[1,0,0]] },
+                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ⑤', grid: [[2,2,0],[1,1,1],[0,1,0]] },
+                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ⑥', grid: [[3,2,0],[1,1,0],[1,0,1]] },
+                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ⑦', grid: [[2,1,2],[1,2,1],[0,1,0]] },
+                    { subMode: 'buildFromViews', label: '위·앞·옆 조건 추론 쌓기 ⑧', grid: [[3,2,1],[2,1,0],[1,0,0]] }
                 ]
             }
         ];
@@ -132,7 +125,23 @@ function computeCubeViews(grid) {
             });
         });
 
-        
+        function getActiveCubeMode(lvl, prob) {
+            return prob.subMode || lvl.mode;
+        }
+
+        function getCustomProblemMission(lIdx, pIdx) {
+            const lvl = CUBE_LEVELS[lIdx];
+            const prob = lvl?.problems[pIdx];
+            if (!lvl || !prob) return null;
+            const mode = getActiveCubeMode(lvl, prob);
+            if (lvl.mode === 'mixedBuild') {
+                return mode === 'buildFromPlan'
+                    ? `[${prob.label}] 층수가 적힌 바닥 설계도를 보고 오른쪽 3D 판에 쌓기나무를 똑같이 쌓아 올리세요.`
+                    : `[${prob.label}] 위 · 앞 · 옆에서 본 모양 세 가지를 모두 만족하도록 쌓기나무를 직접 쌓아 올리세요!`;
+            }
+            return null;
+        }
+
         function loadCubeProblem(lIdx, pIdx) {
             cubeState.levelIdx = lIdx; cubeState.problemIdx = pIdx; cubeState.inputCount = ''; cubeState.showLayerHint = false;
             cubeState.planInputs = [['', '', ''], ['', '', ''], ['', '', '']];
@@ -201,12 +210,13 @@ function computeCubeViews(grid) {
         }
         function checkCubeBuildAutoWin() {
             const lvl = CUBE_LEVELS[cubeState.levelIdx], prob = lvl.problems[cubeState.problemIdx];
-            if (lvl.mode === 'buildFromPlan') {
+            const mode = getActiveCubeMode(lvl, prob);
+            if (mode === 'buildFromPlan') {
                 for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (cubeState.userGrid[r][c] !== prob.grid[r][c]) return;
                 cubeState.solvedSet.add(`${cubeState.levelIdx}-${cubeState.problemIdx}`);
                 recordTelemetryEvent('solved'); updateGlobalSolvedHeader();
                 openTopicSuccessModal(`설계도의 층수대로 쌓기나무를 완벽하게 쌓았어요!`);
-            } else if (lvl.mode === 'buildFromViews') {
+            } else if (mode === 'buildFromViews') {
                 const uViews = computeCubeViews(cubeState.userGrid), tViews = prob.views;
                 if (JSON.stringify(uViews.top) === JSON.stringify(tViews.top) && JSON.stringify(uViews.front) === JSON.stringify(tViews.front) && JSON.stringify(uViews.side) === JSON.stringify(tViews.side)) {
                     cubeState.solvedSet.add(`${cubeState.levelIdx}-${cubeState.problemIdx}`);
@@ -217,8 +227,9 @@ function computeCubeViews(grid) {
         }
         function checkCubeManual() {
             const lvl = CUBE_LEVELS[cubeState.levelIdx], prob = lvl.problems[cubeState.problemIdx];
-            if (lvl.mode === 'countCubes') checkCubeCountAnswer();
-            else if (lvl.mode === 'inputPlan') {
+            const mode = getActiveCubeMode(lvl, prob);
+            if (mode === 'countCubes') checkCubeCountAnswer();
+            else if (mode === 'inputPlan') {
                 recordTelemetryEvent('attempt');
                 for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
                     const num = cubeState.planInputs[r][c] === '' ? 0 : Number(cubeState.planInputs[r][c]);
@@ -227,18 +238,18 @@ function computeCubeViews(grid) {
                 cubeState.solvedSet.add(`${cubeState.levelIdx}-${cubeState.problemIdx}`);
                 recordTelemetryEvent('solved'); updateGlobalSolvedHeader();
                 openTopicSuccessModal(`위에서 본 모양의 층수를 모두 정확히 맞혔어요!`);
-            } else if (lvl.mode === 'drawViews') {
+            } else if (mode === 'drawViews') {
                 recordTelemetryEvent('attempt');
                 if (isCubeDrawViewsComplete()) {
                     cubeState.solvedSet.add(`${cubeState.levelIdx}-${cubeState.problemIdx}`);
                     recordTelemetryEvent('solved'); updateGlobalSolvedHeader();
                     openTopicSuccessModal(`위 · 앞 · 옆에서 본 모양을 모두 완벽하게 그렸어요!`);
                 } else showToast('⚠️ 위 · 앞 · 옆 세 방향 중 다시 확인해야 할 칸이 있어요!');
-            } else if (lvl.mode === 'buildFromPlan') {
+            } else if (mode === 'buildFromPlan') {
                 recordTelemetryEvent('attempt');
                 for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (cubeState.userGrid[r][c] !== prob.grid[r][c]) { showToast('⚠️ 설계도에 적힌 층수와 다르게 쌓인 칸이 있어요!'); return; }
                 checkCubeBuildAutoWin();
-            } else if (lvl.mode === 'buildFromViews') {
+            } else if (mode === 'buildFromViews') {
                 recordTelemetryEvent('attempt');
                 const uViews = computeCubeViews(cubeState.userGrid), tViews = prob.views;
                 if (JSON.stringify(uViews.top) !== JSON.stringify(tViews.top)) showToast('⚠️ [위에서 본 모양]이 조건과 달라요!');
@@ -251,10 +262,11 @@ function computeCubeViews(grid) {
         function showHint() {
             recordTelemetryEvent('hint');
             const lvl = CUBE_LEVELS[cubeState.levelIdx], prob = lvl.problems[cubeState.problemIdx];
-            if (lvl.mode === 'countCubes' || lvl.mode === 'inputPlan') {
+            const mode = getActiveCubeMode(lvl, prob);
+            if (mode === 'countCubes' || mode === 'inputPlan') {
                 cubeState.showLayerHint = !cubeState.showLayerHint; renderPuzzleBoard();
                 showToast(cubeState.showLayerHint ? '💡 오른쪽에 층별 단면(1층·2층·3층) 분해도 힌트를 표시했어요!' : '층별 단면 힌트를 숨겼어요.');
-            } else if (lvl.mode === 'drawViews') {
+            } else if (mode === 'drawViews') {
                 const v = prob.views;
                 for (const key of ['top', 'front', 'side']) {
                     const mat = v[key];
@@ -284,7 +296,8 @@ function computeCubeViews(grid) {
             sideAnswerPanel.innerHTML = '';
 
             const lvl = CUBE_LEVELS[cubeState.levelIdx], prob = lvl.problems[cubeState.problemIdx];
-            if (lvl.mode === 'countCubes') {
+            const mode = getActiveCubeMode(lvl, prob);
+            if (mode === 'countCubes') {
                 status.textContent = '바닥에 가려진 쌓기나무까지 모두 세어 오른쪽에 개수를 입력하세요';
                 const layerHintHtml = cubeState.showLayerHint ? renderCubeLayerSlices(prob.grid) : '';
                 wrapper.innerHTML = renderIsometricCubeSvg(prob.grid, false, true) + layerHintHtml;
@@ -297,14 +310,14 @@ function computeCubeViews(grid) {
                     </div>
                     <button onclick="checkCubeCountAnswer()" class="w-full py-2.5 px-4 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white font-extrabold text-sm shadow-xs transition active:scale-95 cursor-pointer">✨ 정답 확인</button>
                 </div>`;
-            } else if (lvl.mode === 'inputPlan') {
+            } else if (mode === 'inputPlan') {
                 status.textContent = '위에서 본 모양의 각 칸에 쌓인 층수를 숫자로 직접 입력하세요 (빈 칸은 0)';
                 const layerHintHtml = cubeState.showLayerHint ? renderCubeLayerSlices(prob.grid) : '';
                 wrapper.innerHTML = renderIsometricCubeSvg(prob.grid, false, true) + renderCubePlanInputBoard() + layerHintHtml;
-            } else if (lvl.mode === 'drawViews') {
+            } else if (mode === 'drawViews') {
                 status.textContent = '입체 모양의 화살표(위 · 앞 · 옆)를 보고 세 방향 모양을 각각 색칠하세요';
                 wrapper.innerHTML = renderIsometricCubeSvg(prob.grid, false, true) + renderCubeThreeViewsInteractive(prob);
-            } else if (lvl.mode === 'buildFromPlan') {
+            } else if (mode === 'buildFromPlan') {
                 status.textContent = '왼쪽 설계도의 숫자만큼 오른쪽 3D 바닥 칸을 클릭해 쌓으세요 (4층 다음 클릭 시 비우기)';
                 wrapper.innerHTML = renderCubePlanReadonlyBoard(prob.grid) + renderIsometricCubeSvg(cubeState.userGrid, true, true);
             } else {
@@ -529,20 +542,20 @@ function renderIsometricCubeSvg(grid, interactive = false, showDirArrows = true)
             </div>`;
         }
 
-        
         function renderAllGameUI() {
             renderLevelAndProblemTabs();
-            const lvl = CUBE_LEVELS[cubeState.levelIdx];
+            const lvl = CUBE_LEVELS[cubeState.levelIdx], prob = lvl.problems[cubeState.problemIdx];
+            const mode = getActiveCubeMode(lvl, prob);
             document.getElementById('level-rule-badge').textContent = lvl.ruleBadge;
             const btnCheck = document.getElementById('btn-topic-check');
-            if (lvl.mode !== 'countCubes') { btnCheck.classList.remove('hidden'); btnCheck.classList.add('inline-flex'); }
+            if (mode !== 'countCubes') { btnCheck.classList.remove('hidden'); btnCheck.classList.add('inline-flex'); }
             else btnCheck.classList.add('hidden');
 
             const instr = document.getElementById('tray-instruction'), tray = document.getElementById('pieces-tray');
-            if (lvl.mode === 'countCubes') { instr.textContent = '쌓기나무 개수 세기'; tray.innerHTML = `<span class="text-xs font-bold text-[#6E5D4F]">보이지 않는 아래층 쌓기나무까지 모두 세어 오른쪽 입력칸에 적어보세요!</span>`; }
-            else if (lvl.mode === 'inputPlan') { instr.textContent = '바닥 설계도에 층수 입력'; tray.innerHTML = `<span class="text-xs font-bold text-[#6E5D4F]">오른쪽 위에서 본 모양 각 칸에 쌓인 층수(숫자)를 직접 입력하세요!</span>`; }
-            else if (lvl.mode === 'drawViews') { instr.textContent = '위·앞·옆 모양 색칠하기'; tray.innerHTML = `<span class="text-xs font-bold text-[#6E5D4F]">위 · 앞 · 옆 방향에서 보이는 칸을 눌러 각각 완성하세요!</span>`; }
-            else if (lvl.mode === 'buildFromPlan') { instr.textContent = '설계도 보고 직접 쌓기'; tray.innerHTML = `<span class="text-xs font-bold text-[#6E5D4F]">칸을 누를 때마다 1층씩 쌓이고, 4층에서 한 번 더 누르면 비워져요!</span>`; }
+            if (mode === 'countCubes') { instr.textContent = '쌓기나무 개수 세기'; tray.innerHTML = `<span class="text-xs font-bold text-[#6E5D4F]">보이지 않는 아래층 쌓기나무까지 모두 세어 오른쪽 입력칸에 적어보세요!</span>`; }
+            else if (mode === 'inputPlan') { instr.textContent = '바닥 설계도에 층수 입력'; tray.innerHTML = `<span class="text-xs font-bold text-[#6E5D4F]">오른쪽 위에서 본 모양 각 칸에 쌓인 층수(숫자)를 직접 입력하세요!</span>`; }
+            else if (mode === 'drawViews') { instr.textContent = '위·앞·옆 모양 색칠하기'; tray.innerHTML = `<span class="text-xs font-bold text-[#6E5D4F]">위 · 앞 · 옆 방향에서 보이는 칸을 눌러 각각 완성하세요!</span>`; }
+            else if (mode === 'buildFromPlan') { instr.textContent = '설계도 보고 직접 쌓기'; tray.innerHTML = `<span class="text-xs font-bold text-[#6E5D4F]">칸을 누를 때마다 1층씩 쌓이고, 4층에서 한 번 더 누르면 비워져요!</span>`; }
             else {
                 instr.textContent = '위·앞·옆 모양 보고 추론 쌓기';
                 const curTotal = cubeState.userGrid.flat().reduce((a, b) => a + b, 0);

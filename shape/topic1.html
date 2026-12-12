@@ -79,61 +79,76 @@
         const BRICK_VARIANTS_CACHE = {};
         Object.keys(BRICK_PIECES).forEach(k => { BRICK_VARIANTS_CACHE[k] = getBrickVariants(BRICK_PIECES[k].cells); });
 
-        function solveBrickBoard(targetCells, pieceIds, requiredCount = null) {
+        function getCombinations(arr, k) {
+            if (k === 0) return [[]];
+            if (arr.length < k) return [];
+            const [first, ...rest] = arr;
+            return [...getCombinations(rest, k - 1).map(c => [first, ...c]), ...getCombinations(rest, k)];
+        }
+
+        function solveSingleCombo(targetCells, combo) {
             const targetSet = new Set(targetCells.map(([x, y]) => `${x},${y}`));
-            const need = requiredCount || pieceIds.length;
-            if (targetCells.length !== need * 3) return null;
+            const used = new Array(combo.length).fill(false);
+            const sol = [];
 
-            function getCombinations(arr, k) {
-                if (k === 0) return [[]];
-                if (arr.length < k) return [];
-                const [first, ...rest] = arr;
-                return [...getCombinations(rest, k - 1).map(c => [first, ...c]), ...getCombinations(rest, k)];
-            }
-
-            const combos = getCombinations(pieceIds, need);
-            for (const combo of combos) {
-                const used = new Array(combo.length).fill(false);
-                const sol = [];
-                function backtrack(coveredSet) {
-                    if (coveredSet.size === targetCells.length) return true;
-                    let firstCell = null;
-                    for (const [tx, ty] of targetCells) {
-                        if (!coveredSet.has(`${tx},${ty}`)) { firstCell = [tx, ty]; break; }
-                    }
-                    if (!firstCell) return false;
-                    const [fx, fy] = firstCell;
-                    for (let i = 0; i < combo.length; i++) {
-                        if (used[i]) continue;
-                        const pid = combo[i];
-                        for (const vCells of BRICK_VARIANTS_CACHE[pid]) {
-                            for (const [vx, vy] of vCells) {
-                                const ax = Math.round((fx - vx) * 2) / 2;
-                                const ay = fy - vy;
-                                let ok = true;
-                                const placed = [];
-                                for (const [cx, cy] of vCells) {
-                                    const gx = Math.round((ax + cx) * 2) / 2;
-                                    const gy = ay + cy;
-                                    const k = `${gx},${gy}`;
-                                    if (!targetSet.has(k) || coveredSet.has(k)) { ok = false; break; }
-                                    placed.push([gx, gy]);
-                                }
-                                if (ok) {
-                                    used[i] = true;
-                                    placed.forEach(([gx, gy]) => coveredSet.add(`${gx},${gy}`));
-                                    sol.push({ pieceId: pid, cells: vCells, ax, ay });
-                                    if (backtrack(coveredSet)) return true;
-                                    sol.pop();
-                                    placed.forEach(([gx, gy]) => coveredSet.delete(`${gx},${gy}`));
-                                    used[i] = false;
-                                }
+            function backtrack(coveredSet) {
+                if (coveredSet.size === targetCells.length) return true;
+                let firstCell = null;
+                for (const [tx, ty] of targetCells) {
+                    if (!coveredSet.has(`${tx},${ty}`)) { firstCell = [tx, ty]; break; }
+                }
+                if (!firstCell) return false;
+                const [fx, fy] = firstCell;
+                for (let i = 0; i < combo.length; i++) {
+                    if (used[i]) continue;
+                    const pid = combo[i];
+                    for (const vCells of BRICK_VARIANTS_CACHE[pid]) {
+                        for (const [vx, vy] of vCells) {
+                            const ax = Math.round((fx - vx) * 2) / 2;
+                            const ay = fy - vy;
+                            let ok = true;
+                            const placed = [];
+                            for (const [cx, cy] of vCells) {
+                                const gx = Math.round((ax + cx) * 2) / 2;
+                                const gy = ay + cy;
+                                const k = `${gx},${gy}`;
+                                if (!targetSet.has(k) || coveredSet.has(k)) { ok = false; break; }
+                                placed.push([gx, gy]);
+                            }
+                            if (ok) {
+                                used[i] = true;
+                                placed.forEach(([gx, gy]) => coveredSet.add(`${gx},${gy}`));
+                                sol.push({ pieceId: pid, cells: vCells, ax, ay });
+                                if (backtrack(coveredSet)) return true;
+                                sol.pop();
+                                placed.forEach(([gx, gy]) => coveredSet.delete(`${gx},${gy}`));
+                                used[i] = false;
                             }
                         }
                     }
-                    return false;
                 }
-                if (backtrack(new Set())) return sol;
+                return false;
+            }
+            return backtrack(new Set()) ? sol : null;
+        }
+
+        function solveBrickBoard(targetCells, pieceIds, requiredCount = null, requireUniqueCombo = false) {
+            const need = requiredCount || pieceIds.length;
+            if (targetCells.length !== need * 3) return null;
+
+            const combos = getCombinations(pieceIds, need);
+            const validSolutions = [];
+
+            for (const combo of combos) {
+                const sol = solveSingleCombo(targetCells, combo);
+                if (sol) {
+                    validSolutions.push(sol);
+                    if (!requireUniqueCombo) return sol;
+                }
+            }
+
+            if (requireUniqueCombo) {
+                return validSolutions.length === 1 ? validSolutions[0] : null;
             }
             return null;
         }
@@ -159,10 +174,14 @@
             ];
         }
 
-        function generateBrickProblem(pieces, requiredCount, seed, seenShapes) {
+        function generateBrickProblem(pieces, requiredCount, seed, seenShapes, options = {}) {
             const rng = createBrickRng(seed);
             const expectedCells = requiredCount * 3;
-            for (let attempt = 0; attempt < 200; attempt++) {
+            const touchWeight = options.touchWeight || 3;
+            const requireUniqueCombo = !!options.requireUniqueCombo;
+            const maxAttempts = requireUniqueCombo ? 600 : 250;
+
+            for (let attempt = 0; attempt < maxAttempts; attempt++) {
                 const pool = [...pieces];
                 for (let i = pool.length - 1; i > 0; i--) {
                     const j = Math.floor(rng() * (i + 1));
@@ -211,7 +230,10 @@
                                     const spanX = Math.max(...allCoords.map(c => c[0])) - Math.min(...allCoords.map(c => c[0])) + 1;
                                     const spanY = Math.max(...allCoords.map(c => c[1])) - Math.min(...allCoords.map(c => c[1])) + 1;
                                     if (spanX <= 5.5 && spanY <= 5) {
-                                        candidates.push({ absCells, score: touchCount * 3 - Math.abs(spanX - spanY) + rng() * 2.5 });
+                                        candidates.push({
+                                            absCells,
+                                            score: touchCount * touchWeight - Math.abs(spanX - spanY) + rng() * 2.5
+                                        });
                                     }
                                 }
                             }
@@ -219,7 +241,8 @@
                     }
                     if (candidates.length === 0) { failed = true; break; }
                     candidates.sort((a, b) => b.score - a.score);
-                    const picked = candidates[Math.floor(rng() * Math.min(4, candidates.length))];
+                    const topK = touchWeight >= 5 ? 2 : 4;
+                    const picked = candidates[Math.floor(rng() * Math.min(topK, candidates.length))];
                     picked.absCells.forEach(([gx, gy]) => occupied.set(`${gx},${gy}`, [gx, gy]));
                 }
                 if (failed || occupied.size !== expectedCells) continue;
@@ -227,7 +250,7 @@
                 if (target.length !== expectedCells) continue;
                 const shapeSig = `${pieces.join(',')}|${requiredCount}|${JSON.stringify(target)}`;
                 if (seenShapes.has(shapeSig)) continue;
-                const solution = solveBrickBoard(target, pieces, requiredCount);
+                const solution = solveBrickBoard(target, pieces, requiredCount, requireUniqueCombo);
                 if (solution && solution.length === requiredCount) {
                     seenShapes.add(shapeSig);
                     return { pieces, requiredCount, target, solution };
@@ -238,19 +261,38 @@
 
         const ALL_FIVE_BRICKS = ['green', 'blue', 'yellow', 'red', 'purple'];
         const BRICK_STAGE_SPECS = [
-            { title: '1단계', ruleBadge: '3조각 모두 사용', requiredCount: 3, pieceSets: [
-                ['green', 'blue', 'yellow'], ['yellow', 'blue', 'green'], ['green', 'blue', 'red'], ['green', 'yellow', 'purple'],
-                ['blue', 'yellow', 'red'], ['green', 'red', 'purple'], ['blue', 'red', 'purple'], ['yellow', 'red', 'purple'],
-                ['green', 'blue', 'purple'], ['green', 'red', 'yellow'], ['blue', 'yellow', 'purple'], ['red', 'blue', 'green']
-            ]},
-            { title: '2단계', ruleBadge: '4조각 모두 사용', requiredCount: 4, pieceSets: [
-                ['green', 'blue', 'yellow', 'red'], ['purple', 'yellow', 'green', 'blue'], ['green', 'red', 'purple', 'yellow'], ['blue', 'red', 'yellow', 'purple'],
-                ['green', 'blue', 'red', 'purple'], ['yellow', 'blue', 'red', 'green'], ['green', 'purple', 'blue', 'yellow'], ['purple', 'red', 'yellow', 'green'],
-                ['yellow', 'purple', 'blue', 'red'], ['green', 'red', 'blue', 'yellow'], ['purple', 'blue', 'red', 'green'], ['yellow', 'green', 'blue', 'purple']
-            ]},
-            { title: '3단계', ruleBadge: '5조각 모두 사용', requiredCount: 5, pieceSets: Array.from({ length: 12 }, () => ALL_FIVE_BRICKS) },
-            { title: '4단계 (선택)', ruleBadge: '5개 중 3개 선택', requiredCount: 3, pieceSets: Array.from({ length: 9 }, () => ALL_FIVE_BRICKS) },
-            { title: '5단계 (선택)', ruleBadge: '5개 중 4개 선택', requiredCount: 4, pieceSets: Array.from({ length: 9 }, () => ALL_FIVE_BRICKS) }
+            {
+                title: '1단계',
+                ruleBadge: '3조각 모두 사용',
+                requiredCount: 3,
+                pieceSets: [
+                    ['green', 'blue', 'yellow'], ['yellow', 'blue', 'green'], ['green', 'blue', 'red'], ['green', 'yellow', 'purple'],
+                    ['blue', 'yellow', 'red'], ['green', 'red', 'purple'], ['blue', 'red', 'purple'], ['yellow', 'red', 'purple'],
+                    ['green', 'blue', 'purple'], ['green', 'red', 'yellow'], ['blue', 'yellow', 'purple'], ['red', 'blue', 'green']
+                ]
+            },
+            {
+                title: '2단계',
+                ruleBadge: '4조각 모두 사용',
+                requiredCount: 4,
+                pieceSets: [
+                    ['green', 'blue', 'yellow', 'red'], ['purple', 'yellow', 'green', 'blue'], ['green', 'red', 'purple', 'yellow'], ['blue', 'red', 'yellow', 'purple'],
+                    ['green', 'blue', 'red', 'purple'], ['yellow', 'blue', 'red', 'green'], ['green', 'purple', 'blue', 'yellow'], ['purple', 'red', 'yellow', 'green'],
+                    ['yellow', 'purple', 'blue', 'red'], ['green', 'red', 'blue', 'yellow'], ['purple', 'blue', 'red', 'green'], ['yellow', 'green', 'blue', 'purple']
+                ]
+            },
+            {
+                title: '3단계',
+                ruleBadge: '5조각 모두 사용',
+                requiredCount: 5,
+                pieceSets: Array.from({ length: 12 }, () => ALL_FIVE_BRICKS)
+            },
+            {
+                title: '4단계 (선택)',
+                ruleBadge: '5개 중 4개 선택',
+                requiredCount: 4,
+                pieceSets: Array.from({ length: 12 }, () => ALL_FIVE_BRICKS)
+            }
         ];
 
         const VERIFIED_BRICK_LEVELS = (() => {
@@ -261,7 +303,19 @@
                 requiredCount: spec.requiredCount,
                 problems: spec.pieceSets.map((pieces, pIdx) => {
                     const seed = (lIdx + 1) * 10007 + (pIdx + 1) * 7919;
-                    const generated = generateBrickProblem(pieces, spec.requiredCount, seed, seenShapes);
+                    const options = {};
+                    if (lIdx === 1 && pIdx >= 6) {
+                        options.touchWeight = 5;
+                    } else if (lIdx === 2) {
+                        options.touchWeight = pIdx >= 6 ? 7 : 5;
+                    } else if (lIdx === 3) {
+                        options.touchWeight = 6;
+                        options.requireUniqueCombo = true;
+                    }
+                    let generated = generateBrickProblem(pieces, spec.requiredCount, seed, seenShapes, options);
+                    if (!generated && options.requireUniqueCombo) {
+                        generated = generateBrickProblem(pieces, spec.requiredCount, seed + 99991, seenShapes, { touchWeight: 5, requireUniqueCombo: false });
+                    }
                     return { id: pIdx + 1, ...generated };
                 })
             }));
