@@ -14,7 +14,11 @@
         activeTopic = "sutile";
 
         /* =========================================================================
-           [주제 2: 수타일 - 폴리노미노 + 가로·세로 수 합산 결합 (4단계 × 12문항 = 48문항)]
+           [주제 2: 수타일 - 3~6학년 눈높이 난이도 조정판 (4단계 × 12문항 = 48문항)]
+           - 1단계: 2×3 ~ 3×3 작은 판, 1~4 작은 숫자, 가로합만/세로합만 -> 동시 입문
+           - 2단계: 3×3 ~ 3×4 판, 꺾인 트로미노(3칸) '회전' 집중 연습 (뒤집기·보너스 제외)
+           - 3단계: 좌우·상하 뒤집기 + 보너스(★×2) 칸 + 테트로미노(4칸) + 함정 조각 1개
+           - 4단계: 4×4 ~ 5×5 판, 빈칸(0) 허용 추리 마스터
            ========================================================================= */
         const POLY_COLORS = [
             { fill: '#FCA5A5', border: '#B91C1C', text: '#7F1D1D' },
@@ -46,7 +50,18 @@
         }
 
         function createPolyNumberProblem(cfg) {
-            const { rows, cols, fixed = [], bonus = [], decoy = [], solution, hint } = cfg;
+            const {
+                rows,
+                cols,
+                sumMode = 'both',
+                allowFlip = true,
+                fixed = [],
+                bonus = [],
+                decoy = [],
+                solution,
+                hint
+            } = cfg;
+
             const valGrid = Array.from({ length: rows }, () => Array(cols).fill(0));
             const bonusSet = new Set(bonus.map(([x, y]) => `${x},${y}`));
 
@@ -102,386 +117,398 @@
             return {
                 rows,
                 cols,
+                sumMode,
+                allowFlip,
                 fixed,
                 bonus,
                 rowTargets,
                 colTargets,
                 requiredCount: solution.length,
                 pieces,
-                hint: hint || "가로줄과 세로줄의 목표 합을 동시에 만족하도록 조각을 돌려 배치해 보세요!"
+                hint: hint || "목표 합이 맞도록 조각을 [90° 돌리기]로 회전시켜 배치해 보세요!"
             };
         }
 
         const SUTILE_48_LEVELS = [
-            // [1단계] 방향 전환과 기초 합 (1~12번)
+            // [1단계] 한 방향 합 & 작은 판 기초 (1~12번)
             {
-                title: '1단계', ruleBadge: '1~2칸 기초 합',
+                title: '1단계', ruleBadge: '작은 판 · 기초 합',
                 problems: [
                     createPolyNumberProblem({
-                        rows: 3, cols: 3,
-                        fixed: [[1, 1, 5]],
+                        rows: 2, cols: 3, sumMode: 'row', allowFlip: false,
+                        fixed: [[0, 0, 2], [2, 1, 1]],
+                        solution: [
+                            { cells: [{ x: 1, y: 0, v: 1 }, { x: 2, y: 0, v: 3 }] },
+                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 1, y: 1, v: 2 }] }
+                        ],
+                        hint: "세로합은 신경 쓰지 않고 오른쪽의 [가로합]만 맞추면 됩니다! 윗줄은 2+1+3=6, 아랫줄은 2+2+1=5예요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 2, cols: 3, sumMode: 'row', allowFlip: false,
+                        fixed: [[1, 0, 3], [1, 1, 2]],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 1 }, { x: 0, y: 1, v: 4 }] },
+                            { cells: [{ x: 2, y: 0, v: 2 }, { x: 2, y: 1, v: 1 }] }
+                        ],
+                        hint: "조각을 선택한 뒤 [90° 돌리기]를 눌러 세로로 세워서 양쪽 빈칸에 넣어보세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 2, cols: 3, sumMode: 'row', allowFlip: false,
+                        fixed: [[0, 1, 3]],
                         solution: [
                             { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 4 }] },
-                            { cells: [{ x: 2, y: 0, v: 1 }, { x: 2, y: 1, v: 3 }] },
-                            { cells: [{ x: 0, y: 1, v: 3 }, { x: 0, y: 2, v: 2 }] },
-                            { cells: [{ x: 1, y: 2, v: 4 }, { x: 2, y: 2, v: 1 }] }
+                            { cells: [{ x: 2, y: 0, v: 1 }] },
+                            { cells: [{ x: 1, y: 1, v: 1 }, { x: 2, y: 1, v: 2 }] }
                         ],
-                        hint: "가운데 고정된 5를 중심으로 가로·세로 도미노 4개를 테두리에 둘러 배치해 보세요."
+                        hint: "윗줄 합이 7이 되려면 [2, 4] 조각과 [1] 조각을 나란히 놓아야 합니다."
                     }),
                     createPolyNumberProblem({
-                        rows: 3, cols: 3,
-                        fixed: [[0, 0, 4]],
+                        rows: 3, cols: 3, sumMode: 'col', allowFlip: false,
+                        fixed: [[0, 0, 2], [1, 2, 3], [2, 0, 1]],
                         solution: [
-                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 3 }] },
-                            { cells: [{ x: 0, y: 1, v: 1 }, { x: 0, y: 2, v: 5 }] },
-                            { cells: [{ x: 1, y: 1, v: 4 }, { x: 1, y: 2, v: 2 }] },
-                            { cells: [{ x: 2, y: 1, v: 3 }, { x: 2, y: 2, v: 1 }] }
+                            { cells: [{ x: 0, y: 1, v: 3 }, { x: 0, y: 2, v: 1 }] },
+                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 1, y: 1, v: 2 }] },
+                            { cells: [{ x: 2, y: 1, v: 4 }, { x: 2, y: 2, v: 2 }] }
                         ],
-                        hint: "왼쪽 아래 세로 두 칸은 세로로 세운 [1, 5] 도미노가 들어갑니다."
+                        hint: "이번에는 아래쪽에 표시된 [세로합]만 맞추면 됩니다! 세 조각 모두 세로로 세워 배치하세요."
                     }),
                     createPolyNumberProblem({
-                        rows: 3, cols: 3,
-                        fixed: [[2, 2, 6]],
+                        rows: 3, cols: 3, sumMode: 'col', allowFlip: false,
+                        fixed: [[1, 1, 4], [0, 2, 2], [2, 0, 3]],
                         solution: [
-                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 0, y: 1, v: 2 }] },
-                            { cells: [{ x: 1, y: 0, v: 4 }, { x: 2, y: 0, v: 1 }] },
-                            { cells: [{ x: 1, y: 1, v: 5 }, { x: 2, y: 1, v: 2 }] },
-                            { cells: [{ x: 0, y: 2, v: 1 }, { x: 1, y: 2, v: 3 }] }
+                            { cells: [{ x: 0, y: 0, v: 1 }, { x: 1, y: 0, v: 2 }] },
+                            { cells: [{ x: 0, y: 1, v: 3 }] },
+                            { cells: [{ x: 2, y: 1, v: 1 }, { x: 2, y: 2, v: 2 }] },
+                            { cells: [{ x: 1, y: 2, v: 1 }] }
                         ],
-                        hint: "오른쪽 아래 6과 합쳐 세 번째 가로줄 합이 10이 되려면 [1, 3] 조각이 필요해요."
+                        hint: "가운데 세로줄 목표 합이 7이므로, 위와 아래 빈칸에 2와 1이 들어가야 합니다."
                     }),
                     createPolyNumberProblem({
-                        rows: 3, cols: 4,
-                        fixed: [[0, 0, 3], [3, 2, 4]],
+                        rows: 3, cols: 3, sumMode: 'col', allowFlip: false,
+                        fixed: [[0, 0, 3], [1, 1, 1], [2, 2, 4]],
                         solution: [
-                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 5 }] },
-                            { cells: [{ x: 3, y: 0, v: 1 }, { x: 3, y: 1, v: 6 }] },
-                            { cells: [{ x: 0, y: 1, v: 4 }, { x: 1, y: 1, v: 3 }] },
-                            { cells: [{ x: 2, y: 1, v: 2 }] },
-                            { cells: [{ x: 0, y: 2, v: 1 }, { x: 1, y: 2, v: 5 }] },
-                            { cells: [{ x: 2, y: 2, v: 3 }] }
+                            { cells: [{ x: 1, y: 0, v: 3 }, { x: 2, y: 0, v: 2 }] },
+                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 1 }] },
+                            { cells: [{ x: 2, y: 1, v: 1 }] },
+                            { cells: [{ x: 1, y: 2, v: 4 }] }
                         ],
-                        hint: "1칸짜리 조각 두 개는 세 번째 세로줄의 위아래 빈칸에 각각 들어갑니다."
+                        hint: "세 번째 세로줄 합이 7이 되려면 위에서부터 2, 1, 4가 놓여야 합니다."
                     }),
                     createPolyNumberProblem({
-                        rows: 3, cols: 4,
-                        fixed: [[1, 1, 6], [2, 1, 2]],
+                        rows: 3, cols: 3, sumMode: 'both', allowFlip: false,
+                        fixed: [[0, 0, 3], [2, 0, 2], [1, 1, 4], [0, 2, 1]],
                         solution: [
-                            { cells: [{ x: 0, y: 0, v: 5 }, { x: 1, y: 0, v: 1 }] },
-                            { cells: [{ x: 2, y: 0, v: 4 }, { x: 3, y: 0, v: 3 }] },
-                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 4 }] },
-                            { cells: [{ x: 3, y: 1, v: 5 }, { x: 3, y: 2, v: 1 }] },
-                            { cells: [{ x: 1, y: 2, v: 3 }, { x: 2, y: 2, v: 6 }] }
-                        ],
-                        hint: "양쪽 끝 세로줄에는 세로 방향 도미노 2개를 각각 세워 넣으세요."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 3, cols: 4,
-                        fixed: [[0, 2, 5], [3, 0, 5]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 0, y: 1, v: 3 }] },
-                            { cells: [{ x: 1, y: 0, v: 4 }, { x: 2, y: 0, v: 1 }] },
-                            { cells: [{ x: 1, y: 1, v: 6 }] },
-                            { cells: [{ x: 2, y: 1, v: 2 }, { x: 3, y: 1, v: 4 }] },
-                            { cells: [{ x: 1, y: 2, v: 1 }, { x: 2, y: 2, v: 5 }] },
-                            { cells: [{ x: 3, y: 2, v: 3 }] }
-                        ],
-                        hint: "숫자 6이 적힌 1칸 조각은 정중앙 왼쪽 칸에 놓입니다."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 3, cols: 3,
-                        fixed: [[0, 0, 1], [1, 1, 5], [2, 2, 9]],
-                        solution: [
-                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 3 }] },
-                            { cells: [{ x: 0, y: 1, v: 4 }, { x: 0, y: 2, v: 7 }] },
-                            { cells: [{ x: 2, y: 1, v: 6 }] },
-                            { cells: [{ x: 1, y: 2, v: 8 }] }
-                        ],
-                        hint: "첫째 줄 1-2-3, 둘째 줄 4-5-6, 셋째 줄 7-8-9 순서가 되도록 조각을 맞춰보세요!"
-                    }),
-                    createPolyNumberProblem({
-                        rows: 3, cols: 3,
-                        fixed: [[2, 0, 6]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 4 }] },
-                            { cells: [{ x: 0, y: 1, v: 4 }, { x: 0, y: 2, v: 6 }] },
-                            { cells: [{ x: 1, y: 1, v: 6 }, { x: 2, y: 1, v: 8 }] },
-                            { cells: [{ x: 1, y: 2, v: 8 }, { x: 2, y: 2, v: 10 }] }
-                        ],
-                        hint: "첫째 줄 합이 12가 되려면 6 옆에 [2, 4] 도미노가 와야 합니다."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [[0, 0, 5], [3, 0, 2], [0, 3, 3], [3, 3, 6]],
-                        solution: [
-                            { cells: [{ x: 1, y: 0, v: 3 }, { x: 2, y: 0, v: 4 }] },
-                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 4 }] },
-                            { cells: [{ x: 1, y: 1, v: 6 }, { x: 2, y: 1, v: 1 }] },
-                            { cells: [{ x: 1, y: 2, v: 3 }, { x: 2, y: 2, v: 5 }] },
-                            { cells: [{ x: 3, y: 1, v: 4 }, { x: 3, y: 2, v: 2 }] },
-                            { cells: [{ x: 1, y: 3, v: 4 }, { x: 2, y: 3, v: 1 }] }
-                        ],
-                        hint: "네 모서리 숫자가 고정되어 있으니 위·아래는 가로 도미노, 좌·우는 세로 도미노를 배치하세요."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [[0, 0, 4], [2, 2, 5]],
-                        solution: [
-                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 3 }] },
-                            { cells: [{ x: 3, y: 0, v: 3 }, { x: 3, y: 1, v: 4 }] },
-                            { cells: [{ x: 0, y: 1, v: 1 }, { x: 1, y: 1, v: 5 }] },
-                            { cells: [{ x: 2, y: 1, v: 2 }] },
-                            { cells: [{ x: 0, y: 2, v: 3 }, { x: 1, y: 2, v: 1 }] },
-                            { cells: [{ x: 3, y: 2, v: 3 }, { x: 3, y: 3, v: 2 }] },
-                            { cells: [{ x: 0, y: 3, v: 4 }, { x: 1, y: 3, v: 4 }] },
-                            { cells: [{ x: 2, y: 3, v: 2 }] }
-                        ],
-                        hint: "모든 가로줄과 세로줄의 목표 합이 똑같이 12입니다! 합이 큰 조각부터 배치하세요."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [[1, 1, 7], [2, 2, 7]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 2 }] },
-                            { cells: [{ x: 2, y: 0, v: 4 }, { x: 3, y: 0, v: 1 }] },
-                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 5 }] },
-                            { cells: [{ x: 2, y: 1, v: 1 }, { x: 3, y: 1, v: 3 }] },
-                            { cells: [{ x: 1, y: 2, v: 2 }, { x: 1, y: 3, v: 4 }] },
-                            { cells: [{ x: 3, y: 2, v: 2 }, { x: 3, y: 3, v: 4 }] },
-                            { cells: [{ x: 0, y: 3, v: 3 }] },
-                            { cells: [{ x: 2, y: 3, v: 1 }] }
-                        ],
-                        hint: "중앙의 큰 수 7과 만나는 줄은 나머지 칸에 작은 숫자(1, 2)를 배치해야 목표 합이 맞습니다."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [[0, 1, 6], [3, 2, 6]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 5 }] },
-                            { cells: [{ x: 2, y: 0, v: 3 }, { x: 3, y: 0, v: 4 }] },
-                            { cells: [{ x: 1, y: 1, v: 1 }, { x: 2, y: 1, v: 4 }] },
-                            { cells: [{ x: 3, y: 1, v: 2 }] },
-                            { cells: [{ x: 0, y: 2, v: 3 }] },
-                            { cells: [{ x: 1, y: 2, v: 4 }, { x: 2, y: 2, v: 1 }] },
-                            { cells: [{ x: 0, y: 3, v: 4 }, { x: 1, y: 3, v: 3 }] },
-                            { cells: [{ x: 2, y: 3, v: 5 }, { x: 3, y: 3, v: 2 }] }
-                        ],
-                        hint: "둘째 줄과 셋째 줄의 빈칸 하나씩을 1칸짜리 조각(2, 3)이 채워줍니다."
-                    })
-                ]
-            },
-
-            // [2단계] 꺾임과 평면 이동 (13~24번)
-            {
-                title: '2단계', ruleBadge: '꺾인 트로미노 회전',
-                problems: [
-                    createPolyNumberProblem({
-                        rows: 3, cols: 3,
-                        fixed: [],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 4 }, { x: 1, y: 0, v: 2 }, { x: 0, y: 1, v: 3 }] },
-                            { cells: [{ x: 2, y: 0, v: 5 }, { x: 2, y: 1, v: 1 }, { x: 1, y: 1, v: 4 }] },
-                            { cells: [{ x: 0, y: 2, v: 2 }, { x: 1, y: 2, v: 3 }, { x: 2, y: 2, v: 4 }] }
-                        ],
-                        hint: "일자형 [2, 3, 4] 트로미노는 맨 아래 가로줄에 놓입니다."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 3, cols: 4,
-                        fixed: [],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 5 }, { x: 0, y: 1, v: 2 }] },
-                            { cells: [{ x: 2, y: 0, v: 1 }, { x: 3, y: 0, v: 4 }, { x: 3, y: 1, v: 2 }] },
-                            { cells: [{ x: 1, y: 1, v: 4 }, { x: 0, y: 2, v: 3 }, { x: 1, y: 2, v: 1 }] },
-                            { cells: [{ x: 2, y: 1, v: 3 }, { x: 2, y: 2, v: 5 }, { x: 3, y: 2, v: 2 }] }
-                        ],
-                        hint: "ㄱ자 트로미노 4개를 네 귀퉁이에 서로 맞물리게 회전시켜 채워보세요."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [[1, 1, 6]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 5 }, { x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 3 }] },
-                            { cells: [{ x: 3, y: 0, v: 4 }, { x: 3, y: 1, v: 1 }, { x: 2, y: 1, v: 5 }] },
-                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 4 }, { x: 1, y: 2, v: 3 }] },
-                            { cells: [{ x: 2, y: 2, v: 2 }, { x: 3, y: 2, v: 4 }, { x: 3, y: 3, v: 1 }] },
-                            { cells: [{ x: 0, y: 3, v: 3 }, { x: 1, y: 3, v: 2 }, { x: 2, y: 3, v: 5 }] }
-                        ],
-                        hint: "고정 숫자 6 주위로 ㄱ자와 일자 트로미노 5개를 빈틈없이 둘러보세요."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [[0, 0, 2], [3, 0, 3], [0, 3, 4], [3, 3, 1]],
-                        solution: [
-                            { cells: [{ x: 1, y: 0, v: 5 }, { x: 2, y: 0, v: 2 }, { x: 1, y: 1, v: 3 }] },
-                            { cells: [{ x: 0, y: 1, v: 4 }, { x: 0, y: 2, v: 1 }, { x: 1, y: 2, v: 6 }] },
-                            { cells: [{ x: 2, y: 1, v: 4 }, { x: 3, y: 1, v: 2 }, { x: 3, y: 2, v: 5 }] },
-                            { cells: [{ x: 2, y: 2, v: 3 }, { x: 1, y: 3, v: 2 }, { x: 2, y: 3, v: 4 }] }
-                        ],
-                        hint: "네 귀퉁이 고정 숫자를 제외한 십자(+) 모양 빈칸에 ㄱ자 트로미노 4개가 바람개비처럼 맞물립니다."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [[1, 1, 5], [2, 2, 5]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 4 }, { x: 2, y: 0, v: 2 }] },
-                            { cells: [{ x: 3, y: 0, v: 5 }, { x: 3, y: 1, v: 1 }, { x: 3, y: 2, v: 3 }] },
-                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 4 }, { x: 0, y: 3, v: 1 }] },
-                            { cells: [{ x: 1, y: 3, v: 3 }, { x: 2, y: 3, v: 5 }, { x: 3, y: 3, v: 2 }] },
-                            { cells: [{ x: 2, y: 1, v: 4 }] },
+                            { cells: [{ x: 1, y: 0, v: 1 }] },
+                            { cells: [{ x: 0, y: 1, v: 2 }] },
+                            { cells: [{ x: 2, y: 1, v: 1 }, { x: 2, y: 2, v: 3 }] },
                             { cells: [{ x: 1, y: 2, v: 2 }] }
                         ],
-                        hint: "테두리 네 변에 일자 트로미노 4개를 놓고, 안쪽 두 빈칸은 1칸 조각으로 채웁니다."
+                        hint: "이제 가로합과 세로합을 함께 맞춥니다! 윗줄 3+□+2=6 이므로 빈칸엔 1이 들어갑니다."
                     }),
                     createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [[0, 3, 6], [3, 0, 6]],
+                        rows: 3, cols: 3, sumMode: 'both', allowFlip: false,
+                        fixed: [[1, 1, 3], [0, 2, 2], [2, 0, 4]],
                         solution: [
-                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 3 }, { x: 0, y: 1, v: 4 }] },
-                            { cells: [{ x: 2, y: 0, v: 1 }, { x: 1, y: 1, v: 5 }, { x: 2, y: 1, v: 2 }] },
-                            { cells: [{ x: 3, y: 1, v: 3 }, { x: 2, y: 2, v: 4 }, { x: 3, y: 2, v: 1 }] },
-                            { cells: [{ x: 0, y: 2, v: 2 }, { x: 1, y: 2, v: 3 }] },
-                            { cells: [{ x: 1, y: 3, v: 1 }, { x: 2, y: 3, v: 4 }, { x: 3, y: 3, v: 2 }] }
+                            { cells: [{ x: 0, y: 0, v: 1 }, { x: 1, y: 0, v: 2 }] },
+                            { cells: [{ x: 0, y: 1, v: 3 }] },
+                            { cells: [{ x: 2, y: 1, v: 1 }, { x: 2, y: 2, v: 2 }] },
+                            { cells: [{ x: 1, y: 2, v: 4 }] }
                         ],
-                        hint: "대각선 방향으로 계단처럼 맞물리는 ㄱ자 트로미노들의 방향을 잘 돌려보세요."
+                        hint: "오른쪽 세로줄 합이 7이 되려면 4 아래에 [1, 2] 도미노를 세로로 세워 넣으세요."
                     }),
                     createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [[0, 0, 4]],
+                        rows: 3, cols: 3, sumMode: 'both', allowFlip: false,
+                        fixed: [[0, 0, 4], [2, 2, 4], [1, 1, 2]],
                         solution: [
-                            { cells: [{ x: 1, y: 0, v: 6 }, { x: 2, y: 0, v: 1 }, { x: 1, y: 1, v: 3 }] },
-                            { cells: [{ x: 3, y: 0, v: 2 }, { x: 3, y: 1, v: 5 }, { x: 2, y: 1, v: 4 }] },
-                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 5 }, { x: 0, y: 3, v: 3 }] },
-                            { cells: [{ x: 1, y: 2, v: 1 }, { x: 2, y: 2, v: 6 }, { x: 1, y: 3, v: 4 }] },
-                            { cells: [{ x: 3, y: 2, v: 2 }, { x: 2, y: 3, v: 3 }, { x: 3, y: 3, v: 5 }] }
+                            { cells: [{ x: 1, y: 0, v: 1 }, { x: 2, y: 0, v: 3 }] },
+                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 1 }] },
+                            { cells: [{ x: 2, y: 1, v: 2 }] },
+                            { cells: [{ x: 1, y: 2, v: 3 }] }
                         ],
-                        hint: "꺾인 모서리에 큰 숫자(6)가 있는 조각은 [좌우 뒤집기] 또는 [상하 뒤집기]를 써야 숫자가 제자리에 옵니다!"
+                        hint: "윗줄 4+[1,3]=8, 왼쪽 줄 4+[2,1]=7이 되도록 도미노 두 개를 배치하세요."
                     }),
                     createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [[3, 3, 7]],
+                        rows: 3, cols: 3, sumMode: 'both', allowFlip: false,
+                        fixed: [[1, 1, 4]],
                         solution: [
-                            { cells: [{ x: 0, y: 0, v: 5 }, { x: 1, y: 0, v: 2 }, { x: 0, y: 1, v: 3 }] },
-                            { cells: [{ x: 2, y: 0, v: 4 }, { x: 3, y: 0, v: 1 }, { x: 2, y: 1, v: 6 }] },
-                            { cells: [{ x: 1, y: 1, v: 2 }, { x: 0, y: 2, v: 4 }, { x: 1, y: 2, v: 5 }] },
-                            { cells: [{ x: 3, y: 1, v: 3 }, { x: 2, y: 2, v: 1 }, { x: 3, y: 2, v: 2 }] },
-                            { cells: [{ x: 0, y: 3, v: 3 }, { x: 1, y: 3, v: 2 }, { x: 2, y: 3, v: 4 }] }
+                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 3 }] },
+                            { cells: [{ x: 2, y: 0, v: 1 }, { x: 2, y: 1, v: 2 }] },
+                            { cells: [{ x: 0, y: 1, v: 3 }, { x: 0, y: 2, v: 1 }] },
+                            { cells: [{ x: 1, y: 2, v: 2 }, { x: 2, y: 2, v: 3 }] }
                         ],
-                        hint: "오른쪽 아래 고정된 7과 함께 맨 아랫줄 합이 16이 되도록 일자 트로미노를 놓으세요."
+                        hint: "가운데 4를 중심으로 테두리 네 곳에 도미노 4개를 빙 둘러 배치해 보세요."
                     }),
                     createPolyNumberProblem({
-                        rows: 4, cols: 5,
-                        fixed: [[2, 1, 6], [2, 2, 6]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 4 }, { x: 0, y: 1, v: 2 }] },
-                            { cells: [{ x: 2, y: 0, v: 1 }, { x: 3, y: 0, v: 5 }, { x: 4, y: 0, v: 2 }] },
-                            { cells: [{ x: 1, y: 1, v: 3 }, { x: 0, y: 2, v: 5 }, { x: 1, y: 2, v: 1 }] },
-                            { cells: [{ x: 3, y: 1, v: 2 }, { x: 4, y: 1, v: 4 }, { x: 4, y: 2, v: 3 }] },
-                            { cells: [{ x: 3, y: 2, v: 1 }, { x: 3, y: 3, v: 5 }, { x: 4, y: 3, v: 2 }] },
-                            { cells: [{ x: 0, y: 3, v: 4 }, { x: 1, y: 3, v: 2 }, { x: 2, y: 3, v: 3 }] }
-                        ],
-                        hint: "정중앙의 두 6 위아래에는 일자(I) 트로미노 2개가 가로로 놓입니다."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [],
-                        bonus: [[1, 1], [2, 2]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 3 }, { x: 0, y: 1, v: 4 }] },
-                            { cells: [{ x: 2, y: 0, v: 5 }, { x: 3, y: 0, v: 1 }, { x: 3, y: 1, v: 2 }] },
-                            { cells: [{ x: 1, y: 1, v: 4 }, { x: 2, y: 1, v: 3 }] },
-                            { cells: [{ x: 0, y: 2, v: 3 }, { x: 1, y: 2, v: 2 }, { x: 0, y: 3, v: 5 }] },
-                            { cells: [{ x: 2, y: 2, v: 5 }, { x: 3, y: 2, v: 1 }] },
-                            { cells: [{ x: 1, y: 3, v: 3 }, { x: 2, y: 3, v: 2 }, { x: 3, y: 3, v: 4 }] }
-                        ],
-                        hint: "★ 노란 별표 칸에 들어가는 숫자는 2배로 계산됩니다! 중앙 별표 칸에 4와 5를 배치하세요."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 4, cols: 4,
+                        rows: 3, cols: 3, sumMode: 'both', allowFlip: false,
                         fixed: [[0, 0, 3]],
-                        bonus: [[2, 0], [1, 2], [3, 3]],
                         solution: [
-                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 4 }, { x: 1, y: 1, v: 5 }] },
-                            { cells: [{ x: 3, y: 0, v: 1 }, { x: 2, y: 1, v: 3 }, { x: 3, y: 1, v: 4 }] },
-                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 4 }, { x: 0, y: 3, v: 1 }] },
-                            { cells: [{ x: 1, y: 2, v: 3 }, { x: 2, y: 2, v: 2 }, { x: 1, y: 3, v: 5 }] },
-                            { cells: [{ x: 3, y: 2, v: 2 }, { x: 2, y: 3, v: 3 }, { x: 3, y: 3, v: 4 }] }
+                            { cells: [{ x: 1, y: 0, v: 1 }, { x: 2, y: 0, v: 4 }] },
+                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 3 }] },
+                            { cells: [{ x: 1, y: 1, v: 4 }, { x: 1, y: 2, v: 1 }] },
+                            { cells: [{ x: 2, y: 1, v: 2 }, { x: 2, y: 2, v: 3 }] }
                         ],
-                        hint: "별표(×2) 칸 3곳에는 모두 숫자 3 또는 4가 들어가도록 맞춰보세요."
+                        hint: "윗줄 합 8을 만들기 위해 3 옆에 [1, 4]를 놓고, 나머지 세로는 세로 도미노 3개로 채웁니다."
                     }),
                     createPolyNumberProblem({
-                        rows: 4, cols: 5,
-                        fixed: [[0, 0, 5], [4, 3, 5]],
-                        bonus: [[2, 1], [2, 2]],
+                        rows: 3, cols: 3, sumMode: 'both', allowFlip: false,
+                        fixed: [[2, 2, 4]],
                         solution: [
-                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 3 }, { x: 3, y: 0, v: 4 }] },
-                            { cells: [{ x: 4, y: 0, v: 1 }, { x: 3, y: 1, v: 2 }, { x: 4, y: 1, v: 3 }] },
-                            { cells: [{ x: 0, y: 1, v: 3 }, { x: 1, y: 1, v: 4 }, { x: 0, y: 2, v: 2 }] },
-                            { cells: [{ x: 2, y: 1, v: 5 }, { x: 2, y: 2, v: 4 }] },
-                            { cells: [{ x: 1, y: 2, v: 1 }, { x: 0, y: 3, v: 4 }, { x: 1, y: 3, v: 3 }] },
-                            { cells: [{ x: 3, y: 2, v: 3 }, { x: 4, y: 2, v: 2 }] },
-                            { cells: [{ x: 2, y: 3, v: 2 }, { x: 3, y: 3, v: 4 }] }
+                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 0, y: 1, v: 2 }] },
+                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 1 }] },
+                            { cells: [{ x: 1, y: 1, v: 4 }, { x: 2, y: 1, v: 2 }] },
+                            { cells: [{ x: 0, y: 2, v: 1 }] },
+                            { cells: [{ x: 1, y: 2, v: 3 }] }
                         ],
-                        hint: "가운데 세로줄의 두 별표(×2) 칸에 세로 도미노 [5, 4]를 배치해 보세요."
+                        hint: "맨 아랫줄은 [1], [3], 고정칸 4가 나란히 놓여 합이 8이 됩니다."
                     })
                 ]
             },
 
-            // [3단계] 복합 블록과 조건 추론 (25~36번)
+            // [2단계] 꺾인 조각(트로미노) 회전 입문 (13~24번)
             {
-                title: '3단계', ruleBadge: '테트로미노 · 함정 조각',
+                title: '2단계', ruleBadge: '꺾인 조각 회전',
                 problems: [
                     createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [],
+                        rows: 3, cols: 3, sumMode: 'both', allowFlip: false,
+                        fixed: [[2, 0, 3], [2, 1, 2], [1, 2, 4], [2, 2, 1]],
                         solution: [
-                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 2 }, { x: 0, y: 1, v: 4 }, { x: 1, y: 1, v: 1 }] },
-                            { cells: [{ x: 2, y: 0, v: 5 }, { x: 3, y: 0, v: 1 }, { x: 2, y: 1, v: 2 }, { x: 3, y: 1, v: 3 }] },
-                            { cells: [{ x: 0, y: 2, v: 2 }, { x: 1, y: 2, v: 4 }, { x: 2, y: 2, v: 1 }, { x: 3, y: 2, v: 3 }] },
-                            { cells: [{ x: 0, y: 3, v: 4 }, { x: 1, y: 3, v: 3 }, { x: 2, y: 3, v: 2 }, { x: 3, y: 3, v: 5 }] }
+                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 4 }, { x: 0, y: 1, v: 1 }] },
+                            { cells: [{ x: 1, y: 1, v: 3 }] },
+                            { cells: [{ x: 0, y: 2, v: 2 }] }
                         ],
-                        hint: "위쪽 절반은 2×2 정사각형(O) 2개로, 아래쪽 절반은 4칸 일자(I) 2개로 채워집니다."
+                        hint: "왼쪽 위 귀퉁이 3칸 빈자리에 ㄱ자 조각을 끼워 넣고 남은 두 칸을 채워보세요."
                     }),
                     createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [],
+                        rows: 3, cols: 3, sumMode: 'both', allowFlip: false,
+                        fixed: [[0, 0, 4], [1, 0, 1], [0, 1, 2], [0, 2, 3]],
                         solution: [
-                            { cells: [{ x: 0, y: 0, v: 4 }, { x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 3 }, { x: 0, y: 1, v: 1 }] },
-                            { cells: [{ x: 3, y: 0, v: 5 }, { x: 3, y: 1, v: 2 }, { x: 3, y: 2, v: 1 }, { x: 2, y: 1, v: 3 }] },
-                            { cells: [{ x: 1, y: 1, v: 4 }, { x: 1, y: 2, v: 2 }, { x: 2, y: 2, v: 5 }, { x: 1, y: 3, v: 1 }] },
-                            { cells: [{ x: 0, y: 2, v: 3 }, { x: 0, y: 3, v: 2 }] },
-                            { cells: [{ x: 2, y: 3, v: 4 }, { x: 3, y: 3, v: 3 }] }
+                            { cells: [{ x: 2, y: 0, v: 2 }, { x: 1, y: 1, v: 3 }, { x: 2, y: 1, v: 4 }] },
+                            { cells: [{ x: 1, y: 2, v: 2 }, { x: 2, y: 2, v: 1 }] }
                         ],
-                        hint: "T자 테트로미노 2개와 L자 테트로미노 1개를 맞물려 놓고 남은 귀퉁이를 도미노로 채웁니다."
+                        hint: "ㄱ자 조각을 [90° 돌리기]로 회전시켜 오른쪽 위 3칸 빈자리에 맞춰보세요!"
                     }),
                     createPolyNumberProblem({
-                        rows: 4, cols: 5,
-                        fixed: [],
+                        rows: 3, cols: 3, sumMode: 'both', allowFlip: false,
+                        fixed: [[0, 0, 3], [2, 1, 4], [0, 2, 2]],
                         solution: [
-                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 3 }, { x: 0, y: 1, v: 4 }, { x: 1, y: 1, v: 1 }] },
-                            { cells: [{ x: 2, y: 0, v: 4 }, { x: 3, y: 0, v: 2 }, { x: 4, y: 0, v: 3 }, { x: 3, y: 1, v: 1 }] },
-                            { cells: [{ x: 2, y: 1, v: 5 }, { x: 2, y: 2, v: 2 }, { x: 3, y: 2, v: 3 }, { x: 3, y: 3, v: 1 }] },
-                            { cells: [{ x: 4, y: 1, v: 2 }, { x: 4, y: 2, v: 4 }, { x: 4, y: 3, v: 3 }] },
-                            { cells: [{ x: 2, y: 3, v: 5 }] },
-                            { cells: [{ x: 0, y: 2, v: 3 }, { x: 1, y: 2, v: 1 }, { x: 0, y: 3, v: 2 }, { x: 1, y: 3, v: 4 }] }
+                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 1 }, { x: 1, y: 1, v: 4 }] },
+                            { cells: [{ x: 0, y: 1, v: 1 }, { x: 1, y: 2, v: 3 }, { x: 2, y: 2, v: 2 }] }
                         ],
-                        hint: "왼쪽 위와 왼쪽 아래 모서리의 2×2 정사각형 조각 2개부터 먼저 자리 잡으세요."
+                        hint: "두 개의 ㄱ자 트로미노를 회전해 위쪽과 아래쪽 빈칸에 각각 끼워 넣으세요."
                     }),
                     createPolyNumberProblem({
-                        rows: 4, cols: 4,
+                        rows: 3, cols: 3, sumMode: 'both', allowFlip: false,
+                        fixed: [[1, 1, 4]],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 2 }, { x: 0, y: 1, v: 1 }] },
+                            { cells: [{ x: 2, y: 0, v: 1 }, { x: 2, y: 1, v: 3 }, { x: 2, y: 2, v: 2 }] },
+                            { cells: [{ x: 0, y: 2, v: 2 }, { x: 1, y: 2, v: 3 }] }
+                        ],
+                        hint: "오른쪽 세로줄 3칸에는 일자(I) 트로미노를 세로로 세워 넣으세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 3, cols: 3, sumMode: 'both', allowFlip: false,
+                        fixed: [],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 2 }, { x: 0, y: 1, v: 4 }] },
+                            { cells: [{ x: 2, y: 0, v: 4 }, { x: 1, y: 1, v: 1 }, { x: 2, y: 1, v: 3 }] },
+                            { cells: [{ x: 0, y: 2, v: 1 }, { x: 1, y: 2, v: 3 }, { x: 2, y: 2, v: 2 }] }
+                        ],
+                        hint: "일자 조각 [1, 3, 2]는 맨 아래 가로줄에 놓고, 위쪽 6칸은 ㄱ자 두 개로 채웁니다."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 3, cols: 3, sumMode: 'both', allowFlip: false,
+                        fixed: [],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 0, y: 1, v: 3 }, { x: 0, y: 2, v: 4 }] },
+                            { cells: [{ x: 1, y: 0, v: 4 }, { x: 2, y: 0, v: 1 }, { x: 2, y: 1, v: 2 }] },
+                            { cells: [{ x: 1, y: 1, v: 2 }, { x: 1, y: 2, v: 1 }, { x: 2, y: 2, v: 3 }] }
+                        ],
+                        hint: "왼쪽 세로줄 3칸을 일자 트로미노로 먼저 채우면 나머지 두 ㄱ자 조각의 자리가 보입니다."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 3, cols: 4, sumMode: 'both', allowFlip: false,
+                        fixed: [[0, 0, 2], [3, 1, 3], [0, 2, 4]],
+                        solution: [
+                            { cells: [{ x: 1, y: 0, v: 3 }, { x: 2, y: 0, v: 1 }, { x: 3, y: 0, v: 2 }] },
+                            { cells: [{ x: 0, y: 1, v: 1 }, { x: 1, y: 1, v: 4 }, { x: 2, y: 1, v: 2 }] },
+                            { cells: [{ x: 1, y: 2, v: 2 }, { x: 2, y: 2, v: 3 }, { x: 3, y: 2, v: 1 }] }
+                        ],
+                        hint: "고정된 세 칸을 피해 가로 일자(I) 트로미노 3개를 각 줄에 알맞게 배치하세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 3, cols: 4, sumMode: 'both', allowFlip: false,
+                        fixed: [[3, 0, 4], [0, 1, 3], [3, 2, 2]],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 3 }, { x: 1, y: 1, v: 4 }] },
+                            { cells: [{ x: 2, y: 0, v: 1 }, { x: 2, y: 1, v: 2 }, { x: 3, y: 1, v: 3 }] },
+                            { cells: [{ x: 0, y: 2, v: 3 }, { x: 1, y: 2, v: 1 }, { x: 2, y: 2, v: 4 }] }
+                        ],
+                        hint: "고정 칸들을 피해 ㄱ자 트로미노 2개와 일자 트로미노 1개를 회전해 채워보세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 3, cols: 4, sumMode: 'both', allowFlip: false,
+                        fixed: [[0, 0, 3], [2, 1, 4], [3, 2, 1]],
+                        solution: [
+                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 1 }, { x: 1, y: 1, v: 3 }] },
+                            { cells: [{ x: 3, y: 0, v: 4 }, { x: 3, y: 1, v: 2 }, { x: 2, y: 2, v: 3 }] },
+                            { cells: [{ x: 0, y: 1, v: 1 }, { x: 0, y: 2, v: 4 }, { x: 1, y: 2, v: 2 }] }
+                        ],
+                        hint: "왼쪽 아래 모서리 빈칸에는 ㄱ자 조각을 회전해 끼워 넣으세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 3, cols: 4, sumMode: 'both', allowFlip: false,
+                        fixed: [[1, 1, 4], [2, 1, 3]],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 3 }, { x: 0, y: 1, v: 1 }] },
+                            { cells: [{ x: 2, y: 0, v: 4 }, { x: 3, y: 0, v: 1 }, { x: 3, y: 1, v: 2 }] },
+                            { cells: [{ x: 0, y: 2, v: 3 }, { x: 1, y: 2, v: 2 }] },
+                            { cells: [{ x: 2, y: 2, v: 1 }, { x: 3, y: 2, v: 4 }] }
+                        ],
+                        hint: "위쪽 두 귀퉁이는 ㄱ자 트로미노 2개로, 맨 아랫줄은 도미노 2개로 채워집니다."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 3, cols: 4, sumMode: 'both', allowFlip: false,
+                        fixed: [[0, 0, 4], [3, 2, 4]],
+                        solution: [
+                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 3 }, { x: 3, y: 0, v: 1 }] },
+                            { cells: [{ x: 0, y: 1, v: 1 }, { x: 0, y: 2, v: 3 }, { x: 1, y: 2, v: 2 }] },
+                            { cells: [{ x: 1, y: 1, v: 3 }, { x: 2, y: 1, v: 2 }] },
+                            { cells: [{ x: 3, y: 1, v: 4 }] },
+                            { cells: [{ x: 2, y: 2, v: 1 }] }
+                        ],
+                        hint: "윗줄 4 옆에는 일자(I) 트로미노가 가로로 놓여 윗줄 합 10을 만듭니다."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 3, cols: 4, sumMode: 'both', allowFlip: false,
+                        fixed: [],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 4 }, { x: 0, y: 1, v: 2 }] },
+                            { cells: [{ x: 2, y: 0, v: 1 }, { x: 3, y: 0, v: 3 }, { x: 3, y: 1, v: 2 }] },
+                            { cells: [{ x: 1, y: 1, v: 3 }, { x: 0, y: 2, v: 4 }, { x: 1, y: 2, v: 1 }] },
+                            { cells: [{ x: 2, y: 1, v: 4 }, { x: 2, y: 2, v: 2 }, { x: 3, y: 2, v: 3 }] }
+                        ],
+                        hint: "네 귀퉁이에 ㄱ자 트로미노 4개를 회전시켜 바람개비처럼 빈틈없이 맞춰보세요!"
+                    })
+                ]
+            },
+
+            // [3단계] 뒤집기 · 보너스 칸 · 테트로미노 기초 (25~36번)
+            {
+                title: '3단계', ruleBadge: '뒤집기 · 보너스 · 4칸',
+                problems: [
+                    createPolyNumberProblem({
+                        rows: 3, cols: 4, sumMode: 'both', allowFlip: true,
+                        fixed: [[0, 0, 3], [3, 2, 3]],
+                        solution: [
+                            { cells: [{ x: 1, y: 0, v: 5 }, { x: 2, y: 0, v: 1 }, { x: 1, y: 1, v: 2 }] },
+                            { cells: [{ x: 3, y: 0, v: 2 }, { x: 2, y: 1, v: 4 }, { x: 3, y: 1, v: 3 }] },
+                            { cells: [{ x: 0, y: 1, v: 4 }, { x: 0, y: 2, v: 1 }, { x: 1, y: 2, v: 3 }, { x: 2, y: 2, v: 2 }] }
+                        ],
+                        hint: "3단계부터 [좌우 뒤집기]와 [상하 뒤집기]가 열립니다! 조각을 뒤집어 숫자의 위치를 맞춰보세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 3, cols: 4, sumMode: 'both', allowFlip: true,
+                        fixed: [[1, 1, 5]],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 4 }, { x: 1, y: 0, v: 2 }, { x: 0, y: 1, v: 3 }] },
+                            { cells: [{ x: 2, y: 0, v: 3 }, { x: 3, y: 0, v: 1 }, { x: 3, y: 1, v: 4 }, { x: 2, y: 1, v: 2 }] },
+                            { cells: [{ x: 0, y: 2, v: 2 }, { x: 1, y: 2, v: 3 }, { x: 2, y: 2, v: 4 }, { x: 3, y: 2, v: 1 }] }
+                        ],
+                        hint: "맨 아래 가로줄에는 4칸짜리 일자(I) 테트로미노가 놓입니다."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 3, cols: 4, sumMode: 'both', allowFlip: true,
+                        fixed: [],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 5 }, { x: 2, y: 0, v: 1 }, { x: 1, y: 1, v: 3 }] },
+                            { cells: [{ x: 3, y: 0, v: 4 }, { x: 3, y: 1, v: 2 }, { x: 3, y: 2, v: 3 }, { x: 2, y: 2, v: 1 }] },
+                            { cells: [{ x: 0, y: 1, v: 3 }, { x: 0, y: 2, v: 4 }, { x: 1, y: 2, v: 2 }, { x: 2, y: 1, v: 1 }] }
+                        ],
+                        hint: "T자, L자, Z자 4칸 조각 3개를 회전하고 뒤집어 3×4 판을 가득 채워보세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 4, cols: 4, sumMode: 'both', allowFlip: true,
+                        fixed: [[0, 0, 3], [3, 0, 2], [0, 3, 4], [3, 3, 1]],
+                        solution: [
+                            { cells: [{ x: 1, y: 0, v: 4 }, { x: 2, y: 0, v: 2 }, { x: 1, y: 1, v: 1 }, { x: 2, y: 1, v: 3 }] },
+                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 3 }, { x: 1, y: 2, v: 5 }, { x: 1, y: 3, v: 1 }] },
+                            { cells: [{ x: 3, y: 1, v: 4 }, { x: 2, y: 2, v: 2 }, { x: 3, y: 2, v: 1 }, { x: 2, y: 3, v: 3 }] }
+                        ],
+                        hint: "네 모서리 고정 칸을 피하면 위쪽 중앙에 2×2 정사각형(O) 조각 자리가 보입니다!"
+                    }),
+                    createPolyNumberProblem({
+                        rows: 4, cols: 4, sumMode: 'both', allowFlip: true,
+                        fixed: [[1, 1, 4], [2, 1, 2], [1, 2, 3], [2, 2, 5]],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 3 }, { x: 2, y: 0, v: 4 }, { x: 3, y: 0, v: 1 }] },
+                            { cells: [{ x: 0, y: 1, v: 3 }, { x: 0, y: 2, v: 2 }, { x: 0, y: 3, v: 4 }, { x: 1, y: 3, v: 1 }] },
+                            { cells: [{ x: 3, y: 1, v: 1 }, { x: 3, y: 2, v: 4 }, { x: 3, y: 3, v: 2 }, { x: 2, y: 3, v: 3 }] }
+                        ],
+                        hint: "정중앙 2×2가 고정되어 있습니다! 맨 윗줄에는 4칸 일자(I) 조각을 가로로 놓으세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 4, cols: 4, sumMode: 'both', allowFlip: true,
+                        fixed: [],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 4 }, { x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 3 }, { x: 1, y: 1, v: 1 }] },
+                            { cells: [{ x: 3, y: 0, v: 3 }, { x: 3, y: 1, v: 4 }, { x: 3, y: 2, v: 2 }, { x: 2, y: 1, v: 5 }] },
+                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 3 }, { x: 0, y: 3, v: 4 }, { x: 1, y: 3, v: 1 }] },
+                            { cells: [{ x: 1, y: 2, v: 4 }, { x: 2, y: 2, v: 1 }, { x: 2, y: 3, v: 3 }, { x: 3, y: 3, v: 2 }] }
+                        ],
+                        hint: "위쪽 T자 조각과 오른쪽 T자 조각을 서로 맞물리게 끼운 뒤 아래쪽 빈칸을 채워보세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 3, cols: 4, sumMode: 'both', allowFlip: true,
+                        fixed: [[0, 0, 2]],
+                        bonus: [[1, 1], [2, 1]],
+                        solution: [
+                            { cells: [{ x: 1, y: 0, v: 3 }, { x: 2, y: 0, v: 4 }, { x: 3, y: 0, v: 1 }] },
+                            { cells: [{ x: 0, y: 1, v: 3 }, { x: 1, y: 1, v: 5 }, { x: 0, y: 2, v: 2 }, { x: 1, y: 2, v: 1 }] },
+                            { cells: [{ x: 2, y: 1, v: 4 }, { x: 3, y: 1, v: 2 }, { x: 2, y: 2, v: 3 }, { x: 3, y: 2, v: 5 }] }
+                        ],
+                        hint: "★ 노란 별표 칸에 놓인 숫자는 2배로 계산됩니다! 중앙 별표 칸에 5와 4가 오도록 배치하세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 4, cols: 4, sumMode: 'both', allowFlip: true,
+                        fixed: [[0, 0, 3], [3, 3, 3]],
+                        bonus: [[1, 1], [2, 2]],
+                        solution: [
+                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 4 }, { x: 3, y: 0, v: 1 }] },
+                            { cells: [{ x: 0, y: 1, v: 4 }, { x: 1, y: 1, v: 5 }, { x: 2, y: 1, v: 2 }, { x: 1, y: 2, v: 1 }] },
+                            { cells: [{ x: 3, y: 1, v: 3 }, { x: 2, y: 2, v: 4 }, { x: 3, y: 2, v: 2 }] },
+                            { cells: [{ x: 0, y: 2, v: 2 }, { x: 0, y: 3, v: 4 }, { x: 1, y: 3, v: 3 }, { x: 2, y: 3, v: 1 }] }
+                        ],
+                        hint: "중앙 두 별표(×2) 칸에 각각 5와 4가 들어가야 목표 합이 맞습니다."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 4, cols: 4, sumMode: 'both', allowFlip: true,
+                        fixed: [],
+                        bonus: [[0, 0], [3, 3]],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 5 }, { x: 1, y: 0, v: 2 }, { x: 0, y: 1, v: 3 }, { x: 1, y: 1, v: 1 }] },
+                            { cells: [{ x: 2, y: 0, v: 3 }, { x: 3, y: 0, v: 4 }, { x: 2, y: 1, v: 2 }, { x: 3, y: 1, v: 1 }] },
+                            { cells: [{ x: 0, y: 2, v: 2 }, { x: 1, y: 2, v: 4 }, { x: 0, y: 3, v: 3 }, { x: 1, y: 3, v: 1 }] },
+                            { cells: [{ x: 2, y: 2, v: 1 }, { x: 3, y: 2, v: 3 }, { x: 2, y: 3, v: 2 }, { x: 3, y: 3, v: 5 }] }
+                        ],
+                        hint: "2×2 정사각형 조각 4개 중 숫자 5가 적힌 두 조각을 왼쪽 위와 오른쪽 아래 별표 칸에 놓으세요!"
+                    }),
+                    createPolyNumberProblem({
+                        rows: 4, cols: 4, sumMode: 'both', allowFlip: true,
                         fixed: [],
                         solution: [
                             { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 4 }, { x: 2, y: 0, v: 1 }, { x: 3, y: 0, v: 2 }] },
-                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 1, y: 1, v: 3 }, { x: 0, y: 2, v: 5 }, { x: 1, y: 2, v: 1 }] },
+                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 1, y: 1, v: 3 }, { x: 0, y: 2, v: 4 }, { x: 1, y: 2, v: 1 }] },
                             { cells: [{ x: 2, y: 1, v: 4 }, { x: 3, y: 1, v: 2 }, { x: 2, y: 2, v: 1 }, { x: 3, y: 2, v: 3 }] },
-                            { cells: [{ x: 0, y: 3, v: 1 }, { x: 1, y: 3, v: 2 }, { x: 2, y: 3, v: 5 }, { x: 3, y: 3, v: 4 }] }
+                            { cells: [{ x: 0, y: 3, v: 1 }, { x: 1, y: 3, v: 2 }, { x: 2, y: 3, v: 5 }, { x: 3, y: 3, v: 3 }] }
                         ],
                         decoy: [
-                            [{ x: 0, y: 0, v: 6 }, { x: 1, y: 0, v: 6 }, { x: 2, y: 0, v: 1 }, { x: 1, y: 1, v: 5 }]
+                            [{ x: 0, y: 0, v: 6 }, { x: 1, y: 0, v: 5 }, { x: 2, y: 0, v: 6 }, { x: 1, y: 1, v: 5 }]
                         ],
-                        hint: "5조각 중 1개는 함정입니다! 숫자가 너무 큰 T자 조각을 빼고 나머지 4조각으로 채워보세요."
+                        hint: "5조각 중 1개는 함정입니다! 숫자가 너무 큰 T자 조각을 빼고 나머지 4조각으로 채우세요."
                     }),
                     createPolyNumberProblem({
-                        rows: 4, cols: 4,
+                        rows: 4, cols: 4, sumMode: 'both', allowFlip: true,
                         fixed: [],
                         solution: [
                             { cells: [{ x: 0, y: 0, v: 4 }, { x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 3 }, { x: 1, y: 2, v: 1 }] },
@@ -492,139 +519,61 @@
                         decoy: [
                             [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 2 }, { x: 1, y: 1, v: 2 }, { x: 2, y: 1, v: 2 }]
                         ],
-                        hint: "Z자 모양 조각을 넣으면 모서리에 1칸짜리 고립된 빈칸이 생겨 채울 수 없게 됩니다."
+                        hint: "Z자 조각을 쓰면 귀퉁이에 1칸짜리 빈틈이 생깁니다. Z자 조각을 제외하고 채워보세요!"
                     }),
                     createPolyNumberProblem({
-                        rows: 4, cols: 5,
+                        rows: 4, cols: 4, sumMode: 'both', allowFlip: true,
                         fixed: [],
+                        bonus: [[1, 1], [2, 2]],
                         solution: [
-                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 4 }, { x: 1, y: 1, v: 1 }] },
-                            { cells: [{ x: 3, y: 0, v: 5 }, { x: 4, y: 0, v: 1 }, { x: 4, y: 1, v: 3 }, { x: 4, y: 2, v: 2 }] },
-                            { cells: [{ x: 0, y: 1, v: 4 }, { x: 0, y: 2, v: 1 }, { x: 0, y: 3, v: 3 }, { x: 1, y: 3, v: 2 }] },
-                            { cells: [{ x: 2, y: 1, v: 2 }, { x: 3, y: 1, v: 4 }, { x: 1, y: 2, v: 5 }, { x: 2, y: 2, v: 1 }] },
-                            { cells: [{ x: 3, y: 2, v: 3 }, { x: 2, y: 3, v: 4 }, { x: 3, y: 3, v: 1 }, { x: 4, y: 3, v: 5 }] }
+                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 4 }, { x: 2, y: 0, v: 3 }, { x: 1, y: 1, v: 5 }] },
+                            { cells: [{ x: 3, y: 0, v: 3 }, { x: 3, y: 1, v: 2 }, { x: 3, y: 2, v: 4 }, { x: 2, y: 1, v: 1 }] },
+                            { cells: [{ x: 0, y: 1, v: 3 }, { x: 0, y: 2, v: 2 }, { x: 0, y: 3, v: 4 }, { x: 1, y: 2, v: 1 }] },
+                            { cells: [{ x: 2, y: 2, v: 5 }, { x: 1, y: 3, v: 3 }, { x: 2, y: 3, v: 2 }, { x: 3, y: 3, v: 4 }] }
                         ],
                         decoy: [
                             [{ x: 0, y: 0, v: 4 }, { x: 1, y: 0, v: 4 }, { x: 0, y: 1, v: 4 }, { x: 1, y: 1, v: 4 }]
                         ],
-                        hint: "모두 4가 적힌 정사각형(O) 조각은 가로·세로 목표 합을 초과하게 만드는 함정 조각입니다."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 4, cols: 4,
-                        fixed: [[3, 3, 2]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 2 }, { x: 1, y: 0, v: 5 }, { x: 2, y: 0, v: 3 }, { x: 1, y: 1, v: 1 }] },
-                            { cells: [{ x: 3, y: 0, v: 4 }, { x: 3, y: 1, v: 2 }, { x: 3, y: 2, v: 3 }] },
-                            { cells: [{ x: 0, y: 1, v: 3 }, { x: 0, y: 2, v: 4 }, { x: 1, y: 2, v: 2 }] },
-                            { cells: [{ x: 2, y: 1, v: 5 }, { x: 2, y: 2, v: 1 }, { x: 2, y: 3, v: 4 }] },
-                            { cells: [{ x: 0, y: 3, v: 1 }, { x: 1, y: 3, v: 3 }] }
-                        ],
-                        hint: "4칸짜리 T자 조각을 위쪽 중앙에 먼저 놓으면 나머지 조각들의 자리가 쉽게 보입니다."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 4, cols: 5,
-                        fixed: [[0, 0, 4], [1, 0, 2], [0, 1, 3], [1, 1, 1]],
-                        solution: [
-                            { cells: [{ x: 2, y: 0, v: 3 }, { x: 3, y: 0, v: 4 }, { x: 4, y: 0, v: 2 }, { x: 3, y: 1, v: 5 }] },
-                            { cells: [{ x: 2, y: 1, v: 1 }, { x: 2, y: 2, v: 4 }, { x: 3, y: 2, v: 2 }, { x: 3, y: 3, v: 3 }] },
-                            { cells: [{ x: 4, y: 1, v: 3 }, { x: 4, y: 2, v: 5 }, { x: 4, y: 3, v: 1 }] },
-                            { cells: [{ x: 0, y: 2, v: 2 }, { x: 1, y: 2, v: 3 }, { x: 0, y: 3, v: 4 }, { x: 1, y: 3, v: 1 }] },
-                            { cells: [{ x: 2, y: 3, v: 2 }] }
-                        ],
-                        hint: "고정된 숫자 4칸을 피해 T자 조각과 Z자 조각을 오른쪽에 먼저 끼워 맞춰보세요."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 5, cols: 5,
-                        fixed: [[2, 2, 5]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 4 }, { x: 2, y: 0, v: 2 }, { x: 0, y: 1, v: 1 }] },
-                            { cells: [{ x: 3, y: 0, v: 2 }, { x: 4, y: 0, v: 5 }, { x: 4, y: 1, v: 3 }, { x: 4, y: 2, v: 1 }] },
-                            { cells: [{ x: 1, y: 1, v: 5 }, { x: 2, y: 1, v: 1 }, { x: 3, y: 1, v: 4 }, { x: 3, y: 2, v: 2 }] },
-                            { cells: [{ x: 0, y: 2, v: 4 }, { x: 1, y: 2, v: 2 }, { x: 0, y: 3, v: 3 }, { x: 0, y: 4, v: 5 }] },
-                            { cells: [{ x: 1, y: 3, v: 1 }, { x: 2, y: 3, v: 4 }, { x: 1, y: 4, v: 2 }, { x: 2, y: 4, v: 3 }] },
-                            { cells: [{ x: 4, y: 3, v: 4 }, { x: 3, y: 3, v: 2 }, { x: 3, y: 4, v: 1 }, { x: 4, y: 4, v: 5 }] }
-                        ],
-                        hint: "5×5 격자의 정중앙 5를 제외하고 4칸짜리 테트로미노 6개가 완벽하게 맞물립니다!"
-                    }),
-                    createPolyNumberProblem({
-                        rows: 5, cols: 5,
-                        fixed: [[0, 0, 4], [4, 4, 4]],
-                        bonus: [[2, 2]],
-                        solution: [
-                            { cells: [{ x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 5 }, { x: 3, y: 0, v: 1 }, { x: 4, y: 0, v: 3 }] },
-                            { cells: [{ x: 0, y: 1, v: 3 }, { x: 1, y: 1, v: 1 }, { x: 0, y: 2, v: 2 }, { x: 1, y: 2, v: 4 }] },
-                            { cells: [{ x: 2, y: 1, v: 3 }, { x: 3, y: 1, v: 2 }, { x: 4, y: 1, v: 4 }, { x: 3, y: 2, v: 1 }] },
-                            { cells: [{ x: 2, y: 2, v: 5 }] },
-                            { cells: [{ x: 4, y: 2, v: 3 }, { x: 4, y: 3, v: 2 }] },
-                            { cells: [{ x: 0, y: 3, v: 1 }, { x: 1, y: 3, v: 5 }, { x: 0, y: 4, v: 4 }, { x: 1, y: 4, v: 2 }] },
-                            { cells: [{ x: 2, y: 3, v: 3 }, { x: 3, y: 3, v: 4 }, { x: 2, y: 4, v: 1 }, { x: 3, y: 4, v: 5 }] }
-                        ],
-                        decoy: [
-                            [{ x: 0, y: 0, v: 5 }, { x: 1, y: 0, v: 5 }, { x: 2, y: 0, v: 5 }, { x: 3, y: 0, v: 5 }]
-                        ],
-                        hint: "정중앙 별표(×2) 칸에는 1칸짜리 5 조각이 들어가 10점으로 계산됩니다."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 5, cols: 5,
-                        fixed: [[2, 2, 6]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 4 }, { x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 3 }, { x: 3, y: 0, v: 1 }] },
-                            { cells: [{ x: 4, y: 0, v: 5 }, { x: 4, y: 1, v: 2 }, { x: 4, y: 2, v: 1 }, { x: 4, y: 3, v: 4 }] },
-                            { cells: [{ x: 1, y: 4, v: 3 }, { x: 2, y: 4, v: 5 }, { x: 3, y: 4, v: 2 }, { x: 4, y: 4, v: 1 }] },
-                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 5 }, { x: 0, y: 3, v: 1 }, { x: 0, y: 4, v: 4 }] },
-                            { cells: [{ x: 1, y: 1, v: 3 }, { x: 2, y: 1, v: 4 }, { x: 3, y: 1, v: 1 }, { x: 3, y: 2, v: 2 }] },
-                            { cells: [{ x: 1, y: 2, v: 4 }, { x: 1, y: 3, v: 2 }, { x: 2, y: 3, v: 3 }, { x: 3, y: 3, v: 5 }] }
-                        ],
-                        hint: "바깥 테두리 네 변을 4칸 일자(I) 조각 4개가 회오리 모양으로 감싸고 있습니다!"
-                    }),
-                    createPolyNumberProblem({
-                        rows: 5, cols: 5,
-                        fixed: [[2, 2, 4]],
-                        bonus: [[1, 1], [3, 3]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 5 }, { x: 0, y: 1, v: 2 }, { x: 1, y: 1, v: 4 }] },
-                            { cells: [{ x: 2, y: 0, v: 2 }, { x: 3, y: 0, v: 3 }, { x: 4, y: 0, v: 1 }, { x: 3, y: 1, v: 4 }] },
-                            { cells: [{ x: 2, y: 1, v: 5 }] },
-                            { cells: [{ x: 4, y: 1, v: 2 }, { x: 4, y: 2, v: 3 }, { x: 4, y: 3, v: 1 }] },
-                            { cells: [{ x: 0, y: 2, v: 4 }, { x: 1, y: 2, v: 1 }, { x: 0, y: 3, v: 3 }, { x: 0, y: 4, v: 2 }] },
-                            { cells: [{ x: 1, y: 3, v: 5 }, { x: 2, y: 3, v: 2 }, { x: 1, y: 4, v: 1 }, { x: 2, y: 4, v: 4 }] },
-                            { cells: [{ x: 3, y: 2, v: 2 }, { x: 3, y: 3, v: 3 }, { x: 3, y: 4, v: 5 }, { x: 4, y: 4, v: 1 }] }
-                        ],
-                        decoy: [
-                            [{ x: 0, y: 0, v: 6 }, { x: 1, y: 0, v: 4 }, { x: 2, y: 0, v: 5 }, { x: 3, y: 0, v: 6 }],
-                            [{ x: 0, y: 0, v: 1 }, { x: 1, y: 0, v: 1 }, { x: 1, y: 1, v: 1 }, { x: 2, y: 1, v: 1 }]
-                        ],
-                        hint: "9개 조각 중 2개는 함정입니다. 별표(×2) 칸에 들어가는 숫자를 먼저 계산해 보세요."
+                        hint: "T자 조각 4개가 바람개비처럼 맞물리며 중앙 별표(×2) 칸에 숫자 5 두 개가 들어갑니다!"
                     })
                 ]
             },
 
-            // [4단계] 마스터 융합 퍼즐 (37~48번: 빈칸(0) 허용 추리)
+            // [4단계] 빈칸(0) 허용 추리 & 5×5 마스터 (37~48번)
             {
                 title: '4단계', ruleBadge: '빈칸(0) 허용 추리',
                 problems: [
                     createPolyNumberProblem({
-                        rows: 4, cols: 4,
+                        rows: 4, cols: 4, sumMode: 'both', allowFlip: true,
                         fixed: [],
                         solution: [
                             { cells: [{ x: 0, y: 0, v: 4 }, { x: 1, y: 0, v: 3 }, { x: 0, y: 1, v: 2 }] },
                             { cells: [{ x: 2, y: 1, v: 5 }, { x: 3, y: 1, v: 2 }, { x: 3, y: 2, v: 4 }] },
                             { cells: [{ x: 1, y: 2, v: 3 }, { x: 1, y: 3, v: 4 }, { x: 2, y: 3, v: 5 }] }
                         ],
-                        hint: "4단계부터는 격자판을 꽉 채우지 않고 빈칸이 남습니다! 주어진 3조각을 모두 배치해 가로·세로 합만 맞추세요."
+                        hint: "4단계부터는 판을 꽉 채우지 않고 빈칸이 남습니다! 주어진 3조각을 모두 배치해 가로·세로 합만 맞추세요."
                     }),
                     createPolyNumberProblem({
-                        rows: 4, cols: 4,
+                        rows: 4, cols: 4, sumMode: 'both', allowFlip: true,
                         fixed: [],
                         solution: [
                             { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 5 }, { x: 2, y: 0, v: 2 }, { x: 1, y: 1, v: 4 }] },
                             { cells: [{ x: 3, y: 1, v: 3 }, { x: 3, y: 2, v: 5 }, { x: 2, y: 2, v: 2 }, { x: 2, y: 3, v: 4 }] },
                             { cells: [{ x: 0, y: 2, v: 4 }, { x: 0, y: 3, v: 3 }, { x: 1, y: 3, v: 5 }] }
                         ],
-                        hint: "목표 합이 0이 아닌 줄을 단서로 각 조각이 어느 행과 열을 지나야 하는지 추리해 보세요."
+                        hint: "맨 윗줄 합 10(3+5+2)을 단서로 T자 조각의 가로 머리를 윗줄에 먼저 놓아보세요."
                     }),
                     createPolyNumberProblem({
-                        rows: 4, cols: 5,
+                        rows: 4, cols: 4, sumMode: 'both', allowFlip: true,
+                        fixed: [[0, 3, 4], [3, 0, 4]],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 5 }, { x: 0, y: 1, v: 2 }, { x: 1, y: 1, v: 4 }] },
+                            { cells: [{ x: 2, y: 2, v: 4 }, { x: 3, y: 2, v: 2 }, { x: 2, y: 3, v: 5 }, { x: 3, y: 3, v: 3 }] }
+                        ],
+                        hint: "2×2 정사각형 조각 두 개를 왼쪽 위와 오른쪽 아래에 대칭으로 배치해 보세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 4, cols: 5, sumMode: 'both', allowFlip: true,
                         fixed: [],
                         solution: [
                             { cells: [{ x: 0, y: 0, v: 5 }, { x: 1, y: 0, v: 2 }, { x: 0, y: 1, v: 3 }, { x: 1, y: 1, v: 4 }] },
@@ -632,10 +581,34 @@
                             { cells: [{ x: 2, y: 1, v: 2 }, { x: 2, y: 2, v: 4 }, { x: 1, y: 2, v: 3 }, { x: 1, y: 3, v: 5 }] },
                             { cells: [{ x: 3, y: 2, v: 1 }, { x: 3, y: 3, v: 4 }, { x: 4, y: 3, v: 2 }] }
                         ],
-                        hint: "세 번째 세로줄은 한 칸만 지나가며 합이 6(2+4)이 됩니다."
+                        hint: "세 번째 세로줄은 Z자 조각이 지나가며 합이 6(2+4)이 됩니다."
                     }),
                     createPolyNumberProblem({
-                        rows: 5, cols: 5,
+                        rows: 4, cols: 5, sumMode: 'both', allowFlip: true,
+                        fixed: [[2, 0, 3]],
+                        bonus: [[1, 1], [3, 2]],
+                        solution: [
+                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 1, y: 1, v: 5 }, { x: 2, y: 1, v: 3 }, { x: 1, y: 2, v: 4 }] },
+                            { cells: [{ x: 3, y: 1, v: 4 }, { x: 3, y: 2, v: 5 }, { x: 4, y: 2, v: 2 }, { x: 3, y: 3, v: 3 }] },
+                            { cells: [{ x: 0, y: 3, v: 4 }, { x: 1, y: 3, v: 2 }, { x: 2, y: 3, v: 5 }] }
+                        ],
+                        hint: "두 개의 T자 조각 중심(5)이 각각 노란 별표(×2) 칸에 올라가도록 배치하세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 4, cols: 5, sumMode: 'both', allowFlip: true,
+                        fixed: [],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 4 }, { x: 1, y: 0, v: 3 }, { x: 2, y: 0, v: 5 }] },
+                            { cells: [{ x: 3, y: 1, v: 4 }, { x: 4, y: 1, v: 5 }, { x: 3, y: 2, v: 3 }, { x: 4, y: 2, v: 2 }] },
+                            { cells: [{ x: 0, y: 2, v: 2 }, { x: 1, y: 2, v: 4 }, { x: 1, y: 3, v: 5 }, { x: 2, y: 3, v: 3 }] }
+                        ],
+                        decoy: [
+                            [{ x: 0, y: 0, v: 6 }, { x: 1, y: 0, v: 6 }, { x: 0, y: 1, v: 6 }]
+                        ],
+                        hint: "4조각 중 3조각만 사용합니다! 6이 세 개나 적힌 함정 조각은 제외하세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 5, cols: 5, sumMode: 'both', allowFlip: true,
                         fixed: [[2, 2, 5]],
                         solution: [
                             { cells: [{ x: 0, y: 0, v: 4 }, { x: 1, y: 0, v: 3 }, { x: 2, y: 0, v: 2 }, { x: 1, y: 1, v: 5 }] },
@@ -643,10 +616,20 @@
                             { cells: [{ x: 0, y: 2, v: 3 }, { x: 0, y: 3, v: 4 }, { x: 1, y: 3, v: 2 }, { x: 1, y: 4, v: 5 }] },
                             { cells: [{ x: 2, y: 4, v: 4 }, { x: 3, y: 4, v: 3 }, { x: 4, y: 4, v: 2 }] }
                         ],
-                        hint: "정중앙의 고정된 5 주위를 네 조각이 둥글게 감싸고 가운데는 비어 있습니다."
+                        hint: "정중앙의 고정된 5 주위를 네 조각이 둥글게 감싸고 가운데 빈칸들이 남습니다."
                     }),
                     createPolyNumberProblem({
-                        rows: 5, cols: 5,
+                        rows: 5, cols: 5, sumMode: 'both', allowFlip: true,
+                        fixed: [[0, 4, 4], [4, 0, 4]],
+                        solution: [
+                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 5 }, { x: 0, y: 1, v: 2 }, { x: 1, y: 1, v: 4 }] },
+                            { cells: [{ x: 2, y: 1, v: 3 }, { x: 2, y: 2, v: 5 }, { x: 3, y: 2, v: 2 }, { x: 2, y: 3, v: 4 }] },
+                            { cells: [{ x: 3, y: 3, v: 5 }, { x: 4, y: 3, v: 3 }, { x: 3, y: 4, v: 2 }, { x: 4, y: 4, v: 4 }] }
+                        ],
+                        hint: "왼쪽 위와 오른쪽 아래의 2×2 정사각형 조각 두 개가 대각선 대칭으로 배치됩니다."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 5, cols: 5, sumMode: 'both', allowFlip: true,
                         fixed: [],
                         bonus: [[1, 1], [3, 3]],
                         solution: [
@@ -658,7 +641,19 @@
                         hint: "별표(×2) 칸 두 곳에 각각 T자 조각의 중심 숫자(5와 4)가 정확히 올라가야 합니다."
                     }),
                     createPolyNumberProblem({
-                        rows: 5, cols: 5,
+                        rows: 5, cols: 5, sumMode: 'both', allowFlip: true,
+                        fixed: [],
+                        bonus: [[2, 0], [0, 2], [4, 2]],
+                        solution: [
+                            { cells: [{ x: 1, y: 0, v: 3 }, { x: 2, y: 0, v: 5 }, { x: 3, y: 0, v: 2 }, { x: 2, y: 1, v: 4 }] },
+                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 5 }, { x: 1, y: 2, v: 3 }, { x: 0, y: 3, v: 4 }] },
+                            { cells: [{ x: 4, y: 1, v: 4 }, { x: 3, y: 2, v: 2 }, { x: 4, y: 2, v: 5 }, { x: 4, y: 3, v: 3 }] },
+                            { cells: [{ x: 1, y: 4, v: 4 }, { x: 2, y: 4, v: 3 }, { x: 3, y: 4, v: 5 }] }
+                        ],
+                        hint: "위·왼쪽·오른쪽 변의 별표(×2) 칸에 각각 T자 조각의 꼭짓점(5)이 닿도록 배치하세요."
+                    }),
+                    createPolyNumberProblem({
+                        rows: 5, cols: 5, sumMode: 'both', allowFlip: true,
                         fixed: [],
                         solution: [
                             { cells: [{ x: 0, y: 0, v: 5 }, { x: 1, y: 0, v: 3 }, { x: 2, y: 0, v: 4 }] },
@@ -672,85 +667,19 @@
                         hint: "5조각 중 4조각만 사용합니다. 6이 세 개나 적힌 함정 조각은 제외하세요!"
                     }),
                     createPolyNumberProblem({
-                        rows: 5, cols: 5,
-                        fixed: [[0, 4, 4], [4, 0, 4]],
+                        rows: 5, cols: 5, sumMode: 'both', allowFlip: true,
+                        fixed: [[2, 2, 5]],
+                        bonus: [[1, 1], [3, 3]],
                         solution: [
-                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 5 }, { x: 0, y: 1, v: 2 }, { x: 1, y: 1, v: 4 }] },
-                            { cells: [{ x: 2, y: 1, v: 3 }, { x: 2, y: 2, v: 5 }, { x: 3, y: 2, v: 2 }, { x: 2, y: 3, v: 4 }] },
-                            { cells: [{ x: 3, y: 3, v: 5 }, { x: 4, y: 3, v: 3 }, { x: 3, y: 4, v: 2 }, { x: 4, y: 4, v: 4 }] }
-                        ],
-                        hint: "왼쪽 위와 오른쪽 아래의 2×2 정사각형 조각 두 개가 대칭으로 배치됩니다."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 5, cols: 5,
-                        fixed: [],
-                        bonus: [[2, 0], [0, 2], [4, 2]],
-                        solution: [
-                            { cells: [{ x: 1, y: 0, v: 3 }, { x: 2, y: 0, v: 5 }, { x: 3, y: 0, v: 2 }, { x: 2, y: 1, v: 4 }] },
-                            { cells: [{ x: 0, y: 1, v: 2 }, { x: 0, y: 2, v: 5 }, { x: 1, y: 2, v: 3 }, { x: 0, y: 3, v: 4 }] },
-                            { cells: [{ x: 4, y: 1, v: 4 }, { x: 3, y: 2, v: 2 }, { x: 4, y: 2, v: 5 }, { x: 4, y: 3, v: 3 }] },
-                            { cells: [{ x: 1, y: 4, v: 4 }, { x: 2, y: 4, v: 3 }, { x: 3, y: 4, v: 5 }] }
-                        ],
-                        hint: "위·왼쪽·오른쪽 변의 별표(×2) 칸에 각각 T자 조각의 꼭짓점(5)이 닿도록 배치하세요."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 6, cols: 6,
-                        fixed: [[2, 2, 5], [3, 3, 5]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 4 }, { x: 1, y: 0, v: 3 }, { x: 2, y: 0, v: 5 }, { x: 0, y: 1, v: 2 }] },
-                            { cells: [{ x: 4, y: 0, v: 3 }, { x: 5, y: 0, v: 4 }, { x: 4, y: 1, v: 5 }, { x: 5, y: 1, v: 2 }] },
-                            { cells: [{ x: 1, y: 2, v: 4 }, { x: 1, y: 3, v: 3 }, { x: 0, y: 3, v: 5 }, { x: 0, y: 4, v: 2 }] },
-                            { cells: [{ x: 4, y: 2, v: 2 }, { x: 4, y: 3, v: 4 }, { x: 5, y: 3, v: 3 }, { x: 5, y: 4, v: 5 }] },
-                            { cells: [{ x: 1, y: 5, v: 3 }, { x: 2, y: 5, v: 4 }, { x: 3, y: 5, v: 5 }, { x: 4, y: 5, v: 2 }] }
-                        ],
-                        hint: "6×6 격자판입니다! 각 가로·세로줄의 목표 합을 보고 5개의 테트로미노를 배치하세요."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 6, cols: 6,
-                        fixed: [],
-                        bonus: [[1, 1], [4, 1], [1, 4], [4, 4]],
-                        solution: [
-                            { cells: [{ x: 0, y: 1, v: 3 }, { x: 1, y: 1, v: 5 }, { x: 2, y: 1, v: 2 }, { x: 1, y: 0, v: 4 }] },
-                            { cells: [{ x: 3, y: 1, v: 2 }, { x: 4, y: 1, v: 5 }, { x: 5, y: 1, v: 3 }, { x: 4, y: 2, v: 4 }] },
-                            { cells: [{ x: 1, y: 3, v: 4 }, { x: 0, y: 4, v: 2 }, { x: 1, y: 4, v: 5 }, { x: 2, y: 4, v: 3 }] },
-                            { cells: [{ x: 3, y: 4, v: 3 }, { x: 4, y: 4, v: 5 }, { x: 5, y: 4, v: 2 }, { x: 4, y: 5, v: 4 }] },
-                            { cells: [{ x: 2, y: 2, v: 3 }, { x: 3, y: 2, v: 4 }, { x: 2, y: 3, v: 4 }, { x: 3, y: 3, v: 3 }] }
-                        ],
-                        hint: "네 사분면의 별표(×2) 칸 4곳에 각각 T자 조각 4개의 중심(5)이 들어가고, 정중앙은 2×2 조각이 채웁니다."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 6, cols: 6,
-                        fixed: [[0, 0, 5], [5, 5, 5]],
-                        bonus: [[2, 2], [3, 3]],
-                        solution: [
-                            { cells: [{ x: 1, y: 0, v: 4 }, { x: 2, y: 0, v: 3 }, { x: 3, y: 0, v: 5 }] },
-                            { cells: [{ x: 0, y: 1, v: 3 }, { x: 0, y: 2, v: 4 }, { x: 1, y: 2, v: 2 }, { x: 0, y: 3, v: 5 }] },
-                            { cells: [{ x: 2, y: 1, v: 2 }, { x: 2, y: 2, v: 5 }, { x: 3, y: 2, v: 3 }, { x: 3, y: 3, v: 4 }] },
-                            { cells: [{ x: 5, y: 2, v: 4 }, { x: 4, y: 3, v: 2 }, { x: 5, y: 3, v: 5 }, { x: 5, y: 4, v: 3 }] },
-                            { cells: [{ x: 2, y: 5, v: 5 }, { x: 3, y: 5, v: 3 }, { x: 4, y: 5, v: 4 }] }
-                        ],
-                        decoy: [
-                            [{ x: 0, y: 0, v: 6 }, { x: 1, y: 0, v: 6 }, { x: 0, y: 1, v: 6 }, { x: 1, y: 1, v: 6 }],
-                            [{ x: 0, y: 0, v: 1 }, { x: 1, y: 0, v: 2 }, { x: 2, y: 0, v: 1 }]
-                        ],
-                        hint: "7개 조각 중 5개만 사용합니다. 중앙 두 별표(×2) 칸을 지나는 Z자 조각부터 먼저 자리를 잡으세요."
-                    }),
-                    createPolyNumberProblem({
-                        rows: 6, cols: 6,
-                        fixed: [[0, 5, 4], [5, 0, 4]],
-                        bonus: [[2, 1], [1, 3], [4, 2], [3, 4]],
-                        solution: [
-                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 5 }, { x: 2, y: 0, v: 2 }, { x: 1, y: 1, v: 4 }] },
-                            { cells: [{ x: 2, y: 1, v: 5 }, { x: 3, y: 1, v: 3 }, { x: 4, y: 1, v: 4 }] },
-                            { cells: [{ x: 0, y: 2, v: 4 }, { x: 0, y: 3, v: 2 }, { x: 1, y: 3, v: 5 }, { x: 0, y: 4, v: 3 }] },
-                            { cells: [{ x: 4, y: 2, v: 5 }, { x: 5, y: 2, v: 3 }, { x: 5, y: 3, v: 4 }, { x: 5, y: 4, v: 2 }] },
-                            { cells: [{ x: 2, y: 3, v: 3 }, { x: 3, y: 3, v: 4 }, { x: 2, y: 4, v: 2 }, { x: 3, y: 4, v: 5 }] },
-                            { cells: [{ x: 2, y: 5, v: 4 }, { x: 3, y: 5, v: 3 }, { x: 4, y: 5, v: 5 }] }
+                            { cells: [{ x: 0, y: 0, v: 3 }, { x: 1, y: 0, v: 4 }, { x: 0, y: 1, v: 2 }, { x: 1, y: 1, v: 5 }] },
+                            { cells: [{ x: 3, y: 0, v: 4 }, { x: 4, y: 0, v: 2 }, { x: 4, y: 1, v: 3 }] },
+                            { cells: [{ x: 0, y: 3, v: 3 }, { x: 0, y: 4, v: 4 }, { x: 1, y: 4, v: 2 }] },
+                            { cells: [{ x: 3, y: 3, v: 5 }, { x: 4, y: 3, v: 2 }, { x: 3, y: 4, v: 3 }, { x: 4, y: 4, v: 4 }] }
                         ],
                         decoy: [
                             [{ x: 0, y: 0, v: 6 }, { x: 1, y: 0, v: 5 }, { x: 0, y: 1, v: 6 }]
                         ],
-                        hint: "최종 마스터 챌린지! 4개의 별표(×2) 칸에 모두 숫자 5가 들어가도록 6조각을 배치해 보세요."
+                        hint: "최종 마스터 챌린지! 5조각 중 4조각을 골라 두 별표(×2) 칸에 숫자 5를 배치하세요."
                     })
                 ]
             }
@@ -853,7 +782,9 @@
                 checkPolySuTileWin();
             } else {
                 recordTelemetryEvent('attempt');
-                showToast('그 위치에는 놓을 수 없어요. [90° 돌리기]나 [뒤집기]로 모양을 바꿔보세요!');
+                showToast(prob.allowFlip
+                    ? '그 위치에는 놓을 수 없어요. [90° 돌리기]나 [뒤집기]로 모양을 바꿔보세요!'
+                    : '그 위치에는 놓을 수 없어요. [90° 돌리기]로 방향을 바꿔보세요!');
             }
         }
 
@@ -895,14 +826,14 @@
             if (suTileState.placedPieces.length !== prob.requiredCount) return;
 
             const { rowSums, colSums } = computeCurrentBoardSums(prob);
-            const rowOk = rowSums.every((v, idx) => v === prob.rowTargets[idx]);
-            const colOk = colSums.every((v, idx) => v === prob.colTargets[idx]);
+            const rowOk = (prob.sumMode === 'col') ? true : rowSums.every((v, idx) => v === prob.rowTargets[idx]);
+            const colOk = (prob.sumMode === 'row') ? true : colSums.every((v, idx) => v === prob.colTargets[idx]);
 
             if (rowOk && colOk) {
                 suTileState.solvedSet.add(`${suTileState.levelIdx}-${suTileState.problemIdx}`);
                 recordTelemetryEvent('solved');
                 updateGlobalSolvedHeader();
-                openTopicSuccessModal(`${suTileState.levelIdx + 1}-${suTileState.problemIdx + 1}번 폴리노미노 수 퍼즐을 완벽하게 해결했어요!`);
+                openTopicSuccessModal(`${suTileState.levelIdx + 1}-${suTileState.problemIdx + 1}번 수타일 퍼즐을 완벽하게 해결했어요!`);
             } else {
                 showToast('조각 개수는 맞았지만, 빨간색으로 표시된 줄의 합이 목표와 다릅니다!');
             }
@@ -916,7 +847,8 @@
         }
 
         function flipSelectedPiece(axis) {
-            if (!suTileState.selectedPieceId) return;
+            const prob = SUTILE_48_LEVELS[suTileState.levelIdx].problems[suTileState.problemIdx];
+            if (!prob.allowFlip || !suTileState.selectedPieceId) return;
             const id = suTileState.selectedPieceId;
             suTileState.pieceCellsMap[id] = (axis === 'H')
                 ? flipCellsH(suTileState.pieceCellsMap[id])
@@ -958,12 +890,22 @@
             document.getElementById('level-rule-badge').textContent = lvl.ruleBadge;
 
             const hasSel = !!suTileState.selectedPieceId;
-            ['btn-rotate-cw', 'btn-flip-h', 'btn-flip-v'].forEach(btnId => {
+            const btnRot = document.getElementById('btn-rotate-cw');
+            if (btnRot) {
+                btnRot.classList.remove('hidden');
+                btnRot.classList.add('inline-flex');
+                btnRot.disabled = !hasSel;
+            }
+            ['btn-flip-h', 'btn-flip-v'].forEach(btnId => {
                 const btn = document.getElementById(btnId);
-                if (btn) {
+                if (!btn) return;
+                if (prob.allowFlip) {
                     btn.classList.remove('hidden');
                     btn.classList.add('inline-flex');
                     btn.disabled = !hasSel;
+                } else {
+                    btn.classList.add('hidden');
+                    btn.classList.remove('inline-flex');
                 }
             });
 
@@ -972,7 +914,7 @@
                 ? `${prob.pieces.length}조각 중 ${prob.requiredCount}개 선택`
                 : `주어진 ${prob.requiredCount}조각 모두 배치`;
 
-            const miniSz = prob.pieces.length >= 7 ? 15 : 18;
+            const miniSz = prob.pieces.length >= 6 ? 16 : 19;
             document.getElementById('pieces-tray').innerHTML = prob.pieces.map(piece => {
                 const col = POLY_COLORS[piece.colorIdx];
                 const isUsed = suTileState.placedPieces.some(pl => pl.id === piece.id);
@@ -982,7 +924,7 @@
                 const maxY = Math.max(...cells.map(c => c.y));
 
                 const miniCellsHtml = cells.map(c => `
-                    <div class="absolute rounded-[3px] border border-black/30 flex items-center justify-center font-black text-[10px] leading-none"
+                    <div class="absolute rounded-[3px] border border-black/30 flex items-center justify-center font-black text-[11px] leading-none"
                          style="left:${c.x * miniSz}px; top:${c.y * miniSz}px; width:${miniSz - 1}px; height:${miniSz - 1}px; background:${col.fill}; color:${col.text};">
                         ${c.v}
                     </div>
@@ -1000,10 +942,13 @@
 
             const wrapper = document.getElementById('puzzle-board-wrapper');
             const status = document.getElementById('status-banner');
-            status.textContent = `배치한 조각: ${suTileState.placedPieces.length} / ${prob.requiredCount}개`;
+            const modeLabel = prob.sumMode === 'row' ? '가로합 집중' : (prob.sumMode === 'col' ? '세로합 집중' : '가로·세로 동시');
+            status.textContent = `${modeLabel} · 배치: ${suTileState.placedPieces.length} / ${prob.requiredCount}개`;
 
-            const sz = prob.cols >= 6 || prob.rows >= 6 ? 44 : (prob.cols >= 5 || prob.rows >= 5 ? 48 : 54);
+            const sz = prob.cols >= 5 || prob.rows >= 5 ? 50 : 58;
             const { rowSums, colSums } = computeCurrentBoardSums(prob);
+            const showRowTarget = prob.sumMode === 'row' || prob.sumMode === 'both';
+            const showColTarget = prob.sumMode === 'col' || prob.sumMode === 'both';
 
             const fixedMap = new Map(prob.fixed.map(([x, y, v]) => [`${x},${y}`, v]));
             const bonusSet = new Set((prob.bonus || []).map(([x, y]) => `${x},${y}`));
@@ -1024,7 +969,7 @@
                     if (fixedMap.has(key)) {
                         const fv = fixedMap.get(key);
                         gridCellsHtml += `
-                            <div class="relative rounded-lg bg-[#E2DDD2] border-2 border-[#9E9488] flex items-center justify-center font-black text-base text-[#2F2A24] shadow-inner select-none"
+                            <div class="relative rounded-lg bg-[#E2DDD2] border-2 border-[#9E9488] flex items-center justify-center font-black text-lg text-[#2F2A24] shadow-inner select-none"
                                  style="width:${sz}px; height:${sz}px;">
                                 ${bonusBadge}
                                 <span>${fv}</span>
@@ -1036,7 +981,7 @@
                         const col = POLY_COLORS[occ.colorIdx];
                         gridCellsHtml += `
                             <div onclick="handleBoardCellClick(${x}, ${y})" data-coord="${key}"
-                                 class="target-slot sutile-cell relative cursor-pointer flex items-center justify-center font-black text-base transition-transform hover:scale-[1.02]"
+                                 class="target-slot sutile-cell relative cursor-pointer flex items-center justify-center font-black text-lg transition-transform hover:scale-[1.02]"
                                  style="width:${sz}px; height:${sz}px; background:${col.fill}; border-color:${col.border}; color:${col.text};">
                                 ${bonusBadge}
                                 <span>${occ.v}</span>
@@ -1053,51 +998,66 @@
                     }
                 }
 
-                const curR = rowSums[y];
-                const tgtR = prob.rowTargets[y];
-                const rMatch = curR === tgtR;
-                const rOver = curR > tgtR;
-                gridCellsHtml += `
-                    <div class="ml-1.5 rounded-xl border-2 px-1.5 flex flex-col items-center justify-center font-extrabold leading-tight
-                         ${rMatch ? 'bg-emerald-100 border-emerald-400 text-emerald-800' : rOver ? 'bg-rose-100 border-rose-400 text-rose-700' : 'bg-[#FFF3E8] border-[#FDBA74] text-[#9A3412]'}"
-                         style="width:${sz + 6}px; height:${sz}px;">
-                        <span class="text-[9px] opacity-75">가로합</span>
-                        <span class="text-sm font-black">${tgtR}</span>
-                        <span class="text-[10px] font-bold">(${curR})</span>
-                    </div>
-                `;
+                if (showRowTarget) {
+                    const curR = rowSums[y];
+                    const tgtR = prob.rowTargets[y];
+                    const rMatch = curR === tgtR;
+                    const rOver = curR > tgtR;
+                    gridCellsHtml += `
+                        <div class="ml-1.5 rounded-xl border-2 px-1.5 flex flex-col items-center justify-center font-extrabold leading-tight
+                             ${rMatch ? 'bg-emerald-100 border-emerald-400 text-emerald-800' : rOver ? 'bg-rose-100 border-rose-400 text-rose-700' : 'bg-[#FFF3E8] border-[#FDBA74] text-[#9A3412]'}"
+                             style="width:${sz + 8}px; height:${sz}px;">
+                            <span class="text-[9px] opacity-75">가로합</span>
+                            <span class="text-sm font-black">${tgtR}</span>
+                            <span class="text-[10px] font-bold">(${curR})</span>
+                        </div>
+                    `;
+                }
             }
 
-            for (let x = 0; x < prob.cols; x++) {
-                const curC = colSums[x];
-                const tgtC = prob.colTargets[x];
-                const cMatch = curC === tgtC;
-                const cOver = curC > tgtC;
-                gridCellsHtml += `
-                    <div class="mt-1.5 rounded-xl border-2 py-1 flex flex-col items-center justify-center font-extrabold leading-tight
-                         ${cMatch ? 'bg-emerald-100 border-emerald-400 text-emerald-800' : cOver ? 'bg-rose-100 border-rose-400 text-rose-700' : 'bg-[#FFF3E8] border-[#FDBA74] text-[#9A3412]'}"
-                         style="width:${sz}px; height:${sz + 4}px;">
-                        <span class="text-[9px] opacity-75">세로합</span>
-                        <span class="text-sm font-black">${tgtC}</span>
-                        <span class="text-[10px] font-bold">(${curC})</span>
-                    </div>
-                `;
+            if (showColTarget) {
+                for (let x = 0; x < prob.cols; x++) {
+                    const curC = colSums[x];
+                    const tgtC = prob.colTargets[x];
+                    const cMatch = curC === tgtC;
+                    const cOver = curC > tgtC;
+                    gridCellsHtml += `
+                        <div class="mt-1.5 rounded-xl border-2 py-1 flex flex-col items-center justify-center font-extrabold leading-tight
+                             ${cMatch ? 'bg-emerald-100 border-emerald-400 text-emerald-800' : cOver ? 'bg-rose-100 border-rose-400 text-rose-700' : 'bg-[#FFF3E8] border-[#FDBA74] text-[#9A3412]'}"
+                             style="width:${sz}px; height:${sz + 4}px;">
+                            <span class="text-[9px] opacity-75">세로합</span>
+                            <span class="text-sm font-black">${tgtC}</span>
+                            <span class="text-[10px] font-bold">(${curC})</span>
+                        </div>
+                    `;
+                }
+                if (showRowTarget) {
+                    gridCellsHtml += `
+                        <div class="ml-1.5 mt-1.5 rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] flex flex-col items-center justify-center text-[10px] font-extrabold text-[#6E6557] text-center leading-tight"
+                             style="width:${sz + 8}px; height:${sz + 4}px;">
+                            <span>목표</span>
+                            <span>(현재)</span>
+                        </div>
+                    `;
+                }
             }
-            gridCellsHtml += `
-                <div class="ml-1.5 mt-1.5 rounded-xl bg-[#F7F3EA] border border-[#E5DEC9] flex flex-col items-center justify-center text-[10px] font-extrabold text-[#6E6557] text-center leading-tight"
-                     style="width:${sz + 6}px; height:${sz + 4}px;">
-                    <span>목표</span>
-                    <span>(현재)</span>
-                </div>
-            `;
 
+            const totalGridCols = showRowTarget ? (prob.cols + 1) : prob.cols;
             wrapper.innerHTML = `
-                <div class="bg-[#F7F3EA]/95 border-2 border-[#E5DEC9] rounded-2xl p-3 shadow-inner">
-                    <div class="grid gap-1" style="grid-template-columns: repeat(${prob.cols + 1}, max-content);">
+                <div class="bg-[#F7F3EA]/95 border-2 border-[#E5DEC9] rounded-2xl p-3.5 shadow-inner">
+                    <div class="grid gap-1.5" style="grid-template-columns: repeat(${totalGridCols}, max-content);">
                         ${gridCellsHtml}
                     </div>
                 </div>
             `;
+        }
+
+        function getCustomProblemMission(lIdx, pIdx) {
+            const prob = SUTILE_48_LEVELS[lIdx]?.problems[pIdx];
+            if (!prob) return null;
+            if (prob.sumMode === 'row') return "1~2칸 숫자 조각을 회전해 배치하고 오른쪽의 [가로합] 목표를 모두 맞추세요.";
+            if (prob.sumMode === 'col') return "1~2칸 숫자 조각을 회전해 배치하고 아래쪽의 [세로합] 목표를 모두 맞추세요.";
+            return null;
         }
 
         let polyDragCtx = null;
@@ -1112,7 +1072,7 @@
             suTileState.selectedPieceId = pieceId;
             const col = POLY_COLORS[piece.colorIdx];
             const cells = getCurrentPieceCells(piece);
-            const cw = 40;
+            const cw = 42;
             const maxX = Math.max(...cells.map(c => c.x));
             const maxY = Math.max(...cells.map(c => c.y));
 
@@ -1120,7 +1080,7 @@
             ghost.style.width = `${(maxX + 1) * cw}px`;
             ghost.style.height = `${(maxY + 1) * cw}px`;
             ghost.innerHTML = cells.map(c => `
-                <div class="absolute rounded-md border-2 flex items-center justify-center font-black text-sm"
+                <div class="absolute rounded-md border-2 flex items-center justify-center font-black text-base"
                      style="left:${c.x * cw}px; top:${c.y * cw}px; width:${cw - 1}px; height:${cw - 1}px; background:${col.fill}; border-color:${col.border}; color:${col.text};">
                     ${c.v}
                 </div>

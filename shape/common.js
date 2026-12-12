@@ -18,12 +18,12 @@ const TOPICS_META = [
   },
   {
     id: 2, key: "sutile", title: "수타일",
-    tip: "숫자 블록을 선택한 뒤 [90° 돌리기]와 [뒤집기]로 방향을 바꿔 가로줄과 세로줄의 목표 합을 동시에 맞춰보세요!",
+    tip: "숫자 블록을 선택한 뒤 [90° 돌리기]로 방향을 바꿔 목표 합을 맞춰보세요! 3단계부터는 뒤집기와 별표(★×2) 칸도 등장합니다.",
     stages: [
-      { name: "1단계", count: 12, mission: "1~2칸 숫자 조각을 회전해 배치하고 가로·세로 목표 합을 동시에 맞추세요.", guideTitle: "1단계 · 방향 전환과 기초 합", guideRule: "주어진 1~2칸 숫자 조각을 빈칸에 모두 배치해 오른쪽과 아래쪽에 표시된 가로·세로 목표 합을 완성합니다.", guideStrategy: "이미 고정된 숫자가 있는 줄부터 남은 합이 얼마인지 계산하면 들어갈 조각이 바로 보입니다!" },
-      { name: "2단계", count: 12, mission: "꺾인 트로미노(3칸) 조각을 돌리고 뒤집어 가로·세로 목표 합을 완성하세요.", guideTitle: "2단계 · 꺾임과 평면 이동", guideRule: "ㄱ자 모양 트로미노 조각을 [90° 돌리기]와 [좌우·상하 뒤집기]로 맞춰 빈칸을 채웁니다. 노란 별표(★×2) 칸은 숫자가 2배로 계산됩니다!", guideStrategy: "꺾인 꼭짓점 숫자는 가로줄과 세로줄에 동시에 더해지므로 교차점부터 자리를 잡아보세요!" },
-      { name: "3단계", count: 12, mission: "테트로미노(4칸) 복합 블록을 배치하고 함정 조각을 걸러내 목표 합을 완성하세요.", guideTitle: "3단계 · 복합 블록과 조건 추론", guideRule: "4칸짜리 테트로미노 조각들을 배치하되, 여분으로 주어진 함정 조각은 제외하고 목표 개수로 판을 완성합니다.", guideStrategy: "숫자가 지나치게 크거나 모서리에 1칸 빈틈을 만드는 함정 조각부터 먼저 찾아 제외하세요!" },
-      { name: "4단계", count: 12, mission: "격자를 꽉 채우지 않고 빈칸(0)을 남겨 가로·세로 목표 합을 만족하도록 조각을 배치하세요.", guideTitle: "4단계 · 마스터 융합 퍼즐", guideRule: "4단계에서는 모든 칸을 채우지 않으며, 조각이 놓이지 않은 빈칸은 0으로 계산됩니다. 주어진 조각으로 목표 합만 정확히 맞추세요.", guideStrategy: "목표 합이 큰 줄이나 별표(★×2) 칸이 있는 위치부터 조각이 지나가도록 설계해 보세요!" }
+      { name: "1단계", count: 12, mission: "1~2칸 숫자 조각을 회전해 배치하고 표시된 목표 합을 완성하세요.", guideTitle: "1단계 · 작은 판 & 한 방향 합 기초", guideRule: "1~6번은 가로합 또는 세로합 한쪽만 맞추면 정답이며, 7~12번부터 가로합과 세로합을 함께 맞춥니다.", guideStrategy: "고정된 숫자가 있는 줄부터 남은 합이 얼마인지 계산하면 들어갈 조각이 바로 보입니다!" },
+      { name: "2단계", count: 12, mission: "꺾인 트로미노(3칸) 조각을 [90° 돌리기]로 회전시켜 가로·세로 목표 합을 완성하세요.", guideTitle: "2단계 · 꺾인 조각 회전 연습", guideRule: "ㄱ자·일자 모양 3칸 조각을 회전시켜 빈칸을 채우고 가로·세로 목표 합을 맞춥니다. (뒤집기 없이 회전만으로 해결됩니다)", guideStrategy: "꺾인 꼭짓점 칸은 가로줄과 세로줄에 동시에 더해지므로 교차점 숫자부터 맞춰보세요!" },
+      { name: "3단계", count: 12, mission: "조각을 돌리고 뒤집어 가로·세로 목표 합을 완성하세요. (보너스 ★×2 · 함정 조각 포함)", guideTitle: "3단계 · 뒤집기 · 보너스 칸 · 4칸 블록", guideRule: "[좌우·상하 뒤집기]를 활용해 4칸 블록을 배치합니다. 노란 별표(★×2) 칸은 숫자가 2배로 계산되며, 후반부에는 함정 조각이 섞여 있습니다.", guideStrategy: "별표(×2) 칸에는 큰 숫자를 배치하고, 합을 초과시키는 함정 조각은 먼저 제외하세요!" },
+      { name: "4단계", count: 12, mission: "격자를 꽉 채우지 않고 빈칸(0)을 남겨 가로·세로 목표 합을 만족하도록 조각을 배치하세요.", guideTitle: "4단계 · 빈칸(0) 허용 마스터 추리", guideRule: "4단계에서는 판을 가득 채우지 않으며, 조각이 놓이지 않은 빈칸은 0으로 계산됩니다. 주어진 조각으로 목표 합만 정확히 맞추세요.", guideStrategy: "목표 합이 큰 줄이나 별표(★×2) 칸이 있는 위치부터 조각이 지나가도록 설계해 보세요!" }
     ]
   },
   {
@@ -234,7 +234,7 @@ function injectCommonWorkspaceLayout() {
     <section id="game-view" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-2 md:h-[calc(100dvh-2.75rem)] md:overflow-hidden">
       <div class="flex flex-col md:flex-row gap-3 items-stretch h-full">
 
-        <!-- 좌측 사이드바 (태블릿 브라우저 실제 뷰포트 560~650px에서도 하단 탐험 포인트가 100% 보이도록 최적화) -->
+        <!-- 좌측 사이드바 -->
         <aside id="shape-sidebar" class="w-full md:w-[244px] lg:w-[260px] shrink-0 bg-white rounded-2xl border border-[#E5DEC9] p-2.5 flex flex-col justify-between gap-1.5 shadow-xs md:h-full md:max-h-full md:min-h-0 md:overflow-hidden">
           <div class="flex flex-col min-h-0 flex-1 overflow-hidden">
             <div class="flex items-center justify-between gap-1.5 mb-1 shrink-0">
@@ -269,7 +269,7 @@ function injectCommonWorkspaceLayout() {
             </div>
           </div>
 
-          <!-- 하단 컴팩트 💡 탐험 포인트 (항상 하단에 고정 표시) -->
+          <!-- 하단 컴팩트 💡 탐험 포인트 -->
           <div class="pt-1.5 border-t border-[#F3EFE6] shrink-0">
             <div class="rounded-xl bg-[#FFF7F0] border border-[#FED7AA] px-2.5 py-1.5">
               <div class="text-[11px] font-extrabold text-[#C2410C] leading-tight mb-0.5">💡 탐험 포인트</div>
@@ -1239,7 +1239,8 @@ function exportMonitorLogsCsv() {
   const header = ["상태", "학번", "이름", "수업명", "주제", "단계", "문항번호", "시도횟수", "다시하기횟수", "힌트사용횟수", "소요시간(초)", "최근활동시각"];
   const statusMap = { done: "완료", solving: "풀이중", help: "도움필요" };
   const rows = logs.map(l => [statusMap[l.status] || l.status, `"${l.studentId}"`, `"${l.studentName}"`, `"${l.className}"`, `"${l.topicTitle}"`, `"${l.levelTitle}"`, l.problemNum, l.attempts, l.resets, l.hints, l.elapsedSec, `"${l.updatedAt}"`].join(","));
-  const blob = new Blob(["\uFEFF" + [header.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["﻿" + [header.join(","), ...rows].join("
+")], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a"); link.href = url; link.download = `도형탐험대_해결과정_${new Date().toISOString().slice(0, 10)}.csv`;
   document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
