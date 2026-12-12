@@ -2,7 +2,7 @@
  * 생각을 키워요 - 수리 연구소 공통 모듈 (common.js)
  * - 12개 주제 메타데이터 & 진도 저장소 통합
  * - 좌측 사이드바: 짙은 보라(#7C4EC6) & 톤 다운된 라벤더(#F3EEFC) 일관성 적용
- * - 규칙 & 필승 전략 모달 (단계 첫 진입 시 자동 오픈 + 좌측 사이드바 버튼)
+ * - 규칙과 전략 모달 (단계 첫 진입 시 자동 오픈 + 좌측 사이드바 버튼)
  * - 1-1 형식 문제 번호 표기 및 학년 표기 제거
  * - 마지막 단계(3단계) 마지막 문제(15번) 완료 모달 [🏠 메인으로] 버튼 지원
  * ========================================================================= */
@@ -19,7 +19,7 @@ const MATH_TOPICS_META = [
         tip: "켜진 버튼은 식 하나당 최대 1번만 사용할 수 있어요. 목표 수에 가까운 큰 수부터 먼저 만들어 보세요!",
         strategies: {
             1: {
-                title: "1단계: 기초 탐색 · 규칙 & 필승 전략",
+                title: "1단계: 기초 탐색 · 규칙과 전략",
                 rules: [
                     "불이 켜진 숫자와 연산 기호 버튼만 사용할 수 있습니다.",
                     "하나의 계산식을 완성할 때 켜진 버튼은 최대 1번씩만 누를 수 있습니다.",
@@ -31,7 +31,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             2: {
-                title: "2단계: 구조 확장 · 규칙 & 필승 전략",
+                title: "2단계: 구조 확장 · 규칙과 전략",
                 rules: [
                     "곱셈과 나눗셈 버튼이 함께 켜지며, 역시 입력 순서대로 계산됩니다.",
                     "버튼 중복 사용 금지 규칙은 동일하게 적용됩니다."
@@ -42,7 +42,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             3: {
-                title: "3단계: 창의 심화 · 규칙 & 필승 전략",
+                title: "3단계: 창의 심화 · 규칙과 전략",
                 rules: [
                     "제한된 버튼만으로 목표 숫자를 만들거나 복수의 해답 식을 탐색합니다.",
                     "사용한 버튼 개수를 최소화하는 전략적 사고가 필요합니다."
@@ -64,7 +64,7 @@ const MATH_TOPICS_META = [
         tip: "상·하·좌·우 및 대각선 8방향 인접 돌을 밟을 수 있으며, 한 번 밟은 돌은 다시 밟을 수 없어요!",
         strategies: {
             1: {
-                title: "1단계: 기초 탐색 · 규칙 & 필승 전략",
+                title: "1단계: 기초 탐색 · 규칙과 전략",
                 rules: [
                     "출발 돌에서 시작해 상·하·좌·우·대각선(8방향)으로 인접한 돌만 밟아 이동합니다.",
                     "한 번 밟은 징검다리는 다시 밟을 수 없습니다.",
@@ -75,7 +75,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             2: {
-                title: "2단계: 구조 확장 · 규칙 & 필승 전략",
+                title: "2단계: 구조 확장 · 규칙과 전략",
                 rules: [
                     "연못 크기가 넓어지고 곱셈·뺄셈 징검다리가 섞여 나옵니다.",
                     "방문한 돌은 재방문할 수 없습니다."
@@ -85,7 +85,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             3: {
-                title: "3단계: 창의 심화 · 규칙 & 필승 전략",
+                title: "3단계: 창의 심화 · 규칙과 전략",
                 rules: [
                     "복잡한 경로와 창의 미션(특정 조건 경로 찾기)을 동시에 해결해야 합니다."
                 ],
@@ -106,7 +106,7 @@ const MATH_TOPICS_META = [
         tip: "1/2은 1/4 두 조각과 같아요! 큰 조각부터 먼저 담고 남은 빈칸을 작은 조각으로 채워 보세요.",
         strategies: {
             1: {
-                title: "1단계: 기초 탐색 · 규칙 & 필승 전략",
+                title: "1단계: 기초 탐색 · 규칙과 전략",
                 rules: [
                     "트레이의 분수 피자 조각을 클릭해 원형 주문 도마에 담습니다.",
                     "손님이 주문한 분수 크기와 정확히 일치하도록 채운 뒤 확인 버튼을 누릅니다."
@@ -116,7 +116,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             2: {
-                title: "2단계: 구조 확장 · 규칙 & 필승 전략",
+                title: "2단계: 구조 확장 · 규칙과 전략",
                 rules: [
                     "1/3, 1/6 등 다양한 분모의 조각과 1판이 넘는 대분수 주문이 등장합니다."
                 ],
@@ -125,7 +125,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             3: {
-                title: "3단계: 창의 심화 · 규칙 & 필승 전략",
+                title: "3단계: 창의 심화 · 규칙과 전략",
                 rules: [
                     "주어진 조각 조합 조건을 지키면서 여러 가지 레시피를 완성합니다."
                 ],
@@ -146,7 +146,7 @@ const MATH_TOPICS_META = [
         tip: "왼쪽 아래 + 오른쪽 아래 = 바로 위 칸! 이미 채워진 두 칸이 맞닿은 곳부터 공략하세요.",
         strategies: {
             1: {
-                title: "1단계: 기초 탐색 · 규칙 & 필승 전략",
+                title: "1단계: 기초 탐색 · 규칙과 전략",
                 rules: [
                     "바로 아래에 맞닿은 두 칸의 합이 위 칸의 숫자와 같아야 합니다.",
                     "고정된 힌트 숫자는 바꿀 수 없으며, 빈칸에 알맞은 자연수를 입력합니다."
@@ -156,7 +156,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             2: {
-                title: "2단계: 구조 확장 · 규칙 & 필승 전략",
+                title: "2단계: 구조 확장 · 규칙과 전략",
                 rules: [
                     "4층 피라미드로 확장되며, 중간 연결 칸이 비어 있는 문제가 출제됩니다."
                 ],
@@ -165,7 +165,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             3: {
-                title: "3단계: 창의 심화 · 규칙 & 필승 전략",
+                title: "3단계: 창의 심화 · 규칙과 전략",
                 rules: [
                     "서로 다른 자연수 조건이나 꼭대기 목표값을 만족하는 피라미드를 설계합니다."
                 ],
@@ -186,7 +186,7 @@ const MATH_TOPICS_META = [
         tip: "기존 단서 표에서 입력과 출력의 차이나 배수 관계를 먼저 비교해 보세요!",
         strategies: {
             1: {
-                title: "1단계: 기초 탐색 · 규칙 & 필승 전략",
+                title: "1단계: 기초 탐색 · 규칙과 전략",
                 rules: [
                     "기계는 들어온 숫자에 항상 똑같은 한 가지 연산 규칙을 적용해 내보냅니다.",
                     "관찰 기록표의 단서를 분석해 물음표(?)에 들어갈 출력값을 맞혀 보세요."
@@ -196,7 +196,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             2: {
-                title: "2단계: 구조 확장 · 규칙 & 필승 전략",
+                title: "2단계: 구조 확장 · 규칙과 전략",
                 rules: [
                     "곱셈 후 덧셈·뺄셈이 결합된 2단계 변환 규칙이 등장합니다."
                 ],
@@ -205,7 +205,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             3: {
-                title: "3단계: 창의 심화 · 규칙 & 필승 전략",
+                title: "3단계: 창의 심화 · 규칙과 전략",
                 rules: [
                     "제한된 실험 횟수 안에 직접 숫자를 넣어 규칙을 밝혀내고 역산합니다."
                 ],
@@ -226,7 +226,7 @@ const MATH_TOPICS_META = [
         tip: "두 저울에서 똑같이 올라간 블록을 함께 덜어내면 남은 블록의 무게 차이가 바로 드러나요!",
         strategies: {
             1: {
-                title: "1단계: 기초 탐색 · 규칙 & 필승 전략",
+                title: "1단계: 기초 탐색 · 규칙과 전략",
                 rules: [
                     "같은 모양의 블록은 모두 무게가 같습니다.",
                     "두 저울의 전체 무게 단서를 비교해 각 블록 1개의 무게(자연수)를 구합니다."
@@ -236,7 +236,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             2: {
-                title: "2단계: 구조 확장 · 규칙 & 필승 전략",
+                title: "2단계: 구조 확장 · 규칙과 전략",
                 rules: [
                     "블록 종류가 3가지로 늘어나며 저울 3개를 차례로 비교해야 합니다."
                 ],
@@ -245,7 +245,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             3: {
-                title: "3단계: 창의 심화 · 규칙 & 필승 전략",
+                title: "3단계: 창의 심화 · 규칙과 전략",
                 rules: [
                     "전체 합을 이용하거나 저울 눈금을 역으로 추리하는 심화 문제입니다."
                 ],
@@ -266,7 +266,7 @@ const MATH_TOPICS_META = [
         tip: "세 꼭짓점의 숫자는 양쪽 두 변에 두 번씩 더해져요! 꼭짓점부터 정하면 훨씬 쉬워집니다.",
         strategies: {
             1: {
-                title: "1단계: 기초 탐색 · 규칙 & 필승 전략",
+                title: "1단계: 기초 탐색 · 규칙과 전략",
                 rules: [
                     "숫자 타일을 한 번씩만 사용해 빈 원을 모두 채웁니다.",
                     "삼각형의 왼쪽 변, 오른쪽 변, 바닥 변에 놓인 세 수의 합이 모두 같아야 합니다."
@@ -276,7 +276,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             2: {
-                title: "2단계: 구조 확장 · 규칙 & 필승 전략",
+                title: "2단계: 구조 확장 · 규칙과 전략",
                 rules: [
                     "목표 변의 합이 숨겨져 있거나 9칸 마법삼각형으로 확장됩니다."
                 ],
@@ -285,7 +285,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             3: {
-                title: "3단계: 창의 심화 · 규칙 & 필승 전략",
+                title: "3단계: 창의 심화 · 규칙과 전략",
                 rules: [
                     "주어진 수 집합으로 가능한 최소 합 또는 최대 합 마법삼각형을 완성합니다."
                 ],
@@ -306,7 +306,7 @@ const MATH_TOPICS_META = [
         tip: "변 가운데 네모에 '합'이 적히면 두 꼭짓점을 더한 값, '차'가 적히면 큰 수에서 작은 수를 뺀 값이에요!",
         strategies: {
             1: {
-                title: "1단계: 기초 탐색 · 규칙 & 필승 전략",
+                title: "1단계: 기초 탐색 · 규칙과 전략",
                 rules: [
                     "각 변의 네모 단서는 양 끝 두 꼭짓점 숫자의 합(+) 또는 차(-)를 나타냅니다.",
                     "세 꼭짓점에 알맞은 자연수를 모두 채워 넣으세요."
@@ -316,7 +316,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             2: {
-                title: "2단계: 구조 확장 · 규칙 & 필승 전략",
+                title: "2단계: 구조 확장 · 규칙과 전략",
                 rules: [
                     "세 꼭짓점이 모두 가려져 있고 변의 합 단서 3개만 주어집니다."
                 ],
@@ -325,7 +325,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             3: {
-                title: "3단계: 창의 심화 · 규칙 & 필승 전략",
+                title: "3단계: 창의 심화 · 규칙과 전략",
                 rules: [
                     "합(+) 단서와 차(-) 단서가 함께 섞여 있는 복합 추리 문제입니다."
                 ],
@@ -346,7 +346,7 @@ const MATH_TOPICS_META = [
         tip: "통과(○)한 줄에서 가, 나, 다 세 숫자가 어떤 연산으로 연결되는지 먼저 규칙을 세워 보세요!",
         strategies: {
             1: {
-                title: "1단계: 기초 탐색 · 규칙 & 필승 전략",
+                title: "1단계: 기초 탐색 · 규칙과 전략",
                 rules: [
                     "판별 기록표의 통과(○) 조합은 모두 공통된 하나의 수식을 만족합니다.",
                     "숨은 식을 완성하고 새 조합이 통과할지 탈락할지 판별하세요."
@@ -356,7 +356,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             2: {
-                title: "2단계: 구조 확장 · 규칙 & 필승 전략",
+                title: "2단계: 구조 확장 · 규칙과 전략",
                 rules: [
                     "곱셈이나 괄호가 포함된 관계식과 빈칸 숫자 채우기 문제가 출제됩니다."
                 ],
@@ -365,7 +365,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             3: {
-                title: "3단계: 창의 심화 · 규칙 & 필승 전략",
+                title: "3단계: 창의 심화 · 규칙과 전략",
                 rules: [
                     "숨은 규칙을 만족하는 나만의 새로운 통과 조합을 직접 설계합니다."
                 ],
@@ -386,7 +386,7 @@ const MATH_TOPICS_META = [
         tip: "창문 테두리의 두 칸과 바깥 원 하나가 한 줄로 연결되어 네 방향 모두 같은 규칙을 따릅니다!",
         strategies: {
             1: {
-                title: "1단계: 기초 탐색 · 규칙 & 필승 전략",
+                title: "1단계: 기초 탐색 · 규칙과 전략",
                 rules: [
                     "창문의 네 방향(위, 오른쪽, 아래, 왼쪽) 줄에는 모두 동일한 1가지 연산 규칙이 적용됩니다.",
                     "알맞은 규칙을 고르고 물음표(?) 칸에 들어갈 숫자를 입력하세요."
@@ -396,7 +396,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             2: {
-                title: "2단계: 구조 확장 · 규칙 & 필승 전략",
+                title: "2단계: 구조 확장 · 규칙과 전략",
                 rules: [
                     "규칙 보기가 사라지고 창문 안쪽 칸이 비어 있어 역산이 필요합니다."
                 ],
@@ -405,7 +405,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             3: {
-                title: "3단계: 창의 심화 · 규칙 & 필승 전략",
+                title: "3단계: 창의 심화 · 규칙과 전략",
                 rules: [
                     "3×3 창문으로 확장되며 대각선이나 모서리 규칙까지 추리합니다."
                 ],
@@ -426,7 +426,7 @@ const MATH_TOPICS_META = [
         tip: "빈칸이 딱 1개만 남은 가로줄·세로줄·대각선 줄을 먼저 찾으면 바로 정답을 채울 수 있어요!",
         strategies: {
             1: {
-                title: "1단계: 기초 탐색 · 규칙 & 필승 전략",
+                title: "1단계: 기초 탐색 · 규칙과 전략",
                 rules: [
                     "모든 가로줄, 세로줄, 두 대각선에 놓인 숫자의 합이 기준 마법의 합과 같아야 합니다.",
                     "빈칸(?)을 눌러 알맞은 숫자를 입력하세요."
@@ -436,7 +436,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             2: {
-                title: "2단계: 구조 확장 · 규칙 & 필승 전략",
+                title: "2단계: 구조 확장 · 규칙과 전략",
                 rules: [
                     "마법의 합이 주어지지 않으므로 완성된 한 줄을 찾아 스스로 기준 합을 구해야 합니다."
                 ],
@@ -445,7 +445,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             3: {
-                title: "3단계: 창의 심화 · 규칙 & 필승 전략",
+                title: "3단계: 창의 심화 · 규칙과 전략",
                 rules: [
                     "곱셈 마방진 또는 4×4 마방진 등 고난도 배열 규칙이 등장합니다."
                 ],
@@ -466,7 +466,7 @@ const MATH_TOPICS_META = [
         tip: "[모두 불일치] 카드에 나온 숫자부터 오른쪽 메모 패드에서 X 표시로 소거하면 후보가 확 줄어들어요!",
         strategies: {
             1: {
-                title: "1단계: 기초 탐색 · 규칙 & 필승 전략",
+                title: "1단계: 기초 탐색 · 규칙과 전략",
                 rules: [
                     "🟢 자리 일치: 숫자와 위치가 모두 정답과 같습니다.",
                     "🟡 숫자만 일치: 정답에 포함된 숫자지만 다른 자리에 있습니다.",
@@ -477,7 +477,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             2: {
-                title: "2단계: 구조 확장 · 규칙 & 필승 전략",
+                title: "2단계: 구조 확장 · 규칙과 전략",
                 rules: [
                     "단서 카드의 조합이 더 정교해지며 [숫자만 일치] 힌트를 교차해 자리를 바꿔야 합니다."
                 ],
@@ -486,7 +486,7 @@ const MATH_TOPICS_META = [
                 ]
             },
             3: {
-                title: "3단계: 창의 심화 · 규칙 & 필승 전략",
+                title: "3단계: 창의 심화 · 규칙과 전략",
                 rules: [
                     "4자리 금고 자물쇠로 확장되며 복합 소거 논리가 필요합니다."
                 ],
@@ -643,7 +643,7 @@ window.MathLabCommon = {
 
                 <button type="button" class="btn-rule-strategy" onclick="MathLabCommon.openStrategyModal(${meta.id}, ${currentStage})">
                     <span>📖</span>
-                    <span>규칙 &amp; 필승 전략</span>
+                    <span>규칙과 전략</span>
                 </button>
 
                 <div>
@@ -689,7 +689,7 @@ window.MathLabCommon = {
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
                         <div style="display:flex;align-items:center;gap:8px;">
                             <span style="font-size:22px;">📖</span>
-                            <h3 id="strategy-modal-title" style="margin:0;font-size:18px;font-weight:900;color:#2D2A32;">규칙 &amp; 필승 전략</h3>
+                            <h3 id="strategy-modal-title" style="margin:0;font-size:18px;font-weight:900;color:#2D2A32;">규칙과 전략</h3>
                         </div>
                         <button type="button" onclick="MathLabCommon.closeStrategyModal()"
                             style="width:32px;height:32px;border-radius:10px;border:1px solid #D4C4F0;background:#F3EEFC;color:#643AA8;font-weight:900;cursor:pointer;">✕</button>
@@ -725,7 +725,7 @@ window.MathLabCommon = {
         this.ensureModalsExist();
         const meta = this.getTopicMeta(topicId);
         const stInfo = (meta.strategies && meta.strategies[stageNum]) || {
-            title: `${stageNum}단계 · 규칙 & 필승 전략`,
+            title: `${stageNum}단계 · 규칙과 전략`,
             rules: [meta.description],
             tips: [meta.tip]
         };
@@ -745,6 +745,7 @@ window.MathLabCommon = {
                 </ul>
             </div>
         `;
+        Study.guide(stageNum-1);
         document.getElementById("lab-strategy-modal").classList.remove("hidden");
     },
 
@@ -839,6 +840,7 @@ window.MathLabCommon = {
             };
         }
 
+        Study.success(actionsEl);
         document.getElementById("lab-complete-modal").classList.remove("hidden");
     },
 

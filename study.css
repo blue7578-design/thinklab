@@ -1,0 +1,48 @@
+body[data-series=shape]{--guide:#a04412;--light:#fff1df}
+body[data-series=logic]{--guide:#106658;--light:#e6f7f0}
+body[data-series=math]{--guide:#6943a2;--light:#f3efff}
+.studyBar,.studyWhy,.guideBox{font-family:inherit;word-break:keep-all;overflow-wrap:anywhere;color:#38312b}
+.studyBar{display:flex;flex:none;align-items:center;width:100%;gap:4px;padding:3px 6px 3px 10px;background:var(--light);border:1px solid var(--guide);border-radius:13px;margin:2px 0}
+.studyCopy{flex:1;min-width:0;font-size:14px;font-weight:650;line-height:1.4}
+.studyCopy b,.studyWhy b{color:var(--guide);font-weight:900;margin-right:5px}
+.studyBar button,.guideBox button{min-width:44px;min-height:44px;background:white;border:1px solid #decfb9;border-radius:10px;cursor:pointer;color:var(--guide);font-size:21px;font-weight:800;touch-action:manipulation}
+.studyBar button:nth-last-child(2){padding:0 9px;font-size:14px;background:var(--guide);color:white}
+.studyBar button:disabled{opacity:.48;cursor:default}
+.studySketch{display:grid;gap:1px;align-content:center;max-width:86px}
+.studySketch i{font-size:10px;line-height:11px;min-width:9px;text-align:center;background:white;border:1px solid #a3b1aa;min-height:8px;font-style:normal}
+.studySketch .lit{background:var(--guide)}
+.guideBox nav{display:flex;gap:5px;margin:10px 0}
+.guideBox button{font-size:14px;flex:1}
+.guideBox button[aria-pressed=true]{color:white;background:var(--guide);border-color:var(--guide)}
+.guideBody{display:grid;gap:10px;overflow:auto;max-height:47dvh}
+.guideRow{display:flex;align-items:flex-start;gap:10px;padding:14px;background:var(--light);border-radius:14px}
+.guideRow b{color:white;background:var(--guide);padding:3px 8px;border-radius:8px;flex:none;font-size:13px}
+.guideRow p,.studyWhy p{font-size:15px;line-height:1.55;font-weight:600;white-space:pre-line;margin:0}
+.studyWhy{text-align:left;padding:11px 13px;background:var(--light);border-radius:12px;margin:8px 0 12px;font-size:14px}
+:is(#stageGuideModal,#lab-strategy-modal,#successModal,#success-modal,#lab-complete-modal)>div:first-child{max-height:94dvh;overflow:auto}
+@media(max-width:620px){.studyBar{flex-wrap:wrap}.studyCopy{flex-basis:100%}.guideBox button{font-size:12px}}
+.studySketch i.off{visibility:hidden}.studySketch i{min-width:5px;min-height:6px}.studySketch{width:min(84px,10vw);flex-shrink:0}
+aside:has(>#studyHint)>div:has(#wsTopicTip),aside:has(>#studyHint)>.sidebar-bottom-group{display:none!important}
+aside>.studyBar{flex-wrap:wrap;justify-content:center;padding:6px}
+aside>.studyBar .studyCopy{flex-basis:100%;font-size:14px}
+aside>.studyBar .studySketch{margin:auto;width:100%;max-width:90px}
+aside>.studyBar:has(.studySketch)::before{display:none}
+aside>.studyBar .studySketch+button{margin-left:auto}
+aside>.studyBar:has(.studySketch){display:grid;grid-template-columns:auto 44px 60px 44px}
+aside>.studyBar:has(.studySketch) .studyCopy,aside>.studyBar .studySketch{grid-column:1/-1}
+aside>.studyBar .studySketch+button{grid-column:2}
+@media(min-width:768px) and (max-height:680px) {
+ body:has(#studyHint) #wsBoardArea:has(.bead-panel){min-height:225px}
+ body:has(#studyHint) .bead-panel{padding:8px!important;--space:min(100cqw - 24px,100cqh - 24px)}
+}
+.studySketch{justify-content:center}
+.studySketch i{line-height:1.15}
+@media(min-width:960px) and (orientation:landscape) {
+ body[data-series=logic]:is([data-guide-topic="1"],[data-guide-topic="2"]) aside>.studyBar:has(.studySketch){
+   grid-template-columns:minmax(0,1fr) 44px 60px 44px;
+   padding:4px;gap:3px
+ }
+ body[data-series=logic]:is([data-guide-topic="1"],[data-guide-topic="2"]) aside>.studyBar .studySketch{
+   grid-column:1;max-width:100%;grid-auto-rows:6px!important
+ }
+}

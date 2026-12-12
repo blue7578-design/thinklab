@@ -15,7 +15,7 @@
     const fits = () => pane.scrollHeight <= pane.clientHeight + 1 &&
       pane.scrollWidth <= pane.clientWidth + 1;
     if (fits()) return false;
-    const floor = area.id === "wsBoardArea" ? .74 : .76;
+    const floor = document.querySelector("#studyHint") ? .64 : area.id === "wsBoardArea" ? .74 : .76;
     let lo = floor, hi = 1;
     content.style.zoom = String(lo);
     if (fits()) {
@@ -78,6 +78,7 @@
       if (feedback) new MutationObserver(schedule).observe(feedback,{attributes:true,attributeFilter:['class']});
     }
     window.addEventListener('resize',schedule);
+    window.addEventListener("studyfit",schedule);
     document.fonts.ready.then(schedule);
     schedule();
   }

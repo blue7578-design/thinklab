@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><script src="../journal.js"></script>
+<head><link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>생각을 키워요 시리즈 - 수리 연구소 플랫폼</title>
@@ -129,7 +129,7 @@
                         <span id="t5SavedCountBadge" class="px-1.5 py-0.2 rounded-full bg-white text-lavender-700 text-[11px] font-black">0</span>
                     </button>
 
-                    <div class="study-tools"><button type="button" onclick="toggleT5Hint()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#B45309] border border-[#FCD34D] shadow-2xs transition-colors cursor-pointer">
+                    <div class="study-tools"><button type="button" onclick="Study.toggle()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#B45309] border border-[#FCD34D] shadow-2xs transition-colors cursor-pointer">
                         <span>💡</span>
                         <span>힌트</span>
                     </button>
@@ -205,7 +205,7 @@
                                                 <span class="text-xs font-extrabold text-gray-800">🔬 숫자 투입 실험기</span>
                                                 <div class="flex items-center gap-2">
                                                     <span id="t5TestLimitBadge" class="text-[11px] font-extrabold text-lavender-700">자유 실험 가능</span>
-                                                    <button type="button" onclick="toggleT5Hint()" class="text-[11px] font-bold text-gray-400 hover:text-gray-700 cursor-pointer">닫기 ✕</button>
+                                                    <button type="button" onclick="Study.toggle()" class="text-[11px] font-bold text-gray-400 hover:text-gray-700 cursor-pointer">닫기 ✕</button>
                                                 </div>
                                             </div>
                                             <div class="flex items-center gap-1.5">

@@ -58,11 +58,17 @@ window.Journal=(()=>{
    if(!twin){
     r.sec+=seconds;
     if(type==='attempt'){r.tries++;lastTry=now}
-    if(type==='hint')r.hints++;
+    if(type==='hint'){
+     r.hints++;
+     r.hintLevel=Math.max(r.hintLevel||0,window.Study?.level()||0);
+    }
     if(type==='reset')r.resets++;
     if(type==='solved'&&now-lastTry>600&&now-lastWin>600)r.tries++;
    }
-   if(type==='solved')r.done=true;
+   if(type==='solved'){
+    if(!r.done)r.solveLevel=Math.max(r.hintLevel||0,window.Study?.level()||0);
+    r.done=true;
+   }
   };
   if(Number.isInteger(partner)&&partner>=0&&partner!==p)update(partner,true);
   update(p,false);if(type==='solved')lastWin=now;
@@ -71,6 +77,7 @@ window.Journal=(()=>{
   if(ls[token(id)]){ls['bookStatus'+year+id]='기기 저장 · 동기화 대기';clearTimeout(timer);timer=setTimeout(()=>sync(id,false),1400)}
  }
  function visit(l,p){
+  window.Study?.visit(l,p);
   if(!topic||!id||!Number.isInteger(l)||!Number.isInteger(p)||active?.join()===[l,p].join())return;
   write();active=[l,p];lastTry=lastWin=0;start=Date.now();write();
  }

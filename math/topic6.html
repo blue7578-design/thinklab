@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><script src="../journal.js"></script>
+<head><link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>생각을 키워요 시리즈 - 수리 연구소 플랫폼</title>
@@ -134,7 +134,7 @@
                         <span id="t6SavedCountBadge" class="px-1.5 py-0.2 rounded-full bg-white text-lavender-700 text-[11px] font-black">0</span>
                     </button>
 
-                    <div class="study-tools"><button type="button" onclick="toggleT6Hint()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#B45309] border border-[#FCD34D] shadow-2xs transition-colors cursor-pointer">
+                    <div class="study-tools"><button type="button" onclick="Study.toggle()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#B45309] border border-[#FCD34D] shadow-2xs transition-colors cursor-pointer">
                         <span>💡</span>
                         <span>힌트</span>
                     </button>
@@ -164,7 +164,7 @@
                         <div id="t6HintBox" class="hidden mb-4 mx-auto max-w-2xl w-full rounded-2xl bg-amber-50/95 border border-amber-200 px-4 py-3 text-xs text-amber-900 shadow-xs animate-panel">
                             <div class="flex items-center justify-between mb-1">
                                 <span class="font-extrabold flex items-center gap-1"><span>💭</span> <span>생각을 여는 힌트</span></span>
-                                <button onclick="toggleT6Hint()" class="text-amber-700 hover:text-amber-900 font-bold cursor-pointer">닫기 ✕</button>
+                                <button onclick="Study.toggle()" class="text-amber-700 hover:text-amber-900 font-bold cursor-pointer">닫기 ✕</button>
                             </div>
                             <p id="t6HintText" class="leading-relaxed font-medium text-amber-800"></p>
                         </div>

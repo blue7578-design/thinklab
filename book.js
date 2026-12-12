@@ -145,11 +145,12 @@ window.Book=(()=>{
   return new Set(list().filter(r=>r.done&&r.mode==='task'&&r.a===lesson.series&&info(r.a,r.t).id===String(lesson.topicId)&&(r.lesson?r.lesson===String(lesson.id):r.date===lesson.date)&&lesson.levels.map(Number).includes(r.l+(r.a==='math'?1:0))).map(code)).size;
  }
  const stateLabel=r=>r.done?'완료':r.hints>=2||r.tries>=5?'도움 필요':'도전 중';
+ const helpLabel=r=>r.done?(r.solveLevel==null?'이전 기록':r.solveLevel?r.solveLevel+'차 도움':'스스로 해결'):(r.hintLevel?'최고 '+r.hintLevel+'차':'풀이 중');
  function monitor(){
   const box=$('#bookMonitor');if(!box)return;
   const expanded=new Set([...box.querySelectorAll('details[open]')].map(el=>el.dataset.sid));
   const students=[...new Set([...Object.keys(ls).filter(k=>k.startsWith(J.prefix)).map(k=>k.slice(J.prefix.length)),...Object.keys(cloud)])].filter(s=>/^\d{4}$/.test(s)).sort();
-  const csv=[['학생번호','날짜','활동','영역','주제','단계','문항','상태','시도','힌트','초','도형 달성률','수리 달성률','논리 달성률','보상 수']];
+  const csv=[['학생번호','날짜','활동','영역','주제','단계','문항','상태','시도','힌트','초','최고 힌트 단계','완료 시 도움','도형 달성률','수리 달성률','논리 달성률','보상 수']];
   let n=0;
   const contents=students.map(s=>{
    const data={...cloud[s]};
@@ -157,17 +158,21 @@ window.Book=(()=>{
    const rows=sorted(Object.values(data)).filter(r=>(!filter||r.mode===filter)&&(!dateFilter||r.date===dateFilter));
    if(!rows.length)return '';n++;
    const all=stats(rows),aw=sum(all.map(x=>x.earned)),sec=sum(rows.map(x=>x.sec)),pending=rows.filter(x=>!x.done);
+   const solved=new Map();
+   for(const r of rows)if(r.done&&!solved.has(code(r)))solved.set(code(r),r);
+   const byLevel=[0,1,2,3].map(level=>[...solved.values()].filter(r=>r.solveLevel===level).length);
+   const unknown=solved.size-sum(byLevel);
    const details=rows.map(r=>{
     const fields=[r.date,r.mode==='task'?'과제':'자유탐구',names[areas.indexOf(r.a)],title(r.a,r.t),r.l+1,r.p+1,stateLabel(r),r.tries,r.hints,r.sec];
-    csv.push([s,...fields,...all.map(x=>x.pct+'%'),aw]);
-    return `<p class="${stateLabel(r)==='도움 필요'?'bkHelp':''}">${fields.slice(0,4).join(' · ')}　${r.l+1}단계 ${r.p+1}번　${fields[6]} · 시도 ${r.tries} · 힌트 ${r.hints} · ${r.sec}초</p>`;
+    csv.push([s,...fields,r.hintLevel??(r.hints?"미분류":0),helpLabel(r),...all.map(x=>x.pct+'%'),aw]);
+    return `<p class="${stateLabel(r)==='도움 필요'?'bkHelp':''}">${fields.slice(0,4).join(' · ')}　${r.l+1}단계 ${r.p+1}번　${fields[6]} · 시도 ${r.tries} · 힌트 ${r.hints}회 · ${helpLabel(r)} · ${r.sec}초</p>`;
    }).join('');
-   return `<details data-sid="${s}" ${expanded.has(s)?"open":""}><summary><b>${s}번</b>　${all.map((x,i)=>names[i].slice(0,2)+' '+x.pct+'%').join('　')}　보상 ${aw}개　미완료 ${pending.length}건　도움 ${pending.filter(r=>stateLabel(r)==='도움 필요').length}건<br>최근 활동 ${rows[0].date} · ${Math.floor(sec/60)}분 ${sec%60}초</summary>${details}</details>`;
+   return `<details data-sid="${s}" ${expanded.has(s)?"open":""}><summary><b>${s}번</b>　${all.map((x,i)=>names[i].slice(0,2)+' '+x.pct+'%').join('　')}　보상 ${aw}개　미완료 ${pending.length}건　도움 ${pending.filter(r=>stateLabel(r)==='도움 필요').length}건<br>스스로 ${byLevel[0]} · 1차 도움 ${byLevel[1]} · 2차 도움 ${byLevel[2]} · 3차 도움 ${byLevel[3]} · 미분류 ${unknown}<br>최근 활동 ${rows[0].date} · ${Math.floor(sec/60)}분 ${sec%60}초</summary>${details}</details>`;
   }).join('');
   box.innerHTML=`<h3>${J.year}학년도 탐구 기록 · ${n}명</h3>
    <select aria-label="활동 구분"><option value="">전체 활동</option><option value="task">오늘의 학습</option><option value="free">자유탐구</option></select>
    <input aria-label="탐구 날짜" type="date" value="${dateFilter}"><button id="bkCsv">CSV 다운로드</button><button id="bkFetch">다른 기기 기록 불러오기</button>
-   <p>선택한 기간과 활동 기준입니다. 학생번호를 누르면 문항별 기록이 보입니다.</p>${contents||'아직 기록이 없습니다.'}`;
+   <p>도움 단계는 선택 범위에서 문항별 최근 완료 기록을 기준으로 집계합니다. 학생번호를 누르면 문항별 기록이 보입니다.</p>${contents||'아직 기록이 없습니다.'}`;
   const sel=box.querySelector('select');sel.value=filter;sel.onchange=()=>{filter=sel.value;monitor()};
   box.querySelector('input').onchange=e=>{dateFilter=e.target.value;monitor()};
   $('#bkCsv').onclick=()=>{

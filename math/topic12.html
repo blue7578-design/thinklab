@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><script src="../journal.js"></script>
+<head><link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>생각을 키워요 시리즈 - 수리 연구소 플랫폼 (주제 12)</title>
@@ -116,7 +116,7 @@
                         <span id="t12SavedCountBadge" class="px-1.5 py-0.2 rounded-full bg-white text-lavender-700 text-[11px] font-black">0</span>
                     </button>
 
-                    <div class="study-tools"><button type="button" onclick="toggleT12Hint()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FFFDF9] hover:bg-beige-100 text-gray-800 border border-[#DFD4BF] shadow-2xs transition-colors cursor-pointer">
+                    <div class="study-tools"><button type="button" onclick="Study.toggle()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#FFFDF9] hover:bg-beige-100 text-gray-800 border border-[#DFD4BF] shadow-2xs transition-colors cursor-pointer">
                         <span>💡</span>
                         <span>힌트</span>
                     </button>
@@ -146,7 +146,7 @@
                         <div id="t12HintBox" class="hidden mb-3 mx-auto max-w-2xl w-full rounded-2xl bg-[#FFFDF8] border border-beige-300 px-4 py-3 text-xs text-beige-800 shadow-xs animate-panel">
                             <div class="flex items-center justify-between mb-1">
                                 <span class="font-extrabold flex items-center gap-1 text-gray-800"><span>💭</span> <span>금고 해독 추리 전략 &amp; 힌트</span></span>
-                                <button onclick="toggleT12Hint()" class="text-beige-700 hover:text-gray-900 font-bold cursor-pointer">닫기 ✕</button>
+                                <button onclick="Study.toggle()" class="text-beige-700 hover:text-gray-900 font-bold cursor-pointer">닫기 ✕</button>
                             </div>
                             <p id="t12HintText" class="leading-relaxed font-medium text-gray-700"></p>
                         </div>
@@ -181,7 +181,7 @@
                                                 class="px-6 py-3 rounded-2xl text-sm sm:text-base font-extrabold text-white bg-[#5B3E96] hover:bg-[#4B3180] shadow-sm transition-all active:scale-[0.98] cursor-pointer">
                                                 <span id="t12SubmitBtnLabel">자물쇠 열기</span>
                                             </button>
-                                            <button type="button" onclick="toggleT12Hint()"
+                                            <button type="button" onclick="Study.toggle()"
                                                 class="px-5 py-3 rounded-2xl text-sm sm:text-base font-extrabold text-gray-800 bg-[#FFFDF9] hover:bg-beige-100 border border-[#DFD4BF] shadow-2xs transition-all active:scale-[0.98] cursor-pointer">
                                                 힌트
                                             </button>

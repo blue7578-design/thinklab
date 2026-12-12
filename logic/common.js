@@ -1,7 +1,7 @@
 // common.js - 12개 주제 공통 레이아웃 및 로직 모듈 (최종 확정본)
 const STORAGE_KEY = Journal.scope("logic_detective_progress_v1");
 
-// 12개 주제 공통 메타데이터 및 단계별 규칙 & 필승 전략 (학년 표기 100% 제거)
+// 12개 주제 공통 메타데이터 및 단계별 규칙과 전략 (학년 표기 100% 제거)
 const TOPICS_META = [
   {
     id: 1,
@@ -502,10 +502,10 @@ function injectCommonLayout() {
 
             <div id="wsStageButtons" class="grid grid-cols-4 gap-1.5 mb-2.5"></div>
 
-            <!-- 중간 설명 박스 대신 '규칙 & 필승 전략' 확인 버튼 배치 -->
+            <!-- 중간 설명 박스 대신 '규칙과 전략' 확인 버튼 배치 -->
             <button onclick="openStageGuideModal(true)" class="w-full py-2 px-3 mb-3 rounded-xl bg-[#FEF9E7] hover:bg-[#FEF3C7] border border-[#FDE68A] text-xs font-extrabold text-[#B45309] flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs active:scale-95">
               <span>📖</span>
-              <span>규칙 &amp; 필승 전략</span>
+              <span>규칙과 전략</span>
             </button>
 
             <div>
@@ -539,7 +539,7 @@ function injectCommonLayout() {
 
             <div id="wsActionButtons" class="flex flex-wrap items-center gap-1.5">
               ${extraToolbarHtml}
-              <div class="study-tools"><button onclick="showHintStep()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer active:scale-95">
+              <div class="study-tools"><button onclick="Study.toggle()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer active:scale-95">
                 <span>💡</span>
                 <span>힌트</span>
               </button>
@@ -586,12 +586,12 @@ function injectCommonLayout() {
       </div>
     </section>
 
-    <!-- 단계별 규칙 & 필승 전략 자동/수동 모달 -->
+    <!-- 단계별 규칙과 전략 자동/수동 모달 -->
     <div id="stageGuideModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] hidden items-center justify-center z-50 p-4">
       <div class="bg-white border-2 border-[#BCEBE0] rounded-3xl max-w-lg w-full p-6 shadow-2xl">
         <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#EAE3D5]">
           <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] text-xs font-extrabold">📖 규칙 &amp; 필승 전략</span>
+            <span class="px-2.5 py-1 rounded-lg bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] text-xs font-extrabold">📖 규칙과 전략</span>
             <h3 id="stageGuideModalTitle" class="text-base sm:text-lg font-black text-[#1E293B]"></h3>
           </div>
           <button onclick="closeStageGuideModal()" class="w-8 h-8 rounded-full bg-[#F7F3EA] hover:bg-[#EFE9DC] text-[#5C5346] font-bold flex items-center justify-center cursor-pointer">✕</button>
@@ -645,10 +645,11 @@ function openStageGuideModal(forceOpen = false) {
 
   const topic = TOPICS_META.find(t => t.id === ACTIVE_TOPIC_ID);
   const stage = topic.stages[activeStageIdx];
-  document.getElementById("stageGuideModalTitle").textContent = stage.guideTitle || `${stage.name} 규칙 & 필승 전략`;
+  document.getElementById("stageGuideModalTitle").textContent = stage.guideTitle || `${stage.name} 규칙과 전략`;
   document.getElementById("stageGuideModalRule").textContent = stage.guideRule || stage.mission;
   document.getElementById("stageGuideModalStrategy").textContent = stage.guideStrategy || topic.tip;
 
+  Study.guide(activeStageIdx);
   const modal = document.getElementById("stageGuideModal");
   modal.classList.remove("hidden");
   modal.classList.add("flex");
@@ -899,6 +900,7 @@ function openSuccessModal(customDescOrHtml, previewHtml, isHtmlDesc = false) {
     nextBtn.onclick = goNextFromModal;
   }
 
+  Study.success(document.getElementById("successModalButtons"));
   const modal = document.getElementById("successModal");
   modal.classList.remove("hidden");
   modal.classList.add("flex");
@@ -1050,6 +1052,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  window.logStudyHint = () => syncRecord(null,{hint:1});
   const origRenderWorkspace = window.renderWorkspace;
   window.renderWorkspace = function(resetBoard = true) {
     origRenderWorkspace(resetBoard);
