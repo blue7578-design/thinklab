@@ -59,6 +59,35 @@ dialog{width:min(94%,680px);padding:20px}dialog::backdrop{background:#27204c88}#
 }
 #choices.compact .turn{flex-direction:column;font-size:.96em;padding:6px 1px}
 @media(max-width:730px),(orientation:portrait){#choices.compact .turn{flex-direction:row;font-size:.93em}}
+#steps{flex-wrap:wrap}
+#steps button{display:flex;align-items:center;justify-content:center;gap:3px;padding:6px 8px;border:2px dashed #7997b2;border-radius:11px;min-width:46px;min-height:44px;box-shadow:none;font-size:.92em}
+#steps .selected,.bank button.picked{border:2px solid #127d9e;background:#fff1b9}
+#steps .now{background:#ffe189;border-color:#cc7508}
+#steps.long{gap:4px}
+#steps.long button,#steps.long span{font-size:.8em;padding:5px 3px}
+#choices.restore{display:flex;flex-direction:column;align-items:center;gap:12px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);width:min(100%,35vh);aspect-ratio:1;gap:3px;border-radius:50%;background:radial-gradient(circle,#6199b8 0 6%,#fff 6% 44%,#c3dfed 44% 47%,transparent 47%)}
+.slots button,.bank button{display:grid;place-items:center;gap:2px;padding:2px;touch-action:none;box-shadow:0 2px #accad9;font-size:.86em;background:#edf8ff;border:2px solid #b1d4e5}
+.slots button:nth-child(1){grid-area:1/2}.slots button:nth-child(2){grid-area:2/3}.slots button:nth-child(3){grid-area:3/2}.slots button:nth-child(4){grid-area:2/1}
+.slots b{font-size:1.4em;color:#5185a0}
+.slots svg,.bank svg{width:min(5.3vh,46px);height:min(5.3vh,46px);pointer-events:none}
+.bank{display:flex;gap:8px}.bank button{width:clamp(48px,6vw,80px);background:white}
+#choices .bank .picked{border-color:#127d9e;background:#fff1b9}
+.floating{position:fixed;z-index:8;width:56px;transform:translate(-50%,-60%);pointer-events:none}
+#note.conditions{background:#fff0c4;color:#644521;padding:8px 10px;border-radius:14px}
+#startLabel{font-size:.87em;color:#165278;background:white;border-radius:20px;padding:4px 12px}
+#startLabel:empty{display:none}
+#field.tagged #board svg{max-height:calc(var(--height) - 96px)}
+#list button:nth-child(11n+8),#list button:nth-child(11n+9),#list button:nth-child(11n+10),#list button:nth-child(11n+11){border-bottom:3px solid #ed9942}
+@media(max-width:740px),(orientation:portrait){
+ #choices.restore{flex-direction:row;justify-content:center}.slots{width:min(47vw,23vh)}
+ .bank{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+ .slots svg,.bank svg{width:min(7vw,4vh);height:min(7vw,4vh)}
+ #field.tagged #board svg{max-height:calc(var(--height) - 72px)}
+ #steps.long svg{width:1.3em;height:1.3em}
+ #steps.long button,#steps.long span{font-size:11px}
+ #note.conditions{padding:4px 7px}article:has(#note.conditions) #model svg{max-height:11.8vh}
+}
 </style></head><body>
 <svg id="sky" xmlns="http://www.w3.org/2000/svg"><defs>
 <g id="cloud" fill="white" opacity=".7"><rect width="167" height="37" rx="19"/><circle cx="47" r="29"/><circle cx="92" cy="-9" r="42"/><circle cx="132" r="24"/></g>
@@ -67,23 +96,23 @@ dialog{width:min(94%,680px);padding:20px}dialog::backdrop{background:#27204c88}#
 <rect width="100%" height="100%" fill="url(#air)"/><svg y="100%" overflow="visible"><rect y="-112" width="100%" height="112" fill="url(#hills)"/></svg></svg>
 <main><header><a id="home" href="home.html">← 놀이터 지도</a><h1><svg width="42" height="46" viewBox="-22 -22 44 52"><path d="M0 0V27" stroke="#966239" stroke-width="4"/><path d="M0 0L-14 -14L0 -20Z" fill="#ff7162"/><path d="M0 0L14 -14L20 0Z" fill="#ffce43"/><path d="M0 0L14 14L0 20Z" fill="#19ac98"/><path d="M0 0L-14 14L-20 0Z" fill="#4575d0"/><circle r="4" fill="white"/></svg>빙글빙글</h1><button id="gems"></button></header>
 <nav></nav><article><div class="row"><span id="num"></span><h2></h2><span id="label"></span></div>
-<section><div id="field"><div id="steps"></div><div id="board"></div></div><aside><div id="caption"></div><div id="model"></div><div id="choices"></div><div id="tools"></div><div id="note"></div></aside></section>
+<section><div id="field"><div id="startLabel"></div><div id="steps"></div><div id="board"></div></div><aside><div id="caption"></div><div id="model"></div><div id="choices"></div><div id="tools"></div><div id="note"></div></aside></section>
 <footer><button id="reset">↻ 다시</button><button id="undo">↶ 한 칸 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button class="primary" id="check">확인하기</button><button id="replay">돌려 보기</button><button class="primary" id="next">다음 놀이 →</button></footer></article></main>
-<dialog><h2>나의 바람개비</h2><div id="list"></div><div class="stack"><button id="bonus">회전 도전</button><button id="free">자유 회전판</button><button class="primary" id="close">돌아가기</button></div></dialog>
+<dialog><h2>나의 바람개비</h2><p>1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><div class="stack"><button id="bonus">회전 도전</button><button id="free">자유 회전판</button><button class="primary" id="close">돌아가기</button></div></dialog>
 <script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],B=$('#board'),D=$('dialog')
 if(location.protocol==='file:')$('#home').href='https://blue7578-design.github.io/thinklab/playground/home.html'
 const titles=['비행기 방향','회전 놀이터','돌린 모양','회전 그림판','사라진 회전']
 const dir=['위','오른쪽','아래','왼쪽'],items=['하트','별','꽃','달'],colors=['#fff','#f26861','#338ade','#ffc334','#39bba6'],words=['지우개','빨강','파랑','노랑','초록']
 const sequences=[
- [[1],[-1],[1],[-1],[2],[1,1],[-1,-1],[2,1],[-1,2],[1,-1,1]],
- [[1],[-1],[2],[-1],[1],[2,-1],[1,1],[-1,2],[1,2,1],[-1,-1,1]],
- [[1],[-1],[2],[1],[-1],[2],[-1,2],[1,1],[-1,-1,-1],[2,1,2]],
- [[1],[-1],[2],[-1],[1],[2],[1,1],[-1,2],[2,1],[1,2,2]],
- [[1,1],[-1,1],[2,-1],[1,2],[-1,-1],[1,-1,2],[2,1,1],[-1,2,-1],[1,1,2],[-1,1,-1,2]]]
+ [[1],[-1],[2],[1,1],[2,-1],[-1,2,1],[2,1],[-1,2,-1,1],[1,1,-1,1],[-1,2,1,-1]],
+ [[1],[-1],[2],[1,1],[2,-1],[-1,-1,1],[1,2],[-1,2,1],[1,1,2,1],[-1,2,-1,-1]],
+ [[1],[-1],[2],[1,1],[-1,2],[2,1],[-1,2,1],[1,1,1],[-1,2,1,-1],[2,1,2,1]],
+ [[1],[-1],[2],[-1,2],[1,1],[2,1],[-1,2],[1,1,1],[2,-1,2],[1,2,2,1]],
+ [[1,1],[-1,1],[2,-1],[1,2,-1],[-1,1,1],[2,1,-1,1],[1,2,-1],[1,-1,2,1],[2,-1,1,-1],[1,2,-1,2,1]]]
 const patterns=[
- ['100/120/000','020/110/010','012/010/110','210/011/001','100/122/030','0110/0200/0220/0000','1003/1120/0000/0000','0100/0220/0013/0010','0120/0010/0310/0300','1002/1300/0110/0200'],
- ['100/110/000','010/011/000','001/020/010','120/010/100','002/110/010','1000/1100/0220/0000','0010/0220/0001/0000','0100/0110/0022/0001','1200/0100/0310/0002','0010/0120/0203/1100']]
+ ['100/120/000','020/110/010','012/010/110','2100/0110/0010/0000','1000/1220/0300/0003','0110/0200/0220/0000','1003/1120/0000/0000','0100/0220/0013/0010','0120/0010/0310/0300','1002/1300/0110/0200'],
+ ['100/110/000','010/011/000','001/020/010','1200/0100/1000/0010','0020/1100/0100/0010','1000/1100/0220/0000','00100/02200/00010/03000/01100','01002/01100/00220/03001/00300','12000/01030/03100/20042/00040','00120/01200/02030/11004/00340']]
 const key='thinklab.spin.v1',mod=x=>(x%4+4)%4,seqSum=a=>a.reduce((v,k)=>v+k,0)
 let state={done:[],n:0,bonus:false}
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
@@ -98,7 +127,132 @@ function arrow(k){
  return '<svg viewBox="-20 -20 40 40"><g transform="scale('+(k===-1?-1:1)+' 1)" fill="none" stroke="'+(k===-1?'#db5d32':half?'#8055c6':'#117bab')+'" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+(half?'M0 -14A14 14 0 0 1 0 14M7 6L0 14L8 18':'M-8 -12Q13 -12 13 9M5 2L13 10L19 1')+'"/></g></svg>'
 }
 function action(k){return arrow(k)+(k===1?'오른쪽':k===-1?'왼쪽':'반 바퀴')}
+let back,restore,program,slots,selected,bank,record,locked,edits,focusIndex,floating,cardDrag
+const commands=[1,-1,2],cmdName=k=>k===2?'반 바퀴':k===1?'오른쪽':'왼쪽'
+const destOf=i=>mod(i+goal)
+function setupExtra(){
+ back=l===0&&j>=6
+ restore=l===1&&j>=3&&!free
+ program=l===4&&j>=3
+ record=[];locked=new Set();slots=Array(4).fill(-1);selected=-1
+ bank=j<6?[subject,mod(subject+(j===4?2:1))]:[0,1,2,3]
+ if(program){
+  edits=j>=6?steps.map((_,k)=>k):[[0,2],[1,2],[0,3]][j-3]
+  steps=steps.map((v,k)=>edits.includes(k)?0:v)
+  focusIndex=edits[0]
+ }
+}
+function rule(){
+ if(j<6)return '물음표 두 곳에 명령을 넣어요. 이미 적힌 명령은 그대로 둬요.'
+ return ['반 바퀴를 딱 한 번 써요.','세 가지 명령을 모두 써요.','반 바퀴는 딱 한 번! 두 번째 명령 뒤 하트는 '+dir[mod(initial+1)]+'에 와요.','반 바퀴를 두 번 써요. 세 번째 명령 뒤 하트는 '+dir[mod(initial+2)]+'에 와요.'][j-6]+' 같은 명령을 연달아 쓸 수 없어요.'
+}
+function issue(path){
+ if(path.includes(0))return '물음표 자리를 모두 채워요.'
+ if(j>=6){
+  if(path.some((v,i)=>v===path[i-1]))return '같은 명령이 이웃해 있어요.'
+  if(j===7&&new Set(path).size!==3)return '세 가지 명령을 모두 써야 해요.'
+  if(j!==7&&path.filter(k=>k===2).length!==(j===9?2:1))return '반 바퀴 명령의 개수를 다시 세어 봐요.'
+  if(j>=8&&mod(seqSum(path.slice(0,j-6)))!==j-7)return (j-6)+'번째 명령 뒤 하트 위치를 확인해요.'
+ }
+ if(mod(initial+seqSum(path))!==goal)return '마지막 하트가 목표와 다른 곳에 도착해요.'
+ return ''
+}
+function solutions(){
+ let list=[]
+ function build(p){let i=p.length
+  if(i===steps.length){if(!issue(p))list.push(p);return}
+  for(let v of edits.includes(i)?commands:[steps[i]])build(p.concat(v))
+ }
+ build([]);return list
+}
+function setStep(k){
+ if(busy||won)return
+ record.push([steps.slice(),focusIndex])
+ steps[focusIndex]=k
+ let next=edits.find(i=>!steps[i])
+ focusIndex=next??edits[(edits.indexOf(focusIndex)+1)%edits.length]
+ draw();say(next==null?'실행하면 내가 만든 순서대로 돌아가요.':'다음 명령을 골라요.')
+}
+function restoreView(){
+ let s='<div class="slots">'
+ for(let i=0;i<4;i++){
+ let v=slots[i]
+ s+='<button data-pos="'+i+'" aria-label="'+dir[i]+' '+(v<0?'빈자리':items[v])+'"><small>'+dir[i]+'</small>'+(v<0?'<b>?</b>':icon(v))+'</button>'
+ }
+ s+='</div><div class="bank">'
+ for(let v of bank)s+='<button data-item="'+v+'" class="'+(selected===v?'picked':'')+'">'+icon(v)+items[v]+'</button>'
+ $('#choices').innerHTML=s+'</div>'
+}
+const icon=v=>'<svg viewBox="-32 -32 64 64">'+jewel(v)+'</svg>'
+function place(v,i){
+ if(won||busy)return
+ record.push(slots.slice())
+ let old=slots.indexOf(v)
+ if(old!==-1)slots[old]=slots[i]
+ slots[i]=v;selected=-1;draw()
+ say(slots.filter(x=>x>=0).length===bank.length?'도착 자리를 확인해 봐요.':'남은 그림도 놓아 봐요.')
+}
+function cancelCard(){floating?.remove();floating=cardDrag=null}
+const choicesBox=$('#choices')
+choicesBox.addEventListener('pointerdown',e=>{
+ if(!restore||won||busy||!e.isPrimary||e.button!==0)return
+ let b=e.target.closest('button')
+ if(!b)return
+ let v=b.dataset.item===undefined?slots[+b.dataset.pos]:+b.dataset.item
+ if(v<0)return
+ cardDrag={x:e.clientX,y:e.clientY,v,id:e.pointerId}
+ b.setPointerCapture(e.pointerId)
+})
+choicesBox.addEventListener('pointermove',e=>{
+ if(!cardDrag||e.pointerId!==cardDrag.id)return
+ if(!floating&&Math.hypot(e.clientX-cardDrag.x,e.clientY-cardDrag.y)<6)return
+ if(!floating){floating=document.createElement('div');floating.className='floating';floating.innerHTML=icon(cardDrag.v);document.body.append(floating)}
+ floating.style.left=e.clientX+'px';floating.style.top=e.clientY+'px'
+})
+choicesBox.addEventListener('pointerup',e=>{
+ if(!cardDrag||e.pointerId!==cardDrag.id)return
+ let b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-pos]'),v=cardDrag.v,dragged=!!floating
+ cancelCard()
+ if(dragged){if(b)place(v,+b.dataset.pos);else draw()}
+})
+choicesBox.onpointercancel=cancelCard
+choicesBox.addEventListener('click',e=>{
+ if(!restore||won||busy)return
+ let b=e.target.closest('button')
+ if(!b)return
+ if(b.dataset.item!==undefined){selected=+b.dataset.item;restoreView();say('회전한 뒤의 자리를 눌러요.')}
+ else if(selected>=0)place(selected,+b.dataset.pos)
+ else if(slots[+b.dataset.pos]>=0){selected=slots[+b.dataset.pos];restoreView();say('바꿀 자리를 눌러요.')}
+ else say('아래에서 그림을 먼저 골라요.')
+})
+function extraHint(){
+ if(back){
+ let k=steps.at(-1)
+ say('도착한 곳에서 먼저 ‘'+cmdName(k===2?2:-k)+'’ 명령을 해 봐요.')
+ }else if(restore){
+ let v=bank.find(i=>slots[destOf(i)]!==i)
+ if(v===undefined)return say('확인하기를 눌러요.')
+ say(items[v]+'부터 찾아요. 처음은 '+dir[mod(initial+v)]+', 한 번 돌리면 '+dir[mod(initial+v+steps[0])]+' 방향이에요.')
+ }else{
+ let best=solutions().map(p=>[p,p.filter((v,i)=>v===steps[i]).length]).sort((a,b)=>b[1]-a[1])[0][0]
+ let i=best.findIndex((v,k)=>steps[k]!==v)
+ if(i<0)return say('실행해 봐요!')
+ focusIndex=i;stepsView()
+ say((i+1)+'번째 칸에 ‘'+cmdName(best[i])+'’ 명령을 넣어 봐요.')
+ }
+}
+
 function stepsView(now=-1,show=false){
+ $('#steps').classList.toggle('long',steps.length>=4)
+ if(program){
+  $('#steps').innerHTML=steps.map((v,i)=>{
+   let text=v?action(v):'？'
+   if(!edits.includes(i)||show||won)return '<span class="'+(now===i?'now':'')+'">'+text+'</span>'
+   return '<button aria-label="'+(i+1)+'번째 명령" class="'+(focusIndex===i?'selected':'')+'" data-step="'+i+'">'+text+'</button>'
+  }).join('')
+  all('[data-step]').forEach(b=>b.onclick=()=>{focusIndex=+b.dataset.step;stepsView();say('넣고 싶은 명령을 골라요.')})
+  return
+ }
  $('#steps').innerHTML=steps.map((k,i)=>'<span class="'+(now===i?'now':'')+'">'+(i===missing&&!won&&!show?'？':action(k))+'</span>').join('')
 }
 function jewel(i,x=0,y=0){
@@ -125,23 +279,28 @@ function tile(c){
 function grid(a,id=''){
  let s=a.length*50,b='<svg viewBox="-5 -5 '+(s+10)+' '+(s+10)+'"><g class="spin">'
  a.forEach((row,y)=>row.forEach((c,x)=>{
- b+='<g transform="translate('+50*x+' '+50*y+')">'+tile(c)+(mark&&mark[id]===y*a.length+x?'<rect x="3" y="3" width="44" height="44" rx="6" stroke="#492393" stroke-width="5" stroke-dasharray="7 3" fill="none"/>':'')+'</g>'
+ b+='<g transform="translate('+50*x+' '+50*y+')">'+tile(c)+(id==='to'&&locked.has(y*a.length+x)?'<rect x="4" y="4" width="42" height="42" rx="7" fill="none" stroke="#29465e" stroke-width="4"/>':'')+(mark&&mark[id]===y*a.length+x?'<rect x="3" y="3" width="44" height="44" rx="6" stroke="#492393" stroke-width="5" stroke-dasharray="7 3" fill="none"/>':'')+'</g>'
  }))
  return b+'</g><circle cx="'+s/2+'" cy="'+s/2+'" r="4.5" fill="#183452" stroke="white" stroke-width="1.6"/></svg>'
 }
 function start(i){
+ cancelCard()
  token++;$("#next").disabled=$("#replay").disabled=false;n=i;free=i===51;bonus=i===50;l=free?1:bonus?3:Math.floor(i/10);j=i%10
  busy=won=preview=false;turns=0;mark=pen=null;undo=[];choice=-1
  steps=free?[]:bonus?[1,-1,2,-1]:sequences[l][j]
  missing=l===4?[1,0,0,0,1,2,1,2,2,2][j]:-1
  initial=[0,1,3,2,1,3,0,2,1,3][j]
  subject=[0,1,2,3,1,0,3,2,1,2][j]
- goal=mod(initial+seqSum(steps))
+ goal=mod(initial+seqSum(steps));setupExtra()
  if(!bonus&&!free)state.n=i
  save()
  if(l===2||l===3){
  source=parse(bonus?'01100/02001/00130/10020/03000':patterns[l-2][j]);target=rotate(source,seqSum(steps))
  user=source.map(r=>r.map(()=>0));ink=source.flat().find(Boolean)
+ if(l===3&&j>=8){
+  let fill=target.flat().map((v,i)=>v?i:-1).filter(i=>i>=0)
+  for(let i of fill.filter((_,k)=>k%4===0)){let y=Math.floor(i/5),x=i%5;locked.add(i);user[y][x]=target[y][x]}
+ }
  if(l===2){
  let mirror=target.map(r=>r.slice().reverse()),alt=rotate(target,1)
  opts=[source,mirror,alt,rotate(target,2),rotate(target,-1),rotate(mirror,1)].filter((a,k,L)=>!equal(a,target)&&L.findIndex(x=>equal(a,x))===k).slice(0,3)
@@ -149,7 +308,7 @@ function start(i){
  }
  }
  all('nav button').forEach((b,k)=>b.classList.toggle('on',!bonus&&!free&&k===l))
- $('#num').textContent=free?'자유 놀이':bonus?'추가 도전':j+1+' / 10'
+ $('#num').textContent=free?'자유 놀이':bonus?'추가 도전':(j<3?'기초':j<6?'응용':'도전')+'　'+(j+1)+' / 10'
  $('#label').textContent=free?'직접 돌리기':l===3?source.length+' × '+source.length:steps.length+'번 돌리기'
  $('article h2').textContent=free?'회전판을 마음껏 돌려 봐요.':['비행기 코는 어디를 향할까요?',items[subject]+' 모양은 어디로 갈까요?','가운데 점을 중심으로 돌린 그림을 찾아요.','돌린 뒤의 모습을 빈 판에 칠해요.','목표에 도착하려면 ？에서 어떻게 돌릴까요?'][l]
  $('#caption').textContent=free?'돌리는 방법':['도착할 방향을 골라요',items[subject]+'의 도착 자리를 골라요','어떤 그림이 될까요?','처음 그림','목표 회전판'][l]
@@ -159,9 +318,32 @@ function start(i){
  let options=l===2?opts.map((a,k)=>'<b>'+(k+1)+'</b>'+grid(a)):l===4?[1,-1,2].map(action):['↑ 위','→ 오른쪽','↓ 아래','← 왼쪽']
  $('#choices').className=l===2?'':'compact'
  $('#choices').innerHTML=options.map((a,k)=>'<button aria-label="'+(l===2?k+1+'번 그림':l===4?['오른쪽','왼쪽','반 바퀴'][k]:dir[k])+'" class="'+(l===2?'choice':l===4?'turn':'')+'">'+a+'</button>').join('')
- all('#choices button').forEach((b,k)=>b.onclick=()=>{if(!busy&&!won){choice=k;check()}})
+ all('#choices button').forEach((b,k)=>b.onclick=()=>{if(!busy&&!won){if(program)return setStep(commands[k]);choice=k;check()}})
  if(l===4)$('#model').innerHTML=wheel(goal)
- tools();draw();say(free?'네 번 돌리면 처음 자리로 돌아올까요?':steps.length>1?'왼쪽 표시부터 차례로 생각해요.':'돌아갈 모습을 먼저 상상해요.')
+ $('#choices').classList.toggle('restore',restore)
+ $('#choices').hidden=l===3||free
+ $('#note').classList.toggle('conditions',program&&j>=6)
+ $('#field').classList.toggle('tagged',back||restore)
+ $('#startLabel').textContent=back?'도착한 모습':restore?'처음 회전판':''
+ $('#check').textContent=program?'실행하기':'확인하기'
+ $('#undo').hidden=!(program||restore||l===3)
+ $('#undo').textContent=program||restore?'↶ 뒤로':'↶ 한 칸 뒤로'
+ if(back){
+  $('article h2').textContent='돌리기 전 비행기 코는 어디를 향했을까요?'
+  $('#caption').textContent='처음 방향을 골라요'
+  $('#note').textContent='도착한 모습에서 마지막 명령부터 거꾸로 생각해요.'
+ }
+ if(restore){
+  $('article h2').textContent=j<6?bank.map(i=>items[i]).join(' · ')+'의 도착 자리를 찾아요.':'그림 네 개를 돌린 뒤의 자리에 놓아요.'
+  $('#caption').textContent='돌린 뒤의 회전판'
+  $('#note').textContent='그림을 끌어 놓거나 그림과 자리를 차례로 눌러요.'
+ }
+ if(program){
+  $('article h2').textContent=j<6?'빠진 명령 두 개를 채워요.':'조건에 맞게 명령 '+steps.length+'개를 만들어요.'
+  $('#note').textContent=rule()
+ }
+ if(locked.size){$('article h2').textContent='돌린 그림에서 빠진 칸을 채워요.';$('#note').textContent='진한 테두리 칸은 이미 제자리에 있어요. 나머지 칸을 색칠해요.'}
+ tools();draw();say(back?'마지막 명령부터 살펴봐요.':program?'물음표를 누르고 명령을 골라요.':free?'네 번 돌리면 처음 자리로 돌아올까요?':steps.length>1?'왼쪽 표시부터 차례로 생각해요.':'돌아갈 모습을 먼저 상상해요.')
 }
 function tools(){
  let box=$('#tools');box.innerHTML=''
@@ -180,16 +362,20 @@ function tools(){
 }
 function draw(){
  stepsView()
- B.innerHTML=l===2?grid(source,'from'):l===3?grid(user,'to'):wheel(initial,l===0)
+ B.innerHTML=l===2?grid(source,'from'):l===3?grid(user,'to'):wheel(back&&!won?goal:initial,l===0)
  if(l===3){$('#caption').textContent=busy?'회전하는 모습':'처음 그림';$('#model').innerHTML=grid(source,'from')}
  $('article').classList.toggle('win',won)
- $('#undo').disabled=won||busy||!undo.length
- $('#check').hidden=l!==3||won;$('#hint').hidden=won||free;$('#replay').hidden=!won;$('#next').hidden=!won
+ if(restore)restoreView()
+ if(back)$('#startLabel').textContent=busy?'처음부터 돌려 봐요':'도착한 모습'
+ if(restore)$('#startLabel').textContent=busy?'함께 돌려 봐요':won?'돌린 결과':'처음 회전판'
+ $('#undo').disabled=won||busy||!(restore||program?record:undo).length
+ $('#check').disabled=busy
+ $('#check').hidden=!(program||restore||l===3)||won;$('#hint').hidden=won||free;$('#replay').hidden=!won;$('#next').hidden=!won
  $('#next').textContent=bonus?'바람개비 목록':n===49?'추가 도전 →':j===9?'다음 단계 →':'다음 놀이 →'
  all('#choices button').forEach((b,k)=>{b.classList.toggle('good',k===choice&&won);b.classList.toggle('bad',k===choice&&!won)})
 }
 function answer(){
- return l===0?goal:l===1?mod(goal+subject):l===2?opts.findIndex(a=>equal(a,target)):l===4?[1,-1,2].indexOf(steps[missing]):-1
+ return l===0?(back?initial:goal):l===1?mod(goal+subject):l===2?opts.findIndex(a=>equal(a,target)):l===4?[1,-1,2].indexOf(steps[missing]):-1
 }
 // Work in SVG coordinates, including viewBoxes whose origin is negative.
 function rotateInPlace(group,from,to,duration,id){
@@ -212,7 +398,7 @@ function rotateInPlace(group,from,to,duration,id){
   requestAnimationFrame(step)
  })
 }
-async function play(path=steps){
+async function play(path=steps,wrong=''){
  if(busy)return
  busy=true;let id=++token;mark=null;draw()
  let g=$(l===3?'#model .spin':'#board .spin'),total=0
@@ -227,20 +413,38 @@ async function play(path=steps){
  await new Promise(r=>setTimeout(r,120))
  }
  if(id!==token)return
- busy=false;$('#replay').disabled=false;$('#next').disabled=false
- if(l===3)$("#caption").textContent="돌린 결과"
+ if(!wrong)busy=false;$('#replay').disabled=false;$('#next').disabled=false
+ if(wrong){
+  await new Promise(r=>setTimeout(r,550))
+  if(id!==token)return
+  busy=false;draw();say(wrong);return
+ }
+ if(back)$('#startLabel').textContent='도착한 모습'
+ if(restore)$('#startLabel').textContent='돌린 결과'
+ if(l===3)$("#caption").textContent="돌린 결과" 
  if(free){
  initial=mod(initial+seqSum(path));turns++;draw();say('지금까지 '+turns+'번 돌렸어요. 하트는 '+dir[initial]+' 방향에 있어요.')
  }else{
  stepsView(-1,true)
+ if(restore||program||back){say(state.done.length===50?'바람개비 50개를 모두 모았어요!':restore?'✦ 모든 그림이 맞는 자리에 도착했어요!':program?'✦ 조건을 지키고 목표에 도착했어요!':'✦ 출발 방향은 '+dir[initial]+'! 거꾸로 잘 찾았어요.');return}
  say(state.done.length===50&&!bonus?'바람개비 50개를 모두 모았어요!':bonus?'5×5 회전 도전도 성공했어요!':'✦ 성공! '+[''+dir[goal]+' 방향으로 돌았어요.',items[subject]+' 모양이 '+dir[answer()]+'에 도착했어요.','돌린 그림과 고른 그림이 같아요.','처음 그림을 돌리니 내가 그린 그림과 같아요.','물음표에 알맞은 회전을 찾았어요.'][l])
  }
 }
 function check(){
  if(won||busy||free)return
- won=l===3?equal(user,target):choice===answer()
+ if(program){
+  let error=issue(steps)
+  if(error){if(!steps.includes(0)){say('내가 만든 순서를 따라가 봐요.');play(steps.slice(),error)}else say(error);return}
+  won=true
+ }else if(restore){
+  if(slots.filter(v=>v!==-1).length<bank.length)return say('그림을 모두 놓은 뒤 확인해요.')
+  let v=bank.find(i=>slots[destOf(i)]!==i)
+  if(v!==undefined)return say(items[v]+'의 출발 자리와 회전 순서를 다시 살펴봐요.')
+  won=true
+ }else won=l===3?equal(user,target):choice===answer()
  if(!won){
  draw()
+ if(back)return say('도착한 방향에서 마지막 명령을 반대로 돌려 봐요.')
  say(['비행기 코가 처음 어디를 보는지 살펴봐요.','회전판의 '+items[subject]+' 자리부터 출발해요.','뒤집지 않고 가운데 점을 중심으로 돌려 봐요.','색과 위치를 비교해 봐요. 힌트로 한 칸을 확인할 수 있어요.','하트가 목표까지 몇 칸 가야 할까요?'][l])
  return
  }
@@ -250,6 +454,7 @@ function check(){
 }
 function hint(){
  if(busy||won)return
+ if(back||restore||program)return extraHint()
  if(l===3){
  let m=source.length,i=target.flat().findIndex((c,k)=>c!==user.flat()[k])
  if(i<0)return say('이제 확인하기를 눌러요.')
@@ -269,6 +474,7 @@ function hint(){
 }
 function paint(e){
  let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(B.firstChild.getScreenCTM().inverse()),x=Math.floor(p.x/50),y=Math.floor(p.y/50)
+ if(locked.has(y*source.length+x))return
  if(user[y]?.[x]==null||pen.seen.has(x+','+y))return
  if(!pen.seen.size)pen.c=user[y][x]===ink?0:ink
  pen.seen.add(x+','+y)
@@ -281,7 +487,13 @@ B.onpointercancel=B.onpointerup=B.onlostpointercapture=()=>pen=null
 $('nav').innerHTML=titles.map((s,i)=>'<button><b>'+(i+1)+'</b>'+s+'</button>').join('')
 all('nav button').forEach((b,k)=>b.onclick=()=>start(k*10))
 $('#reset').onclick=()=>start(n)
-$('#undo').onclick=()=>{let [x,y,c]=undo.pop();user[y][x]=c;mark=null;draw();say('한 칸 되돌렸어요.')}
+$('#undo').onclick=()=>{
+ if(program||restore){
+  let entry=record.pop()
+  if(program){steps=entry[0];focusIndex=entry[1]}else{slots=entry;selected=-1}
+  draw();say('한 번 되돌렸어요.');return
+ }
+ let [x,y,c]=undo.pop();user[y][x]=c;mark=null;draw();say('한 칸 되돌렸어요.')}
 $('#replay').onclick=()=>play()
 $('#next').onclick=()=>bonus?menu():start(n+1)
 $('#hint').onclick=hint;$('#check').onclick=check

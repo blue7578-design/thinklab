@@ -1,0 +1,226 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>보물찾기 · 생각 놀이터</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:linear-gradient(#9cdae5,#e2f7eb 62%,#fff1be);color:#233f55;font:700 clamp(15px,1.6vw,20px) "Malgun Gothic",sans-serif;word-break:keep-all;user-select:none;-webkit-user-select:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{width:min(1140px,96%);margin:auto;padding:1.6vh 0}
+button,a{font:inherit;color:inherit;background:white;border:2px solid transparent;cursor:pointer;text-decoration:none;box-shadow:0 3px #23475b20;padding:10px 15px;border-radius:16px;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:4px solid #f49534}svg{display:block}
+header,nav,footer,.row,.flex,.line{display:flex;align-items:center;justify-content:center;gap:10px}
+header{justify-content:space-between}h1{font-size:1.5em;margin:0;display:flex;align-items:center;gap:10px;color:#1a4c6a;text-shadow:0 2px white}
+nav{gap:7px;margin:2vh 0}nav button{flex:1;padding:11px 2px;border-radius:30px;font-size:.9em}nav b{display:inline-grid;place-items:center;border-radius:50%;background:var(--t);color:#fff;width:1.6em;height:1.6em;margin-right:6px}
+nav .active,.go{background:#146b65;color:white;box-shadow:0 4px #104a49}
+#stars{color:#92501c}article,dialog{background:#fffef8;border:3px solid white;box-shadow:0 7px #46748928,0 15px 35px #33749f17;border-radius:28px;color:inherit;text-align:center;padding:1.7vh 1.5vw}
+article{position:relative;overflow:hidden}
+h2{margin:0;flex:1;font-size:1.19em}#number,#label{background:#e0f4ff;color:#215f81;font-size:.9em;padding:8px 15px;border-radius:14px}
+#label{background:#ffedbf;color:#734c21}
+footer{min-height:52px}footer button{background:#e5f2f8}#hint{background:#ffe6a2;color:#724417}#msg{flex:1;font-size:.94em;line-height:1.45;color:#28546b}
+dialog{width:min(94%,660px);padding:20px}dialog::backdrop{background:#18395088}#list{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:10px 0 20px}#list strong{grid-column:1/-1;text-align:left;margin-top:7px}#list button{padding:8px 0;background:#eaf4fc;border-radius:10px}#list .done{background:#ffe293;color:#82420b}#list .current{border-color:#126487}
+[hidden]{display:none!important}
+#game{display:flex;flex-direction:column;justify-content:center;gap:1.6vh}
+.win #msg{color:#12674e}
+.ghost{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-60%) rotate(-6deg);opacity:.95}
+#stars{white-space:nowrap}
+#list button.done{background:#ffdf87;color:#603c1c}
+#list button.current{border-color:#187069}
+#list button:nth-child(11n+8),#list button:nth-child(11n+9),#list button:nth-child(11n+10),#list button:nth-child(11n+11){border-bottom:3px solid #e28a35}
+footer .go{background:#146b65}
+body:before{content:"";position:fixed;bottom:0;left:0;width:100%;height:12vh;background:radial-gradient(ellipse at 15% 150%,#79b89a 0 45%,transparent 46%),radial-gradient(ellipse at 86% 150%,#9ccd80 0 50%,transparent 51%);z-index:-1}
+@media(max-height:680px){main{padding:1vh 0}body{font-size:15px}nav{margin:1.3vh 0}button,a,nav button{padding:8px 7px}#game{min-height:0;gap:1vh;margin:1vh 0}#station{height:34vh;min-height:170px}#rules span{padding:5px 9px}article{padding:1vh 1vw}footer{min-height:42px}#tray{min-height:48px}}
+@media(max-width:740px),(orientation:portrait){
+body{font-size:clamp(13px,3.4vw,18px)}main{padding:10px 0}header{gap:4px}header h1{font-size:1.2em;gap:4px}h1 svg{width:28px}button,a{padding:8px 7px}nav{gap:4px;margin:13px 0}nav button{font-size:clamp(11px,2.7vw,16px);display:grid;justify-items:center;padding:7px 2px;border-radius:13px;gap:4px}nav b{margin:0}
+.row{flex-wrap:wrap;gap:5px}h2{order:3;flex-basis:100%;font-size:1.15em}#number,#label{padding:5px 10px}
+#rules.many{gap:5px}#rules span{font-size:.92em}#tray{gap:7px}#tray button{min-width:44px;padding:7px 10px}footer{flex-wrap:wrap;gap:6px;min-height:0}#msg{order:-1;flex-basis:100%;margin:3px 0}#list{gap:3px}dialog{padding:10px}
+}
+body{background:linear-gradient(#b7e6ee,#fff7ce 76%,#e3efbb)}
+#game{margin:1.2vh 0;gap:1.2vh}
+#rules{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#rules span{padding:7px 13px;background:#eef5d9;color:#385c29;border-radius:14px}
+#scene{position:relative;isolation:isolate;background:linear-gradient(#a9dff8,#fffedb);border-radius:22px;overflow:hidden;container-type:inline-size}
+#land{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+#deck,#row{display:flex;justify-content:center;align-items:center;gap:8px}
+#deck{flex-wrap:wrap}
+#deck button{min-width:48px;min-height:46px;background:#f2f7fa;border:2px solid #c4d8e0;font-size:1.35em;padding:5px 11px;touch-action:none}
+#deck .pick,.slot.pick,#deck button:hover,.slot.over{background:#ffedb5;outline:3px solid #e8941b;outline-offset:-2px}
+#deck .used{opacity:.55;border-style:dashed}
+.slot{position:relative;padding:0;border:0;background:none;box-shadow:none;touch-action:none}
+.slot:disabled,#deck button:disabled{opacity:1}
+#rules span{line-height:1.36;padding:6px 12px}
+#rules b{display:inline-grid;place-items:center;background:#527446;color:white;min-width:1.45em;height:1.45em;border-radius:50%;margin-right:6px;font-size:.88em}
+#rules .alert{background:#ffe1cd;color:#7c3522}
+#game{gap:1.5vh}
+#msg{padding:0 5px}
+.ghost{padding:5px;border-radius:14px;background:#fff;font-size:30px;box-shadow:0 4px 12px #3344}
+@media(max-width:740px),(orientation:portrait){#game{gap:10px}#deck{gap:5px}#deck button{min-width:40px;min-height:42px;padding:6px}#rules span{padding:5px 7px}#rules{gap:4px}}
+@media(max-height:680px) and (min-width:741px){#game{margin:1vh 0;gap:1vh}#deck button{min-height:40px}#rules span{padding:4px 9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:linear-gradient(#a6dce9,#f8e7c1)}
+#scene{display:flex;align-items:center;justify-content:space-evenly;min-height:clamp(190px,35vh,345px);padding:1.5vh 2%;background:radial-gradient(circle at 20% 25%,#fff7c0 0 .35%,transparent .48%),radial-gradient(circle at 74% 75%,#ffc972 0 .4%,transparent .54%),linear-gradient(145deg,#383369,#326078);background-size:77px 83px,105px 90px,auto;color:#fff}
+#chest{width:min(27%,32vh);padding-top:3%}
+#lid,#loot{transition:transform .6s,opacity .4s;transform-box:fill-box;transform-origin:center bottom}
+#loot{opacity:0}
+.win #lid{transform:translateY(-45%) scaleY(.58)}
+.win #loot{opacity:1;filter:drop-shadow(0 0 7px #93efff)}
+#code{display:grid;justify-items:center;gap:1.5vh}
+#keyline{font-size:1.06em;color:#ffe998}
+#keyline strong{font-size:1.4em;letter-spacing:.22em}
+.slot{color:#4c3650;font-size:clamp(24px,4.4cqw,58px);background:#fffcde;border:4px solid #f2bc55;box-shadow:0 6px #966335;border-radius:14px;width:min(10cqw,12vh);aspect-ratio:.84}
+.slot.pick{outline:4px solid #92f9fc;outline-offset:3px;background:white}
+#row{gap:14px}
+#map{display:grid;gap:3px;grid-template-columns:repeat(var(--m),1fr)}
+#map:empty{display:none}
+#map span{background:#e1f4df;color:#2d5250;width:min(5.7vh,7cqw);aspect-ratio:1;display:grid;place-items:center;border-radius:6px}
+#map span.flag{background:#ffca79}
+#map:not(:empty)~#chest{display:none}
+#deck button{color:#343760;min-width:clamp(44px,6vw,72px)}
+#rules span{background:#ece9fc;color:#463471}
+@media(max-width:740px){#scene{min-height:190px;gap:5px}#row{gap:8px}.slot{width:11cqw;border-width:2px;border-radius:8px}#deck{max-width:300px;align-self:center}#deck button{min-width:46px}#keyline{font-size:12px}#map span{width:7.3cqw}#chest{width:32%}#rules span{font-size:13px}#keyline strong{font-size:17px}.slot.pick{outline-width:2px}}
+#map button{margin:0;box-shadow:none;padding:0;border-radius:7px;border:none;background:none;font-size:inherit}
+#map button:hover span{background:#fff1a5}
+#map button:disabled{opacity:1}
+.win #map{display:none}
+.win #map:not(:empty)~#chest{display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main><header><a href="home.html">← 놀이터 지도</a><h1>💎 보물찾기</h1><button id="stars"></button></header>
+<nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
+<section id="game"><div id="rules"></div><div id="scene"><div id="map"></div><div id="chest"><svg viewBox="0 0 200 160" aria-hidden="true"><ellipse cx="100" cy="145" rx="95" ry="11" fill="#28213455"/><g stroke="#573538" stroke-width="5" stroke-linejoin="round"><g id="lid"><path d="M14 78V51Q14 16 53 16H147Q186 16 186 51V78Z" fill="#bf6533"/><path d="M42 74V46Q42 25 60 16H78Q60 26 60 49V74M140 74V48Q140 26 122 16H140Q158 24 158 46V74" fill="#ffd054"/></g><g id="loot"><path d="M63 47L80 25H120L137 47L100 86Z" fill="#76efff"/><path d="M65 47H135M82 26L100 79L118 26" stroke="white" stroke-width="3" fill="none"/></g><rect x="14" y="73" width="172" height="69" rx="8" fill="#ad5931"/><path d="M42 73H60V142H42ZM140 73H158V142H140Z" fill="#ffd154"/><rect x="9" y="65" width="182" height="17" rx="5" fill="#ffcd50"/><rect x="79" y="64" width="42" height="44" rx="9" fill="#ffdc65"/><circle cx="100" cy="82" r="5"/><path d="M100 82V97" stroke-width="7"/></g></svg></div><div id="code"><div id="keyline"></div><div id="row"></div></div></div>
+<div id="deck"></div></section><footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">확인!</button><button id="next" class="go">다음 문제 →</button></footer></article></main>
+<dialog><h2>나의 별 도장</h2><p>1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><button id="close" class="go">돌아가기</button></dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i)
+const key='thinklab.treasure.v1'
+const tasks=[{"title":"보석을 왼쪽부터 읽어 암호를 만들어요.","clues":["◆ = 6　● = 1　▲ = 2"],"tip":"같은 모양의 보석에 적힌 수를 찾아요.","goal":[1,6],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[1,0]},{"title":"보석을 왼쪽부터 읽어 암호를 만들어요.","clues":["◆ = 8　▲ = 5　● = 1"],"tip":"같은 모양의 보석에 적힌 수를 찾아요.","goal":[8,1],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,1]},{"title":"보석을 왼쪽부터 읽어 암호를 만들어요.","clues":["▲ = 6　◆ = 5　● = 7"],"tip":"같은 모양의 보석에 적힌 수를 찾아요.","goal":[7,5],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[1,0]},{"title":"보석을 왼쪽부터 읽어 암호를 만들어요.","clues":["◆ = 5　● = 2　▲ = 9　★ = 8"],"tip":"같은 모양의 보석에 적힌 수를 찾아요.","goal":[5,9,2],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,2,1]},{"title":"보석을 왼쪽부터 읽어 암호를 만들어요.","clues":["▲ = 1　◆ = 4　● = 9　★ = 6"],"tip":"같은 모양의 보석에 적힌 수를 찾아요.","goal":[1,4,9],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[2,0,1]},{"title":"보석을 왼쪽부터 읽어 암호를 만들어요.","clues":["◆ = 2　★ = 9　● = 6　▲ = 5"],"tip":"같은 모양의 보석에 적힌 수를 찾아요.","goal":[2,6,5],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,1,2]},{"title":"보석을 왼쪽부터 읽어 암호를 만들어요.","clues":["★ = 2　● = 1　◆ = 8　▲ = 7","읽은 뒤 두 번째와 네 번째 수의 자리를 바꿔요."],"tip":"같은 모양의 보석에 적힌 수를 찾아요.","goal":[7,2,1,8],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[2,0,1,3]},{"title":"보석을 왼쪽부터 읽어 암호를 만들어요.","clues":["★ = 1　▲ = 6　● = 7　◆ = 2","읽은 뒤 두 번째와 네 번째 수의 자리를 바꿔요."],"tip":"같은 모양의 보석에 적힌 수를 찾아요.","goal":[6,1,2,7],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[2,1,0,3]},{"title":"보석을 왼쪽부터 읽어 암호를 만들어요.","clues":["▲ = 8　◆ = 1　● = 6　★ = 9","읽은 뒤 두 번째와 네 번째 수의 자리를 바꿔요."],"tip":"같은 모양의 보석에 적힌 수를 찾아요.","goal":[8,1,9,6],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[2,1,3,0]},{"title":"보석을 왼쪽부터 읽어 암호를 만들어요.","clues":["★ = 8　● = 6　◆ = 9　▲ = 7","읽은 뒤 두 번째와 네 번째 수의 자리를 바꿔요."],"tip":"같은 모양의 보석에 적힌 수를 찾아요.","goal":[8,7,9,6],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[3,1,0,2]},{"title":"식을 차례로 풀어 암호를 만들어요.","clues":["3 + 1","9 − 4"],"tip":"식 하나가 암호 한 자리예요. 왼쪽 식부터 풀어요.","goal":[4,5],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[],"origin":-1},{"title":"식을 차례로 풀어 암호를 만들어요.","clues":["5 − 2","6 + 1"],"tip":"식 하나가 암호 한 자리예요. 왼쪽 식부터 풀어요.","goal":[3,7],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[],"origin":-1},{"title":"식을 차례로 풀어 암호를 만들어요.","clues":["7 + 1","5 − 4"],"tip":"식 하나가 암호 한 자리예요. 왼쪽 식부터 풀어요.","goal":[8,1],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[],"origin":-1},{"title":"식을 차례로 풀어 암호를 만들어요.","clues":["14 − 6","11 + 5 − 7","8 − 5"],"tip":"식 하나가 암호 한 자리예요. 왼쪽 식부터 풀어요.","goal":[8,9,3],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[],"origin":-1},{"title":"식을 차례로 풀어 암호를 만들어요.","clues":["11 + 3 − 7","14 − 7","10 + 2 − 7"],"tip":"식 하나가 암호 한 자리예요. 왼쪽 식부터 풀어요.","goal":[7,7,5],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[],"origin":-1},{"title":"식을 차례로 풀어 암호를 만들어요.","clues":["8 − 4","9 + 1 − 7","6 − 3"],"tip":"식 하나가 암호 한 자리예요. 왼쪽 식부터 풀어요.","goal":[4,3,3],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[],"origin":-1},{"title":"식을 차례로 풀어 암호를 만들어요.","clues":["6 ÷ 3","12 − 9","14 ÷ 2","14 − 10"],"tip":"식 하나가 암호 한 자리예요. 왼쪽 식부터 풀어요.","goal":[2,3,7,4],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[],"origin":-1},{"title":"식을 차례로 풀어 암호를 만들어요.","clues":["8 ÷ 2","9 + 1 − 7","27 ÷ 3","8 + 4 − 7"],"tip":"식 하나가 암호 한 자리예요. 왼쪽 식부터 풀어요.","goal":[4,3,9,5],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[],"origin":-1},{"title":"식을 차례로 풀어 암호를 만들어요.","clues":["35 ÷ 7","11 − 6","49 ÷ 7","8 − 4"],"tip":"식 하나가 암호 한 자리예요. 왼쪽 식부터 풀어요.","goal":[5,5,7,4],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[],"origin":-1},{"title":"식을 차례로 풀어 암호를 만들어요.","clues":["24 ÷ 6","8 − 6","25 ÷ 5","10 + 1 − 7"],"tip":"식 하나가 암호 한 자리예요. 왼쪽 식부터 풀어요.","goal":[4,2,5,4],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[],"origin":-1},{"title":"깃발에서 출발해 멈춘 칸의 수를 적어요.","clues":["↓ 1칸","← 1칸"],"tip":"출발 칸은 세지 않아요. 화살표 하나가 끝나면 숫자 하나를 기록해요.","goal":[9,2],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[5,3,0,2,9,9,3,2,3],"origin":1},{"title":"깃발에서 출발해 멈춘 칸의 수를 적어요.","clues":["→ 1칸","← 2칸"],"tip":"출발 칸은 세지 않아요. 화살표 하나가 끝나면 숫자 하나를 기록해요.","goal":[7,9],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[7,0,0,9,4,7,6,6,5],"origin":4},{"title":"깃발에서 출발해 멈춘 칸의 수를 적어요.","clues":["↓ 2칸","→ 1칸"],"tip":"출발 칸은 세지 않아요. 화살표 하나가 끝나면 숫자 하나를 기록해요.","goal":[7,7],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[2,0,2,7,3,9,7,7,0],"origin":0},{"title":"깃발에서 출발해 멈춘 칸의 수를 적어요.","clues":["→ 1칸","→ 1칸","← 3칸"],"tip":"출발 칸은 세지 않아요. 화살표 하나가 끝나면 숫자 하나를 기록해요.","goal":[4,5,9],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[2,9,9,0,8,5,6,9,9,1,4,5,2,6,8,5],"origin":9},{"title":"깃발에서 출발해 멈춘 칸의 수를 적어요.","clues":["→ 1칸","← 2칸","← 1칸"],"tip":"출발 칸은 세지 않아요. 화살표 하나가 끝나면 숫자 하나를 기록해요.","goal":[4,8,3],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[6,1,8,7,0,2,6,5,1,8,9,3,3,8,3,4],"origin":14},{"title":"깃발에서 출발해 멈춘 칸의 수를 적어요.","clues":["↓ 1칸","→ 2칸","↑ 2칸"],"tip":"출발 칸은 세지 않아요. 화살표 하나가 끝나면 숫자 하나를 기록해요.","goal":[3,6,9],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[8,5,9,4,9,8,8,5,3,0,6,9,3,1,9,1],"origin":4},{"title":"깃발에서 출발해 멈춘 칸의 수를 적어요.","clues":["→ 1칸","↓ 1칸","→ 2칸","↓ 1칸"],"tip":"출발 칸은 세지 않아요. 화살표 하나가 끝나면 숫자 하나를 기록해요.","goal":[6,7,1,5],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[3,5,2,3,0,8,7,6,3,5,7,0,7,4,1,8,5,5,1,5,9,7,6,9,1],"origin":6},{"title":"깃발에서 출발해 멈춘 칸의 수를 적어요.","clues":["← 3칸","→ 2칸","↑ 2칸","→ 1칸"],"tip":"출발 칸은 세지 않아요. 화살표 하나가 끝나면 숫자 하나를 기록해요.","goal":[4,3,6,5],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[7,3,7,4,9,3,3,8,6,1,0,9,4,6,5,6,7,6,1,6,7,4,1,3,8],"origin":24},{"title":"깃발에서 출발해 멈춘 칸의 수를 적어요.","clues":["↓ 1칸","↑ 2칸","↓ 3칸","↑ 4칸"],"tip":"출발 칸은 세지 않아요. 화살표 하나가 끝나면 숫자 하나를 기록해요.","goal":[4,1,4,9],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[7,5,0,1,9,0,6,6,5,1,1,4,2,5,4,6,1,1,9,4,9,2,2,6,4],"origin":14},{"title":"깃발에서 출발해 멈춘 칸의 수를 적어요.","clues":["↓ 1칸","↑ 2칸","↑ 2칸","→ 3칸"],"tip":"출발 칸은 세지 않아요. 화살표 하나가 끝나면 숫자 하나를 기록해요.","goal":[5,9,1,9],"opts":[0,1,2,3,4,5,6,7,8,9],"grid":[6,1,5,8,9,7,7,2,4,5,4,9,1,1,6,1,8,5,8,3,1,5,3,2,5],"origin":16},{"title":"보석의 값을 구해 암호를 풀어요.","clues":["◆ + ◆ = 12","◆ + ● = 7"],"tip":"같은 보석만 있는 식을 먼저 찾아요.","goal":[6,1],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,1]},{"title":"보석의 값을 구해 암호를 풀어요.","clues":["◆ + ● = 13","◆ + ◆ + ◆ = 15"],"tip":"같은 보석만 있는 식을 먼저 찾아요.","goal":[5,8],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,1]},{"title":"보석의 값을 구해 암호를 풀어요.","clues":["◆ + ◆ = 4","◆ + ● = 10"],"tip":"같은 보석만 있는 식을 먼저 찾아요.","goal":[2,8],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,1]},{"title":"보석의 값을 구해 암호를 풀어요.","clues":["◆ + ● = 11","◆ + ◆ + ◆ = 18","● + ▲ = 14"],"tip":"같은 보석만 있는 식을 먼저 찾아요.","goal":[6,5,9],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,1,2]},{"title":"보석의 값을 구해 암호를 풀어요.","clues":["◆ + ● = 14","◆ + ◆ = 16","● + ▲ = 13"],"tip":"같은 보석만 있는 식을 먼저 찾아요.","goal":[8,6,7],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,1,2]},{"title":"보석의 값을 구해 암호를 풀어요.","clues":["◆ + ◆ + ◆ = 15","◆ + ● = 11","● + ▲ = 14"],"tip":"같은 보석만 있는 식을 먼저 찾아요.","goal":[5,6,8],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,1,2]},{"title":"보석의 값을 구해 암호를 풀어요.","clues":["◆ + ◆ = 10","● + ▲ = 3","◆ + ● = 7","▲ + ★ + ★ = 9"],"tip":"같은 보석만 있는 식을 먼저 찾아요.","goal":[5,2,1,4],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,1,2,3]},{"title":"보석의 값을 구해 암호를 풀어요.","clues":["▲ + ★ + ★ = 11","◆ + ● = 10","◆ + ◆ + ◆ = 12","● + ▲ = 11"],"tip":"같은 보석만 있는 식을 먼저 찾아요.","goal":[4,6,5,3],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,1,2,3]},{"title":"보석의 값을 구해 암호를 풀어요.","clues":["▲ + ★ + ★ = 23","● + ▲ = 7","◆ + ● = 10","◆ + ◆ = 16"],"tip":"같은 보석만 있는 식을 먼저 찾아요.","goal":[8,2,5,9],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,1,2,3]},{"title":"보석의 값을 구해 암호를 풀어요.","clues":["● + ▲ = 7","◆ + ● = 11","◆ + ◆ + ◆ = 24","▲ + ★ + ★ = 18"],"tip":"같은 보석만 있는 식을 먼저 찾아요.","goal":[8,3,4,7],"opts":[0,1,2,3,4,5,6,7,8,9],"icons":[0,1,2,3]},{"title":"주어진 숫자를 한 번씩 써서 금고를 열어요.","clues":["첫째 수가 둘째 수보다 커요."],"tip":"가능한 숫자 두 개를 짝지어 단서와 비교해요.","goal":[9,3],"opts":[3,9],"grid":[],"origin":-1},{"title":"주어진 숫자를 한 번씩 써서 금고를 열어요.","clues":["둘째 수가 첫째 수보다 커요."],"tip":"가능한 숫자 두 개를 짝지어 단서와 비교해요.","goal":[1,4],"opts":[4,1],"grid":[],"origin":-1},{"title":"주어진 숫자를 한 번씩 써서 금고를 열어요.","clues":["둘째 수가 가장 커요.","첫째 수가 셋째 수보다 커요."],"tip":"가능한 숫자 두 개를 짝지어 단서와 비교해요.","goal":[3,5,2],"opts":[2,3,5],"grid":[],"origin":-1},{"title":"주어진 숫자를 한 번씩 써서 금고를 열어요.","clues":["셋째 수가 둘째 수보다 커요.","첫째 수와 둘째 수의 합은 9"],"tip":"가능한 숫자 두 개를 짝지어 단서와 비교해요.","goal":[7,2,6],"opts":[7,6,2],"grid":[],"origin":-1},{"title":"주어진 숫자를 한 번씩 써서 금고를 열어요.","clues":["둘째 수와 셋째 수의 합은 6","둘째 수가 첫째 수보다 커요."],"tip":"가능한 숫자 두 개를 짝지어 단서와 비교해요.","goal":[3,4,2],"opts":[4,2,3],"grid":[],"origin":-1},{"title":"주어진 숫자를 한 번씩 써서 금고를 열어요.","clues":["첫째 수와 셋째 수의 합은 6","첫째 수가 셋째 수보다 커요."],"tip":"가능한 숫자 두 개를 짝지어 단서와 비교해요.","goal":[5,4,1],"opts":[1,4,5],"grid":[],"origin":-1},{"title":"주어진 숫자를 한 번씩 써서 금고를 열어요.","clues":["둘째 수와 셋째 수의 합은 7","둘째 수와 넷째 수의 합은 9","셋째 수가 둘째 수보다 커요."],"tip":"가능한 숫자 두 개를 짝지어 단서와 비교해요.","goal":[5,3,4,6],"opts":[3,4,6,5],"grid":[],"origin":-1},{"title":"주어진 숫자를 한 번씩 써서 금고를 열어요.","clues":["첫째 수와 셋째 수의 차는 7","셋째 수가 첫째 수보다 커요.","둘째 수와 셋째 수의 합은 15"],"tip":"가능한 숫자 두 개를 짝지어 단서와 비교해요.","goal":[2,6,9,5],"opts":[9,5,2,6],"grid":[],"origin":-1},{"title":"주어진 숫자를 한 번씩 써서 금고를 열어요.","clues":["둘째 수와 넷째 수의 합은 7","셋째 수와 넷째 수의 차는 2","셋째 수와 넷째 수의 합은 4"],"tip":"가능한 숫자 두 개를 짝지어 단서와 비교해요.","goal":[2,4,1,3],"opts":[2,4,3,1],"grid":[],"origin":-1},{"title":"주어진 숫자를 한 번씩 써서 금고를 열어요.","clues":["셋째 수가 첫째 수보다 커요.","둘째 수와 넷째 수의 차는 2","첫째 수와 넷째 수의 차는 6"],"tip":"가능한 숫자 두 개를 짝지어 단서와 비교해요.","goal":[1,5,2,7],"opts":[2,7,1,5],"grid":[],"origin":-1}]
+const game=12,titles=['보석 암호','계산 열쇠','지도 탐험','비밀 저울','마지막 금고']
+function board(){
+ let m=Math.sqrt(q.grid?.length||0)
+ $('#map').style.setProperty('--m',m)
+ $('#map').innerHTML=(q.grid||[]).map((v,i)=>i===q.origin?'<span class="flag">🚩</span>':'<button data-v="'+v+'"><span>'+v+'</span></button>').join('')
+ $('#keyline').innerHTML=q.icons?'<strong>'+q.icons.map(i=>['◆','●','▲','★'][i]).join(' ')+'</strong>':l===2?'멈춘 순서대로':'비밀 번호 '+q.goal.length+'자리'
+}
+function desc(v,i){return (i===undefined?'':(i+1)+'번째 자리 ')+(v??'빈칸')}
+function icon(v){return v}
+function piece(v,i){return v??'?'}
+function instruction(){if(l===2)return '지도에서 멈춘 칸을 누르거나 아래 숫자로 입력해요.';return '숫자를 누르면 왼쪽부터 채워요. 바꿀 칸은 직접 눌러요.'}
+function help(i){sel=i;paint();return l===2?(i+1)+'번째 화살표까지 이동하면 '+q.goal[i]+'에 도착해요.':(i+1)+'번째 숫자는 '+q.goal[i]+'입니다. 나머지도 찾아봐요.'}
+function feedback(i){sel=i;paint();return (i+1)+'번째 숫자를 다시 확인해요. '+q.tip}
+function success(){return '★ 암호를 풀었어요! 보물을 찾았어요.'}
+
+$('#map').onclick=e=>{let b=e.target.closest('button');if(b&&!won)use(+b.dataset.v)}
+const animals=['🐻','🐰','🐱','🐶','🐼','🐥'],painted=['#f28276','#75c4f2','#ffd25e','#97d888','#bf99ef','#ffaa5e'],shapes=['♥','★','●','◆','▲']
+let holes,drag,tries
+function setup(){
+ clearDrag();tries=0;q=tasks[n];holes=q.holes||range(q.goal.length)
+ if(game===10&&l===2)holes=range(q.d).map(x=>x+q.d)
+ a=q.initial?.slice()||q.goal.map(()=>null)
+ sel=game===11||game===10&&l===2?null:holes[0]
+ $('h2').textContent=q.title
+ $('#rules').innerHTML=q.clues.map((v,k)=>'<span>'+((game===11||game===12&&[1,2,4].includes(l))?'<b>'+(k+1)+'</b>':'')+v+'</span>').join('')
+ board()
+ say(instruction())
+}
+function paint(){
+ all('#rules span').forEach(b=>b.classList.remove('alert'))
+ $('#row').innerHTML=a.map((v,i)=>'<button class="slot '+(game===10&&[2,4].includes(l)&&i===q.d?'split ':'')+(i===sel?'pick':'')+'" data-i="'+i+'" aria-label="'+desc(v,i)+'" '+(won||!holes.includes(i)?'disabled':'')+'>'+piece(v,i)+'</button>').join('')
+ $('#deck').innerHTML=q.opts.map((v,i)=>'<button data-k="'+i+'" aria-label="'+desc(v)+'" class="'+(game===11&&v===sel?'pick ':'')+((game===11||game===12&&l===4)&&a.includes(v)?'used':'')+'" '+(won?'disabled':'')+'>'+icon(v)+'</button>').join('')
+}
+function choose(i){
+ if(won||!holes.includes(i))return
+ if(game===11){
+ if(sel!==null)return insert(i,sel)
+ if(a[i]!==null){record();a[i]=null;render();say('다시 집을 정해 주세요.');return}
+ return say('아래에서 동물을 먼저 골라요.')
+ }
+ sel=i;paint();say(game===10?'아래에서 알맞은 목마를 골라요.':'아래에서 숫자를 골라요.')
+}
+function insert(i,v){
+ if(won||!holes.includes(i))return
+ record()
+ if(game===11||game===12&&l===4){
+ let k=a.indexOf(v);if(k>=0)a[k]=a[i]
+ }
+ a[i]=v
+ sel=game===11||game===10&&l===2?null:holes.find(x=>a[x]===null)??null
+ render();say(a.includes(null)?instruction():'다 맞췄다면 확인을 눌러요.')
+}
+function use(k){
+ if(won)return
+ let v=q.opts[k]
+ if(game===11){sel=v===sel?null:v;paint();say(sel===null?instruction():animals[v]+' 친구가 살 집을 눌러요.');return}
+ if(sel===null)return say('바꿀 자리를 먼저 눌러요.')
+ insert(sel,v)
+}
+const tray=$('#deck')
+$('#row').onclick=e=>{let b=e.target.closest('.slot');if(b)choose(+b.dataset.i)}
+tray.onclick=e=>{let b=e.target.closest('button');if(b&&!e.detail)use(+b.dataset.k)}
+function clearDrag(){drag?.el?.remove();drag=null;all('.over').forEach(b=>b.classList.remove('over'))}
+function hit(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot:not(:disabled)')}
+tray.onpointerdown=e=>{
+ let b=e.target.closest('button');if(!b||won||!e.isPrimary||e.button)return
+ drag={k:+b.dataset.k,id:e.pointerId,x:e.clientX,y:e.clientY};tray.setPointerCapture(e.pointerId)
+}
+tray.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ if(!drag.el&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){
+ drag.el=document.createElement('div');drag.el.className='ghost';drag.el.innerHTML=icon(q.opts[drag.k]);document.body.append(drag.el)}
+ if(drag.el){Object.assign(drag.el.style,{left:e.clientX+'px',top:e.clientY+'px'});all('.over').forEach(b=>b.classList.remove('over'));hit(e)?.classList.add('over')}
+}
+tray.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ let {k,el}=drag,b=hit(e);clearDrag()
+ if(!el)use(k);else if(b)insert(+b.dataset.i,q.opts[k])
+}
+tray.onpointercancel=tray.onlostpointercapture=clearDrag
+function wrong(){return a.findIndex((v,i)=>v!==q.goal[i])}
+function hint(){
+ let i=wrong();if(i<0)return '준비됐어요! 확인을 눌러요.'
+ if(tries++%2===0)return q.tip
+ return help(i)
+}
+function judge(){
+ if(a.includes(null))return '빈자리를 모두 채워요.'
+ if(wrong()>=0)return feedback(wrong())
+}
+function celebrate(){say(saved.done.length===50?'별 도장 50개 완성!':success())}
+const tones=['#bd5134','#2079ab','#24845b','#8859ae','#ac601a']
+let saved={n:0,done:[]}
+try{saved=JSON.parse(localStorage.getItem(key))||saved}catch{}
+let n,l,j,t,won,historyList,a,sel,q
+function say(s){$('#msg').textContent=s}
+function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
+function start(i){
+ n=i;l=Math.floor(i/10);j=i%10;t=j<3?0:j<6?1:2;saved.n=n;save()
+ historyList=[];won=false;sel=null
+ $('#number').textContent=['기초','응용','도전'][t]+'　'+(j+1)+' / 10'
+ $('#label').textContent=titles[l]
+ all('nav button').forEach((b,k)=>b.classList.toggle('active',k===l))
+ setup();render()
+}
+function render(){
+ $('article').classList.toggle('win',won)
+ $('#undo').disabled=won||!historyList.length
+ $('#hint').hidden=$('#check').hidden=won;$('#next').hidden=!won
+ $('#next').textContent=n===49?'별 도장 목록':j===9?'다음 단계 →':'다음 문제 →'
+ paint()
+}
+function record(){historyList.push([a.slice(),sel])}
+function check(){
+ if(won)return
+ let error=judge()
+ if(error)return say(error)
+ won=true;sel=null;if(!saved.done.includes(n))saved.done.push(n)
+ save();render();celebrate()
+}
+$('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
+all('nav button').forEach((b,k)=>b.onclick=()=>start(k*10))
+$('#reset').onclick=()=>start(n)
+$('#undo').onclick=()=>{[a,sel]=historyList.pop();render();say('한 번 되돌렸어요.')}
+$('#check').onclick=check;$('#hint').onclick=()=>say(hint())
+$('#next').onclick=()=>n===49?menu():start(n+1)
+function menu(){
+ $('#list').innerHTML=titles.map((s,i)=>'<strong>'+s+'　'+saved.done.filter(k=>Math.floor(k/10)===i).length+'/10</strong>'+range(10).map(v=>{let k=i*10+v;return '<button class="'+(saved.done.includes(k)?'done ':'')+(n===k?'current':'')+'">'+(v+1)+'</button>'}).join('')).join('')
+ all('#list button').forEach((b,k)=>b.onclick=()=>{$('dialog').close();start(k)})
+ $('dialog').showModal()
+}
+$('#stars').onclick=menu;$('#close').onclick=()=>$('dialog').close()
+start(saved.n)
+</script></body></html>

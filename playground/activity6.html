@@ -1,0 +1,245 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>열매 바구니 · 생각 놀이터</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:linear-gradient(#9cdae5,#e2f7eb 62%,#fff1be);color:#233f55;font:700 clamp(15px,1.6vw,20px) "Malgun Gothic",sans-serif;word-break:keep-all;user-select:none;-webkit-user-select:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{width:min(1140px,96%);margin:auto;padding:1.6vh 0}
+button,a{font:inherit;color:inherit;background:white;border:2px solid transparent;cursor:pointer;text-decoration:none;box-shadow:0 3px #23475b20;padding:10px 15px;border-radius:16px;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:4px solid #f49534}svg{display:block}
+header,nav,footer,.row,.flex,.line{display:flex;align-items:center;justify-content:center;gap:10px}
+header{justify-content:space-between}h1{font-size:1.5em;margin:0;display:flex;align-items:center;gap:10px;color:#1a4c6a;text-shadow:0 2px white}
+nav{gap:7px;margin:2vh 0}nav button{flex:1;padding:11px 2px;border-radius:30px;font-size:.9em}nav b{display:inline-grid;place-items:center;border-radius:50%;background:var(--t);color:#fff;width:1.6em;height:1.6em;margin-right:6px}
+nav .active,.go{background:#146b65;color:white;box-shadow:0 4px #104a49}
+#stars{color:#92501c}article,dialog{background:#fffef8;border:3px solid white;box-shadow:0 7px #46748928,0 15px 35px #33749f17;border-radius:28px;color:inherit;text-align:center;padding:1.7vh 1.5vw}
+article{position:relative;overflow:hidden}
+h2{margin:0;flex:1;font-size:1.19em}#number,#label{background:#e0f4ff;color:#215f81;font-size:.9em;padding:8px 15px;border-radius:14px}
+#label{background:#ffedbf;color:#734c21}
+footer{min-height:52px}footer button{background:#e5f2f8}#hint{background:#ffe6a2;color:#724417}#msg{flex:1;font-size:.94em;line-height:1.45;color:#28546b}
+dialog{width:min(94%,660px);padding:20px}dialog::backdrop{background:#18395088}#list{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:10px 0 20px}#list strong{grid-column:1/-1;text-align:left;margin-top:7px}#list button{padding:8px 0;background:#eaf4fc;border-radius:10px}#list .done{background:#ffe293;color:#82420b}#list .current{border-color:#126487}
+[hidden]{display:none!important}
+#game{display:flex;flex-direction:column;justify-content:center;gap:1.6vh}
+.win #msg{color:#12674e}
+.ghost{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-60%) rotate(-6deg);opacity:.95}
+#stars{white-space:nowrap}
+#list button.done{background:#ffdf87;color:#603c1c}
+#list button.current{border-color:#187069}
+#list button:nth-child(11n+8),#list button:nth-child(11n+9),#list button:nth-child(11n+10),#list button:nth-child(11n+11){border-bottom:3px solid #e28a35}
+footer .go{background:#146b65}
+body:before{content:"";position:fixed;bottom:0;left:0;width:100%;height:12vh;background:radial-gradient(ellipse at 15% 150%,#79b89a 0 45%,transparent 46%),radial-gradient(ellipse at 86% 150%,#9ccd80 0 50%,transparent 51%);z-index:-1}
+@media(max-height:680px){main{padding:1vh 0}body{font-size:15px}nav{margin:1.3vh 0}button,a,nav button{padding:8px 7px}#game{min-height:0;gap:1vh;margin:1vh 0}#station{height:34vh;min-height:170px}#rules span{padding:5px 9px}article{padding:1vh 1vw}footer{min-height:42px}#tray{min-height:48px}}
+@media(max-width:740px),(orientation:portrait){
+body{font-size:clamp(13px,3.4vw,18px)}main{padding:10px 0}header{gap:4px}header h1{font-size:1.2em;gap:4px}h1 svg{width:28px}button,a{padding:8px 7px}nav{gap:4px;margin:13px 0}nav button{font-size:clamp(11px,2.7vw,16px);display:grid;justify-items:center;padding:7px 2px;border-radius:13px;gap:4px}nav b{margin:0}
+.row{flex-wrap:wrap;gap:5px}h2{order:3;flex-basis:100%;font-size:1.15em}#number,#label{padding:5px 10px}
+#rules.many{gap:5px}#rules span{font-size:.92em}#tray{gap:7px}#tray button{min-width:44px;padding:7px 10px}footer{flex-wrap:wrap;gap:6px;min-height:0}#msg{order:-1;flex-basis:100%;margin:3px 0}#list{gap:3px}dialog{padding:10px}
+}
+body{background:linear-gradient(#b7e6ee,#fff7ce 76%,#e3efbb)}
+#game{margin:1.2vh 0;gap:1.2vh}
+#rules{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#rules span{padding:7px 13px;background:#eef5d9;color:#385c29;border-radius:14px}
+#orchard{position:relative;background:linear-gradient(#a1dded,#f4f9d7 65%,#c4df7e 65%,#a0cb6d);overflow:hidden;border-radius:21px;isolation:isolate}
+#land{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#bins{display:flex;justify-content:space-evenly;align-items:end;min-height:clamp(220px,41vh,400px);padding:12px 1% 2vh}
+.bin{width:24%;max-width:30vh;display:grid;justify-items:center;gap:7px}
+.bin:first-child{width:27%;max-width:35vh}
+.place{background:none;box-shadow:none;border:none;padding:0;width:100%;touch-action:none;cursor:grab;position:relative}
+.place svg{width:100%;filter:drop-shadow(0 5px 0 #4d692128)}
+.place:hover svg,.over svg{transform:translateY(-4px)}
+.controls{display:flex;gap:5px;justify-content:center}
+.controls button,#unit button{padding:6px 12px;min-width:42px;min-height:40px;border-radius:13px}
+.controls button{font-size:1.15em;color:#365935}
+.badge{background:#fffdf0;border:2px solid #fff;border-radius:18px;white-space:nowrap;padding:5px 12px;color:#593c28;box-shadow:0 3px #87542022}
+.badge b{font-size:1.3em;color:#ac4127}
+#unit{display:flex;align-items:center;justify-content:center;gap:6px;color:#466459}
+#unit button{background:#e8f3e8}
+#unit [aria-pressed=true]{background:#236951;color:white}
+#unit span{margin-right:10px}
+#msg{padding:0 5px}
+.win #orchard:after{content:'★ 수확 성공!';position:absolute;top:8%;left:50%;transform:translateX(-50%);background:#ffeb96;color:#864313;padding:10px 18px;border-radius:18px;box-shadow:0 4px #d6993a;animation:pop .5s}
+@keyframes pop{from{translate:0 -80px}70%{translate:0 5px}}
+@media(max-width:740px),(orientation:portrait){
+#bins{display:grid;grid-template-columns:repeat(3,1fr);padding:6px 0 10px;gap:9px 0}
+#bins.two{grid-template-columns:repeat(2,1fr)}
+.bin,.bin:first-child{width:100%;max-width:none}
+.bin:first-child{grid-column:1/-1;display:flex;justify-content:center;align-items:center}
+.place,.two .place{width:min(100%,22vh)}
+.bin:first-child .place{width:min(36vw,18vh)}
+.badge{padding:3px 6px}
+.controls button{padding:4px;min-width:40px}
+#rules span{padding:5px 7px}
+#unit{flex-wrap:wrap}
+#land{height:90%}
+footer{flex-wrap:wrap;gap:5px}#msg{order:-1;flex-basis:100%}
+#list{gap:2px}dialog{padding:10px}
+}
+@media(max-height:680px) and (min-width:741px){#bins{padding:5px 0 8px}.bin{gap:4px}#game{margin:1vh 0;gap:1vh}.controls button,#unit button{min-height:36px;padding:4px 9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main><header><a href="home.html">← 놀이터 지도</a><h1>🍎 열매 바구니</h1><button id="stars"></button></header>
+<nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
+<section id="game"><div id="rules"></div><div id="orchard">
+<svg width="0" height="0" style="position:absolute"><defs>
+<g id="apple" stroke="#802f22" stroke-width="1.4" stroke-linejoin="round">
+<path d="M0 -5Q-13 -12 -10 2Q-7 13 0 10Q7 13 10 2Q13 -12 0 -5" fill="#ef5032"/>
+<path d="M0 -4Q1 -10 -2 -13" stroke="#613f28" stroke-width="2.4" fill="none"/>
+<path d="M0 -8Q2 -16 10 -13Q8 -7 0 -8" fill="#a8dc4b" stroke="#417522"/>
+<ellipse cx="-5" cy="-2" rx="2" ry="3" fill="#ffcf99" stroke="none"/></g>
+</defs></svg>
+<svg id="land" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+<defs><g id="cloud" fill="white"><rect width="150" height="30" rx="15"/><circle cx="45" cy="2" r="26"/><circle cx="81" cy="-7" r="32"/><circle cx="113" cy="4" r="19"/></g><g id="tree"><rect x="-5" y="-8" width="10" height="50" fill="#986844"/><path d="M0 -80L-35 4H-21L-39 26H39L20 4H34Z" fill="#458c72"/><path d="M0 -80L0 18L30 18L11 -6H22Z" fill="#5fac79"/></g></defs>
+<circle cx="874" cy="59" r="37" fill="#ffe299"/><use href="#cloud" x="220" y="65"/><use href="#cloud" transform="translate(687 51) scale(.72)"/>
+<path d="M0 210Q100 72 232 145T513 153T802 136T1000 165V300H0Z" fill="#96cbab"/><path d="M0 185Q151 235 300 170T600 180T920 166L1000 139V300H0Z" fill="#b7db87"/>
+<use href="#tree" x="39" y="181"/><use href="#tree" x="956" y="190"/><use href="#tree" transform="translate(904 195) scale(.7)"/>
+<path d="M0 222Q330 182 569 212T1000 194V300H0" fill="#bada78"/>
+<path d="M0 275Q240 223 566 267T1000 221V300H0" fill="#9ccc66"/></svg>
+<div id="bins"></div></div>
+<div id="unit"><span>한 번에</span><button data-size="1">1개씩</button><button data-size="5">5개씩</button></div></section>
+<footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">확인!</button><button id="next" class="go">다음 문제 →</button></footer></article></main>
+<dialog><h2>나의 사과 도장</h2><p>1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><button id="close" class="go">돌아가기</button></dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i)
+const titles=['모아 담기','똑같이','차이 찾기','옮겨 담기','과수원 탐정'],tones=['#bf482e','#2476aa','#21826b','#8653b0','#aa621d'],names=['나무','가','나','다'],key='thinklab.apples.v1'
+const sum=a=>a.reduce((x,y)=>x+y,0)
+let saved={n:0,done:[]}
+try{saved=JSON.parse(localStorage.getItem(key))||saved}catch{}
+let n,l,j,a,goal,initial,historyList,unit,won,drag,selected,hints
+function problem(i){
+ let m=Math.floor(i/10),k=i%10,g,r=[],start,tip,left=0
+ if(m===0){
+ g=[[3,4],[6,2],[4,6],[7,8],[11,7],[9,13],[8,5,7],[12,7,9],[9,14,11],[15,13,12]][k]
+ r=[k%2?'나에 '+g[1]+'개':'가에 '+g[0]+'개']
+ if(k>=6)r.push(k%2?'가와 다의 차이는 '+(g[0]-g[2])+'개 · 가가 더 많아요':'가와 나를 합하면 '+(g[0]+g[1])+'개')
+ if(k===8)r[1]='나와 다를 합하면 25개 · 나는 다보다 3개 많아요'
+ if(k===6)r[1]='가와 나를 합하면 13개'
+ tip=k<6?'정해진 바구니부터 채우고 남은 사과를 세어 봐요.':k===6?'가와 나의 합에서 가의 수를 빼 보세요.':'알려 준 수부터 빼고, 남은 두 바구니의 차이만큼 먼저 떼어 놓아요.'
+ }else if(m===1){
+ let [count,v,extra]=[[2,3,0],[2,5,0],[2,4,1],[3,4,0],[2,9,1],[3,6,0],[3,7,2],[3,9,1],[3,11,2],[3,14,1]][k]
+ g=Array(count).fill(v);left=extra
+ r=[extra?'똑같이 최대한 많이 담고, 남는 사과는 나무에 두어요.':'모두 따서 바구니마다 같은 수로 나눠요.']
+ if(k>=6)start=[v+extra+3,v-1,v-2,0]
+ tip='모든 바구니에 한 개씩 더 줄 수 없을 때까지 똑같이 나눠요.'
+ }else if(m===2){
+ g=[[4,2],[3,6],[6,4],[9,5],[6,11],[12,8],[13,8],[9,16],[18,10],[14,22]][k]
+ let d=g[0]-g[1]
+ r=[(d>0?'가에 나보다 ':'나에 가보다 ')+Math.abs(d)+'개 더 담아요.']
+ tip='더 담을 '+Math.abs(d)+'개를 먼저 놓고, 남은 사과를 두 곳에 똑같이 나눠요.'
+ }else if(m===3){
+ let [s,t]=[[[5,1],[3,3]],[[2,8],[5,5]],[[9,3],[6,6]],[[12,4],[10,6]],[[5,14],[11,8]],[[16,6],[8,14]],[[12,3,9],[8,8,8]],[[4,16,7],[9,9,9]],[[16,4,10],[7,14,9]],[[6,19,11],[16,8,12]]][k]
+ start=[0,...s];g=t
+ r=[k<3||k===6||k===7?'모든 바구니에 똑같이 담아요.':k<6?(t[0]>t[1]?'가에 나보다 ':'나에 가보다 ')+Math.abs(t[0]-t[1])+'개 더 담아요.':k===8?'나는 가의 2배 · 다는 가보다 2개 많아요.':'가는 나의 2배 · 다는 나보다 4개 많아요.']
+ tip=k<6?'많은 쪽에서 적은 쪽으로 1개를 옮기면 차이가 2개 줄어요.':k<8?'전체를 세 묶음으로 똑같이 나눌 때 한 묶음의 수를 구해요.':'다에 더 들어갈 수를 먼저 빼면 같은 크기의 네 묶음이 남아요.'
+ }else{
+ g=[[2,2,3],[4,2,4],[3,5,4],[4,6,8],[7,4,6],[5,9,7],[6,12,9],[11,7,14],[9,15,12],[12,8,17]][k]
+ r=[['다에 3개','가와 나는 같아요'],['나에 2개','가와 다는 같아요'],['가에 3개','나는 다보다 1개 많아요'],['나는 가보다 2개 많아요','다는 나보다 2개 많아요'],['가와 나의 합은 11','나와 다의 합은 10'],['가와 다의 합은 12','다는 가보다 2개 많아요'],['나는 가의 2배','다는 가보다 3개 많아요'],['가와 나의 합은 18','다는 나의 2배'],['가와 나의 합은 24','다에서 가로 3개 옮기면 가에 12개가 돼요'],['다는 나의 2배보다 1개 많아요','가에서 나로 2개 옮기면 둘이 같아져요']][k]
+ tip=['다를 먼저 채운 뒤 나머지를 반으로 나눠요.','나에 2개를 담은 뒤 남은 수를 똑같이 나눠요.','가를 채우고 나에 1개를 먼저 놓아 봐요.','가보다 나에 2개, 다에 4개가 더 있어요.','전체에서 가와 나의 합을 빼면 다가 남아요.','가와 다의 합에서 차이만큼 빼고 반으로 나눠요.','다에 더 들어갈 3개를 빼면 가가 네 묶음이에요.','다의 수를 먼저 찾고 반으로 나눠 봐요.','옮기기 전의 가는 12개보다 3개 적어요.','가에서 나로 2개를 옮기면 두 수의 차이가 4개 줄어요.'][k]
+ }
+ let total=sum(g)+left
+ return {goal:[left,...g],initial:start||[total,...g.map(()=>0)],rules:r,tip,total}
+}
+function art(i,v){
+ let base=i?'<path d="M28 107Q25 -26 100 7Q175 -26 172 107" fill="none" stroke="#995929" stroke-width="9" transform="translate(0 22) scale(1 .85)"/><ellipse cx="100" cy="110" rx="91" ry="19" fill="#84471e"/>':'<path d="M82 187L91 105H109L118 187Z" fill="#995936"/><path d="M100 164L55 106M100 156L145 106" stroke="#995936" stroke-width="10"/><rect x="3" y="8" width="194" height="141" rx="55" fill="#3d8648"/><rect x="5" y="3" width="190" height="133" rx="55" fill="#71b646"/><ellipse cx="82" cy="23" rx="54" ry="22" fill="#92cb50"/>'
+ let cols=i?(v<=15?5:6):(v<=25?5:v<=36?6:7),rows=Math.ceil(v/cols),step=Math.min(30,(i?148:164)/cols,(i?88:119)/rows)
+ base+=range(v).map(k=>'<use href="#apple" transform="translate('+(100+(k%cols-(Math.min(cols,v-cols*Math.floor(k/cols))-1)/2)*step)+' '+((i?102:119)-Math.floor(k/cols)*step)+') scale('+step/25+')"/>').join('')
+ if(i)base+='<path d="M12 110H188L171 180Q100 192 29 180Z" fill="#e8a24f" stroke="#985024" stroke-width="4"/><path d="M20 134H180M25 158H175M52 115L61 183M148 115L139 183" stroke="#bd7531" stroke-width="5"/><rect x="6" y="108" width="188" height="16" rx="8" fill="#ffcc72" stroke="#995226" stroke-width="4"/><circle cx="100" cy="149" r="29" fill="'+tones[i-1]+'" stroke="#fff2c5" stroke-width="4"/><text x="100" y="159" text-anchor="middle" fill="white" font-size="30">'+names[i]+'</text>'
+ return '<svg viewBox="0 0 200 194" aria-hidden="true">'+base+'</svg>'
+}
+function mark(s){return s.replace(/(^|[ ·])([가나다])(?=에서|로 |에 |와 |보다 |는 |의 |가 |를 |가$|다$| 쪽| →| ·| [0-9]+개)/g,'$1($2)')}
+function say(s){$('#msg').textContent=mark(s)}
+function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
+function start(i){
+ n=i;l=Math.floor(i/10);j=i%10;won=false;historyList=[];unit=1;selected=null;hints=0;clear()
+ let p=problem(i);goal=p.goal;initial=p.initial;a=initial.slice()
+ saved.n=n;save()
+ $('#number').textContent=['기초','응용','도전'][j<3?0:j<6?1:2]+'　'+(j+1)+' / 10'
+ $('#label').textContent='모두 '+p.total+'개'
+ $('article h2').textContent=['사과를 모두 따서 나누어 담아요.','바구니마다 똑같이 나누어요.','차이에 맞게 모두 나누어 담아요.','바구니 사이에서 사과를 옮겨요.','두 단서에 맞게 모두 나누어 담아요.'][l]
+ $('#rules').innerHTML=p.rules.map(s=>'<span>'+mark(s).replace(/\(([가나다])\)/g,(_,v)=>'<b style="color:white;background:'+tones[names.indexOf(v)-1]+';border-radius:50%;display:inline-block;width:1.45em;line-height:1.45">'+v+'</b>')+'</span>').join('')
+ all('nav button').forEach((b,i)=>b.classList.toggle('active',i===l))
+ render();say(l===3?'보낼 바구니를 누른 뒤 받을 바구니를 눌러요.':'바구니를 누르거나 나무에서 사과를 끌어 담아요.')
+}
+function render(){
+ $('article').classList.toggle('win',won)
+ $('#bins').className=a.length===3?'two':''
+ $('#bins').innerHTML=a.map((v,i)=>'<div class="bin"><div class="badge">'+names[i]+' <b>'+v+'</b>개</div><button class="place" data-bin="'+i+'" aria-label="'+names[i]+' '+v+'개" '+(won?'disabled':'')+'>'+art(i,v)+'</button>'+(i?'<div class="controls"><button aria-label="'+names[i]+' 빼기" data-minus="'+i+'" '+(won||v<unit?'disabled':'')+'>−</button><button aria-label="'+names[i]+' 담기" data-plus="'+i+'" '+(won||a[0]<unit?'disabled':'')+'>＋</button></div>':'')+'</div>').join('')
+ all('[data-size]').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.size===unit);b.disabled=won})
+ $('#undo').disabled=!historyList.length||won
+ $('#hint').hidden=$('#check').hidden=won;$('#next').hidden=!won
+ $('#next').textContent=n===49?'도장 목록':j===9?'다음 단계 →':'다음 문제 →'
+}
+function move(from,to){
+ if(won||from===to)return
+ selected=null;render()
+ if(a[from]<unit)return say(unit===5?'5개보다 적어요. 1개씩으로 바꿔 봐요.':'옮길 사과가 없어요.')
+ historyList.push(a.slice());a[from]-=unit;a[to]+=unit;render()
+ say(names[from]+' → '+names[to]+'　'+unit+'개 이동 · 다 담았으면 확인을 눌러요.')
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)all('.place')[to].animate([{translate:'0 -8px'},{translate:'0 0'}],{duration:220})
+}
+function tap(i){
+ if(won)return
+ if(selected!==null){
+ if(i!==selected)return move(selected,i)
+ selected=null;render();return say('선택을 풀었어요.')
+ }
+ if(i&&a[0]>=unit)return move(0,i)
+ if(a[i]<unit)return say(unit===5?'1개씩으로 바꿔 봐요.':'사과가 있는 바구니를 선택해요.')
+ selected=i;all('.place')[i].style.filter='drop-shadow(0 0 6px #ffde23)';say(names[i]+'에서 사과를 받을 곳을 눌러요.')
+}
+const bins=$('#bins')
+function clear(){drag?.el?.remove();drag=null;all('.over').forEach(b=>b.classList.remove('over'))}
+function hit(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('.place')}
+bins.onpointerdown=e=>{
+ let b=hit(e);if(!b||won||e.button||!e.isPrimary)return
+ drag={i:+b.dataset.bin,x:e.clientX,y:e.clientY,id:e.pointerId};bins.setPointerCapture(e.pointerId)
+}
+bins.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ if(!drag.el&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){
+ let b=document.createElement('div');b.className='ghost badge';b.textContent='🍎 × '+unit;document.body.append(b);drag.el=b}
+ if(drag.el){drag.el.style.left=e.clientX+'px';drag.el.style.top=e.clientY+'px';all('.over').forEach(b=>b.classList.remove('over'));hit(e)?.classList.add('over')}
+}
+bins.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ let {i,el}=drag,b=hit(e);clear()
+ if(!el)return tap(i)
+ if(b)move(i,+b.dataset.bin)
+}
+bins.onpointercancel=bins.onlostpointercapture=clear
+bins.onclick=e=>{
+ let b=e.target.closest('button');if(!b||won)return
+ let d=b.dataset
+ if(d.plus)move(0,+d.plus)
+ if(d.minus)move(+d.minus,0)
+ if(d.bin!==undefined&&e.detail===0)tap(+d.bin)
+}
+all('[data-size]').forEach(b=>b.onclick=()=>{unit=+b.dataset.size;selected=null;render();say(unit+'개씩 옮겨요. 빼기 버튼을 누르면 나무로 돌아가요.')})
+function solved(){return a.every((x,i)=>x===goal[i])}
+function hint(){
+ if(solved())return say('잘 담았어요! 확인을 눌러요.')
+ if(hints++%2===0)return say(problem(n).tip)
+ let x=a.findIndex((v,i)=>v>goal[i]),y=a.findIndex((v,i)=>v<goal[i])
+ say(names[x]+'에서 '+names[y]+' 쪽으로 사과를 조금 옮겨 봐요.')
+}
+function check(){
+ if(won)return
+ if(!solved()){
+ if(l!==1&&a[0])return say('나무에 '+a[0]+'개 남았어요. 모두 담아 봐요.')
+ if(l===1)return say(a[0]>=a.length-1?'모든 바구니에 하나씩 더 담을 수 있어요.':'각 바구니의 사과 수가 같은지 살펴봐요.')
+ if(l===2)return say('지금 두 바구니의 차이는 '+Math.abs(a[1]-a[2])+'개예요. 어느 쪽이 더 많아야 할까요?')
+ return hint()
+ }
+ won=true;selected=null
+ if(!saved.done.includes(n))saved.done.push(n)
+ save();render();say(saved.done.length===50?'사과 도장 50개 완성!':a.slice(1).join(' + ')+' = '+sum(a.slice(1))+'개'+(a[0]?' · 남은 사과 '+a[0]+'개':'')+'　★ 참 잘했어요!')
+}
+$('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
+all('nav button').forEach((b,k)=>b.onclick=()=>start(k*10))
+$('#reset').onclick=()=>start(n)
+$('#undo').onclick=()=>{a=historyList.pop();selected=null;render();say('한 번 되돌렸어요.')}
+$('#check').onclick=check;$('#hint').onclick=hint
+$('#next').onclick=()=>n===49?menu():start(n+1)
+function menu(){
+ $('#list').innerHTML=titles.map((s,i)=>'<strong>'+s+'　'+saved.done.filter(k=>Math.floor(k/10)===i).length+'/10</strong>'+range(10).map(v=>{let k=i*10+v;return '<button class="'+(saved.done.includes(k)?'done ':'')+(n===k?'current':'')+'">'+(v+1)+'</button>'}).join('')).join('')
+ all('#list button').forEach((b,k)=>b.onclick=()=>{$('dialog').close();start(k)})
+ $('dialog').showModal()
+}
+$('#stars').onclick=menu;$('#close').onclick=()=>$('dialog').close()
+start(saved.n)
+</script></body></html>

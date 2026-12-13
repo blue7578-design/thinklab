@@ -1,0 +1,206 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>숫자 징검다리 · 생각 놀이터</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:linear-gradient(#9cdae5,#e2f7eb 62%,#fff1be);color:#233f55;font:700 clamp(15px,1.6vw,20px) "Malgun Gothic",sans-serif;word-break:keep-all;user-select:none;-webkit-user-select:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{width:min(1140px,96%);margin:auto;padding:1.6vh 0}
+button,a{font:inherit;color:inherit;background:white;border:2px solid transparent;cursor:pointer;text-decoration:none;box-shadow:0 3px #23475b20;padding:10px 15px;border-radius:16px;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:4px solid #f49534}svg{display:block}
+header,nav,footer,.row,.flex,.line{display:flex;align-items:center;justify-content:center;gap:10px}
+header{justify-content:space-between}h1{font-size:1.5em;margin:0;display:flex;align-items:center;gap:10px;color:#1a4c6a;text-shadow:0 2px white}
+nav{gap:7px;margin:2vh 0}nav button{flex:1;padding:11px 2px;border-radius:30px;font-size:.9em}nav b{display:inline-grid;place-items:center;border-radius:50%;background:var(--t);color:#fff;width:1.6em;height:1.6em;margin-right:6px}
+nav .active,.go{background:#146b65;color:white;box-shadow:0 4px #104a49}
+#stars{color:#92501c}article,dialog{background:#fffef8;border:3px solid white;box-shadow:0 7px #46748928,0 15px 35px #33749f17;border-radius:28px;color:inherit;text-align:center;padding:1.7vh 1.5vw}
+article{position:relative;overflow:hidden}
+h2{margin:0;flex:1;font-size:1.19em}#number,#label{background:#e0f4ff;color:#215f81;font-size:.9em;padding:8px 15px;border-radius:14px}
+#label{background:#ffedbf;color:#734c21}
+footer{min-height:52px}footer button{background:#e5f2f8}#hint{background:#ffe6a2;color:#724417}#msg{flex:1;font-size:.94em;line-height:1.45;color:#28546b}
+dialog{width:min(94%,660px);padding:20px}dialog::backdrop{background:#18395088}#list{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:10px 0 20px}#list strong{grid-column:1/-1;text-align:left;margin-top:7px}#list button{padding:8px 0;background:#eaf4fc;border-radius:10px}#list .done{background:#ffe293;color:#82420b}#list .current{border-color:#126487}
+[hidden]{display:none!important}
+#game{display:flex;flex-direction:column;justify-content:center;gap:1.6vh}
+.win #msg{color:#12674e}
+.ghost{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-60%) rotate(-6deg);opacity:.95}
+#stars{white-space:nowrap}
+#list button.done{background:#ffdf87;color:#603c1c}
+#list button.current{border-color:#187069}
+#list button:nth-child(11n+8),#list button:nth-child(11n+9),#list button:nth-child(11n+10),#list button:nth-child(11n+11){border-bottom:3px solid #e28a35}
+footer .go{background:#146b65}
+body:before{content:"";position:fixed;bottom:0;left:0;width:100%;height:12vh;background:radial-gradient(ellipse at 15% 150%,#79b89a 0 45%,transparent 46%),radial-gradient(ellipse at 86% 150%,#9ccd80 0 50%,transparent 51%);z-index:-1}
+@media(max-height:680px){main{padding:1vh 0}body{font-size:15px}nav{margin:1.3vh 0}button,a,nav button{padding:8px 7px}#game{min-height:0;gap:1vh;margin:1vh 0}#station{height:34vh;min-height:170px}#rules span{padding:5px 9px}article{padding:1vh 1vw}footer{min-height:42px}#tray{min-height:48px}}
+@media(max-width:740px),(orientation:portrait){
+body{font-size:clamp(13px,3.4vw,18px)}main{padding:10px 0}header{gap:4px}header h1{font-size:1.2em;gap:4px}h1 svg{width:28px}button,a{padding:8px 7px}nav{gap:4px;margin:13px 0}nav button{font-size:clamp(11px,2.7vw,16px);display:grid;justify-items:center;padding:7px 2px;border-radius:13px;gap:4px}nav b{margin:0}
+.row{flex-wrap:wrap;gap:5px}h2{order:3;flex-basis:100%;font-size:1.15em}#number,#label{padding:5px 10px}
+#rules.many{gap:5px}#rules span{font-size:.92em}#tray{gap:7px}#tray button{min-width:44px;padding:7px 10px}footer{flex-wrap:wrap;gap:6px;min-height:0}#msg{order:-1;flex-basis:100%;margin:3px 0}#list{gap:3px}dialog{padding:10px}
+}
+body{background:linear-gradient(#b7e6ee,#fff7ce 76%,#e3efbb)}
+#game{margin:1.2vh 0;gap:1.2vh}
+#rules{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#rules span{padding:7px 13px;background:#eef5d9;color:#385c29;border-radius:14px}
+#river{height:clamp(254px,43vh,420px);position:relative;background:linear-gradient(#6cc8d9,#a3e5e4 42%,#69ccdd);border-radius:24px;isolation:isolate;overflow:hidden;container-type:size}
+#water,#path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+#cols{position:absolute;inset:0 12% 3%;display:flex;justify-content:space-evenly}
+.col{flex:1;display:grid;grid-template-rows:12% repeat(3,1fr);place-items:center;min-width:0}
+.col>b{color:#144561;font-size:.92em;background:#ecffffc9;border-radius:15px;padding:2px 10px}
+.stone{position:relative;background:linear-gradient(150deg,#fffef2,#d9e3de);box-shadow:0 5px #809da4,0 9px #33889b66;border:3px solid #fff;width:84%;max-width:35cqh;height:73%;border-radius:49% 43% 45% 41%;padding:0;font-size:clamp(17px,2.4cqw,28px);color:#213f56}
+.stone:hover,.stone.now{border-color:#198478;background:#dcfff2}
+.stone.on{background:#ffe598;border-color:#fffbde;box-shadow:0 5px #c4883e,0 8px #277d9066;color:#71391b}
+.stone i{position:absolute;right:-4%;top:-21%;color:#fced68;font-style:normal;-webkit-text-stroke:1.3px #99500a;font-size:1.2em}
+.bank{position:absolute;top:44%;width:11.5%;font-size:.9em;color:#27582b;display:grid;gap:5px}
+.bank b{font-size:1.36em}#finish{right:0}
+#frog{position:absolute;width:min(9cqw,21cqh);transform:translate(-50%,-90%);pointer-events:none;z-index:2;filter:drop-shadow(0 3px 0 #21623647)}
+#trail{min-height:2.3em;display:flex;justify-content:center;align-items:center;gap:.5em;flex-wrap:wrap;color:#1a655e}
+#trail b{background:#e3f3eb;border-radius:10px;padding:.3em .6em}
+@media(max-width:740px){#river{height:clamp(255px,39vh,390px)}.stone{width:93%;font-size:clamp(14px,4.3cqw,21px);border-width:2px;height:64%}.col>b{font-size:12px;padding:3px 2px}.bank{font-size:11px}.bank b{font-size:14px}#trail{gap:3px;font-size:12px}#trail b{padding:4px}#river.math .stone{font-size:3.65cqw}}
+@media(max-height:680px) and (min-width:741px){#river{min-height:200px;height:42vh}}
+#frog.jumped{width:min(7.5cqw,16cqh)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.stone{width:75%;height:64%;max-width:30cqh}
+.col>b{font-size:clamp(17px,2cqw,25px);line-height:1.15;padding:3px 12px;background:#f0ffff;color:#103956;box-shadow:0 2px #2d8da250}
+#river.steps .col>b{font-size:clamp(22px,2.8cqw,33px);font-weight:900}
+.col{grid-template-rows:16% repeat(3,1fr)}
+#cols{top:1.5%}
+#frog.jumped{width:min(6.4cqw,14cqh)}
+@media(max-width:740px){.stone{width:87%;height:58%}.col>b{font-size:clamp(13px,3.7cqw,19px);padding:4px 5px}#river.steps .col>b{font-size:clamp(18px,5cqw,23px)}}
+
+</style></head><body>
+<main><header><a href="home.html">← 놀이터 지도</a><h1>🐸 숫자 징검다리</h1><button id="stars"></button></header>
+<nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
+<section id="game"><div id="rules"></div>
+<div id="river">
+<svg id="water" viewBox="0 0 1000 320" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<pattern id="waves" width="180" height="68" patternUnits="userSpaceOnUse"><path d="M12 14q20 9 40 0t40 0M104 46q16 7 32 0t32 0" fill="none" stroke="#eeffff" opacity=".49" stroke-width="3"/></pattern>
+<g id="shore"><path d="M0 0H111Q72 59 109 109T103 235Q80 278 118 320H0" fill="#b1da6b" stroke="#ffeba4" stroke-width="12"/>
+<path d="M0 0H65Q29 67 66 110L0 138ZM0 225Q73 244 68 320H0" fill="#8cc957"/>
+<g fill="#49894d"><path d="M37 55Q4 38 6 18Q34 26 37 55Q34 25 67 10Q63 40 37 55M30 303Q13 273 4 275Q23 269 30 303Q32 267 63 258Q62 285 30 303"/></g>
+<g fill="white"><circle cx="35" cy="32" r="12"/><circle cx="55" cy="277" r="10"/></g><g fill="#ffb33e"><circle cx="35" cy="32" r="6"/><circle cx="55" cy="277" r="5"/></g></g>
+</defs><rect width="1000" height="320" fill="url(#waves)"/><use href="#shore"/><use href="#shore" transform="translate(1000 320) rotate(180)"/></svg>
+<svg id="path" viewBox="0 0 1000 320" preserveAspectRatio="none"><polyline fill="none" stroke="#fffde3" stroke-width="7" stroke-dasharray="10 8"/></svg>
+<div class="bank">출발<b id="from"></b></div><div class="bank" id="finish">도착<b id="to"></b></div><div id="cols"></div>
+<svg id="frog" viewBox="0 0 100 87" aria-label="개구리"><g stroke="#296345" stroke-width="4" fill="#7dd450"><ellipse cx="50" cy="65" rx="41" ry="17"/><ellipse cx="50" cy="60" rx="27" ry="23" fill="#fff3bc"/><rect x="6" y="19" width="88" height="46" rx="23"/><circle cx="27" cy="21" r="17"/><circle cx="73" cy="21" r="17"/></g><g fill="white"><circle cx="27" cy="21" r="12"/><circle cx="73" cy="21" r="12"/></g><circle cx="30" cy="22" r="6"/><circle cx="76" cy="22" r="6"/><path d="M34 43Q50 58 66 43" fill="none" stroke="#295541" stroke-width="4" stroke-linecap="round"/><g fill="#ff9c83"><ellipse cx="20" cy="43" rx="7" ry="4"/><ellipse cx="80" cy="43" rx="7" ry="4"/></g></svg>
+</div><div id="trail"></div></section>
+<footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">확인!</button><button id="next" class="go">다음 문제 →</button></footer></article></main>
+<dialog><h2>나의 별 도장</h2><p>1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><button id="close" class="go">돌아가기</button></dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i)
+const key='thinklab.stream.v1'
+const tasks=[[1,[[4,0,3],[8,5,2],[10,5,7]],["+2","+2","+2"],[[2,1,2]],7,[]],[9,[[6,7,4],[6,5,8],[4,3,0]],["−2","−2","−2"],[[1,1,1]],3,[]],[2,[[5,8,6],[9,5,8],[11,8,14]],["+3","+3","+3"],[[0,2,0]],11,[]],[28,[[20,24,22],[22,21,20],[16,13,15],[14,9,12]],["−4","−4","−4","−4"],[[1,2,0,2]],12,[]],[7,[[12,13,11],[6,10,12],[11,18,15],[13,10,11]],["+5","−2","+5","−2"],[[0,1,2,0]],13,[]],[35,[[28,29,26],[29,32,28],[27,23,26],[25,29,30]],["−6","+3","−6","+3"],[[1,1,2,1]],29,[]],[6,[[13,12,14],[7,8,9],[11,16,17],[16,15,12],[19,15,17]],["+7","−4","+7","−4","+7"],[[0,2,1,2,0]],19,[]],[69,[[63,61,58],[62,66,63],[58,54,63],[64,63,67],[55,50,60]],["−8","+5","−8","+5","−8"],[[1,1,0,1,0]],55,[]],[18,[[32,30,29],[21,24,23],[30,27,26],[39,37,42],[27,37,32]],["+12","−7","+4","+12","−7"],[[1,2,1,0,2]],32,[]],[97,[[80,77,82],[86,91,89],[82,85,86],[70,67,73],[83,79,76]],["−15","+9","−6","−15","+9"],[[2,1,1,0,1]],79,[]],[0,[[["2+2",4],["7−2",5],["4−2",2]],[["8−3",5],["6−5",1],["1+2",3]],[["2+2",4],["1+1",2],["3−2",1]]],["큰 수","큰 수","큰 수"],[[1,0,0]],0,[]],[0,[[["5+2",7],["5−3",2],["5−2",3]],[["2+5",7],["4−1",3],["9−5",4]],[["5−1",4],["10−5",5],["5−4",1]]],["작은 수","작은 수","작은 수"],[[1,1,2]],0,[]],[0,[[["1+2",3],["1+5",6],["7−3",4]],[["3−2",1],["2+3",5],["4+4",8]],[["5−4",1],["7−4",3],["5+2",7]]],["큰 수","큰 수","큰 수"],[[1,2,2]],0,[]],[0,[[["11+9",20],["16−8",8],["13−12",1]],[["1+7",8],["14−10",4],["9−7",2]],[["11+4",15],["13+10",23],["1+9",10]],[["7+11",18],["12+9",21],["5+5",10]]],["작은 수","작은 수","작은 수","작은 수"],[[2,2,2,2]],0,[]],[0,[[["4+12",16],["6+8",14],["14−4",10]],[["3+6",9],["14−3",11],["7+3",10]],[["16−4",12],["22−15",7],["20−15",5]],[["4+4",8],["4+8",12],["10+11",21]]],["큰 수","작은 수","큰 수","작은 수"],[[0,0,0,0]],0,[]],[0,[[["6+11",17],["2−1",1],["2+6",8]],[["10−1",9],["4−3",1],["16−14",2]],[["9+12",21],["23−15",8],["2+10",12]],[["4−2",2],["13−12",1],["10−7",3]]],["작은 수","큰 수","작은 수","큰 수"],[[1,0,1,2]],0,[]],[0,[[["6×6",36],["14+9",23],["7+21",28]],[["9×6",54],["5×9",45],["6+12",18]],[["36−22",14],["53−31",22],["32+1",33]],[["8×2",16],["39+14",53],["36+22",58]]],["큰 수","작은 수","큰 수","작은 수"],[[0,2,2,0]],0,[]],[0,[[["36+4",40],["39−25",14],["8×7",56]],[["7×6",42],["9−6",3],["8×6",48]],[["2+1",3],["26+16",42],["7×7",49]],[["12−7",5],["3×2",6],["23−15",8]]],["작은 수","큰 수","작은 수","큰 수"],[[1,2,0,2]],0,[]],[0,[[["23−20",3],["7×9",63],["62−37",25]],[["16+9",25],["37+19",56],["7+15",22]],[["39−18",21],["15+16",31],["8×8",64]],[["61−38",23],["18−15",3],["4×3",12]]],["큰 수","작은 수","큰 수","작은 수"],[[1,2,2,1]],0,[]],[0,[[["3×9",27],["6×6",36],["7×7",49]],[["8×5",40],["6+8",14],["32+20",52]],[["43−33",10],["28+1",29],["41−16",25]],[["21−15",6],["9×2",18],["12+11",23]]],["작은 수","큰 수","작은 수","큰 수"],[[0,2,0,2]],0,[]],[0,[[3,4,2],[1,4,3],[4,2,3]],["+","+","+"],[[0,0,2],[1,0,1],[2,0,0],[2,2,1]],7,[]],[0,[[3,1,5],[2,3,5],[4,2,5]],["+","+","+"],[[0,1,2],[1,2,2],[2,0,0]],11,[]],[0,[[4,3,2],[5,4,3],[3,5,4]],["+","+","+"],[[0,0,2],[0,1,1],[1,0,1]],13,[]],[0,[[9,11,4],[2,10,13],[9,6,5],[11,8,1]],["+","+","+","+"],[[0,1,1,1],[1,0,0,0],[2,2,2,0]],33,[]],[0,[[1,13,5],[1,7,9],[11,5,12],[8,10,1]],["+","+","+","+"],[[0,2,2,1],[1,1,0,2],[2,1,2,0]],32,[]],[0,[[10,8,9],[10,2,5],[8,13,9],[11,12,3]],["+","+","+","+"],[[0,0,2,1]],41,[]],[0,[[5,23,21],[1,22,9],[10,2,11],[6,7,18],[10,9,22]],["+","+","+","+","+"],[[1,0,2,2,2],[1,1,1,0,2],[1,1,1,2,0]],75,[]],[0,[[12,24,1],[18,24,16],[1,18,3],[18,23,2],[9,8,20]],["+","+","+","+","+"],[[2,1,2,2,1]],38,[]],[0,[[17,15,13],[25,3,9],[12,5,11],[7,13,16],[4,18,14]],["+","+","+","+","+"],[[0,0,2,2,0],[1,0,0,0,2],[2,0,1,2,2]],73,[]],[0,[[7,22,13],[11,5,10],[9,12,23],[9,14,1],[10,16,2]],["+","+","+","+","+"],[[1,1,2,1,0],[1,2,1,1,1],[1,2,2,0,0]],74,[]],[2,[[-3,4,3],[-1,-3,2],[-1,1,3]],["±","±","±"],[[1,2,1]],9,[]],[2,[[-3,3,1],[-2,3,-3],[1,2,-3]],["±","±","±"],[[2,1,1]],8,[]],[4,[[-1,3,1],[-3,4,3],[4,-2,-3]],["±","±","±"],[[2,1,0]],13,[]],[13,[[-4,-3,3],[4,2,-2],[8,3,-4],[-7,5,-3]],["±","±","±","±"],[[0,1,0,1]],24,[]],[15,[[8,2,6],[1,5,4],[2,6,5],[-5,1,-1]],["±","±","±","±"],[[0,1,1,1]],35,[]],[22,[[-2,-5,8],[3,5,1],[4,1,-2],[1,8,-2]],["±","±","±","±"],[[2,0,2,1]],39,[]],[20,[[-1,4,-2],[2,3,4],[-8,-9,-4],[2,3,4],[13,-4,-7]],["±","×","±","×","±"],[[2,1,2,0,1]],96,[]],[15,[[13,4,1],[2,3,4],[3,1,8],[2,3,4],[6,-6,-8]],["±","×","±","×","±"],[[0,0,1,1,0]],177,[]],[20,[[-5,-2,13],[2,3,4],[-11,12,9],[2,3,4],[14,-12,3]],["±","×","±","×","±"],[[1,1,1,0,0]],146,[]],[13,[[-6,-9,4],[2,3,4],[2,-1,-5],[2,3,4],[3,-6,7]],["±","×","±","×","±"],[[2,0,1,0,0]],69,[]],[2,[[3,2,-2],[-1,4,2],[-1,1,-3]],["±","±","±"],[[1,2,1]],7,[0,0,1]],[2,[[1,2,4],[4,-2,-3],[-1,-2,4]],["±","±","±"],[[1,0,1]],6,[0,0,0]],[4,[[-2,-1,1],[3,-1,-2],[1,2,-3]],["±","±","±"],[[2,1,0]],5,[2,2,1]],[16,[[4,-1,-5],[-5,4,2],[-7,8,4],[8,1,-3]],["±","±","±","±"],[[1,2,2,1]],22,[0,0,2,0]],[22,[[3,-4,2],[5,4,3],[-2,-6,8],[1,-1,-3]],["±","±","±","±"],[[2,2,2,1]],34,[1,0,2,2]],[22,[[8,6,-4],[-7,-4,5],[-4,4,6],[2,1,-2]],["±","±","±","±"],[[0,1,0,1]],23,[2,0,1,1]],[11,[[-2,10,-10],[2,3,4],[-7,2,-2],[2,3,4],[-10,-6,-4]],["±","×","±","×","±"],[[2,1,1,2,1]],14,[2,0,0,1,2]],[16,[[-8,-11,-4],[2,3,4],[-4,5,-5],[2,3,4],[-8,7,-12]],["±","×","±","×","±"],[[1,2,2,1,0]],37,[0,1,1,1,1]],[18,[[-4,11,10],[2,3,4],[-10,-13,12],[2,3,4],[-11,13,2]],["±","×","±","×","±"],[[0,1,0,1,0]],85,[1,0,0,2,1]],[17,[[-12,-13,-6],[2,3,4],[-7,-9,-6],[2,3,4],[-6,12,-2]],["±","×","±","×","±"],[[1,2,2,1,1]],42,[0,1,2,0,2]]]
+const titles=['한 걸음씩','비교 건너기','합 만들기','계산 여행','별 찾기']
+let base,grid,signs,goal,target,stars,trace
+function setup(){
+ ;[base,grid,signs,[goal],target,stars]=tasks[n];a=[]
+ $('h2').textContent=['위에 적힌 대로 계산한 수를 밟아요.','각 줄에서 값이 가장 크거나 작은 식을 골라요.','목표는 '+target+'! 밟은 수를 모두 더해요.',base+'에서 시작해 '+target+'에 도착해요.',target+'에 도착하며 별을 딱 1개 모아요.'][l]
+ $('#rules').innerHTML='<span>'+['출발 수부터 왼쪽에서 오른쪽으로 한 줄씩 건너요.','각 줄 위의 ‘큰 수’ 또는 ‘작은 수’를 확인해요.','세로줄마다 돌을 하나씩만 골라요.','밟는 순서대로 계산해요. 계산 결과는 0 이상이어야 해요.','옆이나 대각선으로 한 줄씩 가요. 계산 결과는 0 이상이어야 해요.'][l]+'</span>'
+ $('#from').textContent=l===1?'▶':base;$('#to').textContent=l<2?'⚑':target
+ $('#river').classList.toggle('math',l===1);$('#river').classList.toggle('steps',l===0)
+ $('#cols').innerHTML=grid.map((c,i)=>'<div class="col"><b>'+(l<2?signs[i]:i+1+'번째')+'</b>'+c.map((v,r)=>'<button class="stone" data-i="'+i+'" data-r="'+r+'">'+label(i,r)+(stars[i]===r?'<i>★</i>':'')+'</button>').join('')+'</div>').join('')
+ say('첫 번째 세로줄에서 돌을 골라요.')
+}
+function label(i,r){
+ let v=grid[i][r];if(l===1)return v[0]
+ if(l<3)return v
+ return signs[i]==='×'?'×'+v:v<0?'−'+(-v):'+'+v
+}
+function calc(p){
+ let x=base
+ return p.map((r,i)=>{let v=grid[i][r];return x=l===0?v:l===1?v[1]:signs[i]==='×'?x*v:x+v})
+}
+const count=p=>p.filter((r,i)=>stars[i]===r).length
+function step(i,r){
+ if(won)return
+ if(i>a.length)return say('한 줄씩 차례로 건너요.')
+ if(l===4&&i&&Math.abs(a[i-1]-r)>1)return say('위에서 아래로 두 칸을 건너뛸 수 없어요.')
+ if(a[i]===r){record();a=a.slice(0,i)}
+ else{let p=[...a.slice(0,i),r];if(calc(p).at(-1)<0)return say('빼고 나면 0보다 작아져요. 다른 돌을 찾아요.');record();a=p}
+ render();say(a.length===grid.length?'도착할 준비가 됐어요. 확인을 눌러요.':'앞의 돌을 다시 누르면 그곳부터 바꿀 수 있어요.')
+}
+$('#cols').onclick=e=>{let b=e.target.closest('button');if(b)step(+b.dataset.i,+b.dataset.r)}
+function paint(){
+ let points=[[55,134],...a.map((r,i)=>[120+760*(i+.5)/grid.length,85+85.6*r])]
+ if(won)points.push([945,134])
+ $('#path polyline').setAttribute('points',points.join(' '))
+ let f=$('#frog'),[x,y]=points.at(-1),old=f.getBoundingClientRect();f.classList.toggle('jumped',!won&&a.length>0)
+ let jumped=!won&&a.length
+ if(jumped){
+  const stone=all('.col')[a.length-1].querySelectorAll('.stone')[a.at(-1)],river=$('#river')
+  f.style.left=(stone.getBoundingClientRect().left-river.getBoundingClientRect().left+stone.offsetWidth*.10)/river.offsetWidth*100+'%'
+  f.style.top=(stone.getBoundingClientRect().top-river.getBoundingClientRect().top+stone.offsetHeight*.31)/river.offsetHeight*100+'%'
+ }else{
+  f.style.left=x/10+'%';f.style.top=(y-8)/3.2+'%'
+ }
+ let b=f.getBoundingClientRect()
+ f.getAnimations().forEach(x=>x.cancel())
+ if((a.length||won)&&!matchMedia('(prefers-reduced-motion:reduce)').matches)f.animate([{translate:(old.x-b.x)+'px '+(old.y-b.y)+'px'},{translate:(old.x-b.x)/2+'px '+((old.y-b.y)/2-18)+'px'},{translate:'0 0'}],{duration:260})
+ all('.stone').forEach(b=>{let i=+b.dataset.i,r=+b.dataset.r;b.classList.toggle('on',a[i]===r);b.classList.toggle('now',!won&&i===a.length);b.setAttribute('aria-pressed',a[i]===r)})
+ trace=calc(a)
+ $('#trail').innerHTML=(l===4?'★ '+count(a)+' / 1　':'')+(l===1?'':base+' → ')+grid.map((_,i)=>'<b>'+(i>=a.length?'？':l===1?label(i,a[i]):trace[i])+'</b>').join(' → ')
+}
+window.addEventListener('resize',()=>{if(a?.length&&!won){paint();$('#frog').getAnimations().forEach(m=>m.cancel())}})
+function valid(p){return p.length===grid.length&&(l<2?p.every((r,i)=>r===goal[i]):calc(p).at(-1)===target&&(l!==4||count(p)===1))}
+function solve(p){
+ if(p.length===grid.length)return valid(p)?p:null
+ for(let r of [0,1,2]){
+ if(l===4&&p.length&&Math.abs(p.at(-1)-r)>1)continue
+ let z=[...p,r];if(calc(z).at(-1)<0||l===4&&count(z)>1)continue
+ let v=solve(z);if(v)return v
+ }return null
+}
+function hint(){
+ if(valid(a))return '준비됐어요! 확인을 눌러요.'
+ let i=a.length;while(i&&!solve(a.slice(0,i)))i--
+ if(l===0)return (i+1)+'번째 줄에서 '+(i?grid[i-1][goal[i-1]]:base)+' '+signs[i]+' = ?'
+ if(l===1)return (i+1)+'번째 줄은 위에서부터 '+grid[i].map(c=>c[1]).join(', ')+' 순서예요. '+signs[i]+'를 찾아요.'
+ let p=solve(a.slice(0,i))
+ return (i+1)+'번째 줄에서 '+['맨 위','가운데','맨 아래'][p[i]]+' 돌을 밟아 봐요.'
+}
+function judge(){
+ if(a.length<grid.length)return '마지막 줄까지 길을 이어요.'
+ if(valid(a))return ''
+ if(l<2)return hint()
+ if(l===4&&count(a)!==1)return '별이 '+count(a)+'개예요. 별을 딱 한 번만 밟아요.'
+ return '지금은 '+trace.at(-1)+'이에요. 목표보다 '+Math.abs(target-trace.at(-1))+(target>trace.at(-1)?'만큼 작아요.':'만큼 커요.')
+}
+function celebrate(){say(saved.done.length===50?'별 도장 50개 완성!':l===1?'★ 성공! 고른 식의 값은 '+trace.join(', ')+'이에요.':'★ 시냇물을 건넜어요!')}
+const tones=['#bd5134','#2079ab','#24845b','#8859ae','#ac601a']
+let saved={n:0,done:[]}
+try{saved=JSON.parse(localStorage.getItem(key))||saved}catch{}
+let n,l,j,t,won,historyList,a,sel,q
+function say(s){$('#msg').textContent=s}
+function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
+function start(i){
+ n=i;l=Math.floor(i/10);j=i%10;t=j<3?0:j<6?1:2;saved.n=n;save()
+ historyList=[];won=false;sel=null
+ $('#number').textContent=['기초','응용','도전'][t]+'　'+(j+1)+' / 10'
+ $('#label').textContent=titles[l]
+ all('nav button').forEach((b,k)=>b.classList.toggle('active',k===l))
+ setup();render()
+}
+function render(){
+ $('article').classList.toggle('win',won)
+ $('#undo').disabled=won||!historyList.length
+ $('#hint').hidden=$('#check').hidden=won;$('#next').hidden=!won
+ $('#next').textContent=n===49?'별 도장 목록':j===9?'다음 단계 →':'다음 문제 →'
+ paint()
+}
+function record(){historyList.push([a.slice(),sel])}
+function check(){
+ if(won)return
+ let error=judge()
+ if(error)return say(error)
+ won=true;sel=null;if(!saved.done.includes(n))saved.done.push(n)
+ save();render();celebrate()
+}
+$('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
+all('nav button').forEach((b,k)=>b.onclick=()=>start(k*10))
+$('#reset').onclick=()=>start(n)
+$('#undo').onclick=()=>{[a,sel]=historyList.pop();render();say('한 번 되돌렸어요.')}
+$('#check').onclick=check;$('#hint').onclick=()=>say(hint())
+$('#next').onclick=()=>n===49?menu():start(n+1)
+function menu(){
+ $('#list').innerHTML=titles.map((s,i)=>'<strong>'+s+'　'+saved.done.filter(k=>Math.floor(k/10)===i).length+'/10</strong>'+range(10).map(v=>{let k=i*10+v;return '<button class="'+(saved.done.includes(k)?'done ':'')+(n===k?'current':'')+'">'+(v+1)+'</button>'}).join('')).join('')
+ all('#list button').forEach((b,k)=>b.onclick=()=>{$('dialog').close();start(k)})
+ $('dialog').showModal()
+}
+$('#stars').onclick=menu;$('#close').onclick=()=>$('dialog').close()
+start(saved.n)
+</script></body></html>

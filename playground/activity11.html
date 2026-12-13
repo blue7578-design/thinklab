@@ -1,0 +1,242 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>동물 친구 집 · 생각 놀이터</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:linear-gradient(#9cdae5,#e2f7eb 62%,#fff1be);color:#233f55;font:700 clamp(15px,1.6vw,20px) "Malgun Gothic",sans-serif;word-break:keep-all;user-select:none;-webkit-user-select:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{width:min(1140px,96%);margin:auto;padding:1.6vh 0}
+button,a{font:inherit;color:inherit;background:white;border:2px solid transparent;cursor:pointer;text-decoration:none;box-shadow:0 3px #23475b20;padding:10px 15px;border-radius:16px;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:4px solid #f49534}svg{display:block}
+header,nav,footer,.row,.flex,.line{display:flex;align-items:center;justify-content:center;gap:10px}
+header{justify-content:space-between}h1{font-size:1.5em;margin:0;display:flex;align-items:center;gap:10px;color:#1a4c6a;text-shadow:0 2px white}
+nav{gap:7px;margin:2vh 0}nav button{flex:1;padding:11px 2px;border-radius:30px;font-size:.9em}nav b{display:inline-grid;place-items:center;border-radius:50%;background:var(--t);color:#fff;width:1.6em;height:1.6em;margin-right:6px}
+nav .active,.go{background:#146b65;color:white;box-shadow:0 4px #104a49}
+#stars{color:#92501c}article,dialog{background:#fffef8;border:3px solid white;box-shadow:0 7px #46748928,0 15px 35px #33749f17;border-radius:28px;color:inherit;text-align:center;padding:1.7vh 1.5vw}
+article{position:relative;overflow:hidden}
+h2{margin:0;flex:1;font-size:1.19em}#number,#label{background:#e0f4ff;color:#215f81;font-size:.9em;padding:8px 15px;border-radius:14px}
+#label{background:#ffedbf;color:#734c21}
+footer{min-height:52px}footer button{background:#e5f2f8}#hint{background:#ffe6a2;color:#724417}#msg{flex:1;font-size:.94em;line-height:1.45;color:#28546b}
+dialog{width:min(94%,660px);padding:20px}dialog::backdrop{background:#18395088}#list{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:10px 0 20px}#list strong{grid-column:1/-1;text-align:left;margin-top:7px}#list button{padding:8px 0;background:#eaf4fc;border-radius:10px}#list .done{background:#ffe293;color:#82420b}#list .current{border-color:#126487}
+[hidden]{display:none!important}
+#game{display:flex;flex-direction:column;justify-content:center;gap:1.6vh}
+.win #msg{color:#12674e}
+.ghost{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-60%) rotate(-6deg);opacity:.95}
+#stars{white-space:nowrap}
+#list button.done{background:#ffdf87;color:#603c1c}
+#list button.current{border-color:#187069}
+#list button:nth-child(11n+8),#list button:nth-child(11n+9),#list button:nth-child(11n+10),#list button:nth-child(11n+11){border-bottom:3px solid #e28a35}
+footer .go{background:#146b65}
+body:before{content:"";position:fixed;bottom:0;left:0;width:100%;height:12vh;background:radial-gradient(ellipse at 15% 150%,#79b89a 0 45%,transparent 46%),radial-gradient(ellipse at 86% 150%,#9ccd80 0 50%,transparent 51%);z-index:-1}
+@media(max-height:680px){main{padding:1vh 0}body{font-size:15px}nav{margin:1.3vh 0}button,a,nav button{padding:8px 7px}#game{min-height:0;gap:1vh;margin:1vh 0}#station{height:34vh;min-height:170px}#rules span{padding:5px 9px}article{padding:1vh 1vw}footer{min-height:42px}#tray{min-height:48px}}
+@media(max-width:740px),(orientation:portrait){
+body{font-size:clamp(13px,3.4vw,18px)}main{padding:10px 0}header{gap:4px}header h1{font-size:1.2em;gap:4px}h1 svg{width:28px}button,a{padding:8px 7px}nav{gap:4px;margin:13px 0}nav button{font-size:clamp(11px,2.7vw,16px);display:grid;justify-items:center;padding:7px 2px;border-radius:13px;gap:4px}nav b{margin:0}
+.row{flex-wrap:wrap;gap:5px}h2{order:3;flex-basis:100%;font-size:1.15em}#number,#label{padding:5px 10px}
+#rules.many{gap:5px}#rules span{font-size:.92em}#tray{gap:7px}#tray button{min-width:44px;padding:7px 10px}footer{flex-wrap:wrap;gap:6px;min-height:0}#msg{order:-1;flex-basis:100%;margin:3px 0}#list{gap:3px}dialog{padding:10px}
+}
+body{background:linear-gradient(#b7e6ee,#fff7ce 76%,#e3efbb)}
+#game{margin:1.2vh 0;gap:1.2vh}
+#rules{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#rules span{padding:7px 13px;background:#eef5d9;color:#385c29;border-radius:14px}
+#scene{position:relative;isolation:isolate;background:linear-gradient(#a9dff8,#fffedb);border-radius:22px;overflow:hidden;container-type:inline-size}
+#land{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+#deck,#row{display:flex;justify-content:center;align-items:center;gap:8px}
+#deck{flex-wrap:wrap}
+#deck button{min-width:48px;min-height:46px;background:#f2f7fa;border:2px solid #c4d8e0;font-size:1.35em;padding:5px 11px;touch-action:none}
+#deck .pick,.slot.pick,#deck button:hover,.slot.over{background:#ffedb5;outline:3px solid #e8941b;outline-offset:-2px}
+#deck .used{opacity:.55;border-style:dashed}
+.slot{position:relative;padding:0;border:0;background:none;box-shadow:none;touch-action:none}
+.slot:disabled,#deck button:disabled{opacity:1}
+#rules span{line-height:1.36;padding:6px 12px}
+#rules b{display:inline-grid;place-items:center;background:#527446;color:white;min-width:1.45em;height:1.45em;border-radius:50%;margin-right:6px;font-size:.88em}
+#rules .alert{background:#ffe1cd;color:#7c3522}
+#game{gap:1.5vh}
+#msg{padding:0 5px}
+.ghost{padding:5px;border-radius:14px;background:#fff;font-size:30px;box-shadow:0 4px 12px #3344}
+@media(max-width:740px),(orientation:portrait){#game{gap:10px}#deck{gap:5px}#deck button{min-width:40px;min-height:42px;padding:6px}#rules span{padding:5px 7px}#rules{gap:4px}}
+@media(max-height:680px) and (min-width:741px){#game{margin:1vh 0;gap:1vh}#deck button{min-height:40px}#rules span{padding:4px 9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#scene{padding:1vh 1% 2vh}
+#row{gap:1%;min-height:clamp(176px,34vh,344px);align-items:flex-end}
+.slot{flex:1;max-width:min(24%,30vh);padding:3px}
+.slot svg{width:100%}
+.slot em{position:absolute;left:50%;top:65%;transform:translate(-50%,-50%);font-style:normal;font-size:min(5.5cqw,9vh);line-height:1;color:#79553c}
+.slot span{position:absolute;top:21%;left:50%;transform:translate(-50%,-50%);font-size:clamp(12px,1.6cqw,20px);background:#fff8dc;border-radius:16px;padding:2px 7px;white-space:nowrap;color:#513926}
+#rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.92em}
+#rules span{text-align:left}
+#deck button{font-size:clamp(28px,4.3vw,52px);padding:4px 11px}
+.win em{animation:happy .5s ease-in-out 3}
+@keyframes happy{50%{translate:0 -14%}}
+@media(max-width:740px){#rules{grid-template-columns:1fr;gap:3px;font-size:13px}#rules span{padding:3px 9px}#deck button{padding:3px 5px;font-size:26px}#row{min-height:130px;gap:0}#scene{padding:4px 0 16px}.slot{padding:0;max-width:32%}.slot span{font-size:10px;top:9%;padding:1px 2px}.slot em{font-size:6cqw}.slot svg{margin-top:8px}}
+@media(min-width:741px) and (orientation:landscape){
+#row{min-height:29vh}.slot{max-width:min(24%,25vh)}.slot em{font-size:min(5.5cqw,8vh)}#scene{padding:.6vh 1% 1vh}#deck button{font-size:min(4.3vw,6vh)}#rules span{padding:4px 8px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+#rules{font-size:clamp(20px,1.95vw,25px);color:#253f25}
+#rules span{line-height:1.36;padding:5px 10px}
+#rules b{font-size:.81em;vertical-align:middle}
+#row{min-height:24vh}
+.slot{max-width:min(20%,21vh)}
+.slot em{font-size:min(5cqw,7vh)}
+h2{font-size:1.28em}
+#msg{font-size:1em}
+@media(min-width:741px) and (max-height:680px){
+ #game{gap:.8vh}#rules{gap:4px}#rules span{padding:3px 8px}
+ #rules{font-size:clamp(18px,1.95vw,21px)}
+}
+@media(orientation:portrait){#row{min-height:16vh}.slot{max-width:20%}#rules{font-size:clamp(17px,2.55vw,22px)}}
+@media(max-width:740px){#rules{font-size:clamp(16px,4.35vw,19px)}#rules span{padding:3px 7px}#row{min-height:100px}.slot{max-width:27%}.slot em{font-size:6cqw}h2{font-size:1.25em}}
+
+</style></head><body>
+<main><header><a href="home.html">← 놀이터 지도</a><h1>🏠 동물 친구 집</h1><button id="stars"></button></header>
+<nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
+<section id="game"><div id="rules"></div><div id="scene"><svg id="land" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+<defs><g id="cloud" fill="white"><rect width="150" height="30" rx="15"/><circle cx="45" cy="2" r="26"/><circle cx="81" cy="-7" r="32"/><circle cx="113" cy="4" r="19"/></g><g id="tree"><rect x="-5" y="-8" width="10" height="50" fill="#986844"/><path d="M0 -80L-35 4H-21L-39 26H39L20 4H34Z" fill="#458c72"/><path d="M0 -80L0 18L30 18L11 -6H22Z" fill="#5fac79"/></g></defs>
+<circle cx="874" cy="59" r="37" fill="#ffe299"/><use href="#cloud" x="220" y="65"/><use href="#cloud" transform="translate(687 51) scale(.72)"/>
+<path d="M0 210Q100 72 232 145T513 153T802 136T1000 165V300H0Z" fill="#96cbab"/><path d="M0 185Q151 235 300 170T600 180T920 166L1000 139V300H0Z" fill="#b7db87"/>
+<use href="#tree" x="39" y="181"/><use href="#tree" x="956" y="190"/><use href="#tree" transform="translate(904 195) scale(.7)"/>
+<path d="M0 222Q330 182 569 212T1000 194V300H0" fill="#bada78"/>
+<path d="M0 275Q240 223 566 267T1000 221V300H0" fill="#9ccc66"/></svg>
+<div id="row"></div></div>
+<div id="deck"></div></section><footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">확인!</button><button id="next" class="go">다음 문제 →</button></footer></article></main>
+<dialog><h2>나의 별 도장</h2><p>1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><button id="close" class="go">돌아가기</button></dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i)
+const key='thinklab.houses.v1'
+const tasks=[{"goal":[1,3,0],"opts":[3,0,1],"colors":[1,4,2],"clues":["🐰 → 파랑 지붕","🐻 → 노랑 지붕"],"tests":[["p",0],["p",2]],"title":"지붕 색을 보고 집을 찾아요.","tip":"지붕 색과 집 번호를 먼저 확인해요."},{"goal":[5,1,2],"opts":[1,2,5],"colors":[1,4,5],"clues":["🐥 → 파랑 지붕","🐰 → 보라 지붕"],"tests":[["p",0],["p",1]],"title":"지붕 색을 보고 집을 찾아요.","tip":"지붕 색과 집 번호를 먼저 확인해요."},{"goal":[1,4,0],"opts":[4,0,1],"colors":[0,5,2],"clues":["🐼 → 주황 지붕","🐻 → 노랑 지붕"],"tests":[["p",1],["p",2]],"title":"지붕 색을 보고 집을 찾아요.","tip":"지붕 색과 집 번호를 먼저 확인해요."},{"goal":[0,4,2,1],"opts":[2,4,1,0],"colors":[3,1,5,0],"clues":["🐱 → 주황 지붕","🐼 집은 양 끝에 없어요.","🐰 집은 초록 지붕이 아니에요."],"tests":[["p",2],["e",1],["n",3]],"title":"지붕 색을 보고 집을 찾아요.","tip":"지붕 색과 집 번호를 먼저 확인해요."},{"goal":[5,2,4,1],"opts":[4,1,2,5],"colors":[4,1,0,2],"clues":["🐱 집은 양 끝에 없어요.","🐼 → 빨강 지붕","🐰 집은 보라 지붕이 아니에요."],"tests":[["e",1],["p",2],["n",3]],"title":"지붕 색을 보고 집을 찾아요.","tip":"지붕 색과 집 번호를 먼저 확인해요."},{"goal":[4,5,0,3],"opts":[0,5,3,4],"colors":[4,2,5,0],"clues":["🐥 → 노랑 지붕","🐻 집은 양 끝에 없어요.","🐶 집은 보라 지붕이 아니에요."],"tests":[["p",1],["e",2],["n",3]],"title":"지붕 색을 보고 집을 찾아요.","tip":"지붕 색과 집 번호를 먼저 확인해요."},{"goal":[5,0,3,2,4],"opts":[4,2,3,0,5],"colors":[2,5,4,3,0],"clues":["🐻 집은 🐶 집보다 왼쪽이에요.","🐶 집은 초록 지붕이 아니에요.","🐼 집은 양 끝 중 한 곳이에요.","🐥 → 노랑 지붕"],"tests":[["b",1,2],["n",2],["e",4],["p",0]],"title":"지붕 색을 보고 집을 찾아요.","tip":"지붕 색과 집 번호를 먼저 확인해요."},{"goal":[0,3,1,5,4],"opts":[0,4,3,1,5],"colors":[3,4,2,1,0],"clues":["🐻 집은 🐶 집보다 왼쪽이에요.","🐶 → 보라 지붕","🐼 집은 양 끝 중 한 곳이에요.","🐰 집은 파랑 지붕이 아니에요."],"tests":[["b",0,1],["p",1],["e",4],["n",2]],"title":"지붕 색을 보고 집을 찾아요.","tip":"지붕 색과 집 번호를 먼저 확인해요."},{"goal":[4,2,0,1,3],"opts":[4,3,2,0,1],"colors":[5,0,2,4,1],"clues":["🐼 → 주황 지붕","🐱 집은 🐻 집보다 왼쪽이에요.","🐻 집은 보라 지붕이 아니에요.","🐶 집은 양 끝 중 한 곳이에요."],"tests":[["p",0],["b",1,2],["n",2],["e",4]],"title":"지붕 색을 보고 집을 찾아요.","tip":"지붕 색과 집 번호를 먼저 확인해요."},{"goal":[3,1,0,5,4],"opts":[5,1,0,3,4],"colors":[2,0,5,1,3],"clues":["🐥 → 파랑 지붕","🐥 집은 🐼 집보다 왼쪽이에요.","🐶 집은 양 끝 중 한 곳이에요.","🐰 집은 주황 지붕이 아니에요."],"tests":[["p",3],["b",3,4],["e",0],["n",1]],"title":"지붕 색을 보고 집을 찾아요.","tip":"지붕 색과 집 번호를 먼저 확인해요."},{"goal":[4,0,1],"opts":[1,4,0],"colors":[0,3,1],"clues":["🐰 → 파랑 지붕","🐼 집은 초록 지붕이 아니에요."],"tests":[["p",2],["n",0]],"title":"살 수 없는 집을 빼고 생각해요.","tip":"아닌 집을 하나씩 지우며 생각해요."},{"goal":[3,0,5],"opts":[3,5,0],"colors":[2,1,5],"clues":["🐻 → 파랑 지붕","🐥 집은 노랑 지붕이 아니에요."],"tests":[["p",1],["n",2]],"title":"살 수 없는 집을 빼고 생각해요.","tip":"아닌 집을 하나씩 지우며 생각해요."},{"goal":[4,1,0],"opts":[4,0,1],"colors":[2,0,1],"clues":["🐼 집은 빨강 지붕이 아니에요.","🐻 → 파랑 지붕"],"tests":[["n",0],["p",2]],"title":"살 수 없는 집을 빼고 생각해요.","tip":"아닌 집을 하나씩 지우며 생각해요."},{"goal":[1,3,5,0],"opts":[5,0,1,3],"colors":[1,4,0,5],"clues":["🐶 집은 빨강 지붕이 아니에요.","🐶 집과 🐥 집은 이웃이에요.","🐰 → 파랑 지붕","🐶 집은 양 끝에 없어요."],"tests":[["n",1],["c",1,2],["p",0],["e",1]],"title":"살 수 없는 집을 빼고 생각해요.","tip":"아닌 집을 하나씩 지우며 생각해요."},{"goal":[4,0,3,1],"opts":[3,4,0,1],"colors":[0,2,4,5],"clues":["🐶 → 보라 지붕","🐰 집은 빨강 지붕이 아니에요.","🐰 집은 양 끝 중 한 곳이에요.","🐻 집과 🐶 집은 이웃이에요."],"tests":[["p",2],["n",3],["e",3],["c",1,2]],"title":"살 수 없는 집을 빼고 생각해요.","tip":"아닌 집을 하나씩 지우며 생각해요."},{"goal":[5,4,2,3],"opts":[3,2,4,5],"colors":[3,2,5,1],"clues":["🐼 → 노랑 지붕","🐱 집은 파랑 지붕이 아니에요.","🐥 집과 🐼 집은 이웃이에요.","🐥 집은 양 끝 중 한 곳이에요."],"tests":[["p",1],["n",2],["c",0,1],["e",0]],"title":"살 수 없는 집을 빼고 생각해요.","tip":"아닌 집을 하나씩 지우며 생각해요."},{"goal":[4,5,2,1,0],"opts":[4,2,1,0,5],"colors":[4,1,3,5,2],"clues":["🐻 집은 양 끝 중 한 곳이에요.","🐼 집은 양 끝 중 한 곳이에요.","🐻 집은 보라 지붕이 아니에요.","🐱 집은 🐰 집보다 왼쪽이에요.","🐼 집과 🐥 집은 이웃이에요."],"tests":[["e",4],["e",0],["n",4],["b",2,3],["c",0,1]],"title":"살 수 없는 집을 빼고 생각해요.","tip":"아닌 집을 하나씩 지우며 생각해요."},{"goal":[0,1,4,5,3],"opts":[0,5,1,4,3],"colors":[0,2,1,4,5],"clues":["🐻 집은 🐼 집보다 왼쪽이에요.","🐰 집은 양 끝에 없어요.","🐼 집은 🐥 집보다 왼쪽이에요.","🐥 집은 주황 지붕이 아니에요.","🐻 집과 🐰 집은 이웃이에요."],"tests":[["b",0,2],["e",1],["b",2,3],["n",3],["c",0,1]],"title":"살 수 없는 집을 빼고 생각해요.","tip":"아닌 집을 하나씩 지우며 생각해요."},{"goal":[1,3,5,4,0],"opts":[3,5,4,1,0],"colors":[1,3,4,0,2],"clues":["🐻 집은 양 끝 중 한 곳이에요.","🐰 집은 🐶 집보다 왼쪽이에요.","🐶 집은 보라 지붕이 아니에요.","🐻 집은 파랑 지붕이 아니에요.","🐼 집과 🐻 집은 이웃이에요."],"tests":[["e",4],["b",0,1],["n",1],["n",4],["c",3,4]],"title":"살 수 없는 집을 빼고 생각해요.","tip":"아닌 집을 하나씩 지우며 생각해요."},{"goal":[5,3,0,4,1],"opts":[0,4,1,3,5],"colors":[0,5,4,2,1],"clues":["🐶 집은 🐰 집보다 왼쪽이에요.","🐰 집은 양 끝 중 한 곳이에요.","🐥 집과 🐶 집은 이웃이에요.","🐻 집은 노랑 지붕이 아니에요.","🐥 집은 양 끝 중 한 곳이에요."],"tests":[["b",1,4],["e",4],["c",0,1],["n",2],["e",0]],"title":"살 수 없는 집을 빼고 생각해요.","tip":"아닌 집을 하나씩 지우며 생각해요."},{"goal":[5,2,4],"opts":[4,2,5],"colors":[1,0,2],"clues":["🐥 → 파랑 지붕","🐱 집은 🐥 집 바로 오른쪽이에요."],"tests":[["p",0],["a",1,0]],"title":"왼쪽과 오른쪽 이웃을 찾아요.","tip":"바로 오른쪽은 사이에 다른 집이 없어요."},{"goal":[4,0,5],"opts":[0,5,4],"colors":[4,2,0],"clues":["🐥 → 빨강 지붕","🐥 집은 🐻 집 바로 오른쪽이에요."],"tests":[["p",2],["a",2,1]],"title":"왼쪽과 오른쪽 이웃을 찾아요.","tip":"바로 오른쪽은 사이에 다른 집이 없어요."},{"goal":[1,3,2],"opts":[2,3,1],"colors":[5,3,2],"clues":["🐶 → 초록 지붕","🐶 집은 🐰 집 바로 오른쪽이에요."],"tests":[["p",1],["a",1,0]],"title":"왼쪽과 오른쪽 이웃을 찾아요.","tip":"바로 오른쪽은 사이에 다른 집이 없어요."},{"goal":[5,3,2,0],"opts":[5,2,0,3],"colors":[5,1,2,4],"clues":["🐱 집은 보라 지붕이 아니에요.","🐥 집은 🐻 집보다 왼쪽이에요.","🐱 집과 🐻 집은 이웃이에요.","🐶 집은 🐥 집 바로 오른쪽이에요."],"tests":[["n",2],["b",0,3],["c",2,3],["a",1,0]],"title":"왼쪽과 오른쪽 이웃을 찾아요.","tip":"바로 오른쪽은 사이에 다른 집이 없어요."},{"goal":[2,0,4,3],"opts":[4,2,3,0],"colors":[4,0,1,5],"clues":["🐱 집은 🐶 집보다 왼쪽이에요.","🐱 집과 🐻 집은 이웃이에요.","🐶 집은 🐼 집 바로 오른쪽이에요.","🐱 집은 빨강 지붕이 아니에요."],"tests":[["b",0,3],["c",0,1],["a",3,2],["n",0]],"title":"왼쪽과 오른쪽 이웃을 찾아요.","tip":"바로 오른쪽은 사이에 다른 집이 없어요."},{"goal":[2,1,3,0],"opts":[0,3,1,2],"colors":[2,3,4,1],"clues":["🐰 집은 🐶 집보다 왼쪽이에요.","🐱 집과 🐰 집은 이웃이에요.","🐻 집은 🐶 집 바로 오른쪽이에요.","🐱 집은 초록 지붕이 아니에요."],"tests":[["b",1,2],["c",0,1],["a",3,2],["n",0]],"title":"왼쪽과 오른쪽 이웃을 찾아요.","tip":"바로 오른쪽은 사이에 다른 집이 없어요."},{"goal":[5,1,3,4,2],"opts":[2,5,4,3,1],"colors":[3,4,0,1,5],"clues":["🐱 집은 🐼 집 바로 오른쪽이에요.","🐰 집은 양 끝에 없어요.","🐥 집은 🐰 집보다 왼쪽이에요.","🐶 집과 🐼 집은 이웃이에요."],"tests":[["a",4,3],["e",1],["b",0,1],["c",2,3]],"title":"왼쪽과 오른쪽 이웃을 찾아요.","tip":"바로 오른쪽은 사이에 다른 집이 없어요."},{"goal":[1,5,0,2,3],"opts":[1,2,0,3,5],"colors":[1,0,3,4,2],"clues":["🐱 집과 🐶 집은 이웃이에요.","🐰 집은 🐥 집보다 왼쪽이에요.","🐶 집은 양 끝 중 한 곳이에요.","🐱 집은 🐻 집 바로 오른쪽이에요."],"tests":[["c",3,4],["b",0,1],["e",4],["a",3,2]],"title":"왼쪽과 오른쪽 이웃을 찾아요.","tip":"바로 오른쪽은 사이에 다른 집이 없어요."},{"goal":[4,1,2,0,5],"opts":[1,4,5,2,0],"colors":[4,5,1,0,2],"clues":["🐱 집은 🐰 집 바로 오른쪽이에요.","🐼 집과 🐰 집은 이웃이에요.","🐼 집은 🐻 집보다 왼쪽이에요.","🐻 집은 양 끝에 없어요."],"tests":[["a",2,1],["c",0,1],["b",0,3],["e",3]],"title":"왼쪽과 오른쪽 이웃을 찾아요.","tip":"바로 오른쪽은 사이에 다른 집이 없어요."},{"goal":[2,3,0,4,1],"opts":[3,2,1,0,4],"colors":[2,1,3,5,0],"clues":["🐻 집은 🐶 집 바로 오른쪽이에요.","🐱 집과 🐶 집은 이웃이에요.","🐼 집은 양 끝에 없어요.","🐶 집은 🐰 집보다 왼쪽이에요."],"tests":[["a",2,1],["c",0,1],["e",3],["b",1,4]],"title":"왼쪽과 오른쪽 이웃을 찾아요.","tip":"바로 오른쪽은 사이에 다른 집이 없어요."},{"goal":[0,2,4],"opts":[4,2,0],"colors":[2,4,5],"clues":["🐻 → 노랑 지붕","🐻 집과 🐼 집 사이에 집이 1채 있어요."],"tests":[["p",0],["d",0,2]],"title":"집 사이의 거리를 살펴봐요.","tip":"사이에 한 채가 있으면 집 번호는 2만큼 달라요."},{"goal":[4,2,5],"opts":[5,2,4],"colors":[0,5,4],"clues":["🐼 집과 🐥 집 사이에 집이 1채 있어요.","🐱 집은 🐥 집보다 왼쪽이에요."],"tests":[["d",0,2],["b",1,2]],"title":"집 사이의 거리를 살펴봐요.","tip":"사이에 한 채가 있으면 집 번호는 2만큼 달라요."},{"goal":[1,5,0],"opts":[0,1,5],"colors":[2,3,1],"clues":["🐻 → 파랑 지붕","🐰 집과 🐻 집 사이에 집이 1채 있어요."],"tests":[["p",2],["d",0,2]],"title":"집 사이의 거리를 살펴봐요.","tip":"사이에 한 채가 있으면 집 번호는 2만큼 달라요."},{"goal":[1,0,5,4],"opts":[4,0,5,1],"colors":[5,4,3,1],"clues":["🐼 집은 양 끝 중 한 곳이에요.","🐻 집과 🐼 집 사이에 집이 1채 있어요.","🐰 집은 🐼 집보다 왼쪽이에요.","🐥 집과 🐼 집은 이웃이에요."],"tests":[["e",3],["d",1,3],["b",0,3],["c",2,3]],"title":"집 사이의 거리를 살펴봐요.","tip":"사이에 한 채가 있으면 집 번호는 2만큼 달라요."},{"goal":[5,4,1,2],"opts":[5,1,2,4],"colors":[2,3,5,0],"clues":["🐼 집은 🐰 집보다 왼쪽이에요.","🐰 집은 양 끝에 없어요.","🐼 집과 🐱 집 사이에 집이 1채 있어요.","🐥 집과 🐼 집은 이웃이에요."],"tests":[["b",1,2],["e",2],["d",1,3],["c",0,1]],"title":"집 사이의 거리를 살펴봐요.","tip":"사이에 한 채가 있으면 집 번호는 2만큼 달라요."},{"goal":[2,3,4,5,1],"opts":[2,1,3,5,4],"colors":[0,5,2,4,1],"clues":["🐥 집은 🐰 집보다 왼쪽이에요.","🐶 집은 양 끝에 없어요.","🐶 집과 🐰 집 사이에 집이 2채 있어요.","🐼 집과 🐥 집은 이웃이에요.","🐶 집과 🐼 집은 이웃이에요."],"tests":[["b",3,4],["e",1],["d",1,4],["c",2,3],["c",1,2]],"title":"집 사이의 거리를 살펴봐요.","tip":"사이에 한 채가 있으면 집 번호는 2만큼 달라요."},{"goal":[5,3,0,1,4],"opts":[0,4,3,5,1],"colors":[5,3,1,0,4],"clues":["🐻 집은 양 끝에 없어요.","🐥 집과 🐻 집 사이에 집이 1채 있어요.","🐻 집은 🐶 집 바로 오른쪽이에요.","🐰 집과 🐼 집은 이웃이에요.","🐰 집은 🐼 집보다 왼쪽이에요."],"tests":[["e",2],["d",0,2],["a",2,1],["c",3,4],["b",3,4]],"title":"집 사이의 거리를 살펴봐요.","tip":"사이에 한 채가 있으면 집 번호는 2만큼 달라요."},{"goal":[2,0,3,1,4],"opts":[1,4,0,3,2],"colors":[0,5,2,4,1],"clues":["🐶 집은 🐼 집보다 왼쪽이에요.","🐱 집과 🐶 집 사이에 집이 1채 있어요.","🐰 집과 🐼 집은 이웃이에요.","🐶 집은 🐻 집 바로 오른쪽이에요.","🐼 집은 양 끝 중 한 곳이에요."],"tests":[["b",2,4],["d",0,2],["c",3,4],["a",2,1],["e",4]],"title":"집 사이의 거리를 살펴봐요.","tip":"사이에 한 채가 있으면 집 번호는 2만큼 달라요."},{"goal":[5,1,0,2,3,4],"opts":[4,1,3,2,5,0],"colors":[0,3,5,4,1,2],"clues":["🐻 집은 🐼 집보다 왼쪽이에요.","🐥 집과 🐶 집 사이에 집이 3채 있어요.","🐰 집과 🐻 집은 이웃이에요.","🐱 집은 양 끝에 없어요.","🐰 집은 🐥 집 바로 오른쪽이에요."],"tests":[["b",2,5],["d",0,4],["c",1,2],["e",3],["a",1,0]],"title":"집 사이의 거리를 살펴봐요.","tip":"사이에 한 채가 있으면 집 번호는 2만큼 달라요."},{"goal":[0,4,1,5,2,3],"opts":[5,1,2,3,0,4],"colors":[3,0,1,5,2,4],"clues":["🐼 집은 🐥 집보다 왼쪽이에요.","🐶 집은 🐱 집 바로 오른쪽이에요.","🐥 집과 🐱 집은 이웃이에요.","🐰 집과 🐶 집 사이에 집이 2채 있어요.","🐼 집은 양 끝에 없어요."],"tests":[["b",1,3],["a",5,4],["c",3,4],["d",2,5],["e",1]],"title":"집 사이의 거리를 살펴봐요.","tip":"사이에 한 채가 있으면 집 번호는 2만큼 달라요."},{"goal":[4,5,0],"opts":[4,0,5],"colors":[4,3,0],"clues":["🐥 집은 🐻 집보다 왼쪽이에요.","🐼 집은 양 끝 중 한 곳이에요.","🐼 집과 🐥 집은 이웃이에요."],"tests":[["b",1,2],["e",0],["c",0,1]],"title":"모든 단서를 만족하게 이사해요.","tip":"양 끝은 1번과 마지막 집이에요."},{"goal":[1,2,0],"opts":[0,2,1],"colors":[5,0,4],"clues":["🐻 집은 양 끝 중 한 곳이에요.","🐱 집과 🐻 집은 이웃이에요.","🐰 집은 🐱 집보다 왼쪽이에요."],"tests":[["e",2],["c",1,2],["b",0,1]],"title":"모든 단서를 만족하게 이사해요.","tip":"양 끝은 1번과 마지막 집이에요."},{"goal":[0,4,2],"opts":[2,4,0],"colors":[1,3,0],"clues":["🐼 집과 🐱 집은 이웃이에요.","🐱 집은 양 끝 중 한 곳이에요.","🐻 집은 🐱 집보다 왼쪽이에요."],"tests":[["c",1,2],["e",2],["b",0,2]],"title":"모든 단서를 만족하게 이사해요.","tip":"양 끝은 1번과 마지막 집이에요."},{"goal":[5,3,0,4],"opts":[0,5,4,3],"colors":[3,5,1,4],"clues":["🐥 집과 🐶 집은 이웃이에요.","🐻 집 번호는 홀수예요.","🐥 집은 🐻 집보다 왼쪽이에요.","🐥 집과 🐻 집 사이에 집이 1채 있어요."],"tests":[["c",0,1],["o",2],["b",0,2],["d",0,2]],"title":"모든 단서를 만족하게 이사해요.","tip":"양 끝은 1번과 마지막 집이에요."},{"goal":[3,0,4,1],"opts":[1,4,0,3],"colors":[3,1,2,4],"clues":["🐶 집과 🐻 집은 이웃이에요.","🐶 집 번호는 홀수예요.","🐶 집은 🐼 집보다 왼쪽이에요.","🐻 집과 🐰 집 사이에 집이 1채 있어요."],"tests":[["c",0,1],["o",0],["b",0,2],["d",1,3]],"title":"모든 단서를 만족하게 이사해요.","tip":"양 끝은 1번과 마지막 집이에요."},{"goal":[4,5,3,0,2],"opts":[3,5,0,4,2],"colors":[1,4,0,5,2],"clues":["🐶 집 번호는 홀수예요.","🐻 집은 🐱 집보다 왼쪽이에요.","🐼 집과 🐱 집 사이에 집이 3채 있어요.","🐻 집과 🐱 집은 이웃이에요."],"tests":[["o",2],["b",3,4],["d",0,4],["c",3,4]],"title":"모든 단서를 만족하게 이사해요.","tip":"양 끝은 1번과 마지막 집이에요."},{"goal":[0,1,4,2,5],"opts":[5,4,0,2,1],"colors":[0,3,1,2,4],"clues":["🐻 집과 🐱 집 사이에 집이 2채 있어요.","🐼 집 번호는 홀수예요.","🐰 집은 🐱 집보다 왼쪽이에요.","🐻 집은 초록 지붕이 아니에요.","🐰 집과 🐼 집은 이웃이에요."],"tests":[["d",0,3],["o",2],["b",1,3],["n",0],["c",1,2]],"title":"모든 단서를 만족하게 이사해요.","tip":"양 끝은 1번과 마지막 집이에요."},{"goal":[0,1,3,5,4],"opts":[4,3,0,1,5],"colors":[4,0,2,5,3],"clues":["🐰 집은 🐥 집보다 왼쪽이에요.","🐻 집과 🐥 집 사이에 집이 2채 있어요.","🐰 집은 노랑 지붕이 아니에요.","🐰 집과 🐶 집은 이웃이에요.","🐥 집은 양 끝에 없어요."],"tests":[["b",1,3],["d",0,3],["n",1],["c",1,2],["e",3]],"title":"모든 단서를 만족하게 이사해요.","tip":"양 끝은 1번과 마지막 집이에요."},{"goal":[4,3,1,5,2,0],"opts":[2,4,1,5,3,0],"colors":[0,2,3,5,1,4],"clues":["🐰 집과 🐥 집은 이웃이에요.","🐼 집은 양 끝 중 한 곳이에요.","🐱 집 번호는 홀수예요.","🐰 집은 주황 지붕이 아니에요.","🐶 집은 🐥 집보다 왼쪽이에요.","🐼 집과 🐱 집 사이에 집이 3채 있어요."],"tests":[["c",2,3],["e",0],["o",4],["n",2],["b",1,3],["d",0,4]],"title":"모든 단서를 만족하게 이사해요.","tip":"양 끝은 1번과 마지막 집이에요."},{"goal":[0,3,1,5,2,4],"opts":[1,2,0,5,3,4],"colors":[5,3,4,2,0,1],"clues":["🐥 집과 🐱 집은 이웃이에요.","🐰 집과 🐼 집 사이에 집이 2채 있어요.","🐻 집과 🐥 집 사이에 집이 2채 있어요.","🐶 집은 🐰 집보다 왼쪽이에요.","🐶 집은 양 끝에 없어요.","🐰 집 번호는 홀수예요."],"tests":[["c",3,4],["d",2,5],["d",0,3],["b",1,2],["e",1],["o",2]],"title":"모든 단서를 만족하게 이사해요.","tip":"양 끝은 1번과 마지막 집이에요."}]
+const game=11,titles=['지붕 색','아닌 곳','이웃 찾기','몇 집 사이','마을 탐정'],colors=['빨강','파랑','노랑','초록','보라','주황']
+function board(){}
+function desc(v,i){return (i===undefined?'':(i+1)+'번 '+colors[q.colors[i]]+' 지붕 ')+(v===null?'빈집':animals[v])}
+function icon(v){return animals[v]}
+function piece(v,i){
+ let c=q.colors[i]
+ return '<svg viewBox="0 0 154 172" aria-hidden="true"><ellipse cx="77" cy="158" rx="74" ry="11" fill="#588f4d66"/><g stroke="#754937" stroke-width="4" stroke-linejoin="round"><rect x="102" y="18" width="21" height="48" rx="3" fill="#d69566"/><rect x="16" y="55" width="122" height="101" rx="8" fill="#fff2ca"/><path d="M4 60L77 4L150 60V68H4Z" fill="'+painted[c]+'"/><path d="M32 61L77 23L122 61" fill="none" stroke="#fff9" stroke-width="5"/><path d="M37 155V111A40 36 0 0 1 117 111V155" fill="#fffbef"/><rect x="25" y="145" width="104" height="12" rx="5" fill="#d3a16d"/></g></svg><span>'+(i+1)+' '+colors[c]+'</span><em>'+(v===null?'?':animals[v])+'</em>'
+}
+function instruction(){return '동물과 집을 차례로 누르거나 동물을 집으로 끌어 놓아요.'}
+function help(i){return (i+1)+'번 집에는 '+animals[q.goal[i]]+' 친구가 살아요. 다른 단서도 확인해요.'}
+function feedback(i){
+ let p=q.goal.map(v=>a.indexOf(v)),m=p.length
+ let index=q.tests.findIndex(([k,x,y])=>{
+ let u=p[x],v=p[y]
+ return !({p:u===x,n:u!==(x+1)%m,e:([0,m-1].includes(u)===[0,m-1].includes(x)),o:u%2===0,b:u<v,a:u===v+1,c:Math.abs(v-u)===1,d:Math.abs(v-u)===y-x})[k]})
+ if(index===-1)return q.tip
+ all('#rules span')[index].classList.add('alert')
+ return (index+1)+'번 단서와 맞지 않아요. 동물을 옮겨 봐요.'
+}
+function success(){return '★ 모든 친구가 자기 집을 찾았어요!'}
+const animals=['🐻','🐰','🐱','🐶','🐼','🐥'],painted=['#f28276','#75c4f2','#ffd25e','#97d888','#bf99ef','#ffaa5e'],shapes=['♥','★','●','◆','▲']
+let holes,drag,tries
+function setup(){
+ clearDrag();tries=0;q=tasks[n];holes=q.holes||range(q.goal.length)
+ if(game===10&&l===2)holes=range(q.d).map(x=>x+q.d)
+ a=q.initial?.slice()||q.goal.map(()=>null)
+ sel=game===11||game===10&&l===2?null:holes[0]
+ $('h2').textContent=q.title
+ $('#rules').innerHTML=q.clues.map((v,k)=>'<span>'+((game===11||game===12&&[1,2,4].includes(l))?'<b>'+(k+1)+'</b>':'')+v+'</span>').join('')
+ board()
+ say(instruction())
+}
+function paint(){
+ all('#rules span').forEach(b=>b.classList.remove('alert'))
+ $('#row').innerHTML=a.map((v,i)=>'<button class="slot '+(game===10&&[2,4].includes(l)&&i===q.d?'split ':'')+(i===sel?'pick':'')+'" data-i="'+i+'" aria-label="'+desc(v,i)+'" '+(won||!holes.includes(i)?'disabled':'')+'>'+piece(v,i)+'</button>').join('')
+ $('#deck').innerHTML=q.opts.map((v,i)=>'<button data-k="'+i+'" aria-label="'+desc(v)+'" class="'+(game===11&&v===sel?'pick ':'')+((game===11||game===12&&l===4)&&a.includes(v)?'used':'')+'" '+(won?'disabled':'')+'>'+icon(v)+'</button>').join('')
+}
+function choose(i){
+ if(won||!holes.includes(i))return
+ if(game===11){
+ if(sel!==null)return insert(i,sel)
+ if(a[i]!==null){record();a[i]=null;render();say('다시 집을 정해 주세요.');return}
+ return say('아래에서 동물을 먼저 골라요.')
+ }
+ sel=i;paint();say(game===10?'아래에서 알맞은 목마를 골라요.':'아래에서 숫자를 골라요.')
+}
+function insert(i,v){
+ if(won||!holes.includes(i))return
+ record()
+ if(game===11||game===12&&l===4){
+ let k=a.indexOf(v);if(k>=0)a[k]=a[i]
+ }
+ a[i]=v
+ sel=game===11||game===10&&l===2?null:holes.find(x=>a[x]===null)??null
+ render();say(a.includes(null)?instruction():'다 맞췄다면 확인을 눌러요.')
+}
+function use(k){
+ if(won)return
+ let v=q.opts[k]
+ if(game===11){sel=v===sel?null:v;paint();say(sel===null?instruction():animals[v]+' 친구가 살 집을 눌러요.');return}
+ if(sel===null)return say('바꿀 자리를 먼저 눌러요.')
+ insert(sel,v)
+}
+const tray=$('#deck')
+$('#row').onclick=e=>{let b=e.target.closest('.slot');if(b)choose(+b.dataset.i)}
+tray.onclick=e=>{let b=e.target.closest('button');if(b&&!e.detail)use(+b.dataset.k)}
+function clearDrag(){drag?.el?.remove();drag=null;all('.over').forEach(b=>b.classList.remove('over'))}
+function hit(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot:not(:disabled)')}
+tray.onpointerdown=e=>{
+ let b=e.target.closest('button');if(!b||won||!e.isPrimary||e.button)return
+ drag={k:+b.dataset.k,id:e.pointerId,x:e.clientX,y:e.clientY};tray.setPointerCapture(e.pointerId)
+}
+tray.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ if(!drag.el&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){
+ drag.el=document.createElement('div');drag.el.className='ghost';drag.el.innerHTML=icon(q.opts[drag.k]);document.body.append(drag.el)}
+ if(drag.el){Object.assign(drag.el.style,{left:e.clientX+'px',top:e.clientY+'px'});all('.over').forEach(b=>b.classList.remove('over'));hit(e)?.classList.add('over')}
+}
+tray.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ let {k,el}=drag,b=hit(e);clearDrag()
+ if(!el)use(k);else if(b)insert(+b.dataset.i,q.opts[k])
+}
+tray.onpointercancel=tray.onlostpointercapture=clearDrag
+function wrong(){return a.findIndex((v,i)=>v!==q.goal[i])}
+function hint(){
+ let i=wrong();if(i<0)return '준비됐어요! 확인을 눌러요.'
+ if(tries++%2===0)return q.tip
+ return help(i)
+}
+function judge(){
+ if(a.includes(null))return '빈자리를 모두 채워요.'
+ if(wrong()>=0)return feedback(wrong())
+}
+function celebrate(){say(saved.done.length===50?'별 도장 50개 완성!':success())}
+const tones=['#bd5134','#2079ab','#24845b','#8859ae','#ac601a']
+let saved={n:0,done:[]}
+try{saved=JSON.parse(localStorage.getItem(key))||saved}catch{}
+let n,l,j,t,won,historyList,a,sel,q
+function say(s){$('#msg').textContent=s}
+function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
+function start(i){
+ n=i;l=Math.floor(i/10);j=i%10;t=j<3?0:j<6?1:2;saved.n=n;save()
+ historyList=[];won=false;sel=null
+ $('#number').textContent=['기초','응용','도전'][t]+'　'+(j+1)+' / 10'
+ $('#label').textContent=titles[l]
+ all('nav button').forEach((b,k)=>b.classList.toggle('active',k===l))
+ setup();render()
+}
+function render(){
+ $('article').classList.toggle('win',won)
+ $('#undo').disabled=won||!historyList.length
+ $('#hint').hidden=$('#check').hidden=won;$('#next').hidden=!won
+ $('#next').textContent=n===49?'별 도장 목록':j===9?'다음 단계 →':'다음 문제 →'
+ paint()
+}
+function record(){historyList.push([a.slice(),sel])}
+function check(){
+ if(won)return
+ let error=judge()
+ if(error)return say(error)
+ won=true;sel=null;if(!saved.done.includes(n))saved.done.push(n)
+ save();render();celebrate()
+}
+$('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
+all('nav button').forEach((b,k)=>b.onclick=()=>start(k*10))
+$('#reset').onclick=()=>start(n)
+$('#undo').onclick=()=>{[a,sel]=historyList.pop();render();say('한 번 되돌렸어요.')}
+$('#check').onclick=check;$('#hint').onclick=()=>say(hint())
+$('#next').onclick=()=>n===49?menu():start(n+1)
+function menu(){
+ $('#list').innerHTML=titles.map((s,i)=>'<strong>'+s+'　'+saved.done.filter(k=>Math.floor(k/10)===i).length+'/10</strong>'+range(10).map(v=>{let k=i*10+v;return '<button class="'+(saved.done.includes(k)?'done ':'')+(n===k?'current':'')+'">'+(v+1)+'</button>'}).join('')).join('')
+ all('#list button').forEach((b,k)=>b.onclick=()=>{$('dialog').close();start(k)})
+ $('dialog').showModal()
+}
+$('#stars').onclick=menu;$('#close').onclick=()=>$('dialog').close()
+start(saved.n)
+</script></body></html>

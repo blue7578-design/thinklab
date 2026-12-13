@@ -1,0 +1,322 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>숫자 기차 · 생각 놀이터</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:linear-gradient(#9cdae5,#e2f7eb 62%,#fff1be);color:#233f55;font:700 clamp(15px,1.6vw,20px) "Malgun Gothic",sans-serif;word-break:keep-all;user-select:none;-webkit-user-select:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{width:min(1140px,96%);margin:auto;padding:1.6vh 0}
+button,a{font:inherit;color:inherit;background:white;border:2px solid transparent;cursor:pointer;text-decoration:none;box-shadow:0 3px #23475b20;padding:10px 15px;border-radius:16px;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:4px solid #f49534}svg{display:block}
+header,nav,footer,.row,.flex,.line{display:flex;align-items:center;justify-content:center;gap:10px}
+header{justify-content:space-between}h1{font-size:1.5em;margin:0;display:flex;align-items:center;gap:10px;color:#1a4c6a;text-shadow:0 2px white}
+nav{gap:7px;margin:2vh 0}nav button{flex:1;padding:11px 2px;border-radius:30px;font-size:.9em}nav b{display:inline-grid;place-items:center;border-radius:50%;background:var(--t);color:#fff;width:1.6em;height:1.6em;margin-right:6px}
+nav .active,.go{background:#146b65;color:white;box-shadow:0 4px #104a49}
+#stars{color:#92501c}article,dialog{background:#fffef8;border:3px solid white;box-shadow:0 7px #46748928,0 15px 35px #33749f17;border-radius:28px;color:inherit;text-align:center;padding:1.7vh 1.5vw}
+article{position:relative;overflow:hidden}
+h2{margin:0;flex:1;font-size:1.19em}#number,#label{background:#e0f4ff;color:#215f81;font-size:.9em;padding:8px 15px;border-radius:14px}
+#label{background:#ffedbf;color:#734c21}
+footer{min-height:52px}footer button{background:#e5f2f8}#hint{background:#ffe6a2;color:#724417}#msg{flex:1;font-size:.94em;line-height:1.45;color:#28546b}
+dialog{width:min(94%,660px);padding:20px}dialog::backdrop{background:#18395088}#list{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:10px 0 20px}#list strong{grid-column:1/-1;text-align:left;margin-top:7px}#list button{padding:8px 0;background:#eaf4fc;border-radius:10px}#list .done{background:#ffe293;color:#82420b}#list .current{border-color:#126487}
+[hidden]{display:none!important}
+#game{display:flex;flex-direction:column;justify-content:center;gap:1.6vh}
+#station{position:relative;background:linear-gradient(#b5e5f9,#f3fcff 80%);border:2px solid #cce4df;border-radius:22px;overflow:hidden;height:clamp(192px,33vh,340px);container-type:inline-size}
+#land{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#rail{position:absolute;bottom:6%;left:0;width:100%;height:10%;background:repeating-linear-gradient(100deg,transparent 0 2%,#b78250 2% 3.3%,transparent 3.3% 5%)}
+#rail:after,#rail:before{content:"";position:absolute;left:0;right:0;height:22%;background:#524945;border-top:2px solid #9c8a79;top:0}
+#rail:after{top:80%}
+#train{position:absolute;bottom:16%;width:98%;left:1%;display:flex;align-items:flex-end;justify-content:center;gap:.35cqw}
+#engine{width:min(18cqw,26vh);flex:none;position:relative}
+#engine svg{width:100%}
+.car{position:relative;background:none;padding:0;min-width:0;width:min(18cqw,26vh);flex:0 1 auto;aspect-ratio:1.18;border:0;box-shadow:none;touch-action:none;border-radius:12px}
+.car svg{width:100%;height:100%;overflow:visible;pointer-events:none}
+.car:disabled{opacity:1}.car:active{transform:none}
+.car .sign{position:absolute;top:15%;bottom:32%;left:10%;right:10%;display:grid;place-items:center;background:#fff8e2;color:#313c48;border:2px solid #734d3845;border-radius:10px;font-size:min(3.5cqw,5.4vh);font-weight:900;white-space:nowrap;pointer-events:none}
+.car .long{font-size:min(2.42cqw,3.7vh)}
+.car.empty .sign{border:2px dashed #90693a;background:#fffdf5;color:#957347}
+.car.fixed .sign{background:#ebf2ed;color:#546479}
+.car .order{position:absolute;left:50%;top:-20%;transform:translateX(-50%);background:#fffdf4eb;color:#3a524a;border-radius:16px;padding:2px 8px;font-size:min(1.5cqw,2.5vh);white-space:nowrap}
+#train .picked .sign,.picked.ticket{box-shadow:0 0 0 4px #155972;background:#fff2a8}
+#train .lit .sign,.ticket.lit{outline:4px solid #fb8722;outline-offset:1px}
+.car.over .sign{background:#bdffe4}
+#tray{display:flex;align-items:center;justify-content:center;gap:1vw;flex-wrap:wrap;padding:6px 0;min-height:60px}
+.ticket{background:#fff4c8;color:#60422d;border:2px solid #eabd67;padding:7px clamp(12px,2vw,32px);font-size:1.32em;font-weight:900;border-radius:13px;box-shadow:0 4px #cf9e51;touch-action:none}
+.ticket:disabled{background:#e1e8e9;border-color:#abbfc7;box-shadow:none}
+#rules{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:stretch}
+#rules span{display:flex;align-items:center;justify-content:center;padding:8px 14px;background:#e5f4e9;color:#235b4d;border-radius:13px;line-height:1.4;font-size:.92em}
+#rules .alert{background:#ffe0cb;color:#93451c}
+#rules.many{display:grid;grid-template-columns:repeat(2,1fr);max-width:950px;margin:auto;width:100%}
+#rules.many span{text-align:left;justify-content:flex-start}
+#rules b{color:#236584;margin-right:.6em}
+#signal{position:absolute;left:2%;top:6%;background:#23596a;color:white;border-radius:10px;border:2px solid white;padding:5px 12px;font-size:.86em;box-shadow:0 2px #3b72984d}
+#signal:before{content:"";display:inline-block;background:#ffd44f;width:.73em;height:.73em;border-radius:50%;margin-right:.6em}
+.win #signal:before{background:#8ef89b}
+.win #msg{color:#12674e}
+#result{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:1.45em;color:#185049}
+#result strong{padding:.6em 1.3em;background:#fff9df;border:3px solid #fbbb50;border-radius:22px;box-shadow:0 5px #96632055}
+.wheel{transform-box:fill-box;transform-origin:50% 50%}
+.moving .wheel{animation:roll .52s linear infinite}
+@keyframes roll{to{transform:rotate(-360deg)}}
+.ghost{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-60%) rotate(-6deg);opacity:.95}
+#stars{white-space:nowrap}
+#list button.done{background:#ffdf87;color:#603c1c}
+#list button.current{border-color:#187069}
+#list button:nth-child(11n+8),#list button:nth-child(11n+9),#list button:nth-child(11n+10),#list button:nth-child(11n+11){border-bottom:3px solid #e28a35}
+footer .go{background:#146b65}
+body:before{content:"";position:fixed;bottom:0;left:0;width:100%;height:12vh;background:radial-gradient(ellipse at 15% 150%,#79b89a 0 45%,transparent 46%),radial-gradient(ellipse at 86% 150%,#9ccd80 0 50%,transparent 51%);z-index:-1}
+@media(max-height:680px){main{padding:1vh 0}body{font-size:15px}nav{margin:1.3vh 0}button,a,nav button{padding:8px 7px}#game{min-height:0;gap:1vh;margin:1vh 0}#station{height:34vh;min-height:170px}#rules span{padding:5px 9px}article{padding:1vh 1vw}footer{min-height:42px}#tray{min-height:48px}}
+@media(max-width:900px){nav button{font-size:13px}nav b{margin-right:2px}footer button{padding:8px}#rules span{padding:6px 8px}}
+@media(max-width:740px),(orientation:portrait){
+body{font-size:clamp(13px,3.4vw,18px)}main{padding:10px 0}header{gap:4px}header h1{font-size:1.2em;gap:4px}h1 svg{width:28px}button,a{padding:8px 7px}nav{gap:4px;margin:13px 0}nav button{font-size:clamp(11px,2.7vw,16px);display:grid;justify-items:center;padding:7px 2px;border-radius:13px;gap:4px}nav b{margin:0}
+.row{flex-wrap:wrap;gap:5px}h2{order:3;flex-basis:100%;font-size:1.15em}#number,#label{padding:5px 10px}
+article{padding:10px 5px;border-radius:20px}#game{min-height:0;gap:12px}#station{height:clamp(150px,42vw,300px);min-height:0}#engine{width:14cqw}.car{min-height:52px}.car .sign{font-size:clamp(13px,3.55cqw,27px);border-width:1px;left:6%;right:6%;border-radius:5px}
+.car .long{font-size:clamp(10px,2.8cqw,20px)}.car .order{font-size:clamp(10px,2cqw,17px);padding:1px 4px;top:-28%}
+#rules.many{gap:5px}#rules span{font-size:.92em}#tray{gap:7px}#tray button{min-width:44px;padding:7px 10px}footer{flex-wrap:wrap;gap:6px;min-height:0}#msg{order:-1;flex-basis:100%;margin:3px 0}#list{gap:3px}dialog{padding:10px}
+}
+</style></head><body>
+<main><header><a href="home.html">← 놀이터 지도</a><h1><svg width="44" viewBox="0 0 52 45"><rect x="11" y="2" width="30" height="34" rx="10" fill="#e86644"/><rect x="15" y="7" width="22" height="12" rx="3" fill="#fff7cb"/><path d="M18 35L12 44M34 35L40 44" stroke="#56483a" stroke-width="4"/><circle cx="18" cy="27" r="4" fill="#ffdf83"/><circle cx="34" cy="27" r="4" fill="#ffdf83"/></svg>숫자 기차</h1><button id="stars"></button></header>
+<nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
+<section id="game"><div id="rules"></div>
+<div id="station">
+<svg id="land" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+<defs><g id="cloud" fill="white"><rect width="150" height="30" rx="15"/><circle cx="45" cy="2" r="26"/><circle cx="81" cy="-7" r="32"/><circle cx="113" cy="4" r="19"/></g><g id="tree"><rect x="-5" y="-8" width="10" height="50" fill="#986844"/><path d="M0 -80L-35 4H-21L-39 26H39L20 4H34Z" fill="#458c72"/><path d="M0 -80L0 18L30 18L11 -6H22Z" fill="#5fac79"/></g></defs>
+<circle cx="874" cy="59" r="37" fill="#ffe299"/><use href="#cloud" x="220" y="65"/><use href="#cloud" transform="translate(687 51) scale(.72)"/>
+<path d="M0 210Q100 72 232 145T513 153T802 136T1000 165V300H0Z" fill="#96cbab"/><path d="M0 185Q151 235 300 170T600 180T920 166L1000 139V300H0Z" fill="#b7db87"/>
+<use href="#tree" x="39" y="181"/><use href="#tree" x="956" y="190"/><use href="#tree" transform="translate(904 195) scale(.7)"/>
+<path d="M0 246Q255 212 504 235T1000 224V300H0" fill="#8cc889"/><path d="M0 262H1000V300H0" fill="#ebcc87"/></svg>
+<div id="signal"></div><div id="rail"></div><div id="train"></div><div id="result" hidden><strong>★ 승차권 한 장 획득!</strong></div></div>
+<div id="tray"></div></section>
+<footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">출발!</button><button id="next" class="go">다음 기차 →</button></footer></article></main>
+<dialog><h2>나의 승차권</h2><p>1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><button id="close" class="go">돌아가기</button></dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i)
+if(location.protocol==='file:')$('a').onclick=e=>{if(!document.referrer&&!location.pathname.includes('/playground/')){e.preventDefault();location.href='https://blue7578-design.github.io/thinklab/playground/home.html'}}
+const titles=['줄을 맞춰요','뛰어세기','수리 기차','규칙 탐정','기관사 도전'],tones=['#d15b39','#2374ae','#21826b','#885ab0','#b26825'],colors=['#f47b52','#5eafd4','#ffbf53','#58bd9c','#a98cd6','#ef8692','#63abc2']
+const svg=(g,box='0 0 160 135')=>'<svg viewBox="'+box+'" aria-hidden="true">'+g+'</svg>'
+function wheel(x,y,r){
+ return '<g transform="translate('+x+' '+y+')"><g class="wheel"><circle r="'+r+'" fill="#374555" stroke="#2e3441" stroke-width="2"/><circle r="'+r*.7+'" fill="#b4cccf"/><path d="M-'+r*.62+' 0H'+r*.62+'M0 -'+r*.62+'V'+r*.62+'" stroke="#5d727c" stroke-width="4"/><circle r="'+r*.25+'" fill="#fbd982"/></g></g>'
+}
+function engine(){return svg('<g stroke="#5a4435" stroke-width="3" stroke-linejoin="round"><path d="M6 116L25 88H59V117Z" fill="#ee6344"/><rect x="17" y="50" width="95" height="50" rx="22" fill="#ec6641"/><rect x="31" y="20" width="18" height="30" fill="#344b59"/><rect x="24" y="14" width="32" height="11" rx="4" fill="#ffbe4c"/><rect x="85" y="14" width="62" height="86" rx="7" fill="#1d9686"/><rect x="78" y="7" width="76" height="14" rx="6" fill="#f69745"/><rect x="94" y="28" width="43" height="43" rx="9" fill="#dcf7ff"/><path d="M10 99H160" stroke-width="10"/><ellipse cx="26" cy="74" rx="14" ry="21" fill="#ffc348"/><circle cx="116" cy="52" r="16" fill="#e5ac6a"/><circle cx="104" cy="39" r="6" fill="#e5ac6a"/><circle cx="128" cy="39" r="6" fill="#e5ac6a"/><path d="M110 51v1M122 51v1M113 57q3 4 6 0" stroke-linecap="round"/></g>'+wheel(48,113,20)+wheel(114,109,24))}
+function car(i){return svg('<path d="M-6 103H166" stroke="#5a4435" stroke-width="9"/><rect x="7" y="11" width="146" height="92" rx="14" fill="'+colors[i]+'" stroke="#674936" stroke-width="3"/><rect x="2" y="5" width="156" height="13" rx="6" fill="'+colors[i]+'" stroke="#674936" stroke-width="3"/><rect x="9" y="96" width="142" height="11" rx="5" fill="#925d44"/>'+wheel(39,118,16)+wheel(120,118,16))}
+const sortedSets=[
+ ['7','3','9','5'],['18','11','15','13'],['29','31','28','30','27'],
+ ['52','25','50','20','55'],['38','40','29','35','32'],['9+6','17','20−8','10','13+5'],
+ ['109','91','190','119','101','99'],['99+1','110','120−9','89','101','109'],
+ ['6×4','35−8','3×7','19+6','30','42−19'],['8×7','40+17','9×6','70−9','60','7×8−1']]
+function value(s){let p=s.split(/([+−])/),v=part=>part.split('×').reduce((z,x)=>z*Number(x),1),r=v(p[0]);for(let i=1;i<p.length;i+=2)r+=(p[i]==='+'?1:-1)*v(p[i+1]);return r}
+const skips=[
+ [2,2,[2,4]],[5,5,[1,4]],[40,10,[2,3]],[24,-2,[1,3,5]],[13,5,[0,2,5]],[80,-10,[1,2,4]],
+ [38,9,[1,3,5]],[116,-8,[0,3,4]],[135,25,[1,2,5,6]],[302,-15,[0,2,4,6]]]
+const repairs=[
+ [1,1,[2],[8]],[2,2,[3],[7]],[30,-5,[4],[15]],[9,3,[1],[15]],[51,-4,[3],[40]],[17,6,[4],[42]],
+ [76,7,[1,4],[82,105]],[143,-9,[2,5],[126,99]],[82,12,[0,3],[84,116]],[208,-13,[1,5],[194,145]]]
+const patterns=[
+ [[2,4,2,4,2,4],[3,4],'같은 두 수가 반복돼요.','두 칸 전의 수를 봐요.'],
+ [[1,3,5,1,3,5],[2,4],'세 수가 한 묶음이에요.','첫 세 칸과 다음 세 칸을 비교해요.'],
+ [[1,2,4,5,7,8],[3,5],'1 더하기와 2 더하기를 번갈아 해요.','첫 번째는 1을 더해요.'],
+ [[5,10,8,13,11,16,14],[3,5],'더하기와 빼기가 번갈아 나와요.','5를 더하고 2를 빼요.'],
+ [[3,6,12,24,48,96],[2,4],'앞의 수에 늘 같은 수를 곱해요.','앞의 수를 두 배로 만들어요.'],
+ [[2,3,5,8,12,17,23],[4,5],'더하는 수가 1씩 커져요.','1, 2, 3 다음에는 4를 더해요.'],
+ [[2,20,4,18,6,16,8],[3,4,6],'한 칸씩 건너서 두 줄로 읽어요.','1·3·5·7번째는 2씩 커지고, 2·4·6번째는 2씩 작아져요.'],
+ [[3,6,7,14,15,30,31],[3,5,6],'두 배와 1 더하기가 번갈아 나와요.','먼저 두 배로 만들고 그다음에 1을 더해요.'],
+ [[2,3,5,8,13,21,34],[2,4,6],'바로 앞의 두 수를 함께 써요.','앞의 두 수를 더하면 다음 수가 돼요.'],
+ [[50,49,46,41,34,25,14],[3,4,6],'빼는 수가 일정한 만큼씩 커져요.','1, 3 다음에는 5, 7, 9, 11을 차례로 빼요.']]
+const puzzles=[
+ [[4,2,7],['P0','B12']],
+ [[3,8,5],['P2','B01']],
+ [[6,2,9,4],['P1','A23','B02']],
+ [[5,3,8,2],['P2','B12','D02']],
+ [[4,8,1,6],['E1','E2','B01','D13']],
+ [[7,2,5,9],['S01','P2','B01','B23']],
+ [[5,9,3,6,2],['T01','B23','D04']],
+ [[8,2,7,4,1],['M03','B12','D04']],
+ [[3,12,7,5,9],['T01','M23','B01','D24']],
+ [[6,11,3,8,15],['T01','M23','D13','D14']]]
+function clue(r,b){
+ let i=+r[1],k=+r[2],x=b[i],y=b[k],gap=k-i-1
+ switch(r[0]){
+ case 'P':return [(i+1)+'번째 칸에 '+x+'번 칸을 놓아요.',s=>s[i]===x]
+ case 'B':return [x+'번 칸이 '+y+'번 칸보다 앞에 있어요.',s=>s.indexOf(x)<s.indexOf(y)]
+ case 'A':return [x+'번 칸 바로 뒤에 '+y+'번 칸이 와요.',s=>s.indexOf(x)+1===s.indexOf(y)]
+ case 'D':return [x+'번과 '+y+'번 사이에 '+gap+'칸이 있어요.',s=>Math.abs(s.indexOf(x)-s.indexOf(y))===gap+1]
+ case 'E':return [x+'번은 맨 앞과 맨 뒤에 올 수 없어요.',s=>s[0]!==x&&s.at(-1)!==x]
+ case 'T':return [(i+1)+'번째와 '+(k+1)+'번째 수의 합은 '+(x+y)+'입니다.',s=>s[i]+s[k]===x+y]
+ case 'M':return [(i+1)+'번째와 '+(k+1)+'번째 수의 차는 '+Math.abs(x-y)+'입니다.',s=>Math.abs(s[i]-s[k])===Math.abs(x-y)]
+ case 'S':return ['첫 두 칸의 수를 더하면 '+(x+y)+'입니다.',s=>s[0]+s[1]===x+y]
+ }
+}
+function permutations(a){return a.length?a.flatMap(x=>permutations(a.filter(y=>y!==x)).map(p=>[x,...p])):[[]]}
+function shuffle(b,seed){let a=b.slice();for(let k=a.length-1;k>0;k--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;let i=seed%(k+1);[a[i],a[k]]=[a[k],a[i]]}return a}
+const same=(a,b)=>String(a)===String(b),key='thinklab.train.v1'
+let saved={n:0,done:[]}
+try{saved=JSON.parse(localStorage.getItem(key))||saved}catch{}
+let n,l,j,a,goal,pool,slots,clues,rules,answers,mode,selected,historyList,lit,won,busy,drag,motion,epoch=0,delta,orient
+function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
+function say(text){$('#msg').textContent=text}
+function start(i){
+ epoch++;motion?.cancel();clearDrag();n=i;l=Math.floor(n/10);j=n%10
+ saved.n=i;save();won=busy=false;selected=null;pool=[];slots=[];clues=[];lit=[];historyList=[];answers=[];mode=l===0||l===4?'swap':'fill'
+ $('#result').hidden=true;$('#train').classList.remove('moving')
+ let title,tag,info
+ if(l===0){
+ orient=j%2===0?1:-1;goal=sortedSets[j].slice().sort((x,y)=>orient*(value(x)-value(y)))
+ title=orient===1?'작은 수부터 차례로 연결해요.':'큰 수부터 차례로 연결해요.'
+ tag=j>=5&&j!==6?'계산과 비교':'수의 크기'
+ rules=[j>=5&&j!==6?'식이 적힌 칸은 먼저 계산해요.':'기관차 바로 뒤가 첫 번째예요.']
+ }else if(l===1||l===2){
+ let data=(l===1?skips:repairs)[j]
+ delta=data[1];slots=data[2].slice()
+ goal=range(j>=6?7:6).map(k=>data[0]+k*delta)
+ a=goal.slice()
+ if(l===1)slots.forEach(k=>a[k]=null)
+ else slots.forEach((k,i)=>a[k]=data[3][i])
+ title=l===1?'빠진 수를 찾아 기차를 완성해요.':'잘못된 수 '+slots.length+'개를 찾아 고쳐요.'
+ tag=l===1?'뛰어세기':'고장 난 숫자'
+ rules=[j<5?Math.abs(delta)+'씩 '+(delta>0?'커져요.':'작아져요.'):'옆 칸으로 갈 때마다 같은 수만큼 '+(delta>0?'커져요.':'작아져요.')]
+ }else if(l===3){
+ let p=patterns[j];goal=p[0].slice();slots=p[1].slice();a=goal.slice();slots.forEach(k=>a[k]=null)
+ title='규칙을 찾아 빈칸을 채워요.';tag='숨은 규칙';rules=[p[2]]
+ }else{
+ let [b,c]=puzzles[j];clues=c.map(r=>clue(r,b));answers=permutations(b).filter(s=>clues.every(q=>q[1](s)))
+ goal=answers[0];rules=clues.map(q=>q[0]);title='단서에 맞게 기차를 연결해요.';tag='조건 추리'
+ }
+ if(mode==='swap'){
+ slots=range(goal.length)
+ let choices=permutations(goal).filter(s=>s.every((v,i)=>v!==goal[i])&&!answers.some(q=>same(q,s)))
+ a=choices[(n*17+3)%choices.length].slice()
+ }else{
+ pool=slots.map(k=>goal[k])
+ let needed=pool.length+(j<3?1:j<6?2:3)
+ for(let d of [1,-1,2,-2,10,-10,3,4,7,9,11,12,13,14,15]){if(pool.length>=needed)break
+ let x=goal[slots[(pool.length+1)%slots.length]]+d
+ if(x>=0&&!goal.includes(x)&&!pool.includes(x)&&!a.includes(x))pool.push(x)}
+ pool=shuffle(pool,350+n*482)
+ }
+ $('article h2').textContent=title;$('#label').textContent=tag;$('#number').textContent=(j<3?'기초':j<6?'응용':'도전')+'　'+(j+1)+' / 10'
+ all('nav button').forEach((b,i)=>b.classList.toggle('active',i===l))
+ initial=a.slice();render();say(mode==='swap'?'두 칸을 차례로 누르거나 끌어서 자리를 바꿔요.':'아래 숫자표를 끌어 놓거나 숫자표와 기차 칸을 차례로 눌러요.')
+}
+function movable(i){return mode==='swap'||l===2||slots.includes(i)}
+function used(k){return pool.slice(0,k+1).filter(v=>v===pool[k]).length<=a.filter((v,i)=>v===pool[k]&&(l===2?a[i]!==initial[i]:slots.includes(i))).length}
+function render(){
+ $('article').classList.toggle('win',won)
+ $('#signal').textContent=won?'출발 완료':titles[l]+'역'
+ $('#rules').className=l===4?'many':''
+ $('#rules').innerHTML=rules.map((r,i)=>'<span>'+(l===4?'<b>'+(i+1)+'</b>':'')+r+'</span>').join('')
+ $('#train').innerHTML='<div id="engine">'+engine()+'</div>'+a.map((v,i)=>{
+ let fixed=!movable(i),active=selected==='c'+i
+ return '<button aria-label="'+(i+1)+'번째 칸 '+(v??'빈칸')+'" class="car '+(fixed?'fixed ':'')+(v===null?'empty ':'')+(active?'picked ':'')+(lit.includes(i)?'lit':'')+'" data-id="c'+i+'" '+(fixed||won||busy?'disabled':'')+'>'+car(i)+'<span class="order">'+(i+1)+'번째</span><span class="sign '+(String(v).length>3?'long':'')+'">'+(v??'?')+'</span></button>'
+ }).join('')
+ $('#tray').innerHTML=mode==='swap'?'<span class="sub">'+(l===4?'번호는 칸에 적힌 수예요. 왼쪽부터 차례로 읽어요.':'기관차 쪽부터　'+(orient===1?'작은 수 → 큰 수':'큰 수 → 작은 수'))+'</span>':pool.map((v,i)=>'<button data-id="p'+i+'" class="ticket '+(selected==='p'+i?'picked':'')+'" '+(used(i)||busy||won?'disabled':'')+'>'+v+'</button>').join('')
+ $('#undo').disabled=!historyList.length||won||busy;$('#reset').disabled=busy
+ $('#hint').hidden=$('#check').hidden=won;$('#next').hidden=!won;$('#next').disabled=busy
+ $('#next').textContent=n===49?'승차권 목록':j===9?'다음 단계 →':'다음 기차 →'
+}
+function change(i,k){
+ if(mode==='swap'){
+  if(i===k)return
+  historyList.push(a.slice());[a[i],a[k]]=[a[k],a[i]]
+ }else{
+  if(k!==null&&used(k))return
+  let v=k===null?(l===2?initial[i]:null):pool[k]
+  if(a[i]!==v){historyList.push(a.slice());a[i]=v}
+ }
+ selected=null;lit=[];render();say('다 맞췄다면 출발을 눌러요.')
+}
+function pick(id){
+ if(won||busy)return
+ let i=+id.slice(1)
+ if(selected===id){selected=null;render();return}
+ if(mode==='swap'){
+  if(selected)return change(+selected.slice(1),i)
+  selected=id;say('자리를 바꿀 칸을 눌러요.')
+ }else if(id[0]==='p'){
+  if(selected?.[0]==='c')return change(+selected.slice(1),i)
+  selected=id;say('숫자표를 놓을 칸을 눌러요.')
+ }else{
+  if(selected?.[0]==='p')return change(i,+selected.slice(1))
+  if(a[i]!==initial[i])return change(i,null)
+  selected=id;say('아래 숫자표를 골라요.')
+ }
+ lit=[];render()
+}
+const game=$('#game')
+function clearDrag(){drag?.el?.remove();drag=null;all('.over').forEach(e=>e.classList.remove('over'))}
+function hit(e){return document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-id]:not(:disabled)')}
+game.onpointerdown=e=>{
+ let b=hit(e)
+ if(!e.isPrimary||e.button!==0||!b||busy||won)return
+ drag={id:b.dataset.id,num:e.pointerId,x:e.clientX,y:e.clientY}
+ game.setPointerCapture(e.pointerId)
+}
+game.onpointermove=e=>{
+ if(!drag||drag.num!==e.pointerId)return
+ if(!drag.el&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7){
+  let v=+drag.id.slice(1)
+  drag.el=document.createElement('div');drag.el.className='ticket ghost';drag.el.textContent=(drag.id[0]==='c'?a[v]:pool[v])??'?';document.body.append(drag.el)
+ }
+ if(drag.el){Object.assign(drag.el.style,{left:e.clientX+'px',top:e.clientY+'px'});all('.over').forEach(b=>b.classList.remove('over'));hit(e)?.classList.add('over')}
+}
+game.onpointerup=e=>{
+ if(!drag||drag.num!==e.pointerId)return
+ let {id,el}=drag,b=hit(e);clearDrag()
+ if(!el)return pick(id)
+ if(!b||won||busy)return
+ let t=b.dataset.id,i=+id.slice(1),k=+t.slice(1)
+ if(mode==='swap')change(i,k)
+ else if(id[0]==='p'&&t[0]==='c')change(k,i)
+ else if(id[0]==='c'&&t[0]==='p')change(i,k)
+}
+game.onpointercancel=game.onlostpointercapture=clearDrag
+game.onclick=e=>{let id=e.target.closest('[data-id]')?.dataset.id;if(id&&e.detail===0)pick(id)}
+function solved(){return l===4?clues.every(c=>c[1](a)):same(a,goal)}
+function hint(){
+ if(won||busy)return
+ if(solved())return say('준비됐어요! 출발을 눌러요.')
+ selected=null
+ if(l===4){
+  render();let k=clues.findIndex(c=>!c[1](a));all('#rules span')[k].classList.add('alert');return say((k+1)+'번째 단서를 다시 살펴봐요.')
+ }
+ let k=a.findIndex((v,i)=>v!==goal[i]);lit=[k]
+ if(l===0){
+  let h=a.findIndex((v,i)=>i&&orient*(value(v)-value(a[i-1]))<0)
+  lit=[h-1,h];render();return say('표시한 두 칸을 비교해요. '+(j>=5&&j!==6?'계산한 값은 '+value(a[h-1])+', '+value(a[h])+'예요.':'어느 수가 먼저 와야 할까요?'))
+ }
+ render()
+ if(l===3)return say(patterns[j][3])
+ say((k+1)+'번째 칸을 살펴봐요. '+Math.abs(delta)+'씩 '+(delta>0?'커져요.':'작아져요.'))
+}
+async function check(){
+ if(busy||won)return
+ if(a.includes(null))return say('물음표를 모두 채운 뒤 출발해요.')
+ if(!solved()){
+  if(l===4)return hint()
+  if(l===2)return say('바뀐 칸을 다시 누르면 처음 수로 돌아와요. 이웃한 수의 차이를 비교해요.')
+  return say(l===0?'순서가 뒤바뀐 이웃 칸을 찾아요.':'왼쪽부터 규칙에 맞는지 확인해 봐요.')
+ }
+ let id=++epoch,train=$('#train'),fresh=!saved.done.includes(n)
+ if(fresh)saved.done.push(n)
+ won=busy=true;selected=null;lit=[];save();render();say('출발! 칙칙폭폭!')
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  train.classList.add('moving')
+  motion=train.animate([{transform:'translateX(0)'},{transform:'translateX(-107%)',offset:.46},{transform:'translateX(-107%)',opacity:0,offset:.47},{transform:'translateX(107%)',opacity:0,offset:.53},{transform:'translateX(107%)',opacity:1,offset:.54},{transform:'translateX(0)'}],{duration:2200,easing:'ease-in-out'})
+  setTimeout(()=>{if(id===epoch){$('#result strong').textContent=fresh?'★ 승차권 한 장 획득!':'★ 다시 성공!';$('#result').hidden=false}},800)
+  setTimeout(()=>{if(id===epoch)$('#result').hidden=true},1510)
+  await motion.finished.catch(()=>{})
+ }
+ if(id!==epoch)return
+ busy=false;train.classList.remove('moving');$('#result').hidden=true;render()
+ say(saved.done.length===50?'승차권 50장 완성! 멋진 기관사예요.':'★ '+['크기 순서대로 연결했어요!','뛰어세기 성공!','잘못된 수를 모두 고쳤어요!','숨은 규칙을 찾았어요!','단서를 모두 만족했어요!'][l])
+}
+let initial
+$('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
+all('nav button').forEach((b,k)=>b.onclick=()=>start(k*10))
+$('#reset').onclick=()=>start(n)
+$('#undo').onclick=()=>{a=historyList.pop();lit=[];selected=null;render();say('한 번 되돌렸어요.')}
+$('#check').onclick=check;$('#hint').onclick=hint
+$('#next').onclick=()=>n===49?menu():start(n+1)
+function menu(){
+ $('#list').innerHTML=titles.map((s,i)=>'<strong>'+s+'　'+saved.done.filter(k=>Math.floor(k/10)===i).length+'/10</strong>'+range(10).map(v=>{let k=i*10+v;return '<button class="'+(saved.done.includes(k)?'done ':'')+(n===k?'current':'')+'">'+(v+1)+'</button>'}).join('')).join('')
+ all('#list button').forEach((b,k)=>b.onclick=()=>{$('dialog').close();start(k)})
+ $('dialog').showModal()
+}
+$('#stars').onclick=menu;$('#close').onclick=()=>$('dialog').close()
+start(saved.n)
+</script></body></html>

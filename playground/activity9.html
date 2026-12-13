@@ -1,0 +1,297 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>생각 관람차 · 생각 놀이터</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:linear-gradient(#9cdae5,#e2f7eb 62%,#fff1be);color:#233f55;font:700 clamp(15px,1.6vw,20px) "Malgun Gothic",sans-serif;word-break:keep-all;user-select:none;-webkit-user-select:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+main{width:min(1140px,96%);margin:auto;padding:1.6vh 0}
+button,a{font:inherit;color:inherit;background:white;border:2px solid transparent;cursor:pointer;text-decoration:none;box-shadow:0 3px #23475b20;padding:10px 15px;border-radius:16px;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:4px solid #f49534}svg{display:block}
+header,nav,footer,.row,.flex,.line{display:flex;align-items:center;justify-content:center;gap:10px}
+header{justify-content:space-between}h1{font-size:1.5em;margin:0;display:flex;align-items:center;gap:10px;color:#1a4c6a;text-shadow:0 2px white}
+nav{gap:7px;margin:2vh 0}nav button{flex:1;padding:11px 2px;border-radius:30px;font-size:.9em}nav b{display:inline-grid;place-items:center;border-radius:50%;background:var(--t);color:#fff;width:1.6em;height:1.6em;margin-right:6px}
+nav .active,.go{background:#146b65;color:white;box-shadow:0 4px #104a49}
+#stars{color:#92501c}article,dialog{background:#fffef8;border:3px solid white;box-shadow:0 7px #46748928,0 15px 35px #33749f17;border-radius:28px;color:inherit;text-align:center;padding:1.7vh 1.5vw}
+article{position:relative;overflow:hidden}
+h2{margin:0;flex:1;font-size:1.19em}#number,#label{background:#e0f4ff;color:#215f81;font-size:.9em;padding:8px 15px;border-radius:14px}
+#label{background:#ffedbf;color:#734c21}
+footer{min-height:52px}footer button{background:#e5f2f8}#hint{background:#ffe6a2;color:#724417}#msg{flex:1;font-size:.94em;line-height:1.45;color:#28546b}
+dialog{width:min(94%,660px);padding:20px}dialog::backdrop{background:#18395088}#list{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:10px 0 20px}#list strong{grid-column:1/-1;text-align:left;margin-top:7px}#list button{padding:8px 0;background:#eaf4fc;border-radius:10px}#list .done{background:#ffe293;color:#82420b}#list .current{border-color:#126487}
+[hidden]{display:none!important}
+#game{display:flex;flex-direction:column;justify-content:center;gap:1.6vh}
+.win #msg{color:#12674e}
+.ghost{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-60%) rotate(-6deg);opacity:.95}
+#stars{white-space:nowrap}
+#list button.done{background:#ffdf87;color:#603c1c}
+#list button.current{border-color:#187069}
+#list button:nth-child(11n+8),#list button:nth-child(11n+9),#list button:nth-child(11n+10),#list button:nth-child(11n+11){border-bottom:3px solid #e28a35}
+footer .go{background:#146b65}
+body:before{content:"";position:fixed;bottom:0;left:0;width:100%;height:12vh;background:radial-gradient(ellipse at 15% 150%,#79b89a 0 45%,transparent 46%),radial-gradient(ellipse at 86% 150%,#9ccd80 0 50%,transparent 51%);z-index:-1}
+@media(max-height:680px){main{padding:1vh 0}body{font-size:15px}nav{margin:1.3vh 0}button,a,nav button{padding:8px 7px}#game{min-height:0;gap:1vh;margin:1vh 0}#station{height:34vh;min-height:170px}#rules span{padding:5px 9px}article{padding:1vh 1vw}footer{min-height:42px}#tray{min-height:48px}}
+@media(max-width:740px),(orientation:portrait){
+body{font-size:clamp(13px,3.4vw,18px)}main{padding:10px 0}header{gap:4px}header h1{font-size:1.2em;gap:4px}h1 svg{width:28px}button,a{padding:8px 7px}nav{gap:4px;margin:13px 0}nav button{font-size:clamp(11px,2.7vw,16px);display:grid;justify-items:center;padding:7px 2px;border-radius:13px;gap:4px}nav b{margin:0}
+.row{flex-wrap:wrap;gap:5px}h2{order:3;flex-basis:100%;font-size:1.15em}#number,#label{padding:5px 10px}
+#rules.many{gap:5px}#rules span{font-size:.92em}#tray{gap:7px}#tray button{min-width:44px;padding:7px 10px}footer{flex-wrap:wrap;gap:6px;min-height:0}#msg{order:-1;flex-basis:100%;margin:3px 0}#list{gap:3px}dialog{padding:10px}
+}
+body{background:linear-gradient(#b7e6ee,#fff7ce 76%,#e3efbb)}
+#game{margin:1.2vh 0;gap:1.2vh}
+#rules{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#rules span{padding:7px 13px;background:#eef5d9;color:#385c29;border-radius:14px}
+body{background:linear-gradient(#bddcf9,#fff0df 80%)}
+#stage{display:grid;grid-template-columns:57% 43%;align-items:stretch;gap:0}
+#field{position:relative;isolation:isolate;background:linear-gradient(#93d6f5,#fdf3ce 84%);overflow:hidden;border-radius:24px;display:grid;justify-items:center}
+#land{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#wheel{width:min(98%,56vh);aspect-ratio:1;position:relative;container-type:inline-size}
+#wheel svg{position:absolute;inset:0;width:100%;height:100%}
+#spin{position:absolute;inset:0}
+.car{position:absolute;transform:translate(-50%,-50%);border-radius:34% 34% 29% 29%;width:16%;height:16%;padding:0;display:grid;place-items:center;background:var(--c);border:2px solid #54486a;box-shadow:inset 0 -1.6cqw #0001,0 3px #493c5c38;font-size:6.4cqw;color:#283856;line-height:1}
+.car:active{transform:translate(-50%,-50%)}
+.car:before{content:'';position:absolute;top:-5%;width:84%;height:10%;border-radius:20px;background:#554564}
+.car.blank{background:#fffdef;border-style:dashed}
+.car.focus{outline:1.2cqw solid #ffbd37;box-shadow:0 0 0 1.7cqw white}
+.car.res{background:#d3ffba;border-color:#20865f}
+.car small{position:absolute;font-size:3.5cqw;top:-9%;left:-10%;background:#443c61;color:white;border-radius:50%;width:5.4cqw;height:5.4cqw;display:grid;place-items:center}
+.car .symbol{font-size:7.8cqw}
+#panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:10px 4%}
+#rules{display:grid;gap:8px;width:100%}
+#rules span{background:#f1ebff;color:#4b386f;font-size:.97em;line-height:1.4}
+#cards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#cards button{padding:6px;min-width:52px;min-height:48px;font-size:1.35em;background:var(--c);border-color:#b6bfca}
+#cards button:hover{border-color:#b37c17}
+#cards button.focus{outline:3px solid #e4932a}
+#guide{color:#226a66;font-size:.94em}
+#counter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff6cc;border:3px solid #e7963b;border-radius:50%;width:17%;height:17%;display:grid;place-items:center;font-size:6cqw}
+@media(max-height:680px) and (min-width:741px){#wheel{width:min(98%,54vh)}#panel{gap:1.4vh}#cards button{min-height:42px;min-width:45px}#game{margin:.9vh 0}}
+@media(max-width:740px),(orientation:portrait){
+#stage{grid-template-columns:1fr}#wheel{width:min(94%,44vh)}#panel{padding:10px 2px 0;gap:8px}#rules{display:flex;gap:5px}#rules span{padding:5px 8px}#cards{gap:6px}#cards button{min-height:40px;min-width:42px}#game{margin:8px 0}
+}
+.rotor{position:absolute;inset:0;pointer-events:none}
+.token{display:grid;place-items:center;position:absolute;translate:-50% -50%;width:16%;height:16%;font-size:7cqw;background:#ffec96;border:3px solid #cf7e35;border-radius:38%}
+.car{transform:none;translate:-50% -50%}.car:active{transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+#lines{transform-box:view-box;transform-origin:50% 50%}
+#markers{position:absolute;inset:0;pointer-events:none}
+#markers b{position:absolute;translate:-50% -50%;display:grid;place-items:center;width:6.3%;height:6.3%;border-radius:50%;background:#443c61;color:white;font-size:3.8cqw;box-shadow:0 0 0 1px white}
+#markers .arrival{background:#0f604b;box-shadow:0 0 0 3px #ffcf46}
+.car.rider{background:#fff1ad;border-color:#b87813;font-size:7cqw}
+
+</style></head><body>
+<main><header><a href="home.html">← 놀이터 지도</a><h1>🎡 생각 관람차</h1><button id="stars"></button></header>
+<nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
+<section id="game"><div id="stage"><div id="field"><svg id="land" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+<defs><g id="cloud" fill="white"><rect width="150" height="30" rx="15"/><circle cx="45" cy="2" r="26"/><circle cx="81" cy="-7" r="32"/><circle cx="113" cy="4" r="19"/></g><g id="tree"><rect x="-5" y="-8" width="10" height="50" fill="#986844"/><path d="M0 -80L-35 4H-21L-39 26H39L20 4H34Z" fill="#458c72"/><path d="M0 -80L0 18L30 18L11 -6H22Z" fill="#5fac79"/></g></defs>
+<circle cx="874" cy="59" r="37" fill="#ffe299"/><use href="#cloud" x="220" y="65"/><use href="#cloud" transform="translate(687 51) scale(.72)"/>
+<path d="M0 210Q100 72 232 145T513 153T802 136T1000 165V300H0Z" fill="#96cbab"/><path d="M0 185Q151 235 300 170T600 180T920 166L1000 139V300H0Z" fill="#b7db87"/>
+<use href="#tree" x="39" y="181"/><use href="#tree" x="956" y="190"/><use href="#tree" transform="translate(904 195) scale(.7)"/>
+<path d="M0 222Q330 182 569 212T1000 194V300H0" fill="#bada78"/>
+<path d="M0 275Q240 223 566 267T1000 221V300H0" fill="#9ccc66"/></svg>
+
+<div id="wheel">
+<svg viewBox="0 0 400 400" aria-hidden="true">
+<path d="M110 385L200 200L290 385" fill="none" stroke="#6a4354" stroke-width="21" stroke-linejoin="round"/><path d="M110 385L200 200L290 385" fill="none" stroke="#fb9671" stroke-width="13"/>
+<circle cx="200" cy="200" r="156" fill="#ffffff66" stroke="#735982" stroke-width="10"/><circle cx="200" cy="200" r="134" fill="none" stroke="#c18179" stroke-width="4"/>
+<g id="lines"></g><path id="axis" stroke="#d6284d" stroke-width="5" stroke-dasharray="10 6" fill="none"/>
+</svg><div id="spin"></div><div id="counter">★</div>
+</div></div>
+<div id="panel"><div id="rules"></div><div id="guide"></div><div id="cards"></div></div></div></section>
+<footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">확인!</button><button id="next" class="go">다음 문제 →</button></footer></article></main>
+<dialog><h2>나의 별 도장</h2><p>1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><button id="close" class="go">돌아가기</button></dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i)
+const key='thinklab.wheel.v1'
+const titles=['마주 보는 짝','거울 놀이','수의 짝','돌아라!','자리 탐정']
+const symbols=['●','▲','■','★','♥','◆'],animals=['🐻','🐰','🐱','🐶','🐼','🐥'],paints=['#ffad9f','#9be3bf','#9dd7ff','#ffe487','#ffbee4','#d1c0ff']
+let size,full,holes,opts,clues,turns,origin,answer,tip,axis,offset,pairs
+function mod(i){return (i%size+size)%size}
+function pos(k){let rad=2*Math.PI*(k+offset)/size;return [50+39*Math.sin(rad),50-39*Math.cos(rad)]}
+function mix(a,seed){let b=a.slice();for(let k=b.length-1;k>0;k--){seed=(1664525*seed+1013904223)>>>0;let i=seed%(k+1);[b[i],b[k]]=[b[k],b[i]]}return b}
+function setup(){
+ size=[6,6,8,8,8,10,10,10,12,12][j];let h=size/2
+ full=range(size).map(()=>null);clues=[];holes=[];turns=[];opts=[];offset=0;axis='';pairs=[];let title
+ let order=mix(range(h),n*121+31),icons=mix(range(6),n*39+481)
+ if(l<3){
+ let reflect=l===1,vert=j%2===0,shift=l===0&&t===2,limit=[1,2,2,3,3,4,4,4,5,6][j]
+ if(reflect){offset=.5;axis=vert?'M200 0V400':'M0 200H400';if(!vert)offset=h%2===0?.5:0}
+ let total=[6,9,10,14,18,25,32,45,60,100][j]
+ let vals=mix(range(Math.floor((total-1)/2)).map(x=>x+1),n*981+418)
+ if(vals.length<h)vals.push(total/2)
+ let k=0
+ for(let i=0;i<size;i++){
+ if(full[i]!==null)continue
+ let other=reflect?mod((vert?0:h)-i-2*offset):mod(i+h)
+ let u=order[k],v=l===2?vals[u]:symbols[icons[u]],w=l===2?total-v:shift?symbols[icons[(u+1)%h]]:v
+ if(l===2&&k%2)[v,w]=[w,v]
+ full[i]=v;full[other]=w;pairs[i]=other;pairs[other]=i
+ if(k<limit)holes.push(shift?other:(j+k)%2?i:other)
+ k++
+ }
+ title=l===0?'마주 보는 칸의 짝을 채워요.':l===1?'거울에 비친 것처럼 빈칸을 채워요.':'마주 보는 두 수를 더하면 '+total+'입니다.'
+ if(shift){
+ clues=['1~'+h+'번 칸의 모양을 보고, 맞은편에 화살표 다음 모양을 넣어요.',icons.slice(0,h).map(k=>symbols[k]).join(' → ')+' → '+symbols[icons[0]]]
+ tip='먼저 중심을 지나 맞은편을 찾아요. 그 모양에서 화살표 한 번만 따라가요.'
+ }else if(l===2){
+ clues=['중심을 지나 마주 보는 두 수의 합은 '+total+'이에요.','한 칸에 카드 한 장씩 넣어요.']
+ tip='목표 수 '+total+'에서 맞은편 수를 빼요.'
+ }else{
+ clues=reflect?['빨간 점선이 거울이에요.',(vert?'왼쪽과 오른쪽':'위와 아래')+'의 같은 거리에 같은 모양을 놓아요.']:['중심의 별을 지나 반대편에 같은 모양을 놓아요.']
+ tip=reflect?'점선에 종이를 접었을 때 겹치는 칸을 찾아요.':'한 칸에서 출발해 시계 방향으로 '+h+'칸을 세어 보세요.'
+ }
+ opts=l===2?holes.map(i=>full[i]):icons.slice(0,h).map(k=>symbols[k])
+ if(l===2)for(let d of mix(range(total-1).map(i=>i+1),n*650+93)){if(opts.length>=Math.min(7,limit+2))break;if(!opts.includes(d))opts.push(d)}
+ opts=mix(opts,n*73+812)
+ }else if(l===3){
+ title='관람차가 돌면 동물은 어디에 도착할까요?'
+ origin=[0,4,2,7,1,8,3,7,10,2][j];turns=[[1],[-2],[3],[3,-1],[-2,-3],[5,-3],[4,-7,2],[-6,3,-5],[8,-4,5],[-7,11,-9]][j]
+ full[origin]=animals[j%6];answer=mod(origin+turns.reduce((x,y)=>x+y,0))
+ clues=turns.map((v,i)=>(i+1)+'. '+(v>0?'↻ 시계 방향 ':'↺ 반시계 방향 ')+Math.abs(v)+'칸')
+ tip='출발 칸은 세지 않아요. 처음에는 '+(turns[0]>0?'번호가 커지는':'번호가 작아지는')+' 쪽으로 가요. 마지막 번호와 1번은 이웃해요.'
+ }else{
+ title='단서에 맞게 동물의 자리를 찾아요.'
+ let cast=icons.slice(0,2+t).map(i=>animals[i]),p=mod(j*3+1),z=mod(p+h)
+ full[p]=cast[0];full[z]=cast[1];holes=[z]
+ clues=[cast[1]+'의 자리는 '+cast[0]+'의 맞은편이에요.']
+ if(j===1||j===2){full[z]=null;z=mod(p+(j===1?1:-2));full[z]=cast[1];holes=[z];clues=[cast[0]+'에서 '+(j===1?'시계 방향 1칸':'반시계 방향 2칸')+' 가면 '+cast[1]+' 자리예요.']}
+ if(t){
+ let delta=[0,0,0,1,-2,3,-2,3,-4,5][j],b=mod(z+delta)
+ full[b]=cast[2];holes.push(b)
+ clues.unshift(cast[1]+'에서 '+(delta>0?'시계':'반시계')+' 방향 '+Math.abs(delta)+'칸 가면 '+cast[2]+' 자리예요.')
+ if(t===2){
+ let c=mod(b+h);full[c]=cast[3];holes.push(c)
+ clues.splice(1,0,cast[3]+'의 자리는 '+cast[2]+'의 맞은편이에요.')
+ if(j>=8){full[z]=null;full[p]=null;full[z]=cast[0];full[p]=cast[1];full[b]=null;full[c]=null;b=mod(p-delta);c=mod(b+h);full[b]=cast[2];full[c]=cast[3];holes=[p,b,c];clues[0]=cast[2]+'에서 시계 방향 '+mod(delta)+'칸 가면 '+cast[1]+' 자리예요.'}
+ }
+ }
+ opts=mix(cast.slice(1),n*211+813)
+ tip='먼저 자리가 정해진 '+cast[0]+'의 단서부터 풀어요. 맞은편은 '+h+'칸 떨어져 있어요.'
+ }
+ a=full.map((v,i)=>holes.includes(i)?null:v);sel=l===3?null:l===4?null:holes[0]
+ $('h2').textContent=title;$('#rules').innerHTML=clues.map(c=>'<span>'+c+'</span>').join('')
+ $('#axis').setAttribute('d',axis)
+ $('#lines').innerHTML=range(size).map(i=>{let [x,y]=pos(i);return '<path d="M200 200L'+x*4+' '+y*4+'" stroke="#8a7396" stroke-width="4"/>'}).join('')
+ $('#counter').textContent=l===2?[6,9,10,14,18,25,32,45,60,100][j]:'★'
+ $('#wheel').getAnimations({subtree:true}).forEach(x=>x.cancel())
+ $('#markers')?.remove()
+ say(l===3?'도착할 위치의 번호를 눌러요.':l===4?'동물을 고르고 태울 칸을 눌러요.':'빈칸을 누르고 알맞은 카드를 골라요.')
+}
+function color(v){let k=symbols.indexOf(v);return k<0?'#fff9e9':paints[k]}
+function paint(){
+ let spin=$('#spin')
+ spin.innerHTML=a.map((v,i)=>{
+ let [x,y]=pos(i),focus=l===3?sel===i:l<3&&sel===i,empty=v===null,active=l===4?full.indexOf(animals[mix(range(6),n*39+481)[0]])!==i:l===3||holes.includes(i)
+ let text=l===3?(v??i+1):v??(l===4?'·':'?')
+ return '<button class="car '+(focus?'focus ':'')+(empty&&l!==3?'blank ':'')+(won&&holes.includes(i)?'res':'')+'" style="left:'+x+'%;top:'+y+'%;--c:'+color(v)+'" data-i="'+i+'" aria-label="'+(i+1)+'번 '+(v??'빈칸')+'" '+(!active||won?'aria-disabled="true"':'')+'><span class="'+(symbols.includes(v)?'symbol':'')+'">'+text+'</span>'+(l!==3||v?'<small>'+(i+1)+'</small>':'')+'</button>'
+ }).join('')
+ $('#guide').textContent=won?'★ 성공!':l===3?(sel===null?'출발 위치 · '+(origin+1)+'번':'내가 고른 위치 · '+(sel+1)+'번'):l===4?(sel===null?'동물 카드 선택':sel+' 태울 자리 선택'):(sel===null?'모두 채웠어요.':(sel+1)+'번 칸에 넣을 카드')
+ $('#cards').innerHTML=opts.map((v,i)=>'<button style="--c:'+color(v)+'" class="'+(sel===v&&l===4?'focus':'')+'" data-k="'+i+'" '+(won?'disabled':'')+'>'+v+'</button>').join('')
+}
+function pick(i){
+ if(won)return
+ if(l===3){record();sel=i;say('확인을 누르면 도착 위치를 확인할 수 있어요.')}
+ else if(l===4){
+ if(a[i]!==null&&!opts.includes(a[i]))return say('처음에 탄 동물은 자리를 지켜요.')
+ if(sel===null&&a[i]===null)return say('먼저 동물 카드를 골라요.')
+ record()
+ if(sel!==null){let k=a.indexOf(sel);if(k>=0)a[k]=null;a[i]=sel;sel=null}
+ else a[i]=null
+ say('동물을 다시 고르면 자리를 바꿀 수 있어요.')
+ }else{
+ if(!holes.includes(i))return say('물음표가 있던 칸을 골라요.')
+ sel=i;say('알맞은 카드를 골라요.')
+ }
+ paint()
+}
+function card(k){
+ if(won)return
+ if(l===4){sel=opts[k];paint();say('관람차에서 탈 곳을 눌러요.');return}
+ if(sel===null)return say('바꿀 칸을 먼저 눌러요.')
+ record();a[sel]=opts[k];sel=holes.find(i=>a[i]===null)??null
+ paint();say(sel===null?'다 채웠어요. 확인을 눌러요.':'다음 빈칸을 채워요.')
+}
+$('#spin').onclick=e=>{let b=e.target.closest('button');if(b)pick(+b.dataset.i)}
+$('#cards').onclick=e=>{let b=e.target.closest('button');if(b)card(+b.dataset.k)}
+function hint(){
+ if(l<3){let i=holes.find(i=>a[i]!==full[i]);if(i===undefined)return '확인을 눌러요.'
+ sel=i;paint();return (i+1)+'번의 짝은 '+(pairs[i]+1)+'번이에요. '+tip}
+ if(l===4){let k=holes.find(i=>a[i]!==full[i]);return k===undefined?'확인을 눌러요.':k===holes[0]?tip:full[k]+'의 단서를 다시 읽어 봐요.'}
+ return tip
+}
+function judge(){
+ if(l===3)return sel===null?'도착할 칸을 골라요.':sel!==answer?tip:''
+ if(l===4&&opts.some(v=>!a.includes(v)))return '모든 동물을 태워요.'
+ if(a.some((v,i)=>v!==full[i]))return hint()
+ return ''
+}
+function celebrate(){
+ say(saved.done.length===50?'별 도장 50개 완성!':l===3?(origin+1)+'번에서 출발해 '+(answer+1)+'번에 도착했어요!':'★ 모든 짝을 찾았어요!')
+ const spin=$('#spin'),cars=all('.car'),legs=l===3?turns:[size]
+ let angle=0,frames=[{rotate:'0deg',offset:0}],elapsed=0
+ const durations=legs.map(v=>l===3?600+Math.abs(v)*135:1800)
+ const duration=durations.reduce((x,y)=>x+y,0)+260*(legs.length-1)
+ legs.forEach((v,i)=>{
+  frames.at(-1).easing='ease-in-out'
+  elapsed+=durations[i];angle+=360*v/size
+  frames.push({rotate:angle+'deg',offset:elapsed/duration})
+  if(i<legs.length-1){elapsed+=260;frames.push({rotate:angle+'deg',offset:elapsed/duration})}
+ })
+ if(l===3){
+  const marks=document.createElement('div');marks.id='markers'
+  cars.forEach((c,i)=>{
+   c.classList.remove('focus')
+   c.replaceChildren()
+   if(i===origin){c.textContent=full[origin];c.classList.add('rider')}
+   else c.style.setProperty('--c',paints[i%paints.length])
+   const [x,y]=pos(i),badge=document.createElement('b')
+   badge.textContent=i+1;badge.style.left=x-5.6+'%';badge.style.top=y-5.5+'%'
+   if(i===answer)badge.className='arrival'
+   marks.append(badge)
+  })
+  $('#wheel').append(marks)
+ }
+ const timing={duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:duration,fill:'forwards'}
+ spin.animate(frames,timing)
+ $('#lines').animate(frames,timing)
+ const upright=frames.map(f=>({...f,rotate:-parseFloat(f.rotate)+'deg'}))
+ cars.forEach(c=>c.animate(upright,timing))
+}
+const tones=['#bd5134','#2079ab','#24845b','#8859ae','#ac601a']
+let saved={n:0,done:[]}
+try{saved=JSON.parse(localStorage.getItem(key))||saved}catch{}
+let n,l,j,t,won,historyList,a,sel,q
+function say(s){$('#msg').textContent=s}
+function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
+function start(i){
+ n=i;l=Math.floor(i/10);j=i%10;t=j<3?0:j<6?1:2;saved.n=n;save()
+ historyList=[];won=false;sel=null
+ $('#number').textContent=['기초','응용','도전'][t]+'　'+(j+1)+' / 10'
+ $('#label').textContent=titles[l]
+ all('nav button').forEach((b,k)=>b.classList.toggle('active',k===l))
+ setup();render()
+}
+function render(){
+ $('article').classList.toggle('win',won)
+ $('#undo').disabled=won||!historyList.length
+ $('#hint').hidden=$('#check').hidden=won;$('#next').hidden=!won
+ $('#next').textContent=n===49?'별 도장 목록':j===9?'다음 단계 →':'다음 문제 →'
+ paint()
+}
+function record(){historyList.push([a.slice(),sel])}
+function check(){
+ if(won)return
+ let error=judge()
+ if(error)return say(error)
+ won=true;sel=null;if(!saved.done.includes(n))saved.done.push(n)
+ save();render();celebrate()
+}
+$('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
+all('nav button').forEach((b,k)=>b.onclick=()=>start(k*10))
+$('#reset').onclick=()=>start(n)
+$('#undo').onclick=()=>{[a,sel]=historyList.pop();render();say('한 번 되돌렸어요.')}
+$('#check').onclick=check;$('#hint').onclick=()=>say(hint())
+$('#next').onclick=()=>n===49?menu():start(n+1)
+function menu(){
+ $('#list').innerHTML=titles.map((s,i)=>'<strong>'+s+'　'+saved.done.filter(k=>Math.floor(k/10)===i).length+'/10</strong>'+range(10).map(v=>{let k=i*10+v;return '<button class="'+(saved.done.includes(k)?'done ':'')+(n===k?'current':'')+'">'+(v+1)+'</button>'}).join('')).join('')
+ all('#list button').forEach((b,k)=>b.onclick=()=>{$('dialog').close();start(k)})
+ $('dialog').showModal()
+}
+$('#stars').onclick=menu;$('#close').onclick=()=>$('dialog').close()
+start(saved.n)
+</script></body></html>
