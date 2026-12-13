@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
     <script defer src="../tablet-board.js"></script>
-<script src="../journal.js"></script></head>
+<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script></head>
 <body>
     <script src="./catalog.js"></script>
     <script src="./common.js"></script>
@@ -48,19 +48,80 @@ function computeMirrorSolution(prob) {
 
 
         
+        function mirrorKind(prob) {
+            if (mirrorState.levelIdx===1 && prob.targetAnswer.length>=28) return 'steps';
+            if (mirrorState.levelIdx!==3) return 'normal';
+            return prob.id<=5?'repair':prob.id<=10?'axis':'big';
+        }
+        const mirrorProblem=()=>VERIFIED_MIRROR_LEVELS[mirrorState.levelIdx].problems[mirrorState.problemIdx];
+        const keyOf=pt=>pt.join(',');
+        function initMirror(p) {
+            const m=mirrorState, kind=mirrorKind(p);
+            Object.assign(m,{isPainting:false,phase:0,history:[],userCells:new Set(),hintStep:0,zoomed:false,focus:null,axisPending:kind==='axis',pair:[]});
+            if(kind==='repair'){
+                const correct=p.targetAnswer.map(keyOf);
+                m.userCells=new Set(correct);
+                const count=p.id<=2?1:2;
+                const dead=new Set([...correct,...p.given.map(keyOf)]);
+                for(let i=0;i<count;i++){
+                    const [x,y]=p.targetAnswer[(p.id+i*3)%correct.length];
+                    const side=(u,v)=>p.folds[0].type==='diag_tl_br'?u-v:u+v-p.cols+1;
+                    const empty=[];
+                    for(let v=0;v<p.rows;v++)for(let u=0;u<p.cols;u++)
+                        if(!dead.has([u,v].join()) && side(u,v)*side(x,y)>0) empty.push([u,v]);
+                    empty.sort(([a,b],[c,d])=>Math.abs(a-x)+Math.abs(b-y)-Math.abs(c-x)-Math.abs(d-y));
+                    const misplaced=keyOf(empty[0]);dead.add(misplaced);m.userCells.delete([x,y].join());m.userCells.add(misplaced);
+                }
+            }
+            if(kind==='axis'){
+                const i=p.given.findIndex(([x,y])=>x!==y&&x+y!==p.cols-1);
+                m.pair=[keyOf(p.given[i]),keyOf(p.targetAnswer[i])];
+                m.userCells.add(m.pair[1]);
+            }
+        }
+        function currentGoal(p){
+            if(mirrorKind(p)!=='steps')return new Set(p.targetAnswer.map(keyOf));
+            const goal=new Set(p.stepSets[mirrorState.phase]);
+            p.given.forEach(pt=>goal.delete(keyOf(pt)));
+            return goal;
+        }
+        function pickAxis(type){
+            if(!mirrorState.axisPending)return;
+            if(mirrorProblem().folds[0].type!==type){showToast('두 점을 잇는 선과 직각으로 만나는 대각선을 찾아요.');return;}
+            mirrorState.axisPending=false;renderAllGameUI();
+        }
+        function goBackFold(){
+            const m=mirrorState;
+            if(!m.phase)return;
+            m.phase--;m.userCells=new Set(m.history.pop());m.isPainting=false;
+            renderAllGameUI();
+        }
+        function mirrorTools(p){
+            const m=mirrorState,k=mirrorKind(p);
+            const btn=(fn,title)=>'<button type="button" style="padding:8px 12px;background:#fff;border:1px solid #e4b478;border-radius:12px;font-weight:800;color:#863d12" onclick="'+fn+'">'+title+'</button>';
+            if(m.axisPending)return btn("pickAxis('diag_bl_tr')",'↗ 대각선')+' '+btn("pickAxis('diag_tl_br')",'↘ 대각선');
+            if(k==='steps')return '<b>'+['①','②','③'][m.phase]+'번 선까지 접기</b> '+(m.phase?btn('goBackFold()','이전 접기'):'');
+            if(k==='big')return btn('mirrorState.zoomed=!mirrorState.zoomed;renderAllGameUI()',m.zoomed?'전체 보기':'확대 보기');
+            return '';
+        }
         function getCustomProblemMission(lIdx, pIdx) {
             const prob = VERIFIED_MIRROR_LEVELS[lIdx]?.problems[pIdx];
             const baseMission = TOPICS_META.find(t => t.key === 'mirror').stages[lIdx].mission;
+            if(lIdx===3&&pIdx<5)return (pIdx<2?'한 칸이':'두 칸이')+' 잘못 칠해졌어요. 흰 점이 있는 칸을 고쳐 대칭을 완성하세요.';
+            if(lIdx===3&&pIdx<10)return '별 두 개가 서로 겹치는 대칭축을 고른 뒤 나머지 칸을 칠하세요.';
+            if(lIdx===1&&prob.targetAnswer.length>=28)return '①부터 차례로 한 번씩 접어요. 이번 선까지 맞히면 다음 선이 열려요.';
             return prob && prob.label ? `${baseMission} — [${prob.label}]` : baseMission;
         }
 
         function loadMirrorProblem(lIdx, pIdx) {
             mirrorState.levelIdx = lIdx; mirrorState.problemIdx = pIdx; mirrorState.userCells = new Set(); mirrorState.hintStep = 0; mirrorState.isPainting = false;
-            startAttemptTracking('mirror', lIdx, pIdx); renderAllGameUI();
+            initMirror(mirrorProblem()); startAttemptTracking('mirror', lIdx, pIdx); renderAllGameUI();
         }
         function onMirrorCellPointerDown(e, x, y) {
             e.preventDefault();
             const prob = VERIFIED_MIRROR_LEVELS[mirrorState.levelIdx].problems[mirrorState.problemIdx], key = `${x},${y}`;
+            if(mirrorState.axisPending||mirrorState.pair?.includes(key))return;
+            if(mirrorKind(prob)==='big')mirrorState.focus=[x,y];
             if (prob.given.some(([gx, gy]) => gx === x && gy === y)) return;
             mirrorState.isPainting = true; recordTelemetryEvent('attempt');
             if (mirrorState.userCells.has(key)) { mirrorState.paintMode = 'remove'; mirrorState.userCells.delete(key); }
@@ -70,6 +131,8 @@ function computeMirrorSolution(prob) {
         function onMirrorCellPointerEnter(x, y) {
             if (!mirrorState.isPainting) return;
             const prob = VERIFIED_MIRROR_LEVELS[mirrorState.levelIdx].problems[mirrorState.problemIdx], key = `${x},${y}`;
+            if(mirrorState.axisPending||mirrorState.pair?.includes(key))return;
+            if(mirrorKind(prob)==='big')mirrorState.focus=[x,y];
             if (prob.given.some(([gx, gy]) => gx === x && gy === y)) return;
             if (mirrorState.paintMode === 'add' && !mirrorState.userCells.has(key)) { mirrorState.userCells.add(key); renderPuzzleBoard(); checkMirrorAutoWin(); }
             else if (mirrorState.paintMode === 'remove' && mirrorState.userCells.has(key)) { mirrorState.userCells.delete(key); renderPuzzleBoard(); }
@@ -78,10 +141,15 @@ function computeMirrorSolution(prob) {
 
         function checkMirrorAutoWin() {
             const prob = VERIFIED_MIRROR_LEVELS[mirrorState.levelIdx].problems[mirrorState.problemIdx];
-            const ansSet = new Set(prob.targetAnswer.map(([x, y]) => `${x},${y}`));
+            if(mirrorState.axisPending){showToast('먼저 두 별을 겹치게 하는 대각선을 골라 보세요.');return;}
+            const ansSet = currentGoal(prob);
             if (mirrorState.userCells.size !== ansSet.size) return;
             for (const k of ansSet) if (!mirrorState.userCells.has(k)) return;
             mirrorState.isPainting = false;
+            if(mirrorKind(prob)==='steps' && mirrorState.phase<2){
+                mirrorState.history.push(new Set(mirrorState.userCells));mirrorState.phase++;
+                renderAllGameUI();showToast('잘했어요! 다음 선을 따라 지금까지의 모양 전체를 비춰 보세요.');return;
+            }
             mirrorState.solvedSet.add(`${mirrorState.levelIdx}-${mirrorState.problemIdx}`);
             recordTelemetryEvent('solved'); updateGlobalSolvedHeader();
             openTopicSuccessModal(`${mirrorState.levelIdx + 1}-${prob.id} 대칭 모양을 완벽하게 완성했어요!`);
@@ -89,7 +157,8 @@ function computeMirrorSolution(prob) {
         function checkMirrorManual() {
             recordTelemetryEvent('attempt');
             const prob = VERIFIED_MIRROR_LEVELS[mirrorState.levelIdx].problems[mirrorState.problemIdx];
-            const ansSet = new Set(prob.targetAnswer.map(([x, y]) => `${x},${y}`));
+            if(mirrorState.axisPending){showToast('먼저 두 별을 겹치게 하는 대각선을 골라 보세요.');return;}
+            const ansSet = currentGoal(prob);
             let extra = 0, missing = 0;
             mirrorState.userCells.forEach(k => { if (!ansSet.has(k)) extra++; });
             ansSet.forEach(k => { if (!mirrorState.userCells.has(k)) missing++; });
@@ -97,7 +166,7 @@ function computeMirrorSolution(prob) {
             else if (extra > 0) showToast(`⚠️ 대칭이 아닌 칸이 ${extra}칸 칠해져 있어요! 다시 눌러 지워보세요.`);
             else showToast(`아직 ${missing}칸이 더 필요해요! 접는 선을 따라 다시 확인해 보세요.`);
         }
-        function resetCurrentBoard() { recordTelemetryEvent('reset'); mirrorState.userCells = new Set(); mirrorState.hintStep = 0; renderAllGameUI(); }
+        function resetCurrentBoard() { recordTelemetryEvent('reset'); initMirror(mirrorProblem()); renderAllGameUI(); }
         function showHint() {
             recordTelemetryEvent('hint');
             const prob = VERIFIED_MIRROR_LEVELS[mirrorState.levelIdx].problems[mirrorState.problemIdx];
@@ -117,8 +186,13 @@ function computeMirrorSolution(prob) {
             const wrapper = document.getElementById('puzzle-board-wrapper');
             const lvl = VERIFIED_MIRROR_LEVELS[mirrorState.levelIdx], prob = lvl.problems[mirrorState.problemIdx];
             document.getElementById('status-banner').textContent = `색칠한 칸: ${mirrorState.userCells.size} / ${prob.targetAnswer.length}칸 (터치 또는 드래그)`;
+            const m=mirrorState, kind=mirrorKind(prob), goal=currentGoal(prob);
+            const status=document.getElementById('status-banner');
+            if(m.axisPending)status.textContent='두 별을 겹치게 하는 선은 어느 쪽일까요?';
+            else if(kind==='steps')status.textContent='접기 '+(m.phase+1)+'/3 · 색칠 '+m.userCells.size+' / '+goal.size+'칸';
+            else if(kind==='big' && m.focus)status.textContent='위에서 '+(m.focus[1]+1)+'행 · 왼쪽에서 '+(m.focus[0]+1)+'열 · '+m.userCells.size+'/'+goal.size+'칸';
             const refCols = prob.cols, refRows = prob.rows;
-            const cellSz = Math.max(20, Math.min(44, Math.floor(Math.min(Math.min(window.innerWidth - 64, 780) / refCols, (window.innerHeight < 760 ? 320 : 410) / refRows))));
+            const cellSz = m.zoomed ? 44 : Math.max(20, Math.min(44, Math.floor(Math.min(Math.min(window.innerWidth - 64, 780) / refCols, (window.innerHeight < 760 ? 320 : 410) / refRows))));
             const gridW = prob.cols * cellSz, gridH = prob.rows * cellSz, pad = 28;
             const givenSet = new Set(prob.given.map(([x, y]) => `${x},${y}`));
             const exampleSet = prob.isExample ? new Set(prob.targetAnswer.map(([x, y]) => `${x},${y}`)) : new Set();
@@ -131,16 +205,33 @@ function computeMirrorSolution(prob) {
                 else if (isUser) { bgStyle = `background-color:${prob.color}; opacity:0.88; box-shadow: inset 0 0 0 1.5px ${prob.border};`; innerMark = `<span class="w-1.5 h-1.5 rounded-full bg-white/80 pointer-events-none"></span>`; }
                 else if (isStepHint) bgStyle = 'background-color:#FEF3C7; box-shadow: inset 0 0 0 1.5px #F59E0B;';
                 else if (isEx) { bgStyle = 'background-color:#F1F5F9;'; innerMark = `<span class="text-[10px] text-slate-400 font-bold pointer-events-none">╱</span>`; }
+                if(kind==='steps'&&isUser){
+                    const stage=prob.stepSets.findIndex(set=>set.has(key));
+                    if(stage>=0&&stage<m.phase)bgStyle='background:'+['#a5d6cd','#c4b5fd'][stage]+';';
+                }
+                if(m.pair?.includes(key)){innerMark='★';bgStyle='background:#fff1b5;color:#863a00;font-size:19px;font-weight:bold;';}
+                if(kind==='big'&&m.focus&&(m.focus[0]===x||m.focus[1]===y))bgStyle+='box-shadow:inset 0 0 0 2px #0d9488;';
                 cellsHtml += `<div onpointerdown="onMirrorCellPointerDown(event, ${x}, ${y})" onpointerenter="onMirrorCellPointerEnter(${x}, ${y})" data-coord="${key}" class="target-slot absolute flex items-center justify-center transition-colors duration-75 ${cursorCls}" style="left:${pad + x * cellSz}px; top:${pad + y * cellSz}px; width:${cellSz}px; height:${cellSz}px; border:1px solid #CBD5E1; ${bgStyle}">${innerMark}</div>`;
             }
             let svgLines = '';
-            prob.folds.forEach(f => {
+            prob.folds.forEach((f,i) => { if(m.axisPending || (kind==="steps" && i!==m.phase))return;
                 if (f.type === 'v') { const lx = pad + f.pos * cellSz; svgLines += `<line x1="${lx}" y1="${pad - 6}" x2="${lx}" y2="${pad + gridH + 6}" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/><text x="${lx}" y="${pad - 12}" text-anchor="middle" fill="#1E293B" font-size="15" font-weight="bold">${f.label}</text>`; }
                 else if (f.type === 'h') { const ly = pad + f.pos * cellSz; svgLines += `<line x1="${pad - 6}" y1="${ly}" x2="${pad + gridW + 6}" y2="${ly}" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/><text x="${pad - 18}" y="${ly + 5}" text-anchor="middle" fill="#1E293B" font-size="15" font-weight="bold">${f.label}</text>`; }
                 else if (f.type === 'diag_tl_br') svgLines += `<line x1="${pad - 8}" y1="${pad - 8}" x2="${pad + gridW + 8}" y2="${pad + gridH + 8}" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>`;
                 else if (f.type === 'diag_bl_tr') svgLines += `<line x1="${pad - 8}" y1="${pad + gridH + 8}" x2="${pad + gridW + 8}" y2="${pad - 8}" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>`;
             });
-            wrapper.innerHTML = `<div id="main-puzzle-board" class="relative bg-white border border-[#CBD5E1] rounded-2xl shadow-inner touch-none" style="width:${gridW + pad * 2}px; height:${gridH + pad * 2}px;">${cellsHtml}<svg class="absolute inset-0 pointer-events-none z-20" width="${gridW + pad * 2}" height="${gridH + pad * 2}">${svgLines}</svg></div>`;
+            const old=document.getElementById('mirrorScroll'),sx=old?.scrollLeft||0,sy=old?.scrollTop||0;
+            wrapper.innerHTML = `<div id="main-puzzle-board"  class="relative bg-white border border-[#CBD5E1] rounded-2xl shadow-inner touch-none" style="width:${gridW + pad * 2}px; height:${gridH + pad * 2}px;">${cellsHtml}<svg class="absolute inset-0 pointer-events-none z-20" width="${gridW + pad * 2}" height="${gridH + pad * 2}">${svgLines}</svg></div>`;
+            if(m.zoomed){
+                const board=wrapper.firstElementChild,sc=document.createElement('div');
+                sc.id='mirrorScroll';sc.style.cssText='overflow:auto;max-width:min(64vw,640px);max-height:48vh;scrollbar-width:auto;';
+                board.style.touchAction='pan-x pan-y';board.classList.remove('touch-none');
+                sc.appendChild(board);wrapper.appendChild(sc);sc.scrollLeft=sx;sc.scrollTop=sy;
+                board.querySelectorAll('[data-coord]').forEach(el=>{
+                    el.removeAttribute('onpointerdown');el.removeAttribute('onpointerenter');
+                    el.onclick=ev=>{onMirrorCellPointerDown(ev,...el.dataset.coord.split(',').map(Number));m.isPainting=false;};
+                });
+            }
         }
         function renderAllGameUI() {
             renderLevelAndProblemTabs();
@@ -153,6 +244,11 @@ function computeMirrorSolution(prob) {
                 return `<span class="inline-flex items-center gap-1 bg-white border border-[#FCD9BD] text-[#C2410C] px-2.5 py-1 rounded-lg text-xs font-bold shadow-2xs"><span class="w-4 h-4 rounded-full bg-[#EA580C] text-white text-[10px] flex items-center justify-center">${f.label}</span><span>${desc}</span></span>`;
             }).join('<span class="text-[#EA580C] font-bold text-xs">→</span>');
             document.getElementById('pieces-tray').innerHTML = `<div class="flex items-center gap-1.5 flex-wrap">${foldBadges}${prob.isExample ? '<span class="text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full">✨ 예시 가이드</span>' : ''}</div>`;
+            const tools=mirrorTools(prob);
+            if(tools){
+                document.getElementById('pieces-tray').innerHTML=tools;
+                document.getElementById('tray-instruction').textContent=mirrorState.axisPending?'대칭축 선택':mirrorState.zoomed?'밀어서 이동 · 눌러서 색칠':mirrorKind(prob)==='steps'?'순서대로 접기':'격자 크기';
+            }
             renderPuzzleBoard();
         }
         window.addEventListener('resize', () => renderPuzzleBoard());

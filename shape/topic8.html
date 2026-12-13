@@ -141,6 +141,11 @@
             }, 650);
         }
 
+        // 공통 정답 확인 버튼에서 이 주제의 채점기로 연결
+        function checkCongruentManual() {
+            return checkCurrentProblem();
+        }
+
         function checkCurrentProblem() {
             const prob = CONGRUENT_LEVELS[congState.levelIdx].problems[congState.problemIdx];
             recordTelemetryEvent('attempt');
@@ -151,7 +156,10 @@
                 if (!isCorrect && a === '') customMsg = '보기를 먼저 선택해 주세요!';
                 else if (!isCorrect) customMsg = '아직 기준 도형과 모양이나 크기가 완전히 겹치지 않아요. 돌리거나 뒤집어 다시 비교해 보세요!';
             } else if (prob.type === 'draw_grid') {
-                if (congState.drawnPts.length === prob.refPts.length) {
+                if(prob.expectedPts){
+                    isCorrect=JSON.stringify(congState.drawnPts)===JSON.stringify(prob.expectedPts);
+                    if(!isCorrect) customMsg='주어진 두 점에서 시작해 돌리거나 뒤집은 방향대로 꼭짓점을 차례로 이으세요.';
+                } else if (congState.drawnPts.length === prob.refPts.length) {
                     const edgeLens = pts => {
                         const arr = [];
                         for (let i = 0; i < pts.length; i++) {
@@ -167,7 +175,7 @@
                     };
                     isCorrect = (edgeLens(congState.drawnPts) === edgeLens(prob.refPts)) && (allPairDists(congState.drawnPts) === allPairDists(prob.refPts));
                 }
-                if (!isCorrect) customMsg = '아직 기준 도형과 모양이나 크기가 달라요. 꼭짓점의 가로·세로 칸 수 간격을 다시 확인해 보세요!';
+                if (!isCorrect && !customMsg) customMsg = '아직 기준 도형과 모양이나 크기가 달라요. 꼭짓점의 가로·세로 칸 수 간격을 다시 확인해 보세요!';
             } else if (prob.type === 'split_grid') {
                 const { components } = computeSplitComponents(prob, congState.activeEdges);
                 if (components.length !== prob.parts) customMsg = `현재 ${components.length}조각으로 나뉘었어요. 정확히 ${prob.parts}조각이 되도록 점선을 클릭해 나누어 주세요!`;
@@ -361,7 +369,7 @@ function createPolySVG(spec, size = 156, highlight = false) {
                     l2.setAttribute('stroke', '#EFE5D5'); svg.appendChild(l2);
                 }
 
-                const activePts = congState.showingSolution ? prob.refPts : congState.drawnPts;
+                const activePts = congState.showingSolution ? (prob.expectedPts || prob.refPts) : congState.drawnPts;
                 if (activePts.length >= 2) {
                     const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
                     poly.setAttribute('points', activePts.map(([x, y]) => `${x * step},${y * step}`).join(' '));

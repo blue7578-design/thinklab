@@ -150,6 +150,7 @@ function getCellEdges(shape, cell) {
         function getCustomProblemMission(lIdx, pIdx) {
             const prob = AREA_LEVELS[lIdx]?.problems[pIdx];
             const baseMission = TOPICS_META.find(t => t.key === 'area').stages[lIdx].mission;
+            if(lIdx===2 && [1,5].includes(pIdx))return prob.label+' · 칸들이 꼭짓점에서만 만나도 돼요. 모든 막대를 이어 닫아 주세요.';
             return prob && prob.label ? `${baseMission} — [${prob.label}]` : baseMission;
         }
 

@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
     <script defer src="../tablet-board.js"></script>
-<script src="../journal.js"></script></head>
+<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script></head>
 <body>
     <script src="./catalog.js"></script>
     <script src="./common.js"></script>
@@ -263,6 +263,7 @@
 
         const BRICK_STAGE_SPECS = ShapeCatalog.levels("brick");
 
+        const renewedTargets={"5": [[1, 1], [2, 1], [3, 1], [0.5, 2], [1.5, 2], [2.5, 2], [3.5, 2], [1, 3], [2, 3], [3, 3], [4, 3], [2.5, 4]], "9": [[1, 1], [0.5, 2], [1.5, 2], [0, 3], [1, 3], [2, 3], [3, 3], [0.5, 4], [1.5, 4], [2.5, 4], [3.5, 4], [1, 5]], "10": [[1, 1], [0.5, 2], [1.5, 2], [2.5, 2], [1, 3], [2, 3], [3, 3], [4, 3], [2.5, 4], [3.5, 4], [4.5, 4], [4, 5]]};
         const VERIFIED_BRICK_LEVELS = (() => {
             const seenShapes = new Set();
             return BRICK_STAGE_SPECS.map((spec, lIdx) => ({
@@ -284,6 +285,9 @@
                     if (!generated && options.requireUniqueCombo) {
                         generated = generateBrickProblem(pieces, spec.requiredCount, seed + 99991, seenShapes, { touchWeight: 5, requireUniqueCombo: false });
                     }
+                    // 기존 난수 순서를 유지한 뒤 지정한 문항의 목표판만 교체한다.
+                    const target = lIdx===3 && renewedTargets[pIdx+1];
+                    if(target) return {id:pIdx+1,pieces,requiredCount:4,target,solution:solveBrickBoard(target,pieces,4,true)};
                     return { id: pIdx + 1, ...generated };
                 })
             }));

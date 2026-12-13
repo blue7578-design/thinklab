@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
     <script defer src="../tablet-board.js"></script>
-<script src="../journal.js"></script></head>
+<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script></head>
 <body>
     <script src="./catalog.js"></script>
     <script src="./common.js"></script>
@@ -67,7 +67,19 @@ function computeCubeViews(grid) {
             return null;
         }
 
+        const firstBuilds=new Map();
+        function offerSecondBuild(key){
+            const next=document.getElementById('success-next-btn');
+            document.getElementById('secondBuild')?.remove();
+            const btn=document.createElement('button');
+            btn.id='secondBuild';btn.textContent='다른 방법 도전';
+            btn.style.cssText='padding:10px 12px;background:#e1f6ef;color:#115e59;border-radius:12px;font-weight:800';
+            btn.onclick=()=>{closeSuccessModal();btn.remove();cubeState.tryAgain=key;renderAllGameUI();};
+            next.before(btn);
+        }
         function loadCubeProblem(lIdx, pIdx) {
+            document.getElementById('secondBuild')?.remove();
+            cubeState.tryAgain=null;
             cubeState.levelIdx = lIdx; cubeState.problemIdx = pIdx; cubeState.inputCount = ''; cubeState.showLayerHint = false;
             cubeState.planInputs = [['', '', ''], ['', '', ''], ['', '', '']];
             cubeState.userViews = { top: new Set(), front: new Set(), side: new Set() };
@@ -144,9 +156,20 @@ function computeCubeViews(grid) {
             } else if (mode === 'buildFromViews') {
                 const uViews = computeCubeViews(cubeState.userGrid), tViews = prob.views;
                 if (JSON.stringify(uViews.top) === JSON.stringify(tViews.top) && JSON.stringify(uViews.front) === JSON.stringify(tViews.front) && JSON.stringify(uViews.side) === JSON.stringify(tViews.side)) {
-                    cubeState.solvedSet.add(`${cubeState.levelIdx}-${cubeState.problemIdx}`);
-                    recordTelemetryEvent('solved'); updateGlobalSolvedHeader();
-                    openTopicSuccessModal(`위 · 앞 · 옆에서 본 조건에 딱 맞는 입체 모양을 완성했어요!`);
+                    const key=cubeState.levelIdx+'-'+cubeState.problemIdx;
+                    const optional=[6,11,12].includes(prob.id);
+                    const signature=JSON.stringify(cubeState.userGrid);
+                    if(optional && cubeState.tryAgain===key){
+                        if(signature===firstBuilds.get(key)){showToast('첫 번째와 같은 모양이에요. 다른 기둥의 높이를 바꿔 봐요.');return;}
+                        cubeState.tryAgain=null;
+                        renderAllGameUI();
+                        openTopicSuccessModal('두 가지 쌓기에 성공했어요! 어느 기둥의 높이가 달라졌나요?');
+                        return;
+                    }
+                    cubeState.solvedSet.add(key);
+                    recordTelemetryEvent('solved');updateGlobalSolvedHeader();
+                    openTopicSuccessModal('위·앞·옆 모양이 모두 맞아요!',optional?'기록은 완료됐어요. 같은 세 방향이 보이도록 다른 모양도 만들어 볼까요?':null);
+                    if(optional){firstBuilds.set(key,signature);offerSecondBuild(key);}
                 }
             }
         }
@@ -482,7 +505,7 @@ function renderIsometricCubeSvg(grid, interactive = false, showDirArrows = true)
             else if (mode === 'drawViews') { instr.textContent = '위·앞·옆 모양 색칠하기'; tray.innerHTML = `<span class="text-xs font-bold text-[#6E5D4F]">위 · 앞 · 옆 방향에서 보이는 칸을 눌러 각각 완성하세요!</span>`; }
             else if (mode === 'buildFromPlan') { instr.textContent = '설계도 보고 직접 쌓기'; tray.innerHTML = `<span class="text-xs font-bold text-[#6E5D4F]">칸을 누를 때마다 1층씩 쌓이고, 4층에서 한 번 더 누르면 비워져요!</span>`; }
             else {
-                instr.textContent = '위·앞·옆 모양 보고 추론 쌓기';
+                instr.textContent = cubeState.tryAgain ? '선택 도전 · 첫 모양과 다르게 쌓기' : '위·앞·옆 모양 보고 추론 쌓기';
                 const curTotal = cubeState.userGrid.flat().reduce((a, b) => a + b, 0);
                 tray.innerHTML = `<span class="px-3 py-1 rounded-xl bg-white border border-[#FCD9BD] text-xs font-bold text-[#7C2D12]">현재 쌓은 개수: <strong>${curTotal}개</strong> (세 방향 모양을 모두 맞추세요)</span>`;
             }

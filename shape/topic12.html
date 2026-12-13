@@ -109,6 +109,11 @@ function renderNetGridSvg(cells, options = {}) {
             renderAllGameUI();
         }
         function normalizeKoreanAnswer(str) { return String(str || '').replace(/[\s,·\[\]\(\)]/g, '').trim(); }
+        // 공통 정답 확인 버튼에서 이 주제의 채점기로 연결
+        function checkNetManual() {
+            return checkNetAnswer();
+        }
+
         function checkNetAnswer() {
             const lvl = NET_LEVELS[netState.levelIdx], prob = lvl.problems[netState.problemIdx];
             recordTelemetryEvent('attempt');
@@ -122,6 +127,9 @@ function renderNetGridSvg(cells, options = {}) {
                 if (prob.answerSet) {
                     const chars = Array.from(userRaw);
                     isCorrect = new Set(chars).size === chars.length && chars.length === prob.answerSet.length && prob.answerSet.every(c => chars.includes(c));
+                 } else if(netState.levelIdx===2 && netState.problemIdx===3) {
+                    const num=String(netState.inputVal).trim();
+                    isCorrect=/^[0-9]+([.][0-9]+)?$/.test(num) && Number(num)===Number(prob.answer);
                 } else isCorrect = (userRaw === normalizeKoreanAnswer(prob.answer));
             } else if (prob.type === 'interactive_edges') {
                 isCorrect = netState.interactiveSet.size === prob.answerEdges.length && prob.answerEdges.every(e => netState.interactiveSet.has(e));
