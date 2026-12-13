@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>생각을 키워요 시리즈 - 통합 학습 플랫폼</title>
-    <meta name="theme-color" content="#926338">
+    <meta name="theme-color" content="#435635">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="생각을 키워요">
@@ -79,218 +79,103 @@
         }
     </style>
     <script src="shape/catalog.js"></script>
-<link rel="stylesheet" href="book.css"><script src="journal.js"></script><script defer src="book.js"></script></head>
+<link rel="stylesheet" href="book.css"><script src="journal.js"></script><script defer src="book.js"></script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&display=swap">
+<style>
+body{--fiber:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.46' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.22' d='M0 0h180v180H0z'/%3E%3C/svg%3E");--book:'Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',Batang,'AppleMyungjo',serif; background:#f7f4e9 var(--fiber) repeat;background-size:180px;color:#393327}
+.hub{font-family:'Noto Sans KR',sans-serif;letter-spacing:-.025em;word-break:keep-all}
+.hub :is(button,[role=button]){cursor:pointer;transition:box-shadow .18s,transform .18s,background-color .18s}
+.hub :focus-visible{outline:3px solid #38654a;outline-offset:3px}
+.hub :is(h1,h2,h3){font-family:var(--book);font-weight:800;letter-spacing:-.045em}
+.hub svg{width:1.25em;height:1.25em;flex:none}
+.hubbar{background:#fffcf399;border-bottom:1px solid #51401f26}
+.hubrow,.hubmain{width:min(94%,1190px);margin:auto}
+.hubrow,.hubnav,.hubrow h1,.hubnav button:not(.hidden),.hubgo,.hubname{display:flex;align-items:center;gap:9px}
+.hubrow{min-height:clamp(58px,8svh,76px);justify-content:space-between;padding:6px 0;flex-wrap:wrap}
+.hubrow h1{font-size:clamp(20px,2vw,27px);color:#344931}
+.hubnav{flex-wrap:wrap;gap:7px}
+.hubnav button,.hubnav #openBook,.hubnav #hub-student-badge{background:#fffdf5aa;border:1px solid #d7cfb9;box-shadow:none;min-height:42px;border-radius:10px;font-size:14px;font-weight:700;padding:7px 14px;color:#494231}
+.hubnav #openBook:before{content:'';display:inline-block;width:18px;height:18px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23354932' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round' aria-hidden='true'%3E%3Cpath d='M12 7Q7 4 2 6v14q5-2 10 1 5-3 10-1V6q-5-2-10 1v14'/%3E%3C/svg%3E")}
+.hubnav #openBook{color:#354d34;background:#e8ecda;border-color:#c0c9ad}
+.hubnav button:hover,.hubnav #openBook:hover{background:#dbe4ca}
+.hubmain{--g:clamp(12px,2svh,21px);display:grid;gap:var(--g);padding:var(--g) 0;grid-template-rows:clamp(106px,16svh,162px) minmax(300px,1fr) auto;height:clamp(624px,calc(100svh - clamp(58px,8svh,76px) - 2px),930px)}
+.hubpanel{border-radius:17px;overflow:hidden;border:1px solid #6f573d45;box-shadow:0 3px 10px #4936160c,0 1px 2px #49361608;background:#fffdf6}
+.hubhero{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 3%;background:linear-gradient(90deg,#fffbeeec,#fffbedaa 34%,transparent 66%),url(images/banner.jpg) 78% center/cover no-repeat}
+.hubhero h2{font-size:clamp(23px,2.45vw,34px);line-height:1.3;color:#373925}
+.hubhero #today-lesson-pill{display:inline-flex;align-items:center;gap:8px;background:#3f5937;color:#fffef4;border-radius:10px;font-size:14px;font-weight:700;padding:9px 17px;margin-top:clamp(6px,1.3svh,14px)}
+.hubhero:hover #today-lesson-pill{background:#294627}
+.hubgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g)}
+.hubcard{display:flex;flex-direction:column;background:#fffcf4 var(--fiber);background-size:230px;--ink:#875535;--tint:#f4e8d9}
+.hubcard:nth-child(2){--ink:#835912;--tint:#f8edcf}
+.hubcard:nth-child(3){--ink:#365f52;--tint:#e3ede4}
+.hubart{position:relative;flex:1;min-height:0}
+.hubart img{width:100%;height:100%;position:absolute;object-fit:cover;object-position:center 45%;mask-image:linear-gradient(black 74%,transparent)}
+.hubart small{position:absolute;top:12px;right:12px;background:#30281edb;color:#fffdf3;border-radius:20px;padding:4px 11px;font-size:12px;font-weight:600}
+.hubcopy{padding:0 clamp(14px,1.7vw,24px) clamp(12px,2svh,22px)}
+.hubname{margin:3px 0 7px;gap:11px}
+.hubname svg{width:clamp(34px,3.5vw,46px);height:auto}
+.hubname b{color:var(--ink);font-size:12px;font-weight:700}
+.hubname h3{font-size:clamp(22px,2.1vw,30px);line-height:1.3}
+.hubcopy p{color:#61584a;font-size:clamp(13px,1.12vw,15px);line-height:1.65;min-height:1.65em}
+.hubgo{margin-top:clamp(9px,1.9svh,20px);padding:0 16px;height:clamp(41px,6svh,52px);background:var(--tint);color:var(--ink);justify-content:space-between;border-radius:10px;font-weight:700;font-size:15px}
+.hubgo span{font-size:21px}
+/* 원본 그림에 포함된 바깥 여백과 녹색 선을 프레임 밖으로 배치 */
+.hubplay{position:relative;display:block;width:100%;aspect-ratio:10.12;align-self:center;padding:0}
+.hubplay img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;max-width:none;width:103%;height:auto}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.hubcard:hover,.hubplay:hover{transform:translateY(-3px);box-shadow:0 6px 15px #58482919}}
+@media(max-height:720px) and (min-width:760px){
+.hubmain{--g:9px;grid-template-rows:91px minmax(260px,1fr) auto;height:max(517px,calc(100svh - 59px))}
+
+.hubhero h2{font-size:23px}.hubhero #today-lesson-pill{padding:6px 14px;margin-top:5px}
+.hubname h3{font-size:22px}.hubcopy p{font-size:13px}.hubgo{margin-top:7px;height:38px}.hubcopy{padding-bottom:11px}
+}
+
+@media(max-width:759px){
+.hubmain{display:flex;flex-direction:column;height:auto}.hubgrid{grid-template-columns:1fr}
+.hubhero{min-height:128px;background-position:74% center}.hubhero #today-lesson-pill{font-size:13px}
+.hubart{flex:none;height:clamp(158px,48vw,240px)}.hubrow{justify-content:center}.hubnav{justify-content:center}
+.hubnav button,.hubnav #openBook,.hubnav #hub-student-badge{font-size:13px;padding:6px 9px}
+.hubplay{min-height:62px}.hubplay img{min-width:652px}.hubcopy p{min-height:0}
+}
+</style></head>
 <body class="min-h-screen flex flex-col font-sans antialiased">
 
     <!-- 상단 공통 헤더 (교무실은 index 화면에만 유지, 전체 누적현황 삭제) -->
-    <header class="sticky top-0 z-40 bg-[#FAF6EE]/95 backdrop-blur-md border-b border-[#E5D9C3] px-4 sm:px-6 py-2">
-        <div class="max-w-6xl mx-auto flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-xl bg-[#FFF6DF] border-2 border-[#E7C679] flex items-center justify-center shadow-2xs text-lg">
-                    ✨
-                </div>
-                <div class="flex items-center gap-2">
-                    <h1 class="font-jua text-xl sm:text-2xl text-[#463628] tracking-tight">생각을 키워요</h1>
-                    <span class="text-[11px] sm:text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-[#F3E9D8] text-[#7A5638] border border-[#DFCDAE]">
-                        통합 탐구 시리즈
-                    </span>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-                <button id="openBook" class="wood-btn" onclick="Book.open()">나의 탐구 기록</button><span id="hub-student-badge" role="button" tabindex="0" onclick="Book.login()" class="hidden text-xs font-extrabold px-3 py-1.5 rounded-full bg-[#E8F2DF] text-[#3B5E26] border border-[#C3DBA9]">
-                    🎒 0000번
+    <header class="hub hubbar"><div class="hubrow">
+<h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 12Q6 9 2 11v10q5-2 10 1 5-3 10-1V11q-5-2-10 1v10M12 12V8Q4 8 5 2q7 0 7 6 1-7 8-6-1 6-8 6"/></svg>생각을 키워요</h1>
+<nav class="hubnav" aria-label="탐구 관리">
+<button id="openBook" onclick="Book.open()">나의 탐구 기록</button><span id="hub-student-badge" role="button" tabindex="0" onclick="Book.login()" class="hidden text-xs font-extrabold px-3 py-1.5 rounded-full bg-[#E8F2DF] text-[#3B5E26] border border-[#C3DBA9]">
+                     0000번
                 </span>
                                 <button type="button" id="pwa-install-btn" onclick="triggerPwaInstall()"
                     class="hidden px-3 py-1.5 rounded-xl bg-[#E8F2DF] hover:bg-[#DCE9CF] text-[#3B5E26] border border-[#C3DBA9] font-extrabold text-xs sm:text-sm flex items-center gap-1 transition active:scale-95 cursor-pointer">
-                    <span>📲</span> <span>앱 설치</span>
+                     <span>앱 설치</span>
                 </button>
-                <button type="button" onclick="openHubTeacherGate('assign')"
-                    class="wood-btn px-3.5 py-1.5 rounded-xl text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
-                    <span>🏫</span> <span>교무실</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- 메인 컨텐츠 -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-1.5 sm:pt-2 pb-3 flex flex-col justify-start gap-2.5 sm:gap-3">
-
-        <!-- 1. 나무 액자 히어로 배너 (클릭 시 오늘의 학습 바로 입장) -->
-        <section onclick="openTodayLearningModal()" title="클릭하면 오늘의 학습으로 바로 입장합니다"
-            class="relative w-full cursor-pointer group">
-            <!-- 좌측 상단 담쟁이 잎사귀 장식 -->
-            <svg class="pointer-events-none select-none w-20 h-20 sm:w-22 sm:h-22 absolute -top-2.5 -left-2.5 z-20 drop-shadow-sm" viewBox="0 0 120 120" fill="none">
-                <path d="M12 96 C10 56, 30 22, 92 12" stroke="#5D7E46" stroke-width="3.5" stroke-linecap="round"/>
-                <path d="M24 38 C10 34, 6 20, 18 14 C28 10, 34 24, 24 38 Z" fill="#7CA358" stroke="#4D6B37" stroke-width="2"/>
-                <path d="M46 22 C42 8, 56 2, 66 12 C72 20, 58 28, 46 22 Z" fill="#8FB569" stroke="#4D6B37" stroke-width="2"/>
-                <path d="M16 66 C4 66, 2 52, 14 48 C24 44, 26 58, 16 66 Z" fill="#6F944D" stroke="#4D6B37" stroke-width="2"/>
-                <path d="M74 16 C78 4, 92 4, 96 14 C98 22, 84 24, 74 16 Z" fill="#7CA358" stroke="#4D6B37" stroke-width="2"/>
-                <circle cx="34" cy="28" r="3" fill="#B5D18C"/>
-            </svg>
-
-            <!-- 우측 상단 담쟁이 잎사귀 장식 -->
-            <svg class="pointer-events-none select-none w-20 h-20 sm:w-22 sm:h-22 absolute -top-2.5 -right-2.5 z-20 drop-shadow-sm scale-x-[-1]" viewBox="0 0 120 120" fill="none">
-                <path d="M12 96 C10 56, 30 22, 92 12" stroke="#5D7E46" stroke-width="3.5" stroke-linecap="round"/>
-                <path d="M24 38 C10 34, 6 20, 18 14 C28 10, 34 24, 24 38 Z" fill="#7CA358" stroke="#4D6B37" stroke-width="2"/>
-                <path d="M46 22 C42 8, 56 2, 66 12 C72 20, 58 28, 46 22 Z" fill="#8FB569" stroke="#4D6B37" stroke-width="2"/>
-                <path d="M16 66 C4 66, 2 52, 14 48 C24 44, 26 58, 16 66 Z" fill="#6F944D" stroke="#4D6B37" stroke-width="2"/>
-            </svg>
-
-            <div class="wood-frame rounded-2xl p-1.5 sm:p-2 group-hover:brightness-[1.02] transition">
-                <div class="relative rounded-xl overflow-hidden border-2 border-[#7E542D] bg-[#FAF3E4] min-h-[92px] sm:min-h-[104px] flex items-center">
-                    <img src="images/banner.jpg"
-                         alt="초등 수학·사고력 인터랙티브 플랫폼 - 나의 생각 한 뼘 키우기"
-                         class="absolute inset-0 w-full h-full object-cover object-right select-none pointer-events-none" />
-                    <div class="absolute inset-0 bg-gradient-to-r from-[#FAF3E4]/95 via-[#FAF3E4]/75 to-transparent sm:via-[#FAF3E4]/25"></div>
-
-                    <div class="relative z-10 px-5 sm:px-7 py-2.5 sm:py-3 max-w-2xl">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="font-jua text-xl sm:text-3xl text-[#3E2F22] tracking-tight flex items-center gap-1.5 leading-none">
-                                <span>나의 생각 한 뼘 키우기</span>
-                                <span class="text-lg sm:text-xl text-[#B98544]">⚙️✨</span>
-                            </h2>
-                            <span id="today-lesson-pill" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#4B7432] text-white text-[11px] font-extrabold shadow-2xs group-hover:scale-105 transition">
-                                <span>🎒 오늘의 학습 바로 입장 →</span>
-                            </span>
-                        </div>
-                        <p class="text-xs sm:text-[13px] font-bold text-[#624E3C] mt-1 leading-snug">
-                            배너를 클릭하면 선생님이 배포한 오늘의 학습으로 바로 이동합니다. 자유 탐험은 아래 세계관을 선택하세요!
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. 3개 시리즈 선택 카드 그리드 -->
-        <section class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-stretch">
-
-            <!-- 1) 도형 탐험대 카드 -->
-            <article onclick="Book.enter('shape')"
-                class="series-card card-border-shape relative rounded-[22px] overflow-hidden cursor-pointer select-none flex flex-col justify-between group">
-                <div class="relative h-36 sm:h-40 w-full overflow-hidden bg-[#DCECF0]">
-                    <img src="images/card-shape.png"
-                         alt="도형 탐험대 - 공간지각 · 기하 탐구"
-                         class="w-full h-full object-cover object-center illus-fade group-hover:scale-105 transition-transform duration-500" />
-                    <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#FDF9F1] to-transparent"></div>
-                    <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#5D4938]/90 text-[#FFFDF8] text-[11px] font-extrabold shadow-sm">
-                        12개 주제 · <span data-shape-total>…</span>문항
-                    </span>
-                    <div class="absolute bottom-0.5 left-4 w-10 h-10 rounded-xl bg-[#FFFDF7] border-2 border-[#C7A17A] shadow-sm flex items-center justify-center text-xl">
-                        🧩
-                    </div>
-                </div>
-
-                <div class="px-4 pt-1 pb-3.5 flex-1 flex flex-col justify-between">
-                    <div>
-                        <p class="text-[11px] font-extrabold text-[#9A683B]">공간지각 · 기하 탐구</p>
-                        <h3 class="font-jua text-xl sm:text-2xl text-[#3B2E22] mt-0.5 leading-tight">도형 탐험대</h3>
-                        <p class="text-xs text-[#5E4D3E] font-medium leading-relaxed mt-1.5 line-clamp-2">
-                            블릭, 수타일, 테트로미노·펜토미노, 거울 대칭, 도형 돌리기, 둘레·넓이, 쌓기나무까지 손으로 움직이며 익히는 도형 퍼즐!
-                        </p>
-                        <div class="flex items-center gap-1 mt-2.5 overflow-hidden whitespace-nowrap">
-                            <span class="px-1.5 py-0.5 rounded-md bg-[#F3E7D6] border border-[#DEC9AE] text-[#7A5434] text-[10.5px] font-bold shrink-0">창의력 블릭</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-[#F3E7D6] border border-[#DEC9AE] text-[#7A5434] text-[10.5px] font-bold shrink-0">거울 대칭</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-[#F3E7D6] border border-[#DEC9AE] text-[#7A5434] text-[10.5px] font-bold shrink-0">쌓기나무</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-[#EFE7DC] border border-[#DDD1C0] text-[#8A7560] text-[10.5px] font-bold shrink-0">+9개 주제</span>
-                        </div>
-                    </div>
-
-                    <div class="mt-3 pt-2.5 border-t border-[#E8DCC8] flex items-center justify-between text-xs sm:text-sm font-extrabold text-[#7B4E27] group-hover:text-[#573416]">
-                        <span class="flex items-center gap-1.5">도형 탐험대 입장하기 <span>🏃</span></span>
-                        <span class="text-base group-hover:translate-x-1 transition-transform">→</span>
-                    </div>
-                </div>
-            </article>
-
-            <!-- 2) 수리 연구소 카드 -->
-            <article onclick="Book.enter('math')"
-                class="series-card card-border-math relative rounded-[22px] overflow-hidden cursor-pointer select-none flex flex-col justify-between group">
-                <div class="relative h-36 sm:h-40 w-full overflow-hidden bg-[#F3E5C8]">
-                    <img src="images/card-math.png"
-                         alt="수리 연구소 - 창의 연산 · 대수 추리"
-                         class="w-full h-full object-cover object-center illus-fade group-hover:scale-105 transition-transform duration-500" />
-                    <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#FDF9F1] to-transparent"></div>
-                    <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#5D4938]/90 text-[#FFFDF8] text-[11px] font-extrabold shadow-sm">
-                        12개 주제 · 540문항
-                    </span>
-                    <div class="absolute bottom-0.5 left-4 w-10 h-10 rounded-xl bg-[#FFFDF7] border-2 border-[#DFB15B] shadow-sm flex items-center justify-center text-xl">
-                        🔬
-                    </div>
-                </div>
-
-                <div class="px-4 pt-1 pb-3.5 flex-1 flex flex-col justify-between">
-                    <div>
-                        <p class="text-[11px] font-extrabold text-[#B87D24]">창의 연산 · 대수 추리</p>
-                        <h3 class="font-jua text-xl sm:text-2xl text-[#3B2E22] mt-0.5 leading-tight">수리 연구소</h3>
-                        <p class="text-xs text-[#5E4D3E] font-medium leading-relaxed mt-1.5 line-clamp-2">
-                            고장 난 계산기, 연산 징검다리, 피자 분수, 덧셈 피라미드, 비밀 계산 기계, 블록 저울과 마법삼각형까지!
-                        </p>
-                        <div class="flex items-center gap-1 mt-2.5 overflow-hidden whitespace-nowrap">
-                            <span class="px-1.5 py-0.5 rounded-md bg-[#FBF0D6] border border-[#E7CE98] text-[#966318] text-[10.5px] font-bold shrink-0">고장 난 계산기</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-[#FBF0D6] border border-[#E7CE98] text-[#966318] text-[10.5px] font-bold shrink-0">블록 저울</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-[#FBF0D6] border border-[#E7CE98] text-[#966318] text-[10.5px] font-bold shrink-0">마법삼각형</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-[#F5ECDC] border border-[#E3D5BC] text-[#8E744C] text-[10.5px] font-bold shrink-0">+9개 주제</span>
-                        </div>
-                    </div>
-
-                    <div class="mt-3 pt-2.5 border-t border-[#EADDC4] flex items-center justify-between text-xs sm:text-sm font-extrabold text-[#9E6816] group-hover:text-[#734A0C]">
-                        <span class="flex items-center gap-1.5">수리 연구소 입장하기 <span>🏃</span></span>
-                        <span class="text-base group-hover:translate-x-1 transition-transform">→</span>
-                    </div>
-                </div>
-            </article>
-
-            <!-- 3) 논리 탐정단 카드 -->
-            <article onclick="Book.enter('logic')"
-                class="series-card card-border-logic relative rounded-[22px] overflow-hidden cursor-pointer select-none flex flex-col justify-between group">
-                <div class="relative h-36 sm:h-40 w-full overflow-hidden bg-[#E3ECE4]">
-                    <img src="images/card-logic.png"
-                         alt="논리 탐정단 - 조건 추리 · 논리 퍼즐"
-                         class="w-full h-full object-cover object-center illus-fade group-hover:scale-105 transition-transform duration-500" />
-                    <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#FDF9F1] to-transparent"></div>
-                    <span class="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#485E4D]/95 text-[#FFFDF8] text-[11px] font-extrabold shadow-sm">
-                        12개 주제 · 576문항
-                    </span>
-                    <div class="absolute bottom-0.5 left-4 w-10 h-10 rounded-xl bg-[#FFFDF7] border-2 border-[#7C9F83] shadow-sm flex items-center justify-center text-xl">
-                        🕵️
-                    </div>
-                </div>
-
-                <div class="px-4 pt-1 pb-3.5 flex-1 flex flex-col justify-between">
-                    <div>
-                        <p class="text-[11px] font-extrabold text-[#4E7858]">조건 추리 · 논리 퍼즐</p>
-                        <h3 class="font-jua text-xl sm:text-2xl text-[#3B2E22] mt-0.5 leading-tight">논리 탐정단</h3>
-                        <p class="text-xs text-[#5E4D3E] font-medium leading-relaxed mt-1.5 line-clamp-2">
-                            단서와 조건표를 분석해 숨겨진 진실과 규칙을 찾아내는 탐정 추리 미션!
-                        </p>
-                        <div class="flex items-center gap-1 mt-2.5 overflow-hidden whitespace-nowrap">
-                            <span class="px-1.5 py-0.5 rounded-md bg-[#E6F1E8] border border-[#BDD6C2] text-[#3F6949] text-[10.5px] font-bold shrink-0">조건 표 추리</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-[#E6F1E8] border border-[#BDD6C2] text-[#3F6949] text-[10.5px] font-bold shrink-0">참·거짓 판별</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-[#E6F1E8] border border-[#BDD6C2] text-[#3F6949] text-[10.5px] font-bold shrink-0">순서·위치 추론</span>
-                            <span class="px-1.5 py-0.5 rounded-md bg-[#ECF2ED] border border-[#CAD8CD] text-[#5B7A62] text-[10.5px] font-bold shrink-0">+9개 주제</span>
-                        </div>
-                    </div>
-
-                    <div class="mt-3 pt-2.5 border-t border-[#DCE5DD] flex items-center justify-between text-xs sm:text-sm font-extrabold text-[#3E6A49] group-hover:text-[#284A30]">
-                        <span class="flex items-center gap-1.5">논리 탐정단 입장하기 <span>🏃</span></span>
-                        <span class="text-base group-hover:translate-x-1 transition-transform">→</span>
-                    </div>
-                </div>
-            </article>
-
-        </section>
-
-        <!-- 3. 하단 생각 놀이터 인터랙티브 배너 (푸터 대체 · 배너 전체 클릭 가능) -->
-        <section onclick="openPlayground()" role="button" tabindex="0"
-            onkeydown="if(event.key==='Enter'||event.key===' ') openPlayground()"
-            title="생각 놀이터 입장하기 - 보고, 만지고, 놀면서 생각이 쑥쑥!"
-            class="w-full rounded-[22px] overflow-hidden cursor-pointer select-none shadow-[0_5px_12px_rgba(72,110,82,0.14)] hover:-translate-y-1 hover:shadow-[0_12px_20px_rgba(82,56,30,0.16)] active:scale-[0.99] transition-all duration-200 group">
-            <img src="images/playground-banner.png"
-                 alt="생각 놀이터 - 보고, 만지고, 놀면서 생각이 쑥쑥! 놀러 가기"
-                 class="w-full h-[100px] sm:h-[118px] md:h-[136px] object-fill block group-hover:brightness-[1.02] transition" />
-        </section>
-    </main>
+<button onclick="openHubTeacherGate('assign')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 21h20M4 21V10l8-6 8 6v11M10 21v-6h4v6M12 4V1h5v2h-5M11 10h2"/></svg>교무실</button>
+</nav></div></header>
+<main class="hub hubmain">
+<section class="hubpanel hubhero" onclick="openTodayLearningModal()" role="button" tabindex="0">
+<h2>나의 생각 한 뼘 키우기</h2>
+<div id="today-lesson-pill">오늘의 학습 바로 입장 →</div></section>
+<section class="hubgrid" aria-label="자유 탐험">
+<article class="hubpanel hubcard" tabindex="0" role="button" aria-label="도형 탐험대 입장하기" onclick="Book.enter('shape')">
+<div class="hubart"><img alt="" src="images/card-shape.png"><small>12개 주제 · <span data-shape-total>…</span>문항</small></div>
+<div class="hubcopy"><div class="hubname"><svg viewBox="0 0 48 48" stroke="#765734" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="#dea24c" d="M25 4 12 28h26Z"/><path fill="#84a8b2" d="M3 24l12-6 12 6v15l-12 6-12-6Z"/><path d="m3 24 12 6 12-6M15 30v15"/><circle fill="#d89075" cx="35" cy="34" r="10"/></svg><div><b>공간지각 · 기하 탐구</b><h3>도형 탐험대</h3></div></div>
+<p>도형을 옮기고 돌려 모양을 만들어요.</p><div class="hubgo">입장하기 <span>→</span></div></div></article>
+<article class="hubpanel hubcard" tabindex="0" role="button" aria-label="수리 연구소 입장하기" onclick="Book.enter('math')">
+<div class="hubart"><img alt="" src="images/card-math.png"><small>12개 주제 · 540문항</small></div>
+<div class="hubcopy"><div class="hubname"><svg viewBox="0 0 48 48" stroke="#765734" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="#dbac54" d="M19 3h10l1 6 5 2 6-3 5 9-5 4v6l5 4-5 9-6-3-5 2-1 6H19l-1-6-5-2-6 3-5-9 5-4v-6l-5-4 5-9 6 3 5-2Z"/><circle cx="24" cy="24" r="10" fill="#fff5d8"/></svg><div><b>창의 연산 · 대수 추리</b><h3>수리 연구소</h3></div></div>
+<p>수와 연산에 숨은 규칙을 찾아요.</p><div class="hubgo">입장하기 <span>→</span></div></div></article>
+<article class="hubpanel hubcard" tabindex="0" role="button" aria-label="논리 탐정단 입장하기" onclick="Book.enter('logic')">
+<div class="hubart"><img alt="" src="images/card-logic.png"><small>12개 주제 · 576문항</small></div>
+<div class="hubcopy"><div class="hubname"><svg viewBox="0 0 48 48" stroke="#765734" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="#845e36" stroke-width="7" d="M19 29 6 43"/><circle fill="#a8c8c2" stroke="#ad8243" stroke-width="4" cx="29" cy="19" r="15"/><path stroke="white" stroke-width="3" d="M21 18q0-5 6-7"/></svg><div><b>조건 추리 · 논리 퍼즐</b><h3>논리 탐정단</h3></div></div>
+<p>단서를 모아 사건을 해결해요.</p><div class="hubgo">입장하기 <span>→</span></div></div></article></section>
+<button type="button" class="hubpanel hubplay" onclick="openPlayground()"><img src="images/playground-banner.png" alt="생각 놀이터 입장하기"></button>
+</main>
+<script>
+document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventListener('keydown',e=>{
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!e.repeat)el.click()}
+}));
+</script>
 
     <!-- ==================== 학생 번호(4자리) 및 오늘의 학습 선택 모달 ==================== -->
     <div id="today-lesson-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1026,8 +911,8 @@
             const pill = document.getElementById('today-lesson-pill');
             if (pill) {
                 pill.innerHTML = lessons.length > 0
-                    ? `<span>🎒 오늘의 학습 (${lessons.length}개 과제) 바로 입장 →</span>`
-                    : `<span>🎒 오늘의 학습 바로 입장 →</span>`;
+                    ? `<span>오늘의 학습 (${lessons.length}개 과제) 바로 입장 →</span>`
+                    : `<span>오늘의 학습 바로 입장 →</span>`;
             }
             const savedSid = localStorage.getItem(ACTIVE_STUDENT_KEY) || '';
             const badge = document.getElementById('hub-student-badge');
