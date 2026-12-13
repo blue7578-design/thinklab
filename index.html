@@ -281,20 +281,15 @@
 
         </section>
 
-        <!-- 3. 하단 나무 명판 푸터 -->
-        <footer class="w-full">
-            <div class="wood-frame rounded-xl p-1">
-                <div class="rounded-lg bg-[#F5EBDC] border border-[#8D6136] px-4 py-1.5 flex items-center justify-between">
-                    <div class="flex items-center gap-2 text-[#7B6248] text-xs">
-                        <span>🌿</span>
-                        <span class="hidden sm:inline font-semibold">초등 수학 · 창의 사고력 통합 탐구 플랫폼</span>
-                    </div>
-                    <span class="font-jua text-xs sm:text-sm text-[#5C442E] tracking-wide">
-                        통합탐구 시리즈 생각을 키워요
-                    </span>
-                </div>
-            </div>
-        </footer>
+        <!-- 3. 하단 생각 놀이터 인터랙티브 배너 (푸터 대체 · 배너 전체 클릭 가능) -->
+        <section onclick="openPlayground()" role="button" tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' ') openPlayground()"
+            title="생각 놀이터 입장하기 - 보고, 만지고, 놀면서 생각이 쑥쑥!"
+            class="w-full rounded-[22px] overflow-hidden cursor-pointer select-none shadow-[0_5px_12px_rgba(72,110,82,0.14)] hover:-translate-y-1 hover:shadow-[0_12px_20px_rgba(82,56,30,0.16)] active:scale-[0.99] transition-all duration-200 group">
+            <img src="images/playground-banner.png"
+                 alt="생각 놀이터 - 보고, 만지고, 놀면서 생각이 쑥쑥! 놀러 가기"
+                 class="w-full h-[100px] sm:h-[118px] md:h-[136px] object-fill block group-hover:brightness-[1.02] transition" />
+        </section>
     </main>
 
     <!-- ==================== 학생 번호(4자리) 및 오늘의 학습 선택 모달 ==================== -->
@@ -625,6 +620,10 @@
         const ACTIVE_STUDENT_KEY = 'thinking_series_student_num_v1';
         const UNIFIED_PWD_KEY = 'thinking_series_teacher_pwd_v1';
         const DEFAULT_PWD = '1234';
+
+        function openPlayground() {
+            window.location.href = 'playground/home.html';
+        }
 
         function getTodayStr() {
             const d = new Date();
