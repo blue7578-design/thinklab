@@ -1,0 +1,276 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>빙글빙글 · 생각 놀이터</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;color:#233e5c;background:linear-gradient(150deg,#83d7fb,#c3eeff 50%,#ffe7a0);font:700 clamp(15px,1.55vw,19px) "Malgun Gothic",sans-serif;user-select:none;-webkit-user-select:none;word-break:keep-all;--purple:#146690;--height:min(51vh,490px)}
+#sky{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+main{width:min(1140px,96%);margin:auto;padding:2vh 0}header,nav,footer,.row,.stack,.pair{display:flex;gap:10px;align-items:center;justify-content:center}header{justify-content:space-between}h1{margin:0;font-size:1.6em;color:#17466b;display:flex;align-items:center;gap:10px;text-shadow:0 2px white}
+button,a{font:inherit;text-decoration:none;color:inherit;cursor:pointer;background:#fff;border:2px solid transparent;box-shadow:0 3px #51469122;border-radius:16px;padding:10px 14px;touch-action:manipulation}button:active{transform:translateY(2px)}button:disabled{opacity:.54;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #ed9228}
+nav{margin:2vh 0;gap:6px}nav button{background:#ffffffbf;flex:1;font-size:.92em;padding:11px 2px;border-radius:28px}nav b,.choice b{display:inline-grid;place-items:center;border-radius:50%;width:1.55em;height:1.55em;background:#d7f1fc;color:#18597a;margin-right:5px}
+nav .on,.primary{background:var(--purple);color:white;box-shadow:0 4px #124663}nav .on b{background:#fff1a6;color:#65448f}
+article,dialog{border:3px solid white;background:#ffffffed;border-radius:32px;padding:1.8vh 1.5vw;box-shadow:0 10px 32px #53399520;color:inherit;text-align:center}
+.row{margin:0 0 1.7vh}#num,#label{font-size:.88em;padding:8px 13px;background:#fff0c9;border-radius:16px;color:#87532c}#label{background:#ddf5ff;color:#26627e}h2{font-size:1.22em;margin:0;flex:1}
+section{display:grid;grid-template-columns:56fr 44fr;gap:1.5vw;min-height:var(--height)}
+#field,aside{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;min-width:0}
+#field{background:radial-gradient(#d5dfee 1px,transparent 1.4px) 0 0/19px 19px,linear-gradient(135deg,#f2efff,#dff6ff);border-radius:24px;padding:12px 6px;border:1px solid #dde2f7}
+#board,#model{width:100%;display:grid;place-items:center;touch-action:none;-webkit-tap-highlight-color:transparent}
+svg{display:block}#board svg,#model svg{width:100%;height:auto;max-height:calc(var(--height) - 46px)}#board svg{cursor:pointer}#model svg{max-height:calc(var(--height) - 98px)}
+#choices{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px}.choice{position:relative;display:grid;place-items:center;padding:8px;background:#fff;border:2px solid #e6e2f7}.choice svg{width:100%;height:calc(var(--height)*.39)}.choice b{position:absolute;top:5px;left:5px}.choice.bad{border-color:#f79c87;background:#fff4ee}.choice.good{border-color:#359e91;background:#dcfff1}
+#tools,.stack{flex-wrap:wrap;display:flex;justify-content:center;align-items:center;gap:9px}#tools button{min-width:46px;min-height:44px;padding:7px 11px;background:#f3f0ff}
+#tools .active{border-color:#5f43bd;box-shadow:0 0 0 2px #bba7fe}#tools button.chip{padding:4px;background:white}#tools svg{width:38px;height:38px}
+#note{font-size:.91em;line-height:1.55;color:#47627a;max-width:22em}
+footer{margin-top:1.7vh}footer button{background:#e4f2fa}#hint{background:#ffe9ac;color:#6d5013}#msg{flex:1;font-size:.95em;line-height:1.45;color:#184e68}.win #msg{color:#067965}.win #field{box-shadow:inset 0 0 0 3px #70d6c1}
+dialog{width:min(94%,680px);padding:20px}dialog::backdrop{background:#27204c88}#list{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:10px 0 22px}#list strong{grid-column:1/-1;text-align:left;margin-top:7px;font-size:.95em}#list button{padding:8px 0;background:#efedff;border-radius:11px}#list button.done{background:#c4f3ed;color:#116556}#list button.current{border-color:var(--purple)}
+[hidden]{display:none!important}#gems{color:#175378}#caption{color:#185576}#link{background:#d8f5e7;color:#275b4b}
+@media(max-height:680px){body{--height:48vh;font-size:15px}main{padding:1.2vh 0}nav{margin:1.4vh 0}button,a,nav button{padding:8px}article{padding:1.2vh 1vw}.row,footer{margin:6px 0}#field,aside{gap:6px}}
+@media(max-width:930px){nav button{font-size:13px;padding:9px 0}button,a{padding:9px}nav b{margin-right:2px}.choice b{font-size:12px}.choice{padding:6px 3px 6px 14px}}
+@media(max-width:730px),(orientation:portrait){body{--height:min(34vh,71vw);font-size:clamp(13px,3.45vw,18px)}h1{font-size:1.27em;gap:2px}h1 svg{width:27px}header{gap:3px}main{padding:8px 0}nav{gap:4px;margin:12px 0}nav button{display:grid;justify-items:center;gap:4px;font-size:clamp(11px,2.75vw,15px);padding:6px 0;border-radius:13px}nav b{margin:0}article{padding:10px 6px;border-radius:20px}.row{flex-wrap:wrap;gap:5px;margin-bottom:8px}h2{flex-basis:100%;order:3;font-size:1.12em}#label,#num{padding:5px 10px}section{display:flex;flex-direction:column;gap:10px}#field{min-height:27vh;padding:7px 3px}aside{gap:7px}#choices{grid-template-columns:repeat(4,1fr);gap:5px}.choice{padding:18px 2px 3px}.choice svg{height:min(18vw,14vh)}.choice b{font-size:10px;top:1px;left:3px}#model svg{max-height:16vh}#note{max-width:100%}footer{flex-wrap:wrap;gap:6px;margin:10px 0 4px}#msg{flex-basis:100%;order:-1}dialog{padding:10px}#list{gap:3px}#tools{gap:6px}button,a{padding:8px 7px}}
+#field{background:radial-gradient(circle,#fff 20%,#e2f7ff 85%);border-color:#c9e7f4;position:relative}
+#board svg{max-height:calc(var(--height) - 64px);overflow:visible;cursor:default}
+#board{touch-action:pan-y}
+#board.edit{touch-action:none}#board.edit svg{cursor:crosshair}
+#steps{display:flex;justify-content:center;align-items:center;gap:6px}
+#steps span,.turn{display:flex;justify-content:center;align-items:center;gap:5px;padding:5px 10px;background:#fff;color:#215372;border:2px solid #c1e0ef;border-radius:13px;font-size:.94em}
+#steps span.now{border-color:#fda536;background:#fff1bf}
+#steps svg,.turn svg{height:1.6em;width:1.6em}
+#choices.compact button{min-height:56px;font-size:1.15em}
+#choices.compact svg{width:34px;height:34px}
+.turn{font-size:1em}
+#choices .selected,#tools .active{border-color:#1686ae;background:#ddf7ff;box-shadow:0 0 0 2px #67cbe0}
+#tools button{background:#e4f3fa}
+#model svg{height:calc(var(--height) - 145px)}
+#caption{font-size:1.08em}#note{font-size:.92em}
+#choices .bad{border-color:#dc7052;background:#fff2ee}
+#choices .good{border-color:#229976;background:#ddf8ea}
+#choices button{touch-action:manipulation}
+#choices .choice svg{height:calc(var(--height)*.37)}
+#list button{background:#e3f3fd}
+#steps:empty{display:none}aside{gap:9px}
+#replay{background:#dbf3fa}
+.spin{transform-box:view-box;transform-origin:center}
+#board svg{max-width:100%}
+@media(max-width:730px),(orientation:portrait){
+ #choices.compact{grid-template-columns:repeat(2,1fr);gap:7px}
+ #choices.compact button{min-height:42px;font-size:1.05em;padding:3px}
+ #choices.compact svg{height:27px;width:27px}
+ #choices .choice svg{height:min(16vw,12vh)}
+ #model svg{height:14vh}#field{min-height:26vh}
+ #steps span{padding:4px 6px}#steps{gap:3px}
+ #note{font-size:.92em}#board svg{max-height:calc(var(--height) - 45px)}
+ #field{gap:5px}aside{gap:6px}#caption{font-size:1em}
+}
+#choices.compact .turn{flex-direction:column;font-size:.96em;padding:6px 1px}
+@media(max-width:730px),(orientation:portrait){#choices.compact .turn{flex-direction:row;font-size:.93em}}
+</style></head><body>
+<svg id="sky" xmlns="http://www.w3.org/2000/svg"><defs>
+<g id="cloud" fill="white" opacity=".7"><rect width="167" height="37" rx="19"/><circle cx="47" r="29"/><circle cx="92" cy="-9" r="42"/><circle cx="132" r="24"/></g>
+<pattern id="air" width="540" height="390" patternUnits="userSpaceOnUse"><use href="#cloud" x="30" y="95"/><use href="#cloud" transform="translate(327 295) scale(.77)"/><path d="M203 230q15 0 19 13q7 -16 22 -17M340 56q10 0 14 9q6 -10 16 -11" stroke="#6ab1d2" fill="none" stroke-width="4" stroke-linecap="round"/></pattern>
+<pattern id="hills" width="520" height="112" patternUnits="userSpaceOnUse"><path d="M0 77Q140 -44 280 75T520 77V112H0" fill="#93d4ad"/><path d="M0 95Q115 130 280 60T520 95V112H0" fill="#67bfad"/><g transform="translate(96 46)"><path d="M0 50L8 0L16 50" fill="white"/><g fill="#ff8f5d" transform="translate(8 0) rotate(23)"><path id="fin" d="M0 0L-9 -28L0 -37Z"/><use href="#fin" transform="rotate(90)"/><use href="#fin" transform="rotate(180)"/><use href="#fin" transform="rotate(270)"/><circle r="5" fill="#ffd561"/></g></g></pattern></defs>
+<rect width="100%" height="100%" fill="url(#air)"/><svg y="100%" overflow="visible"><rect y="-112" width="100%" height="112" fill="url(#hills)"/></svg></svg>
+<main><header><a id="home" href="home.html">← 놀이터 지도</a><h1><svg width="42" height="46" viewBox="-22 -22 44 52"><path d="M0 0V27" stroke="#966239" stroke-width="4"/><path d="M0 0L-14 -14L0 -20Z" fill="#ff7162"/><path d="M0 0L14 -14L20 0Z" fill="#ffce43"/><path d="M0 0L14 14L0 20Z" fill="#19ac98"/><path d="M0 0L-14 14L-20 0Z" fill="#4575d0"/><circle r="4" fill="white"/></svg>빙글빙글</h1><button id="gems"></button></header>
+<nav></nav><article><div class="row"><span id="num"></span><h2></h2><span id="label"></span></div>
+<section><div id="field"><div id="steps"></div><div id="board"></div></div><aside><div id="caption"></div><div id="model"></div><div id="choices"></div><div id="tools"></div><div id="note"></div></aside></section>
+<footer><button id="reset">↻ 다시</button><button id="undo">↶ 한 칸 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button class="primary" id="check">확인하기</button><button id="replay">돌려 보기</button><button class="primary" id="next">다음 놀이 →</button></footer></article></main>
+<dialog><h2>나의 바람개비</h2><div id="list"></div><div class="stack"><button id="bonus">회전 도전</button><button id="free">자유 회전판</button><button class="primary" id="close">돌아가기</button></div></dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],B=$('#board'),D=$('dialog')
+if(location.protocol==='file:')$('#home').href='https://blue7578-design.github.io/thinklab/playground/home.html'
+const titles=['비행기 방향','회전 놀이터','돌린 모양','회전 그림판','사라진 회전']
+const dir=['위','오른쪽','아래','왼쪽'],items=['하트','별','꽃','달'],colors=['#fff','#f26861','#338ade','#ffc334','#39bba6'],words=['지우개','빨강','파랑','노랑','초록']
+const sequences=[
+ [[1],[-1],[1],[-1],[2],[1,1],[-1,-1],[2,1],[-1,2],[1,-1,1]],
+ [[1],[-1],[2],[-1],[1],[2,-1],[1,1],[-1,2],[1,2,1],[-1,-1,1]],
+ [[1],[-1],[2],[1],[-1],[2],[-1,2],[1,1],[-1,-1,-1],[2,1,2]],
+ [[1],[-1],[2],[-1],[1],[2],[1,1],[-1,2],[2,1],[1,2,2]],
+ [[1,1],[-1,1],[2,-1],[1,2],[-1,-1],[1,-1,2],[2,1,1],[-1,2,-1],[1,1,2],[-1,1,-1,2]]]
+const patterns=[
+ ['100/120/000','020/110/010','012/010/110','210/011/001','100/122/030','0110/0200/0220/0000','1003/1120/0000/0000','0100/0220/0013/0010','0120/0010/0310/0300','1002/1300/0110/0200'],
+ ['100/110/000','010/011/000','001/020/010','120/010/100','002/110/010','1000/1100/0220/0000','0010/0220/0001/0000','0100/0110/0022/0001','1200/0100/0310/0002','0010/0120/0203/1100']]
+const key='thinklab.spin.v1',mod=x=>(x%4+4)%4,seqSum=a=>a.reduce((v,k)=>v+k,0)
+let state={done:[],n:0,bonus:false}
+try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+let n,j,l,free,bonus,steps,missing,initial,goal,source,user,target,ink,undo,won,choice,opts,subject,mark,token=0,busy,pen,preview,turns
+const parse=s=>s.split('/').map(r=>[...r].map(Number))
+function rotate(a,k){let r=a;for(let u=0;u<mod(k);u++)r=r.map((row,y)=>row.map((_,x)=>r[r.length-1-x][y]));return r}
+const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}$('#gems').textContent='✦ '+state.done.length+'/50 목록'}
+function say(s){$('#msg').textContent=s}
+function arrow(k){
+ let half=k===2
+ return '<svg viewBox="-20 -20 40 40"><g transform="scale('+(k===-1?-1:1)+' 1)" fill="none" stroke="'+(k===-1?'#db5d32':half?'#8055c6':'#117bab')+'" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+(half?'M0 -14A14 14 0 0 1 0 14M7 6L0 14L8 18':'M-8 -12Q13 -12 13 9M5 2L13 10L19 1')+'"/></g></svg>'
+}
+function action(k){return arrow(k)+(k===1?'오른쪽':k===-1?'왼쪽':'반 바퀴')}
+function stepsView(now=-1,show=false){
+ $('#steps').innerHTML=steps.map((k,i)=>'<span class="'+(now===i?'now':'')+'">'+(i===missing&&!won&&!show?'？':action(k))+'</span>').join('')
+}
+function jewel(i,x=0,y=0){
+ return '<g transform="translate('+x+' '+y+')"><circle r="28" fill="'+colors[i+1]+'" stroke="white" stroke-width="4"/><g fill="white">'+['<path d="M0 14C-32 -6 -9 -22 0 -10C9 -22 32 -6 0 14"/>','<path d="M0 -17L5 -6L17 -5L8 4L11 16L0 10L-11 16L-8 4L-17 -5L-5 -6Z"/>','<circle cy="-9" r="8"/><circle cx="9" r="8"/><circle cy="9" r="8"/><circle cx="-9" r="8"/><circle r="5" fill="#e58e19"/>','<path d="M7 -16A17 17 0 1 0 16 9A17 17 0 0 1 7 -16"/>'][i]+'</g></g>'
+}
+const aircraft='<g stroke="#b84c37" stroke-width="2.5" stroke-linejoin="round"><path fill="#ff8b61" d="M-10 10L-78 44L-78 24L-10 -23M10 10L78 44L78 24L10 -23M0 53L-33 70V82L0 74L33 82V70Z"/><path fill="#ffdc63" d="M0 -91Q29 -85 9 64Q0 84 -9 64Q-29 -85 0 -91Z"/><path d="M-11 -50Q0 -61 11 -50V-34Q0 -41 -11 -34Z" fill="#316390" stroke="none"/></g><path d="M-59 18V34M59 18V34" stroke="white" stroke-width="7"/>'
+function wheel(start,plane=false){
+ let a='<svg viewBox="-170 -170 340 340"><circle r="125" stroke="#aacddd" stroke-width="4" fill="#fff"/><circle r="118" stroke="#d9e8ef" fill="none" stroke-width="8" stroke-dasharray="3 12.45"/>'
+ for(let i=0;i<4;i++){
+ let x=[0,145,0,-145][i],y=[-145,0,145,0][i]
+ a+='<text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-weight="bold" font-size="16" fill="#315575">'+dir[i]+'</text>'
+ }
+ a+='<g class="spin"><g transform="rotate('+start*90+')">'
+ if(plane)a+=aircraft
+ else{
+ a+='<path d="M0 -84V84M-84 0H84" stroke="#9fc8dc" stroke-width="13"/><circle r="86" fill="none" stroke="#c6dfeb" stroke-width="5"/><circle r="17" fill="#477eaa"/><circle r="8" fill="#fff"/>'
+ for(let i=0;i<4;i++)a+=jewel(i,[0,84,0,-84][i],[-84,0,84,0][i])
+ }
+ return a+'</g></g></svg>'
+}
+function tile(c){
+ return '<rect x="2" y="2" rx="7" width="46" height="46" fill="'+colors[c]+'" stroke="'+(c?'#17365033':'#b4cbdc')+'" stroke-width="1.5"/><g fill="white">'+['','<circle cx="25" cy="25" r="6"/>','<path d="M17 25L25 17L33 25L25 33Z"/>','<path d="M15 25H35M25 15V35" stroke="white" stroke-width="5"/>','<rect x="19" y="19" width="12" height="12"/>'][c]+'</g>'
+}
+function grid(a,id=''){
+ let s=a.length*50,b='<svg viewBox="-5 -5 '+(s+10)+' '+(s+10)+'"><g class="spin">'
+ a.forEach((row,y)=>row.forEach((c,x)=>{
+ b+='<g transform="translate('+50*x+' '+50*y+')">'+tile(c)+(mark&&mark[id]===y*a.length+x?'<rect x="3" y="3" width="44" height="44" rx="6" stroke="#492393" stroke-width="5" stroke-dasharray="7 3" fill="none"/>':'')+'</g>'
+ }))
+ return b+'</g><circle cx="'+s/2+'" cy="'+s/2+'" r="4.5" fill="#183452" stroke="white" stroke-width="1.6"/></svg>'
+}
+function start(i){
+ token++;$("#next").disabled=$("#replay").disabled=false;n=i;free=i===51;bonus=i===50;l=free?1:bonus?3:Math.floor(i/10);j=i%10
+ busy=won=preview=false;turns=0;mark=pen=null;undo=[];choice=-1
+ steps=free?[]:bonus?[1,-1,2,-1]:sequences[l][j]
+ missing=l===4?[1,0,0,0,1,2,1,2,2,2][j]:-1
+ initial=[0,1,3,2,1,3,0,2,1,3][j]
+ subject=[0,1,2,3,1,0,3,2,1,2][j]
+ goal=mod(initial+seqSum(steps))
+ if(!bonus&&!free)state.n=i
+ save()
+ if(l===2||l===3){
+ source=parse(bonus?'01100/02001/00130/10020/03000':patterns[l-2][j]);target=rotate(source,seqSum(steps))
+ user=source.map(r=>r.map(()=>0));ink=source.flat().find(Boolean)
+ if(l===2){
+ let mirror=target.map(r=>r.slice().reverse()),alt=rotate(target,1)
+ opts=[source,mirror,alt,rotate(target,2),rotate(target,-1),rotate(mirror,1)].filter((a,k,L)=>!equal(a,target)&&L.findIndex(x=>equal(a,x))===k).slice(0,3)
+ opts.splice([2,0,3,1,3,2,1,0,2,3][j],0,target)
+ }
+ }
+ all('nav button').forEach((b,k)=>b.classList.toggle('on',!bonus&&!free&&k===l))
+ $('#num').textContent=free?'자유 놀이':bonus?'추가 도전':j+1+' / 10'
+ $('#label').textContent=free?'직접 돌리기':l===3?source.length+' × '+source.length:steps.length+'번 돌리기'
+ $('article h2').textContent=free?'회전판을 마음껏 돌려 봐요.':['비행기 코는 어디를 향할까요?',items[subject]+' 모양은 어디로 갈까요?','가운데 점을 중심으로 돌린 그림을 찾아요.','돌린 뒤의 모습을 빈 판에 칠해요.','목표에 도착하려면 ？에서 어떻게 돌릴까요?'][l]
+ $('#caption').textContent=free?'돌리는 방법':['도착할 방향을 골라요',items[subject]+'의 도착 자리를 골라요','어떤 그림이 될까요?','처음 그림','목표 회전판'][l]
+ $('#note').textContent=free?'화살표를 차례로 눌러 움직임을 살펴봐요.':l===0||l===1?'오른쪽은 시계 방향으로, 왼쪽은 반대로 한 칸씩 돌아요. 반 바퀴는 두 칸이에요.':l===2?'돌려도 색끼리 붙어 있는 순서는 그대로예요.':l===3?'처음 그림의 가운데 점을 중심으로 돌려요. 같은 칸을 한 번 더 누르면 지워져요.':'하트가 출발한 곳과 도착한 곳을 비교해요.'
+ $('#choices').style.gridTemplateColumns=l===4?'repeat(3,1fr)':'';$('#choices').hidden=l===3||free;$('#model').hidden=l<3;$('#tools').hidden=l!==3&&!free;$('#undo').hidden=l!==3
+ B.classList.toggle('edit',l===3)
+ let options=l===2?opts.map((a,k)=>'<b>'+(k+1)+'</b>'+grid(a)):l===4?[1,-1,2].map(action):['↑ 위','→ 오른쪽','↓ 아래','← 왼쪽']
+ $('#choices').className=l===2?'':'compact'
+ $('#choices').innerHTML=options.map((a,k)=>'<button aria-label="'+(l===2?k+1+'번 그림':l===4?['오른쪽','왼쪽','반 바퀴'][k]:dir[k])+'" class="'+(l===2?'choice':l===4?'turn':'')+'">'+a+'</button>').join('')
+ all('#choices button').forEach((b,k)=>b.onclick=()=>{if(!busy&&!won){choice=k;check()}})
+ if(l===4)$('#model').innerHTML=wheel(goal)
+ tools();draw();say(free?'네 번 돌리면 처음 자리로 돌아올까요?':steps.length>1?'왼쪽 표시부터 차례로 생각해요.':'돌아갈 모습을 먼저 상상해요.')
+}
+function tools(){
+ let box=$('#tools');box.innerHTML=''
+ if(free){
+ for(let k of [-1,1,2]){
+ let b=document.createElement('button');b.className='turn';b.innerHTML=action(k)
+ b.onclick=()=>{if(!busy)play([k])};box.append(b)
+ }
+ }else if(l===3){
+ for(let k of [...new Set(source.flat().filter(Boolean)),0]){
+ let b=document.createElement('button');b.className=k?'chip':'';b.classList.toggle('active',ink===k)
+ b.setAttribute('aria-label',words[k]);b.innerHTML=k?'<svg viewBox="0 0 50 50">'+tile(k)+'</svg>':'지우개'
+ b.onclick=()=>{if(!won&&!busy){ink=k;tools();say(k?words[k]+'을 골랐어요.':'지울 칸을 눌러요.')}};box.append(b)
+ }
+ }
+}
+function draw(){
+ stepsView()
+ B.innerHTML=l===2?grid(source,'from'):l===3?grid(user,'to'):wheel(initial,l===0)
+ if(l===3){$('#caption').textContent=busy?'회전하는 모습':'처음 그림';$('#model').innerHTML=grid(source,'from')}
+ $('article').classList.toggle('win',won)
+ $('#undo').disabled=won||busy||!undo.length
+ $('#check').hidden=l!==3||won;$('#hint').hidden=won||free;$('#replay').hidden=!won;$('#next').hidden=!won
+ $('#next').textContent=bonus?'바람개비 목록':n===49?'추가 도전 →':j===9?'다음 단계 →':'다음 놀이 →'
+ all('#choices button').forEach((b,k)=>{b.classList.toggle('good',k===choice&&won);b.classList.toggle('bad',k===choice&&!won)})
+}
+function answer(){
+ return l===0?goal:l===1?mod(goal+subject):l===2?opts.findIndex(a=>equal(a,target)):l===4?[1,-1,2].indexOf(steps[missing]):-1
+}
+async function play(path=steps){
+ if(busy)return
+ busy=true;let id=++token;mark=null;draw()
+ let g=$(l===3?'#model .spin':'#board .spin'),total=0
+ let speed=matchMedia('(prefers-reduced-motion: reduce)').matches?1:530
+ $('#replay').disabled=true;$('#next').disabled=true
+ for(let k=0;k<path.length;k++){
+ if(id!==token)return
+ stepsView(k,true)
+ let last=total;total+=path[k]*90
+ let animation=g.animate([{transform:'rotate('+last+'deg)'},{transform:'rotate('+total+'deg)'}],{duration:speed*(path[k]===2?1.45:1),fill:'forwards',easing:'ease-in-out'})
+ await animation.finished.catch(()=>{})
+ if(id!==token)return
+ await new Promise(r=>setTimeout(r,120))
+ }
+ if(id!==token)return
+ busy=false;$('#replay').disabled=false;$('#next').disabled=false
+ if(l===3)$("#caption").textContent="돌린 결과"
+ if(free){
+ initial=mod(initial+seqSum(path));turns++;draw();say('지금까지 '+turns+'번 돌렸어요. 하트는 '+dir[initial]+' 방향에 있어요.')
+ }else{
+ stepsView(-1,true)
+ say(state.done.length===50&&!bonus?'바람개비 50개를 모두 모았어요!':bonus?'5×5 회전 도전도 성공했어요!':'✦ 성공! '+[''+dir[goal]+' 방향으로 돌았어요.',items[subject]+' 모양이 '+dir[answer()]+'에 도착했어요.','돌린 그림과 고른 그림이 같아요.','처음 그림을 돌리니 내가 그린 그림과 같아요.','물음표에 알맞은 회전을 찾았어요.'][l])
+ }
+}
+function check(){
+ if(won||busy||free)return
+ won=l===3?equal(user,target):choice===answer()
+ if(!won){
+ draw()
+ say(['비행기 코가 처음 어디를 보는지 살펴봐요.','회전판의 '+items[subject]+' 자리부터 출발해요.','뒤집지 않고 가운데 점을 중심으로 돌려 봐요.','색과 위치를 비교해 봐요. 힌트로 한 칸을 확인할 수 있어요.','하트가 목표까지 몇 칸 가야 할까요?'][l])
+ return
+ }
+ if(bonus)state.bonus=true
+ else if(!state.done.includes(n))state.done.push(n)
+ save();say('정답이에요! 함께 돌려 봐요.');play()
+}
+function hint(){
+ if(busy||won)return
+ if(l===3){
+ let m=source.length,i=target.flat().findIndex((c,k)=>c!==user.flat()[k])
+ if(i<0)return say('이제 확인하기를 눌러요.')
+ let index=source.map((r,y)=>r.map((_,x)=>y*m+x))
+ mark={to:i,from:rotate(index,seqSum(steps)).flat()[i]}
+ draw();say(target.flat()[i]?'점선 두 칸이 짝이에요. 처음 그림의 색을 옮겨요.':'점선 칸은 비워 둬요.')
+ }else if(l===2){
+ let k=source.flat().findIndex(Boolean);mark={from:k};draw()
+ say('점선 칸 하나만 먼저 돌려서 어디에 올지 생각해요.')
+ }else if(l===4){
+ let a=mod(initial+seqSum(steps.slice(0,missing))),b=mod(goal-seqSum(steps.slice(missing+1)))
+ say('하트가 물음표 바로 전에는 '+dir[a]+', 바로 뒤에는 '+dir[b]+'에 있어요.')
+ }else{
+ let a=mod(initial+(l?subject:0))
+ say(steps.length===1?'출발은 '+dir[a]+'예요. '+(steps[0]===2?'맞은편을 찾아요.':steps[0]===1?'위 → 오른쪽 → 아래 → 왼쪽 순서로 한 칸!':'위 → 왼쪽 → 아래 → 오른쪽 순서로 한 칸!'):'첫 번째로 돌리면 '+dir[mod(a+steps[0])]+'에 와요. 다음 표시를 보세요.')
+ }
+}
+function paint(e){
+ let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(B.firstChild.getScreenCTM().inverse()),x=Math.floor(p.x/50),y=Math.floor(p.y/50)
+ if(user[y]?.[x]==null||pen.seen.has(x+','+y))return
+ if(!pen.seen.size)pen.c=user[y][x]===ink?0:ink
+ pen.seen.add(x+','+y)
+ if(user[y][x]===pen.c)return
+ mark=null;undo.push([x,y,user[y][x]]);user[y][x]=pen.c;draw();say('다 칠했으면 확인하기를 눌러요.')
+}
+B.onpointerdown=e=>{if(e.isPrimary&&e.button===0&&l===3&&!busy&&!won){pen={id:e.pointerId,seen:new Set()};B.setPointerCapture(e.pointerId);paint(e)}}
+B.onpointermove=e=>{if(pen?.id===e.pointerId&&!won)paint(e)}
+B.onpointercancel=B.onpointerup=B.onlostpointercapture=()=>pen=null
+$('nav').innerHTML=titles.map((s,i)=>'<button><b>'+(i+1)+'</b>'+s+'</button>').join('')
+all('nav button').forEach((b,k)=>b.onclick=()=>start(k*10))
+$('#reset').onclick=()=>start(n)
+$('#undo').onclick=()=>{let [x,y,c]=undo.pop();user[y][x]=c;mark=null;draw();say('한 칸 되돌렸어요.')}
+$('#replay').onclick=()=>play()
+$('#next').onclick=()=>bonus?menu():start(n+1)
+$('#hint').onclick=hint;$('#check').onclick=check
+function menu(){
+ $('#list').innerHTML=titles.map((s,i)=>'<strong>'+s+'　'+state.done.filter(k=>Math.floor(k/10)===i).length+'/10</strong>'+Array.from({length:10},(_,v)=>{let k=i*10+v;return '<button class="'+(state.done.includes(k)?'done ':'')+(n===k?'current':'')+'">'+(v+1)+'</button>'}).join('')).join('')
+ all('#list button').forEach((b,k)=>b.onclick=()=>{D.close();start(k)})
+ $('#bonus').textContent=(state.bonus?'✓ ':'')+'5×5 회전 도전';D.showModal()
+}
+$('#gems').onclick=menu;$('#close').onclick=()=>D.close()
+$('#bonus').onclick=()=>{D.close();start(50)};$('#free').onclick=()=>{D.close();start(51)}
+start(state.n)
+</script></body></html>
