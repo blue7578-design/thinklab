@@ -1,3 +1,4 @@
+@import url("../thinklab-paper.css");
 /* common.css - 도형 탐험대 12개 주제 공통 스타일 및 태블릿 가로모드 최적화 */
 body {
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;

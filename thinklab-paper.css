@@ -1,0 +1,156 @@
+/* 생각을 키워요 | 종이와 수채화 · 세 영역 공통 */
+@font-face{font-family:ThinkTitle;src:local('GyeonggiTitle Medium'),url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/GyeonggiTitleM.woff') format('woff');font-weight:500;font-display:swap}
+@font-face{font-family:ThinkText;src:local('Pretendard Medium'),url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Medium.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:ThinkText;src:local('Pretendard SemiBold'),url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-SemiBold.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:ThinkText;src:local('Pretendard Bold'),url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+:root{
+ --tl-fiber:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.46' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.22' d='M0 0h180v180H0z'/%3E%3C/svg%3E");
+ --tl-text:ThinkText,Pretendard,'Noto Sans KR',sans-serif;
+ --tl-title:ThinkTitle,var(--tl-text);
+ --tl-line:#ddd6c6;--tl-paper:#fffdf6;--tl-shadow:0 3px 12px #60421b0d;
+ --tl-ink:#405b3d;--tl-tint:#e5eedf;--tl-art:url('images/card-shape.png');
+}
+body:has(#lab-common-sidebar),html[data-atlas=math]{
+ --tl-ink:#815123;--tl-tint:#f5e8cc;--tl-art:url('images/card-math.png');
+}
+body:has(#wsStageButtons),html[data-atlas=logic]{
+ --tl-ink:#3d5d76;--tl-tint:#e0ebf2;--tl-art:url('images/card-logic.png');
+}
+html body,body .hub,html[data-atlas] #atlas,body :is(button,input,textarea,select),body .font-jua{
+ font-family:var(--tl-text)!important;
+}
+body,body .hub p,html[data-atlas] #atlas .card .blurb{font-weight:500}
+body button,.hub .hubgo,body #atlas .links a{font-weight:700}
+body .hub :is(h1,h2,h3),html[data-atlas] #atlas :is(h1,.brand,.launch strong,.title h2),
+body header [title*="홈으로"]>span:first-of-type,body .lab-brand-btn>span:last-child,
+body :is(#game-topic-title,#wsTopicTitle,.topic-main-title,#board-problem-label,#wsProblemHeading,#stageGuideModalTitle,#strategy-modal-title,#complete-modal-title){
+ font-family:var(--tl-title)!important;font-weight:500!important;letter-spacing:-.015em!important;
+}
+html[data-atlas] #atlas .card .num,body :is(#level-progress-text,#status-banner,#wsStatusPill,#wsStageProgressText,.problem-status-pill,.hubart small){
+ font-family:var(--tl-text)!important;font-weight:600!important;font-style:normal!important;font-variant-numeric:tabular-nums;
+}
+html[data-atlas=logic] #atlas{--ink:#304658;--deep:#38566d;--accent:#406782;--tint:#e3edf2;--border:#bdcbd0}
+html[data-atlas] #atlas .stage span{font-weight:600}
+body .hubcard:nth-child(1){--ink:#405b3d;--tint:#e5eedf}
+body .hubcard:nth-child(2){--ink:#815123;--tint:#f5e8cc}
+body .hubcard:nth-child(3){--ink:#3d5d76;--tint:#e0ebf2}
+
+/* 문제판 안쪽의 정답 색과 터치 좌표는 유지 */
+body:has(:is(#shape-sidebar,#wsStageButtons,#lab-common-sidebar)){
+ --guide:var(--tl-ink);--light:var(--tl-tint);
+ --brand-purple:var(--tl-ink);--brand-purple-dark:#69431f;--brand-purple-soft:var(--tl-tint);--brand-purple-tint:#f6ebd4;--brand-purple-border:#d8c39d;
+ background:#f6f3e9 var(--tl-fiber) 0 0/180px!important;color:#39372d;
+}
+body:has(:is(#shape-sidebar,#wsStageButtons,#lab-common-sidebar))>header{
+ background:#fffdf6e8!important;border-color:var(--tl-line)!important;box-shadow:none!important;
+}
+body header [title*="홈으로"]>div:first-child,body .lab-brand-icon,
+body :is(#btn-topic-check,#wsActionButtons button[onclick^="checkCurrent"],.lab-main-column button[onclick^="submit"],#success-next-btn,#successNextBtn,#btn-modal-next-prob){
+ background:var(--tl-ink)!important;color:white!important;box-shadow:none!important;border-color:var(--tl-ink)!important;
+}
+body header [title*="홈으로"]>span:last-child,body :is(.lab-module-badge,#game-topic-badge,#level-progress-text,#level-rule-badge,#wsTopicBadge,#wsProblemSubTag,.topic-num-badge,.problem-grid-header>span:last-child,.problem-code-badge,#status-banner,#wsStatusPill,.problem-status-pill){
+ background:var(--tl-tint)!important;color:var(--tl-ink)!important;border-color:transparent!important;
+}
+body :is(#header-solved-count,#totalCompleted,#totalCompletedCount,#stage-desc-label,#wsStageProgressText,.stage-tabs-header span:last-child,#wsProblemHeading,#board-problem-label,#game-topic-title,#wsTopicTitle,.topic-main-title,.lab-brand-btn,header [title*="홈으로"]>span:first-of-type){
+ color:var(--tl-ink)!important;
+}
+body :is(#shape-sidebar,#workspaceView aside,#lab-common-sidebar,#shape-sidebar+div,#workspaceView aside+div,.lab-main-column .problem-section-card){
+ background:var(--tl-paper)!important;border-radius:17px!important;border:1px solid var(--tl-line)!important;box-shadow:var(--tl-shadow)!important;
+}
+body :is(#shape-sidebar,#workspaceView aside,#lab-common-sidebar){
+ background:#fffdf6 var(--tl-fiber) 0 0/195px!important;
+}
+body :is(#game-topic-title,#wsTopicTitle,.topic-main-title){
+ font-size:clamp(17px,1.68vw,22px)!important;line-height:1.25!important;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+}
+body :is(#problem-tabs,#level-tabs,#wsStageButtons,#wsQuestionGrid,#lab-common-sidebar .stage-tabs-bar,#lab-common-sidebar .problem-num-grid) button{
+ border-radius:11px!important;font-weight:600!important;box-shadow:none!important;
+}
+body :is(#problem-tabs,#level-tabs,#wsStageButtons,#wsQuestionGrid,#lab-common-sidebar .stage-tabs-bar,#lab-common-sidebar .problem-num-grid) button:not(:disabled):not(.locked):not(.active):not(.solved):not(.text-white):not([class*="bg-[#FFF0E5]"]):not([class*="bg-[#E6F7F2]"]){
+ background:#f4f1e9!important;color:#534c40!important;border:1px solid #e4dfd1!important;
+}
+body :is(#problem-tabs,#level-tabs,#wsStageButtons,#wsQuestionGrid,#lab-common-sidebar .stage-tabs-bar,#lab-common-sidebar .problem-num-grid) button:is(.text-white,.active){
+ background:var(--tl-ink)!important;color:white!important;border-color:var(--tl-ink)!important;
+}
+body :is(#problem-tabs,#wsQuestionGrid,#lab-common-sidebar .problem-num-grid) button:is(.solved,[class*="bg-[#FFF0E5]"],[class*="bg-[#E6F7F2]"]):not(.active):not(.text-white){
+ background:var(--tl-tint)!important;color:var(--tl-ink)!important;border:1px solid var(--tl-ink)!important;
+}
+body :is(#game-view,#workspaceView,#lab-common-sidebar) :is(button[onclick^=openStage],.btn-rule-strategy,.btn-back-home,#btn-go-home,button[onclick^=backToDashboard]),
+body :is(#btn-reset,#tray-instruction,#wsToolGuide,.study-tools button[onclick^=reset],.top-control-strip>button:not([onclick^=submit])){
+ background:#fffef9!important;border:1px solid var(--tl-line)!important;color:var(--tl-ink)!important;
+}
+body :is(#top-tray-bar,#workspaceView aside+div>div:has(>#wsActionButtons),.lab-main-column .top-control-strip){
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+body #top-tray-bar{padding:0;gap:6px}
+body :is(#btn-hint,.study-tools button[onclick*="Study.toggle"]){
+ background:#faebc4!important;border-color:#e9d8ac!important;color:#765018!important;
+}
+body :is(#top-tray-bar,#wsActionButtons,.top-control-strip) button{font-weight:700!important;border-radius:11px!important}
+body :is(#game-view,#workspaceView) .border-dashed:has(#wsMissionText),body .lab-main-column .main-canvas-dashed{background:#fffefa!important;border:1px solid var(--tl-line)!important}
+body :is(#game-view,#workspaceView) div:has(>#wsMissionText){
+ background:#fcf5e4;border:1px solid #e8dbba;box-shadow:none;
+}
+body :is(#game-view,#workspaceView) div:has(>#wsMissionText)>span:first-child{background:#90652c;color:white}
+body :is(#game-view,#workspaceView,.lab-main-column) :is(#wsMissionText,[id$=TopMissionText]){color:#503f28!important;font-weight:500!important}
+body #board-problem-label,body #wsProblemHeading{font-size:21px}
+body[data-guide-topic="6"] #pieces-tray>div>span:first-child{color:var(--tl-ink);background:var(--tl-tint);border:none}
+body[data-guide-topic="6"] #pieces-tray>div>span:first-child span.text-white{background:var(--tl-ink)}
+body[data-guide-topic="6"] #main-puzzle-board{border-color:#d8d5c9;box-shadow:var(--tl-shadow)}
+/* 남는 여백 안에서만 삽화를 표시한다. */
+body :is(#shape-sidebar,#workspaceView aside,#lab-common-sidebar) :is(div:has(>#wsTopicTip),.compact-tip-box){
+ background:#fffcf1!important;border:1px solid var(--tl-line)!important;border-radius:12px;color:#544a3b!important;
+}
+body :is(#shape-sidebar,#workspaceView aside,#lab-common-sidebar) :is(div:has(>#wsTopicTip),.compact-tip-box)>div:first-child{
+ color:var(--tl-ink)!important;font-size:14px;font-weight:700;
+}
+@media(min-width:960px) and (orientation:landscape){
+ body :is(#shape-sidebar,#workspaceView aside,#lab-common-sidebar):not(:has(#studyHint)){
+   overflow-y:auto!important;
+ }
+ body :is(#shape-sidebar,#workspaceView aside,#lab-common-sidebar):not(:has(#studyHint))>div:has(#wsTopicTip,.compact-tip-box){
+   display:flex;flex-direction:column;flex:1 0 auto;justify-content:flex-end;border:0;margin:0;padding:0;
+ }
+ body :is(#shape-sidebar,#workspaceView aside,#lab-common-sidebar)>div:has(#wsTopicTip,.compact-tip-box)::before{
+   content:"";flex:1 1 0;max-height:clamp(80px,15vh,150px);margin-bottom:-1px;display:block;
+   border-radius:12px 12px 0 0;background:var(--tl-art) center 43%/cover no-repeat;
+   mask-image:linear-gradient(black 60%,transparent);
+ }
+ body #shape-sidebar #wsTopicTip{display:block;word-break:keep-all}
+}
+/* 시작 안내와 풀이 전략 */
+body :is(#stageGuideModal,#lab-strategy-modal){background-color:#25311d50!important;backdrop-filter:blur(2px)}
+body :is(#stageGuideModal,#lab-strategy-modal,#successModal,#success-modal,#lab-complete-modal)>div:first-child{
+ background:#fff9e9 var(--tl-fiber) 0 0/185px!important;
+ border:1px solid #d6c7a9!important;border-radius:17px!important;box-shadow:0 14px 42px #382a1530,inset 0 0 0 4px #fffcf44d!important;
+ max-height:94dvh;overflow:auto;
+}
+body :is(#stageGuideModal,#lab-strategy-modal)>div:first-child{max-width:min(560px,96vw)!important}
+body :is(#stageGuideModalTitle,#strategy-modal-title){font-size:clamp(17px,1.65vw,21px)!important;color:var(--tl-ink)!important}
+body #stageGuideModal>div>div:first-child span,body #lab-strategy-modal>div>div:first-child button{background:var(--tl-tint)!important;color:var(--tl-ink)!important;border:none!important}
+body :is(#stageGuideModal,#lab-strategy-modal) :is(div:has(>#stageGuideModalRule),#strategy-modal-body>div:first-child,.guideRow:nth-child(odd)){
+ background:color-mix(in srgb,var(--tl-tint) 80%,transparent)!important;border:1px solid #63503529!important;
+}
+body :is(#stageGuideModal,#lab-strategy-modal) :is(div:has(>#stageGuideModalStrategy),#strategy-modal-body>div:nth-child(2),.guideRow:nth-child(even)){
+ background:#fbeac1b0!important;border:1px solid #e8d6ad!important;
+}
+body :is(#stageGuideModal,#lab-strategy-modal) :is(div:has(>#stageGuideModalRule),div:has(>#stageGuideModalStrategy),#strategy-modal-body>div)>div:first-child{
+ font-size:16px!important;font-weight:700!important;color:var(--tl-ink)!important;
+}
+body :is(#stageGuideModal,#lab-strategy-modal) :is(p,li){font-size:16px!important;font-weight:500!important;line-height:1.65;color:#433d31;word-break:keep-all;overflow-wrap:anywhere}
+body #stageGuideModal>div>div:last-child button,body #lab-strategy-modal>div>button:last-child{
+ background:var(--tl-ink)!important;color:white!important;border:none!important;min-height:44px;font-size:16px!important;font-weight:700!important;
+}
+body :is(.studyBar,.guideBox){--guide:var(--tl-ink);--light:var(--tl-tint)}
+body :is(#shape-sidebar,#workspaceView aside,#lab-common-sidebar,#top-tray-bar,#wsActionButtons,.top-control-strip) button:focus-visible{outline:3px solid var(--tl-ink);outline-offset:2px}
+/* 번호판은 먼저 필요한 높이를 확보하고 삽화가 남는 칸을 사용 */
+@media(min-width:768px) and (orientation:landscape){
+ body :is(#shape-sidebar,#workspaceView aside,#lab-common-sidebar)>div:first-child{flex:0 0 auto!important;overflow:visible}
+ body #shape-sidebar>div:first-child>div:has(>#problem-tabs),body #shape-sidebar #problem-tabs{flex:0 0 auto!important}
+ body :is(#shape-sidebar,#workspaceView aside,#lab-common-sidebar){overflow-y:auto!important}
+ body #shape-sidebar #game-topic-title{max-width:70%}
+ body #shape-sidebar #level-progress-text{flex-shrink:0}
+}
+body #workspaceView div:has(>#wsToolGuide)>span,body #workspaceView #wsToolGuide{color:var(--tl-ink);border-color:var(--tl-line)}
+body #stageGuideModal>div>div:first-child,body #stageGuideModal>div>div:last-child{border-color:#d9ceb8}
+body :is(#stageGuideModal,#lab-strategy-modal) button{font-family:var(--tl-text)!important}
