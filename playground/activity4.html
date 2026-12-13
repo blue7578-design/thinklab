@@ -45,7 +45,7 @@ dialog{width:min(94%,680px);padding:20px}dialog::backdrop{background:#27204c88}#
 #list button{background:#e3f3fd}
 #steps:empty{display:none}aside{gap:9px}
 #replay{background:#dbf3fa}
-.spin{transform-box:view-box;transform-origin:center}
+
 #board svg{max-width:100%}
 @media(max-width:730px),(orientation:portrait){
  #choices.compact{grid-template-columns:repeat(2,1fr);gap:7px}
@@ -191,6 +191,27 @@ function draw(){
 function answer(){
  return l===0?goal:l===1?mod(goal+subject):l===2?opts.findIndex(a=>equal(a,target)):l===4?[1,-1,2].indexOf(steps[missing]):-1
 }
+// Work in SVG coordinates, including viewBoxes whose origin is negative.
+function rotateInPlace(group,from,to,duration,id){
+ const v=group.ownerSVGElement.viewBox.baseVal
+ const cx=v.x+v.width/2,cy=v.y+v.height/2
+ const square=l===2||l===3
+ return new Promise(resolve=>{
+  let startTime
+  function step(time){
+   if(token!==id||!group.isConnected)return resolve()
+   if(startTime===undefined)startTime=time
+   const p=duration<=1?1:Math.min(1,(time-startTime)/duration)
+   const angle=from+(to-from)*(1-Math.cos(Math.PI*p))/2
+   const rad=angle*Math.PI/180
+   const fit=square&&p<1?1/Math.max(1,Math.abs(Math.sin(rad))+Math.abs(Math.cos(rad))):1
+   group.setAttribute('transform','translate('+cx+' '+cy+') rotate('+angle+') scale('+fit+') translate('+(-cx)+' '+(-cy)+')')
+   if(p<1)requestAnimationFrame(step)
+   else resolve()
+  }
+  requestAnimationFrame(step)
+ })
+}
 async function play(path=steps){
  if(busy)return
  busy=true;let id=++token;mark=null;draw()
@@ -201,8 +222,7 @@ async function play(path=steps){
  if(id!==token)return
  stepsView(k,true)
  let last=total;total+=path[k]*90
- let animation=g.animate([{transform:'rotate('+last+'deg)'},{transform:'rotate('+total+'deg)'}],{duration:speed*(path[k]===2?1.45:1),fill:'forwards',easing:'ease-in-out'})
- await animation.finished.catch(()=>{})
+ await rotateInPlace(g,last,total,speed*(path[k]===2?1.45:1),id)
  if(id!==token)return
  await new Promise(r=>setTimeout(r,120))
  }
