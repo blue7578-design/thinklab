@@ -595,6 +595,10 @@ let geoState = {
                         let diffCount = 0; basePts.forEach(bp => { if (!info.pts.some(np => samePt(bp, np))) diffCount++; });
                         if (diffCount !== 1) { setFeedbackBanner('error', `원래 꼭짓점 중 ${diffCount}곳이 바뀌었어요. 꼭짓점 하나만 옮겨 보세요!`); return; }
                     }
+                    if (prob.id === 5 && !prob.validate(info)) {
+                        setFeedbackBanner('error','처음 도형의 오른쪽 위 꼭짓점만 왼쪽이나 오른쪽으로 한 칸 옮겨 보세요.');
+                        return;
+                    }
                     if (prob.validate(info)) { setFeedbackBanner('success', `정답입니다! '${info.shapeTag}'으로 멋지게 바꾸었어요.`); markProblemSolved(null, prob.reflection || null); }
                     else setFeedbackBanner('error', buildDetailedPolygonMismatch(prob.condition, info));
                 } else {

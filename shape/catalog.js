@@ -963,7 +963,7 @@ const ShapeCatalog = (() => {
                         condition: '오른쪽 위 꼭짓점 하나를 한 칸 옮겨 윗변과 아랫변의 길이가 다른 사다리꼴을 만드세요.',
                         hint: '오른쪽 위 꼭짓점 (3, 1)만 왼쪽으로 한 칸 옮겨 (2, 1)에 놓아 보세요!',
                         sample: [[0,0], [3,0], [2,1], [0,1]],
-                        validate: (info) => info.isTrapezoid
+                        validate: (info) => info.isTrapezoid && !info.pts.some(([x,y])=>x===3 && y===1) && info.pts.some(([x,y])=>y===1 && (x===2 || x===4))
                     },
                     {
                         id: 6,
@@ -1551,7 +1551,7 @@ const ShapeCatalog = (() => {
                     }),
                     () => ({
                         id: 17, type: 'draw_grid',
-                        condition: '왼쪽 화살표 모양 육각형을 좌우로 뒤집은 합동 도형을 오른쪽에 완성하세요.',
+                        condition: '왼쪽 화살표 모양 칠각형을 좌우로 뒤집은 합동 도형을 오른쪽에 완성하세요.',
                         hint: '오른쪽을 향하던 뾰족한 부분이 왼쪽 (1, 3)을 향하게 됩니다.',
                         gridSize: 6, refPts: [[1,2],[3,2],[3,1],[5,3],[3,5],[3,4],[1,4]], initPts: [[5,2],[5,4]],
                         explanation: '좌우가 반전된 화살표 모양의 7개 꼭짓점을 모두 연결합니다.'
@@ -1616,22 +1616,15 @@ const ShapeCatalog = (() => {
                     () => ({
                         id: 25, type: 'split_grid',
                         condition: '주어진 10칸 도형의 안쪽 점선(경계선)을 클릭해 모양과 크기가 똑같은 2조각으로 나누세요.',
-                        hint: '전체 10칸 ÷ 2 = 한 조각당 5칸씩이 되도록 가운데 계단 모양 경계선을 클릭하세요.',
+                        hint: '한 가지 방법은 1행 3열과 2행 3열 사이를 나누는 거예요.',
                         rows: 3, cols: 4,
                         activeCells: [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[1,3],[2,1],[2,2],[2,3]],
                         parts: 2,
-                        sampleSolution: ['0,1|1,1', '1,1|1,2', '1,2|2,2'],
-                        explanation: '전체 10칸의 절반인 5칸씩 점대칭(180도 회전)이 되도록 경계선을 나누면 두 조각이 완전히 겹칩니다.'
+                        sampleSolution: ["0,2|1,2", "1,1|2,1", "1,1|1,2"],
+                        explanation: '10칸을 5칸씩 2조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요.'
                     }),
                     () => ({
-                        id: 26, type: 'split_grid',
-                        condition: '계단 모양 12칸 도형의 안쪽 경계선을 클릭해 합동인 2조각으로 나누세요. (뒤집어서 겹쳐도 됩니다.)',
-                        hint: '한 조각당 6칸씩이 되도록 좌우 대칭축이나 계단형 경계선을 만들어 보세요.',
-                        rows: 3, cols: 5,
-                        activeCells: [[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4]],
-                        parts: 2,
-                        sampleSolution: ['0,1|0,2', '1,1|1,2', '1,2|2,2', '2,2|2,3'],
-                        explanation: '전체 12칸을 6칸씩 2조각으로 나누면 뒤집었을 때 완전히 겹쳐지는 합동 조각이 됩니다.'
+                        id: 26, "type": "split_grid", "condition": "12칸을 합동인 2조각으로 나누세요. 돌리거나 뒤집어 겹쳐도 됩니다.", "hint": "한 가지 방법은 1행 2열과 2행 2열 사이를 나누는 거예요.", "rows": 3, "cols": 5, "activeCells": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [2, 4]], "parts": 2, sampleSolution: ["0,1|1,1", "0,3|1,3", "1,0|1,1", "1,1|1,2", "1,2|2,2", "1,2|1,3"], "explanation": "12칸을 6칸씩 2조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요."
                     }),
                     () => ({
                         id: 27, type: 'split_grid',
@@ -1671,18 +1664,7 @@ const ShapeCatalog = (() => {
                         explanation: '세로 정중앙선으로 8칸씩 나누면 각 조각에 ★ 1개와 ● 1개가 정확히 포함됩니다.'
                     }),
                     () => ({
-                        id: 30, type: 'split_grid',
-                        condition: '양 끝에 1칸씩 튀어나온 14칸 도형을 모양과 크기가 같은 2조각으로 나누세요.',
-                        hint: '전체 14칸 ÷ 2 = 7칸씩이 되도록 정중앙 계단 선을 클릭하세요.',
-                        rows: 3, cols: 5,
-                        activeCells: [
-                            [0,0],[0,1],[0,2],[0,3],
-                            [1,0],[1,1],[1,2],[1,3],[1,4],
-                            [2,1],[2,2],[2,3],[2,4]
-                        ].slice(0,12).concat([[2,3],[2,4]]),
-                        parts: 2,
-                        sampleSolution: ['0,1|0,2', '1,1|1,2', '1,2|2,2', '2,2|2,3'],
-                        explanation: '전체 14칸을 7칸씩 2조각으로 점대칭 분할하면 180도 돌렸을 때 완전히 겹칩니다.'
+                        id: 30, "type": "split_grid", "condition": "14칸을 합동인 2조각으로 나누세요. 돌리거나 뒤집어 겹쳐도 됩니다.", "hint": "한 가지 방법은 1행 3열과 2행 3열 사이를 나누는 거예요.", "rows": 3, "cols": 5, "activeCells": [[0, 0], [0, 2], [0, 3], [0, 4], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4]], "parts": 2, sampleSolution: ["0,2|1,2", "1,2|1,3", "2,2|2,3"], "explanation": "14칸을 7칸씩 2조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요."
                     }),
                     () => ({
                         id: 31, type: 'split_grid',
@@ -1699,28 +1681,17 @@ const ShapeCatalog = (() => {
                         explanation: '2×2 정사각형 3개로 분할하면 모양과 크기가 모두 같은 3조각이 됩니다.'
                     }),
                     () => ({
-                        id: 32, type: 'split_grid',
-                        condition: '3층 계단 모양 12칸 도형을 모양과 크기가 똑같은 3조각으로 나누세요.',
-                        hint: '12칸 ÷ 3조각 = 4칸씩입니다. 4칸짜리 L자 모양 3개로 엇갈려 나누어 보세요.',
-                        rows: 3, cols: 5,
-                        activeCells: [
-                            [0,0],[0,1],[0,2],
-                            [1,0],[1,1],[1,2],[1,3],
-                            [2,0],[2,1],[2,2],[2,3],[2,4]
-                        ],
-                        parts: 3,
-                        sampleSolution: ['0,0|0,1', '1,0|1,1', '1,1|2,1', '2,1|2,2', '0,2|1,2', '1,2|1,3', '1,3|2,3', '2,3|2,4'],
-                        explanation: '4칸짜리 꺾인 L자 테트로미노 3개로 맞물리게 나누면 모두 합동이 됩니다.'
+                        id: 32, "type": "split_grid", "condition": "12칸을 합동인 3조각으로 나누세요. 돌리거나 뒤집어 겹쳐도 됩니다.", "hint": "한 가지 방법은 1행 1열과 1행 2열 사이를 나누는 거예요.", "rows": 3, "cols": 5, "activeCells": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4]], "parts": 3, sampleSolution: ["0,0|0,1", "0,2|1,2", "1,0|1,1", "1,1|2,1", "1,1|1,2", "2,1|2,2"], "explanation": "12칸을 4칸씩 3조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요."
                     }),
                     () => ({
                         id: 33, type: 'split_grid',
                         condition: '가로 4칸, 세로 3칸 직사각형을 모눈 선을 따라 합동인 4조각으로 나누세요.',
-                        hint: '12칸 ÷ 4조각 = 3칸씩입니다. 3칸짜리 ㄱ자 4개로 맞물려 나누어 보세요.',
+                        hint: '한 가지 방법은 1행 1열과 2행 1열 사이를 나누는 거예요.',
                         rows: 3, cols: 4,
                         activeCells: Array.from({length:12}, (_,i)=>[Math.floor(i/4), i%4]),
                         parts: 4,
-                        sampleSolution: ['0,0|1,0', '1,0|1,1', '0,1|0,2', '0,2|1,2', '1,1|2,1', '2,1|2,2', '1,2|1,3', '1,3|2,3'],
-                        explanation: '3칸짜리 ㄱ자 트리오미노 4개를 맞물려 배치하면 직사각형을 합동 4조각으로 나눌 수 있습니다.'
+                        sampleSolution: ["0,0|1,0", "0,1|1,1", "0,2|1,2", "0,2|0,3", "1,0|2,0", "1,1|2,1", "1,2|2,2", "1,2|1,3", "2,2|2,3"],
+                        explanation: '12칸을 3칸씩 4조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요.'
                     }),
                     () => ({
                         id: 34, type: 'split_grid',
@@ -1755,7 +1726,7 @@ const ShapeCatalog = (() => {
                     () => ({
                         id: 36, type: 'split_grid',
                         condition: '큰 ㄱ자 도형(12칸)을 모양과 크기가 똑같은 4조각으로 나누세요.',
-                        hint: '가운데에 작은 ㄱ자(3칸) 1개를 두고, 주변을 작은 ㄱ자 3개가 감싸도록 나누세요!',
+                        hint: '한 가지 방법은 1행 2열과 2행 2열 사이를 나누는 거예요.',
                         rows: 4, cols: 4,
                         activeCells: [
                             [0,0],[0,1],[1,0],[1,1],
@@ -1763,8 +1734,8 @@ const ShapeCatalog = (() => {
                             [3,0],[3,1],[3,2],[3,3]
                         ],
                         parts: 4,
-                        sampleSolution: ['0,0|1,0', '1,0|1,1', '1,1|1,2', '1,2|2,2', '2,1|2,2', '2,1|3,1', '2,2|2,3', '2,3|3,3'],
-                        explanation: '중앙의 작은 ㄱ자를 중심으로 나머지 3개의 작은 ㄱ자가 감싸는 형태가 정답입니다.'
+                        sampleSolution: ["0,1|1,1", "1,0|2,0", "1,0|1,1", "2,0|2,1", "2,1|3,1", "2,2|3,2", "2,2|2,3", "3,1|3,2"],
+                        explanation: '12칸을 3칸씩 4조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요.'
                     })
                 ]
             },
@@ -1775,40 +1746,15 @@ const ShapeCatalog = (() => {
                 guide: '전체 칸 수의 약수와 회전 대칭, 기호 분리 조건을 추론하여 3~4개의 합동 조각으로 나누세요.',
                 problems: [
                     () => ({
-                        id: 37, type: 'split_grid',
-                        condition: '주어진 15칸 비정형 도형을 모눈 선을 따라 모양과 크기가 완전히 같은 3조각으로 나누세요.',
-                        hint: '15칸 ÷ 3조각 = 5칸씩입니다. 5칸짜리 P자 모양 3개로 맞물리게 나누어 보세요.',
-                        rows: 4, cols: 5,
-                        activeCells: [
-                            [0,0],[0,1],[0,2],
-                            [1,0],[1,1],[1,2],[1,3],
-                            [2,0],[2,1],[2,2],[2,3],[2,4],
-                            [3,1],[3,2],[3,3]
-                        ],
-                        parts: 3,
-                        sampleSolution: ['0,1|0,2', '1,1|1,2', '2,0|2,1', '2,1|3,1', '1,2|2,2', '2,2|2,3', '2,3|3,3'],
-                        explanation: '5칸짜리 P 펜토미노 3개를 회전시켜 끼워 맞추면 15칸 다각형이 완성됩니다.'
+                        id: 37, "type": "split_grid", "condition": "15칸을 합동인 3조각으로 나누세요. 돌리거나 뒤집어 겹쳐도 됩니다.", "hint": "한 가지 방법은 2행 1열과 3행 1열 사이를 나누는 거예요.", "rows": 4, "cols": 5, "activeCells": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 3], [1, 4], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [3, 1], [3, 2], [3, 3]], "parts": 3, sampleSolution: ["1,0|2,0", "1,1|2,1", "2,2|2,3", "3,2|3,3"], "explanation": "15칸을 5칸씩 3조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요."
                     }),
                     () => ({
-                        id: 38, type: 'split_grid',
-                        condition: '네 귀퉁이가 불규칙하게 패인 16칸 도형을 합동인 4조각으로 나누세요.',
-                        hint: '16칸 ÷ 4조각 = 4칸씩입니다. 튀어나온 1칸 돌기를 감싸는 4칸짜리 L자 4개를 찾으세요.',
-                        rows: 5, cols: 5,
-                        activeCells: [
-                            [0,1],[0,2],
-                            [1,1],[1,2],[1,3],[1,4],
-                            [2,0],[2,1],[2,2],[2,3],
-                            [3,1],[3,2],[3,3],
-                            [4,1],[4,2],[4,3]
-                        ],
-                        parts: 4,
-                        sampleSolution: ['0,2|1,2', '1,2|1,3', '1,1|2,1', '2,1|2,2', '2,2|2,3', '2,3|3,3', '3,1|3,2', '4,1|4,2'],
-                        explanation: '4칸짜리 L 테트로미노 4개를 회전·반전하여 배치하면 16칸 요철 다각형이 나뉩니다.'
+                        id: 38, "type": "split_grid", "condition": "16칸을 합동인 4조각으로 나누세요. 돌리거나 뒤집어 겹쳐도 됩니다.", "hint": "한 가지 방법은 1행 1열과 1행 2열 사이를 나누는 거예요.", "rows": 5, "cols": 5, "activeCells": [[0, 2], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [2, 0], [2, 1], [2, 2], [2, 3], [3, 1], [3, 2], [3, 3], [4, 1], [4, 2], [4, 3]], "parts": 4, sampleSolution: ["1,0|2,0", "1,1|2,1", "1,2|2,2", "1,2|1,3", "2,1|2,2", "2,2|2,3", "3,1|3,2", "3,2|3,3", "3,3|4,3", "4,1|4,2"], "explanation": "16칸을 4칸씩 4조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요."
                     }),
                     () => ({
                         id: 39, type: 'split_grid',
                         condition: '바람개비 모양의 20칸 대칭 도형을 모양과 크기가 똑같은 4조각으로 나누세요.',
-                        hint: '20칸 ÷ 4조각 = 5칸씩입니다. 정중앙에서 시작해 시계 방향으로 90도씩 회전하는 경로를 그리세요.',
+                        hint: '한 가지 방법은 2행 2열과 2행 3열 사이를 나누는 거예요.',
                         rows: 6, cols: 6,
                         activeCells: [
                             [0,2],
@@ -1819,28 +1765,28 @@ const ShapeCatalog = (() => {
                             [5,3]
                         ],
                         parts: 4,
-                        sampleSolution: ['1,2|1,3', '2,2|2,3', '2,3|3,3', '3,3|3,4', '3,2|3,3', '3,2|4,2', '2,1|2,2', '2,2|3,2'],
-                        explanation: '4방향 회전 대칭 도형이므로 중심에서 한 갈래 선만 정하면 90도씩 돌려 5칸짜리 합동 조각 4개가 나옵니다.'
+                        sampleSolution: ["1,1|1,2", "1,3|2,3", "1,3|1,4", "2,1|2,2", "2,2|2,3", "2,3|2,4", "3,1|3,2", "3,2|4,2", "3,2|3,3", "3,3|3,4", "4,1|4,2", "4,3|4,4"],
+                        explanation: '20칸을 5칸씩 4조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요.'
                     }),
                     () => ({
                         id: 40, type: 'split_grid',
                         condition: '정사각형(16칸)을 2×2 정사각형이나 1×4 막대가 아닌, 4칸짜리 L자 조각 4개로 나누세요.',
-                        hint: '네 귀퉁이를 각각 감싸는 4개의 L자 조각을 90도씩 회전시켜 배치해 보세요.',
+                        hint: '한 가지 방법은 1행 1열과 2행 1열 사이를 나누는 거예요.',
                         rows: 4, cols: 4,
                         activeCells: Array.from({length:16}, (_,i)=>[Math.floor(i/4), i%4]),
                         parts: 4,
-                        sampleSolution: ['0,2|0,3', '1,2|1,3', '1,1|2,1', '2,0|2,1', '1,2|2,2', '2,2|3,2', '2,1|2,2', '0,1|1,1', '1,1|1,2', '2,1|3,1', '2,2|2,3'],
-                        explanation: '정사각형을 회전 대칭 L자 4개로 나누는 영재원 대표 분할법입니다.'
+                        sampleSolution: ["0,0|1,0", "0,1|0,2", "0,3|1,3", "1,0|1,1", "1,1|1,2", "1,2|1,3", "2,0|2,1", "2,1|3,1", "2,1|2,2", "2,2|3,2", "2,2|2,3", "3,1|3,2"],
+                        explanation: '16칸을 4칸씩 4조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요.'
                     }),
                     () => ({
                         id: 41, type: 'split_grid',
                         condition: '정사각형(16칸)을 모눈 선을 따라 4칸짜리 T자 조각 4개로 나누세요.',
-                        hint: '네 변의 가운데 3칸씩을 T자의 윗부분으로 두고, 튀어나온 1칸이 안쪽을 향하게 배치하세요.',
+                        hint: '한 가지 방법은 1행 1열과 2행 1열 사이를 나누는 거예요.',
                         rows: 4, cols: 4,
                         activeCells: Array.from({length:16}, (_,i)=>[Math.floor(i/4), i%4]),
                         parts: 4,
-                        sampleSolution: ['0,2|0,3', '1,1|1,2', '1,2|2,2', '0,0|1,0', '1,0|1,1', '2,1|2,2', '2,0|3,0', '2,1|3,1', '2,2|3,2', '1,3|2,3', '2,2|2,3', '3,1|3,2'],
-                        explanation: '4개의 T 테트로미노가 서로 맞물려 4×4 정사각형을 빈틈없이 채웁니다.'
+                        sampleSolution: ["0,0|1,0", "0,2|1,2", "0,2|0,3", "1,0|1,1", "1,1|2,1", "1,1|1,2", "1,2|2,2", "2,1|3,1", "2,1|2,2", "2,2|2,3", "2,3|3,3", "3,0|3,1"],
+                        explanation: '16칸을 4칸씩 4조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요.'
                     }),
                     () => ({
                         id: 42, type: 'split_grid',
@@ -1865,67 +1811,34 @@ const ShapeCatalog = (() => {
                         explanation: '네 귀퉁이를 감싸는 L자 4조각으로 나누면 각 귀퉁이의 ★ 1개와 ● 1개가 한 조각에 담깁니다.'
                     }),
                     () => ({
-                        id: 44, type: 'split_grid',
-                        condition: '주어진 18칸 계단형 육각형을 모눈 선을 따라 모양과 크기가 똑같은 3조각으로 나누세요.',
-                        hint: '18칸 ÷ 3조각 = 6칸씩입니다. 6칸짜리 계단형 기둥 3조각으로 나누어 보세요.',
-                        rows: 4, cols: 6,
-                        activeCells: [
-                            [0,0],[0,1],[0,2],[0,3],
-                            [1,0],[1,1],[1,2],[1,3],[1,4],
-                            [2,1],[2,2],[2,3],[2,4],[2,5],
-                            [3,2],[3,3],[3,4],[3,5]
-                        ],
-                        parts: 3,
-                        sampleSolution: ['0,1|0,2', '1,1|1,2', '2,1|2,2', '1,3|1,4', '2,3|2,4', '3,3|3,4'],
-                        explanation: '세로 방향으로 6칸짜리 꺾인 기둥 3조각으로 분할하면 평행이동만으로도 완전히 겹쳐집니다.'
+                        id: 44, "type": "split_grid", "condition": "18칸을 합동인 3조각으로 나누세요. 돌리거나 뒤집어 겹쳐도 됩니다.", "hint": "한 가지 방법은 1행 2열과 2행 2열 사이를 나누는 거예요.", "rows": 4, "cols": 6, "activeCells": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 1], [1, 2], [1, 3], [1, 4], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [3, 2], [3, 3], [3, 4], [3, 5]], "parts": 3, sampleSolution: ["0,1|0,2", "0,2|0,3", "0,3|1,3", "1,1|1,2", "1,2|2,2", "1,3|1,4", "2,2|2,3", "2,3|2,4", "2,4|3,4", "3,2|3,3", "3,4|3,5"], "explanation": "18칸을 6칸씩 3조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요."
                     }),
                     () => ({
                         id: 45, type: 'split_grid',
                         condition: '가운데 2×2(4칸) 구멍이 뚫린 6×4 액자 도형(20칸)을 합동인 4조각으로 나누세요.',
-                        hint: '20칸 ÷ 4조각 = 5칸씩입니다. 구멍을 둘러싼 4개의 영역을 5칸짜리 L자 4개로 나누어 보세요.',
+                        hint: '한 가지 방법은 1행 3열과 1행 4열 사이를 나누는 거예요.',
                         rows: 4, cols: 6,
                         activeCells: Array.from({length:24}, (_,i)=>[Math.floor(i/6), i%6]).filter(([r,c]) => !((r===1||r===2)&&(c===2||c===3))),
                         parts: 4,
-                        sampleSolution: ['0,1|0,2', '0,3|0,4', '1,1|2,1', '1,4|2,4', '3,1|3,2', '3,3|3,4'],
-                        explanation: '가운데 2×2 빈칸을 중심으로 대칭되게 자르면 5칸짜리 L자 펜토미노 4조각으로 나뉩니다.'
+                        sampleSolution: ["0,2|0,3", "1,0|2,0", "1,1|2,1", "1,4|2,4", "1,5|2,5", "3,2|3,3"],
+                        explanation: '20칸을 5칸씩 4조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요.'
                     }),
                     () => ({
-                        id: 46, type: 'split_grid',
-                        condition: '20칸짜리 대형 도형을 모눈 선을 따라 모양과 크기가 똑같은 4조각으로 나누세요.',
-                        hint: '20칸 ÷ 4조각 = 5칸씩입니다. 5칸짜리 P자 조각 4개로 나누어 보세요.',
-                        rows: 5, cols: 5,
-                        activeCells: [
-                            [0,0],[0,1],[0,2],[0,3],[0,4],
-                            [1,0],[1,1],[1,2],[1,3],[1,4],
-                            [2,1],[2,2],[2,3],
-                            [3,1],[3,2],[3,3],
-                            [4,1],[4,2],[4,3],
-                            [4,0]
-                        ],
-                        parts: 4,
-                        sampleSolution: ['0,2|0,3', '1,2|1,3', '1,0|2,0', '1,1|2,1', '1,2|2,2', '1,3|2,3', '1,4|2,4', '2,2|2,3', '3,2|3,3', '4,2|4,3'],
-                        explanation: '5칸짜리 P자 조각 4개로 나누면 모양과 크기가 완전히 같은 4조각이 됩니다.'
+                        id: 46, "type": "split_grid", "condition": "20칸을 합동인 4조각으로 나누세요. 돌리거나 뒤집어 겹쳐도 됩니다.", "hint": "한 가지 방법은 2행 1열과 3행 1열 사이를 나누는 거예요.", "rows": 5, "cols": 5, "activeCells": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 1], [1, 2], [1, 3], [1, 4], [2, 1], [2, 2], [2, 3], [3, 0], [3, 1], [3, 2], [3, 3], [4, 0], [4, 1], [4, 2], [4, 3]], "parts": 4, sampleSolution: ["0,2|0,3", "1,1|2,1", "1,2|2,2", "1,2|1,3", "2,1|2,2", "2,2|2,3", "2,3|3,3", "3,1|3,2", "4,1|4,2"], "explanation": "20칸을 5칸씩 4조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요."
                     }),
                     () => ({
-                        id: 47, type: 'split_grid',
-                        condition: '24칸짜리 큰 ㄱ자 도형을 모양과 크기가 똑같은 4조각으로 나누세요.',
-                        hint: '24칸 ÷ 4조각 = 6칸씩입니다. 가운데 6칸짜리 ㄱ자를 두고 주변 3개가 감싸도록 나누세요.',
-                        rows: 6, cols: 6,
-                        activeCells: Array.from({length:36}, (_,i)=>[Math.floor(i/6), i%6]).filter(([r,c]) => !(r<3 && c>=3)),
-                        parts: 4,
-                        sampleSolution: ['0,0|1,0', '1,0|1,1', '2,0|3,0', '3,0|3,1', '3,1|3,2', '3,2|3,3', '3,3|4,3', '4,1|4,2', '4,2|4,3', '4,3|4,4', '4,4|5,4', '5,1|5,2'],
-                        explanation: '12칸 ㄱ자 4등분 원리를 2배로 확장하여 6칸짜리 ㄱ자 4개로 회전 배치합니다.'
+                        id: 47, "type": "split_grid", "condition": "24칸을 합동인 4조각으로 나누세요. 돌리거나 뒤집어 겹쳐도 됩니다.", "hint": "한 가지 방법은 1행 2열과 2행 2열 사이를 나누는 거예요.", "rows": 6, "cols": 6, "activeCells": [[1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5], [4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [4, 5], [5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5]], "parts": 4, sampleSolution: ["2,0|3,0", "2,1|3,1", "2,2|3,2", "3,1|3,2", "3,3|3,4", "4,1|4,2", "4,3|4,4", "5,1|5,2", "5,3|5,4"], "explanation": "24칸을 6칸씩 4조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요."
                     }),
                     () => ({
                         id: 48, type: 'split_grid',
                         condition: '최종 심화: 정사각형(16칸)을 합동인 4조각으로 나누되, 각 조각에 ★ 1개씩 들어가고 정사각형(2×2)이나 일자형(1×4)을 쓰지 마세요!',
-                        hint: '4칸짜리 L자(또는 Z자) 테트로미노 4개로 90도 회전 대칭 분할해 보세요.',
+                        hint: '한 가지 방법은 1행 1열과 2행 1열 사이를 나누는 거예요.',
                         rows: 4, cols: 4,
                         activeCells: Array.from({length:16}, (_,i)=>[Math.floor(i/4), i%4]),
                         symbols: { '0,1': '★', '1,3': '★', '2,0': '★', '3,2': '★' },
                         parts: 4,
-                        sampleSolution: ['0,2|0,3', '1,2|1,3', '1,1|2,1', '2,0|2,1', '1,2|2,2', '2,2|3,2', '2,1|2,2', '0,1|1,1', '1,1|1,2', '2,1|3,1', '2,2|2,3'],
-                        explanation: '4방향 회전 대칭 L자 4조각으로 나누면 대칭 위치에 놓인 4개의 별이 각 조각에 1개씩 정확히 배분됩니다.'
+                        sampleSolution: ["0,0|1,0", "0,1|0,2", "0,2|1,2", "1,0|1,1", "1,1|1,2", "1,2|1,3", "2,0|2,1", "2,1|3,1", "2,1|2,2", "2,2|2,3", "2,3|3,3", "3,1|3,2"],
+                        explanation: '16칸을 4칸씩 4조각으로 나눠요. 각 조각을 돌리거나 뒤집어 포개면 완전히 겹쳐요. 별은 한 조각에 하나씩 들어가요.'
                     })
                 ]
             }
@@ -1973,33 +1886,33 @@ const ShapeCatalog = (() => {
                     () => ({ shape: 'sq', baseColor: '#FEF3C7', baseBorder: '#D97706', baseCells: [[0,0],[2,0],[0,1],[1,1],[2,1],[1,2]], targetPerim: 12 }),
                     () => ({ shape: 'sq', baseColor: '#FEF3C7', baseBorder: '#D97706', baseCells: [[0,0],[2,0],[0,1],[1,1],[2,1],[1,2]], targetPerim: 14 }),
                     () => ({ shape: 'sq', baseColor: '#FEF3C7', baseBorder: '#D97706', baseCells: [[0,0],[2,0],[0,1],[1,1],[2,1],[1,2]], targetPerim: 16 }),
-                    () => ({ shape: 'sq', baseColor: '#FEF3C7', baseBorder: '#D97706', baseCells: [[1,0],[0,1],[1,1],[2,1],[3,1],[0,2],[2,2]], targetPerim: 12 }),
+                    () => ({ shape: 'sq', baseColor: '#FEF3C7', baseBorder: '#D97706', baseCells: [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [0, 2], [2, 2]], targetPerim: 18 }),
                     () => ({ shape: 'sq', baseColor: '#FEF3C7', baseBorder: '#D97706', baseCells: [[1,0],[0,1],[1,1],[2,1],[3,1],[0,2],[2,2]], targetPerim: 14 }),
                     () => ({ shape: 'sq', baseColor: '#FEF3C7', baseBorder: '#D97706', baseCells: [[1,0],[0,1],[1,1],[2,1],[3,1],[0,2],[2,2]], targetPerim: 16 }),
-                    () => ({ shape: 'tri', baseColor: '#DBEAFE', baseBorder: '#2563EB', baseCells: [[0,0,1],[1,0,1],[0,1,0],[1,1,0],[0,1,1]], targetPerim: 6 }),
-                    () => ({ shape: 'tri', baseColor: '#DBEAFE', baseBorder: '#2563EB', baseCells: [[0,0,1],[1,0,1],[0,1,0],[1,1,0],[0,1,1]], targetPerim: 7 }),
-                    () => ({ shape: 'tri', baseColor: '#DBEAFE', baseBorder: '#2563EB', baseCells: [[0,0,1],[1,0,1],[0,1,0],[1,1,0],[0,1,1]], targetPerim: 9 }),
-                    () => ({ shape: 'tri', baseColor: '#DBEAFE', baseBorder: '#2563EB', baseCells: [[0,0,1],[1,0,1],[2,0,1],[0,1,0],[1,1,0],[0,1,1]], targetPerim: 7 }),
-                    () => ({ shape: 'tri', baseColor: '#DBEAFE', baseBorder: '#2563EB', baseCells: [[0,0,1],[1,0,1],[2,0,1],[0,1,0],[1,1,0],[0,1,1]], targetPerim: 9 }),
+                    () => ({ shape: 'tri', baseColor: '#DBEAFE', baseBorder: '#2563EB', baseCells: [[0, 0, 0], [1, 0, 1], [1, 0, 0], [1, 1, 1], [0, 1, 0]], targetPerim: 6 }),
+                    () => ({ shape: 'tri', baseColor: '#DBEAFE', baseBorder: '#2563EB', baseCells: [[0, 0, 0], [1, 0, 1], [1, 0, 0], [1, 1, 1], [0, 1, 0]], targetPerim: 8 }),
+                    () => ({ shape: 'tri', baseColor: '#DBEAFE', baseBorder: '#2563EB', baseCells: [[0, 0, 0], [1, 0, 1], [1, 0, 0], [1, 1, 1], [0, 1, 0], [0, 0, 1], [1, 1, 0]], targetPerim: 8 }),
+                    () => ({ shape: 'tri', baseColor: '#DBEAFE', baseBorder: '#2563EB', baseCells: [[0, 0, 0], [1, 0, 1], [1, 0, 0], [1, 1, 1], [0, 1, 0], [2, 0, 1]], targetPerim: 7 }),
+                    () => ({ shape: 'tri', baseColor: '#DBEAFE', baseBorder: '#2563EB', baseCells: [[0, 0, 0], [1, 0, 1], [1, 0, 0], [1, 1, 1], [0, 1, 0], [2, 0, 1]], targetPerim: 9 }),
                     () => ({ shape: 'hex', baseColor: '#DCFCE7', baseBorder: '#16A34A', baseCells: [[0,1],[1,0],[2,0],[2,1]], targetPerim: 16 }),
                     () => ({ shape: 'hex', baseColor: '#DCFCE7', baseBorder: '#16A34A', baseCells: [[0,1],[1,0],[2,0],[2,1]], targetPerim: 20 }),
-                    () => ({ shape: 'hex', baseColor: '#DCFCE7', baseBorder: '#16A34A', baseCells: [[0,1],[1,0],[2,0],[2,1]], targetPerim: 22 })
+                    () => ({ shape: 'hex', baseColor: '#DCFCE7', baseBorder: '#16A34A', baseCells: [[0, 1], [1, 0], [2, 0], [2, 1]], targetPerim: 18 })
                 ]
             },
             {
                 level: 4, title: '4단계', mode: 'gridBuild', desc: '같은 도형으로 같은 둘레 · 서로 다른 모양 2개를 한 화면에 완성하세요', ruleBadge: '같은 둘레 · 다른 모양 2개 (12문항)',
                 problems: [
-                    () => ({ shape: 'sq', cols: 5, rows: 4, exactTiles: 5, targetPerim: 10, label: '정사각형 5개 · 둘레 10 (서로 다른 2가지)' }),
+                    () => ({ shape: 'sq', cols: 5, rows: 4, exactTiles: 7, targetPerim: 12, label: '정사각형 7개 · 둘레 12 (서로 다른 2가지)' }),
                     () => ({ shape: 'sq', cols: 5, rows: 4, exactTiles: 5, targetPerim: 12, label: '정사각형 5개 · 둘레 12 (서로 다른 2가지)' }),
                     () => ({ shape: 'sq', cols: 5, rows: 4, exactTiles: 6, targetPerim: 12, label: '정사각형 6개 · 둘레 12 (서로 다른 2가지)' }),
                     () => ({ shape: 'sq', cols: 6, rows: 4, exactTiles: 6, targetPerim: 14, label: '정사각형 6개 · 둘레 14 (서로 다른 2가지)' }),
                     () => ({ shape: 'tri', gridCells: TRI_GRID_24, exactTiles: 5, targetPerim: 7, label: '정삼각형 5개 · 둘레 7 (서로 다른 2가지)' }),
-                    () => ({ shape: 'tri', gridCells: TRI_GRID_24, exactTiles: 5, targetPerim: 8, label: '정삼각형 5개 · 둘레 8 (서로 다른 2가지)' }),
+                    () => ({ shape: 'tri', gridCells: TRI_GRID_24, exactTiles: 7, targetPerim: 9, label: '정삼각형 7개 · 둘레 9 (서로 다른 2가지)' }),
                     () => ({ shape: 'tri', gridCells: TRI_GRID_24, exactTiles: 6, targetPerim: 8, label: '정삼각형 6개 · 둘레 8 (서로 다른 2가지)' }),
-                    () => ({ shape: 'tri', gridCells: TRI_GRID_24, exactTiles: 6, targetPerim: 9, label: '정삼각형 6개 · 둘레 9 (서로 다른 2가지)' }),
+                    () => ({ shape: 'tri', gridCells: TRI_GRID_24, exactTiles: 8, targetPerim: 10, label: '정삼각형 8개 · 둘레 10 (서로 다른 2가지)' }),
                     () => ({ shape: 'hex', gridCells: HEX_GRID_16, exactTiles: 3, targetPerim: 14, label: '정육각형 3개 · 둘레 14 (서로 다른 2가지)' }),
-                    () => ({ shape: 'hex', gridCells: HEX_GRID_16, exactTiles: 4, targetPerim: 14, label: '정육각형 4개 · 둘레 14 (서로 다른 2가지)' }),
-                    () => ({ shape: 'hex', gridCells: HEX_GRID_16, exactTiles: 4, targetPerim: 16, label: '정육각형 4개 · 둘레 16 (서로 다른 2가지)' }),
+                    () => ({ shape: 'hex', gridCells: HEX_GRID_16, exactTiles: 5, targetPerim: 18, label: '정육각형 5개 · 둘레 18 (서로 다른 2가지)' }),
+                    () => ({ shape: 'hex', gridCells: HEX_GRID_16, exactTiles: 5, targetPerim: 20, label: '정육각형 5개 · 둘레 20 (서로 다른 2가지)' }),
                     () => ({ shape: 'hex', gridCells: HEX_GRID_16, exactTiles: 4, targetPerim: 18, label: '정육각형 4개 · 둘레 18 (서로 다른 2가지)' })
                 ]
             }
@@ -2058,7 +1971,7 @@ const ShapeCatalog = (() => {
                     { cols: 5, rows: 4, moveCount: 5, targetArea: 9, label: '5개 움직여 넓이 9 만들기', initialCells: [[2,0],[1,1],[2,1],[1,2],[2,2],[3,2]] },
                     { cols: 5, rows: 4, moveCount: 5, targetArea: 5, label: '5개 움직여 넓이 5 만들기', initialCells: [[2,0],[1,1],[2,1],[1,2],[2,2],[3,2]] },
                     { cols: 5, rows: 4, freeBuildCount: 12, targetArea: 5, label: '성냥개비 12개로 넓이 5 만들기 (십자·U자 등)', initialCells: [] },
-                    { cols: 5, rows: 4, freeBuildCount: 12, targetArea: 6, label: '성냥개비 12개로 넓이 6 만들기 (2×3 직사각 등)', initialCells: [] },
+                    { cols: 5, rows: 4, freeBuildCount: 12, targetArea: 6, label: '성냥개비 12개로 넓이 6 만들기 (두 줄에 4칸과 2칸을 왼쪽에 맞춘 모양 등)', initialCells: [] },
                     { cols: 5, rows: 4, freeBuildCount: 12, targetArea: 9, label: '성냥개비 12개로 가장 큰 넓이 9 만들기!', initialCells: [] }
                 ]
             },
@@ -2067,18 +1980,18 @@ const ShapeCatalog = (() => {
                 desc: '정삼각형 모눈 위 성냥개비를 정해진 개수만큼 움직여 목표 넓이를 만드세요',
                 ruleBadge: '삼각 성냥개비 넓이 조작 (12문항)',
                 problems: [
-                    { cols: 5, rows: 4, moveCount: 2, targetArea: 4, label: '왕관: 2개 움직여 넓이 4 만들기', initialCells: [[2,1,0],[1,1,1],[2,1,1],[3,1,1]] },
-                    { cols: 5, rows: 4, moveCount: 4, targetArea: 4, label: '왕관: 4개 움직여 넓이 4 만들기 (다른 모양)', initialCells: [[2,1,0],[1,1,1],[2,1,1],[3,1,1]] },
-                    { cols: 5, rows: 4, moveCount: 3, targetArea: 3, label: '왕관: 3개 움직여 넓이 3 만들기', initialCells: [[2,1,0],[1,1,1],[2,1,1],[3,1,1]] },
-                    { cols: 4, rows: 3, moveCount: 2, targetArea: 4, label: '정육각형: 2개 움직여 넓이 4 만들기', initialCells: [[2,0,0],[1,0,1],[2,0,1],[1,1,0],[2,1,0],[1,1,1]] },
-                    { cols: 4, rows: 3, moveCount: 3, targetArea: 3, label: '정육각형: 3개 움직여 넓이 3 만들기', initialCells: [[2,0,0],[1,0,1],[2,0,1],[1,1,0],[2,1,0],[1,1,1]] },
-                    { cols: 4, rows: 3, moveCount: 4, targetArea: 2, label: '정육각형: 4개 움직여 넓이 2 만들기', initialCells: [[2,0,0],[1,0,1],[2,0,1],[1,1,0],[2,1,0],[1,1,1]] },
-                    { cols: 5, rows: 4, moveCount: 2, targetArea: 7, label: '큰 사다리꼴: 2개 움직여 넓이 7 만들기', initialCells: [[1,1,0],[2,1,0],[1,1,1],[2,1,1],[3,1,1],[1,2,0],[2,2,0],[3,2,0]] },
-                    { cols: 5, rows: 4, moveCount: 3, targetArea: 6, label: '큰 사다리꼴: 3개 움직여 넓이 6 만들기', initialCells: [[1,1,0],[2,1,0],[1,1,1],[2,1,1],[3,1,1],[1,2,0],[2,2,0],[3,2,0]] },
-                    { cols: 5, rows: 4, moveCount: 4, targetArea: 5, label: '큰 사다리꼴: 4개 움직여 넓이 5 만들기', initialCells: [[1,1,0],[2,1,0],[1,1,1],[2,1,1],[3,1,1],[1,2,0],[2,2,0],[3,2,0]] },
-                    { cols: 4, rows: 3, moveCount: 2, targetArea: 7, label: '큰 정삼각형: 2개 움직여 넓이 7 만들기', initialCells: [[2,0,0],[1,1,0],[1,1,1],[2,1,0],[0,2,0],[0,2,1],[1,2,0],[1,2,1],[2,2,0]] },
-                    { cols: 4, rows: 3, moveCount: 4, targetArea: 5, label: '큰 정삼각형: 4개 움직여 넓이 5 만들기', initialCells: [[2,0,0],[1,1,0],[1,1,1],[2,1,0],[0,2,0],[0,2,1],[1,2,0],[1,2,1],[2,2,0]] },
-                    { cols: 4, rows: 3, moveCount: 6, targetArea: 3, label: '큰 정삼각형: 6개 움직여 넓이 3 만들기', initialCells: [[2,0,0],[1,1,0],[1,1,1],[2,1,0],[0,2,0],[0,2,1],[1,2,0],[1,2,1],[2,2,0]] }
+                    { cols: 5, rows: 4, moveCount: 3, targetArea: 4, label: '3개 옮겨 넓이 4 만들기', initialCells: [[1, 2, 0], [2, 1, 0], [2, 1, 1], [2, 2, 1]] },
+                    { cols: 5, rows: 4, moveCount: 4, targetArea: 4, label: '4개 옮겨 넓이 4 만들기', initialCells: [[1, 2, 0], [2, 1, 0], [2, 1, 1], [2, 2, 1]] },
+                    { cols: 5, rows: 4, moveCount: 5, targetArea: 4, label: '5개 옮겨 넓이 4 만들기', initialCells: [[1, 2, 0], [2, 1, 0], [2, 1, 1], [2, 2, 1]] },
+                    { cols: 5, rows: 4, moveCount: 2, targetArea: 4, label: '2개 옮겨 넓이 4 만들기', initialCells: [[1, 1, 0], [1, 2, 0], [1, 2, 1], [2, 1, 0], [2, 1, 1], [2, 2, 1]] },
+                    { cols: 5, rows: 4, moveCount: 4, targetArea: 4, label: '4개 옮겨 넓이 4 만들기', initialCells: [[1, 1, 0], [1, 2, 0], [1, 2, 1], [2, 1, 0], [2, 1, 1], [2, 2, 1]] },
+                    { cols: 5, rows: 4, moveCount: 5, targetArea: 4, label: '5개 옮겨 넓이 4 만들기', initialCells: [[1, 1, 0], [1, 2, 0], [1, 2, 1], [2, 1, 0], [2, 1, 1], [2, 2, 1]] },
+                    { cols: 5, rows: 4, moveCount: 2, targetArea: 6, label: '2개 옮겨 넓이 6 만들기', initialCells: [[1, 1, 0], [1, 1, 1], [1, 2, 0], [1, 2, 1], [2, 1, 0], [2, 1, 1], [2, 2, 0], [2, 2, 1]] },
+                    { cols: 5, rows: 4, moveCount: 4, targetArea: 6, label: '4개 옮겨 넓이 6 만들기', initialCells: [[1, 1, 0], [1, 1, 1], [1, 2, 0], [1, 2, 1], [2, 1, 0], [2, 1, 1], [2, 2, 0], [2, 2, 1]] },
+                    { cols: 5, rows: 4, moveCount: 5, targetArea: 6, label: '5개 옮겨 넓이 6 만들기', initialCells: [[1, 1, 0], [1, 1, 1], [1, 2, 0], [1, 2, 1], [2, 1, 0], [2, 1, 1], [2, 2, 0], [2, 2, 1]] },
+                    { cols: 5, rows: 4, moveCount: 3, targetArea: 9, label: '3개 옮겨 넓이 9 만들기', initialCells: [[1, 1, 0], [1, 1, 1], [1, 2, 0], [1, 2, 1], [2, 1, 0], [2, 1, 1], [2, 2, 0], [2, 2, 1], [3, 1, 1]] },
+                    { cols: 5, rows: 4, moveCount: 5, targetArea: 9, label: '5개 옮겨 넓이 9 만들기', initialCells: [[1, 1, 0], [1, 1, 1], [1, 2, 0], [1, 2, 1], [2, 1, 0], [2, 1, 1], [2, 2, 0], [2, 2, 1], [3, 1, 1]] },
+                    { cols: 5, rows: 4, moveCount: 6, targetArea: 9, label: '6개 옮겨 넓이 9 만들기', initialCells: [[1, 1, 0], [1, 1, 1], [1, 2, 0], [1, 2, 1], [2, 1, 0], [2, 1, 1], [2, 2, 0], [2, 2, 1], [3, 1, 1]] }
                 ]
             }
         ],
@@ -2372,8 +2285,8 @@ const ShapeCatalog = (() => {
                     {
                         id: 3, type: 'text', placeholder: '숫자 입력',
                         question: '직육면체 펼친그림의 전체 가로 길이가 22cm, 전체 세로 길이가 15cm이고 색칠한 면의 가로가 7cm일 때, 직육면체의 높이는 몇 cm인가요?',
-                        answer: '5',
-                        hint: '전체 가로(22cm)는 (가로 + 세로) × 2 이므로 가로 + 세로 = 11cm입니다. 가로가 7cm이므로 세로는 4cm이고, 전체 세로 15cm에서 세로 2번(8cm)을 빼면 높이가 나옵니다.',
+                        answer: '7',
+                        hint: '밑면의 다른 변은 22÷2−7=4cm이고 높이는 15−4×2=7cm예요.',
                         render: () => `<div class="bg-white border border-[#EADBC8] rounded-2xl p-4">
                             <svg width="360" height="230">
                                 <rect x="95" y="25" width="75" height="45" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.2"/>
@@ -2390,8 +2303,8 @@ const ShapeCatalog = (() => {
                     {
                         id: 4, type: 'text', placeholder: '숫자 입력',
                         question: '가로 6cm, 세로 4cm, 높이 3cm인 직육면체를 그림과 같이 펼쳤을 때, 펼친그림의 전체 둘레는 몇 cm인가요?',
-                        answer: '66',
-                        hint: '펼친그림의 바깥 둘레는 잘린 모서리 7쌍(14개)의 길이 합과 같습니다. 6cm가 4개, 4cm가 6개, 3cm가 4개 있습니다.',
+                        answer: '62',
+                        hint: '띠의 둘레는 (20+3)×2=46cm예요. 두 면을 붙이면 46+4×4=62cm가 돼요.',
                         render: () => `<div class="bg-white border border-[#EADBC8] rounded-2xl p-4">
                             <svg width="340" height="210">
                                 <rect x="55" y="20" width="65" height="45" fill="#E0E7FF" stroke="#4338CA" stroke-width="2.2"/>
@@ -2529,14 +2442,9 @@ const ShapeCatalog = (() => {
                     {
                         id: 11, type: 'text', placeholder: '숫자 입력',
                         question: '가로 5cm, 세로 4cm, 높이 3cm인 직육면체 펼친그림의 바깥 테두리 총길이는 원래 직육면체의 모든 모서리 길이 합보다 몇 cm 더 긴가요?',
-                        answer: '8',
-                        hint: '모든 모서리 합 = (5+4+3)×4 = 48cm입니다. 전개도 테두리 합은 잘린 모서리 7쌍(14개)의 합으로 56cm입니다.',
-                        render: () => `<div class="bg-white border border-[#EADBC8] rounded-2xl p-4">${renderNetGridSvg([
-                            [1,0], [0,1], [1,1], [2,1], [3,1], [1,2]
-                        ], {
-                            unit: 50, fill: '#E0E7FF', stroke: '#4338CA',
-                            extraSvg: (ox, oy, u) => `<text x="${ox + u * 2}" y="${oy + u * 2.6}" text-anchor="middle" fill="#1E293B" font-size="14" font-weight="bold">가로 5cm · 세로 4cm · 높이 3cm</text>`
-                        })}</div>`
+                        answer: '10',
+                        hint: '모서리 합은 48cm, 펼친그림 둘레는 (18+3)×2+4×4=58cm예요. 차이는 10cm예요.',
+                        render: () => `<svg width="350" height="238" viewBox="0 0 350 238" role="img" aria-label="옆면을 이은 띠 위와 아래에 밑면을 하나씩 붙인 펼친그림"><g fill="#fff1da" stroke="#925721" stroke-width="1.6"><rect x="40" y="91" width="75" height="56"/><rect x="115" y="91" width="60" height="56"/><rect x="175" y="91" width="75" height="56"/><rect x="250" y="91" width="60" height="56"/><rect fill="#dbeafe" x="40" y="31" width="75" height="60"/><rect fill="#dbeafe" x="40" y="147" width="75" height="60"/></g><g fill="#273343" font-size="14" text-anchor="middle"><text x="76" y="80">5cm</text><text x="145" y="80">4cm</text><text x="75" y="124">3cm</text></g></svg>`
                     },
                     {
                         id: 12, type: 'text', placeholder: '숫자 입력',
@@ -2592,8 +2500,8 @@ const ShapeCatalog = (() => {
                     {
                         id: 3, type: 'text', placeholder: '숫자 입력',
                         question: '밑면이 한 변의 길이가 6cm인 정사각형이고, 옆면의 빗변 길이가 10cm인 정사각뿔 펼친그림의 전체 둘레는 몇 cm인가요?',
-                        answer: '44',
-                        hint: '사각뿔 전개도 바깥 테두리는 밑면의 4변(6×4)과 옆면 바깥 빗변 2개(10×2)로 이루어집니다.',
+                        answer: '80',
+                        hint: '10cm인 바깥 변이 모두 8개이므로 둘레는 80cm예요.',
                         render: () => `<div class="bg-white border border-[#EADBC8] rounded-2xl p-4">
                             <svg width="260" height="230">
                                 <rect x="95" y="80" width="70" height="70" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.2"/>
@@ -2641,10 +2549,10 @@ const ShapeCatalog = (() => {
                     },
                     {
                         id: 6, type: 'text', placeholder: '숫자 입력',
-                        question: '밑면의 한 변이 5cm, 높이가 8cm인 정육각기둥 펼친그림의 전체 둘레는 몇 cm인가요?',
-                        answer: '76',
-                        hint: '정육각기둥 전개도의 바깥 테두리는 밑면 변(5cm) 12개와 높이(8cm) 2개로 이루어집니다. (5×12 + 8×2)',
-                        render: () => `<div class="bg-white border border-[#EADBC8] rounded-2xl px-6 py-4 text-center font-jua text-lg text-[#3D352E]">정육각기둥: 밑면 한 변 5cm · 높이 8cm</div>`
+                        question: '그림처럼 옆면 6개를 한 줄로 이었습니다. 밑면의 한 변이 5cm이고 높이가 8cm인 정육각기둥 펼친그림의 둘레는 몇 cm인가요?',
+                        answer: '116',
+                        hint: '5cm짜리 변 20개와 8cm짜리 변 2개를 더하면 116cm예요.',
+                        render: () => `<svg width="350" height="238" viewBox="0 0 350 238" role="img" aria-label="옆면을 이은 띠 위와 아래에 밑면을 하나씩 붙인 펼친그림"><g fill="#fff1da" stroke="#925721" stroke-width="1.6"><rect x="25" y="91" width="50" height="56"/><rect x="75" y="91" width="50" height="56"/><rect x="125" y="91" width="50" height="56"/><rect x="175" y="91" width="50" height="56"/><rect x="225" y="91" width="50" height="56"/><rect x="275" y="91" width="50" height="56"/><polygon fill="#dbeafe" points="125,91 175,91 200,48 175,5 125,5 100,48"/><polygon fill="#dbeafe" points="125,147 175,147 200,190 175,233 125,233 100,190"/></g><g fill="#273343" font-size="14" text-anchor="middle"><text x="150" y="80">5cm</text><text x="48" y="124">8cm</text></g></svg>`
                     },
                     {
                         id: 7, type: 'text', placeholder: '숫자 입력',
@@ -2843,10 +2751,10 @@ const ShapeCatalog = (() => {
                     },
                     {
                         id: 8, type: 'text', placeholder: '숫자 입력',
-                        question: '가로 4cm, 세로 3cm, 높이 5cm인 직육면체의 한 꼭짓점에서 출발해 겉면을 따라 반대편 꼭짓점까지 가는 최단 경로를 전개도에 그렸을 때, 직각삼각형의 두 변(밑변, 높이) 길이의 합이 가장 작은 경우는 몇 cm인가요?',
+                        question: '가로 4cm, 세로 3cm, 높이 5cm인 직육면체에서 한 모서리를 함께 쓰는 두 면을 펼쳐 직사각형을 만들었습니다. 어느 두 면을 고르든 이 직사각형의 가로와 세로의 합은 몇 cm인가요?',
                         answer: '12',
-                        hint: '세 모서리(4, 3, 5) 중 두 수를 더한 값과 나머지 한 수의 합은 4+3+5 = 12cm로 항상 같습니다.',
-                        render: () => `<div class="bg-white border border-[#EADBC8] rounded-2xl px-6 py-4 text-center font-jua text-lg text-[#3D352E]">직육면체: 가로 4cm · 세로 3cm · 높이 5cm 겉면 최단 거리</div>`
+                        hint: '세 경우 모두 4+3+5=12cm예요. 먼저 더하는 두 길이가 바뀌어도 합은 같아요.',
+                        render: () => `<div class="p-4 bg-white rounded-xl">서로 이웃한 두 면을 펼쳐 보세요. (4cm × 3cm × 5cm)</div>`
                     },
                     {
                         id: 9, type: 'text', placeholder: '기호 순서 (예: 가나)',

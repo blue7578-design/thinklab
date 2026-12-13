@@ -120,8 +120,8 @@ function renderNetGridSvg(cells, options = {}) {
                 const userRaw = normalizeKoreanAnswer(netState.inputVal);
                 if (!userRaw) { showToast('답안칸에 정답을 입력해 주세요!'); return; }
                 if (prob.answerSet) {
-                    const chars = Array.from(new Set(userRaw.split('')));
-                    isCorrect = chars.length === prob.answerSet.length && prob.answerSet.every(c => chars.includes(c));
+                    const chars = Array.from(userRaw);
+                    isCorrect = new Set(chars).size === chars.length && chars.length === prob.answerSet.length && prob.answerSet.every(c => chars.includes(c));
                 } else isCorrect = (userRaw === normalizeKoreanAnswer(prob.answer));
             } else if (prob.type === 'interactive_edges') {
                 isCorrect = netState.interactiveSet.size === prob.answerEdges.length && prob.answerEdges.every(e => netState.interactiveSet.has(e));

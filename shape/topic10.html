@@ -107,28 +107,18 @@ function getCellEdges(shape, cell) {
                 for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (!outside.has(`${x},${y}`)) enclosed.push([x, y]);
                 return { closed: enclosed.length > 0, area: enclosed.length, enclosedCells: enclosed };
             } else {
-                const outside = new Set(), bq = [];
-                for (let r = -1; r <= rows; r++) for (let c = -1; c <= cols; c++) for (let p = 0; p <= 1; p++) {
-                    if (c === -1 || c === cols || r === -1 || r === rows) { const k = `${c},${r},${p}`; outside.add(k); bq.push([c, r, p]); }
-                }
-                function normTriEdgeKey(p1, p2) {
-                    const a = `${p1[0]},${p1[1]}`, b = `${p2[0]},${p2[1]}`;
-                    return a < b ? `${a}|${b}` : `${b}|${a}`;
-                }
-                while (bq.length > 0) {
-                    const [c, r, p] = bq.shift();
-                    const neighbors = p === 0
-                        ? [{ cell: [c - 1, r, 1], ek: normTriEdgeKey([c + 1, r], [c, r + 1]) }, { cell: [c, r + 1, 1], ek: normTriEdgeKey([c, r + 1], [c + 1, r + 1]) }, { cell: [c, r, 1], ek: normTriEdgeKey([c + 1, r + 1], [c + 1, r]) }]
-                        : [{ cell: [c, r - 1, 0], ek: normTriEdgeKey([c, r], [c + 1, r]) }, { cell: [c, r, 0], ek: normTriEdgeKey([c + 1, r], [c, r + 1]) }, { cell: [c - 1, r, 0], ek: normTriEdgeKey([c, r + 1], [c, r]) }];
-                    for (const nb of neighbors) {
-                        const [nc, nr, np] = nb.cell;
-                        if (nc < -1 || nc > cols || nr < -1 || nr > rows) continue;
-                        const nk = `${nc},${nr},${np}`;
-                        if (!outside.has(nk) && !edgesSet.has(nb.ek)) { outside.add(nk); bq.push(nb.cell); }
+                // 각 행의 중간을 왼쪽부터 훑는다. 세로변과 빗변을 지날 때마다
+                // 안팎이 바뀐다. 꼭짓점에서 만나는 고리와 안쪽 빈칸도 구분한다.
+                const enclosed = [];
+                for (let r = 0; r < rows; r++) {
+                    let inside = false;
+                    for (let c = 0; c < cols; c++) {
+                        if (edgesSet.has(`${c},${r}|${c},${r + 1}`)) inside = !inside;
+                        if (inside) enclosed.push([c, r, 1]);
+                        if (edgesSet.has(`${c},${r + 1}|${c + 1},${r}`)) inside = !inside;
+                        if (inside) enclosed.push([c, r, 0]);
                     }
                 }
-                const enclosed = [];
-                for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (let p = 0; p <= 1; p++) if (!outside.has(`${c},${r},${p}`)) enclosed.push([c, r, p]);
                 return { closed: enclosed.length > 0, area: enclosed.length, enclosedCells: enclosed };
             }
         }

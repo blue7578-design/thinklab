@@ -116,7 +116,19 @@ function rotateCellCoord(x, y, N, dir, deg) {
             renderPuzzleBoard(); checkRotateAutoWin();
         }
         function removeRotateEdge(boardIdx, edgeKey) { rotateState.userEdges[boardIdx].delete(edgeKey); rotateState.activeNode = null; renderPuzzleBoard(); }
-        function setsAreEqual(s1, s2) { if (s1.size !== s2.size) return false; for (const item of s1) if (!s2.has(item)) return false; return true; }
+        function gridSegments(edges) {
+            const result=new Set();
+            const gcd=(a,b)=>b?gcd(b,a%b):a;
+            for(const key of edges){
+                if(!key.includes('|')){result.add(key);continue;}
+                const [[x,y],[u,v]]=key.split('|').map(pt=>pt.split(',').map(Number));
+                const steps=gcd(Math.abs(u-x),Math.abs(v-y));
+                const point=i=>[x+i*(u-x)/steps,y+i*(v-y)/steps].join(',');
+                for(let i=0;i<steps;i++) result.add([point(i),point(i+1)].sort().join('|'));
+            }
+            return result;
+        }
+        function setsAreEqual(s1, s2) { s1=gridSegments(s1); s2=gridSegments(s2); if (s1.size !== s2.size) return false; for (const item of s1) if (!s2.has(item)) return false; return true; }
 
         function checkRotateAutoWin() {
             const prob = VERIFIED_ROTATE_LEVELS[rotateState.levelIdx].problems[rotateState.problemIdx];
@@ -143,10 +155,10 @@ function rotateCellCoord(x, y, N, dir, deg) {
                 else if (extra > 0) showToast(`⚠️ 회전한 위치가 아닌 칸이 ${extra}칸 색칠되어 있어요!`);
                 else showToast(`아직 ${missing}칸이 더 필요해요!`);
             } else if (prob.mode === 'polySingle' || prob.mode === 'polyCenter') {
-                const uSet = rotateState.userEdges[0];
+                const uSet = gridSegments(rotateState.userEdges[0]), expected=gridSegments(prob.targetEdgeSet);
                 let extra = 0, missing = 0;
-                uSet.forEach(k => { if (!prob.targetEdgeSet.has(k)) extra++; });
-                prob.targetEdgeSet.forEach(k => { if (!uSet.has(k)) missing++; });
+                uSet.forEach(k => { if (!expected.has(k)) extra++; });
+                expected.forEach(k => { if (!uSet.has(k)) missing++; });
                 if (extra === 0 && missing === 0) checkRotateAutoWin();
                 else if (extra > 0) showToast(`⚠️ 정답과 다른 선분이 ${extra}개 있어요! 선분을 클릭하면 지울 수 있어요.`);
                 else showToast(`아직 연결하지 않은 선분이 ${missing}개 남았어요!`);
@@ -235,9 +247,9 @@ function getRotateArrowSvg(dir, deg) {
             const lvl = VERIFIED_ROTATE_LEVELS[rotateState.levelIdx], prob = lvl.problems[rotateState.problemIdx];
             const status = document.getElementById('status-banner');
             if (prob.mode === 'cells') { status.textContent = `색칠한 칸: ${rotateState.userCells.size} / ${prob.targetCells.length}칸`; wrapper.innerHTML = renderRotateCellsBoard(prob); }
-            else if (prob.mode === 'polySingle') { status.textContent = `연결한 선분: ${rotateState.userEdges[0].size} / ${prob.targetEdgeSet.size}개`; wrapper.innerHTML = renderRotatePolySingleBoard(prob); }
+            else if (prob.mode === 'polySingle') { status.textContent = `연결한 격자 구간 ${gridSegments(rotateState.userEdges[0]).size} / ${gridSegments(prob.targetEdgeSet).size}개`; wrapper.innerHTML = renderRotatePolySingleBoard(prob); }
             else if (prob.mode === 'polyChain') { status.textContent = '① 90° · ② 180° · ③ 270° 세 격자판을 모두 완성하세요'; wrapper.innerHTML = renderRotatePolyChainBoard(prob); }
-            else { status.textContent = `연결한 선분: ${rotateState.userEdges[0].size} / ${prob.targetEdgeSet.size}개`; wrapper.innerHTML = renderRotatePolyCenterBoard(prob); }
+            else { status.textContent = `연결한 격자 구간 ${gridSegments(rotateState.userEdges[0]).size} / ${gridSegments(prob.targetEdgeSet).size}개`; wrapper.innerHTML = renderRotatePolyCenterBoard(prob); }
         }
 
         function renderAllGameUI() {

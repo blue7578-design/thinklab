@@ -185,7 +185,11 @@
                             }
                         }
                         if (!symbolOk) customMsg = '모양과 크기는 합동이지만, 각 조각에 기호가 1개씩 들어가야 하는 조건을 만족하지 못했어요!';
-                        else if (prob.id === 40 || prob.id === 48) {
+                        else if (prob.id === 40 || prob.id === 41) {
+                            const template = prob.id === 40 ? [[0,0],[1,0],[2,0],[2,1]] : [[0,0],[0,1],[0,2],[1,1]];
+                            isCorrect = arePolysCongruent(components[0],template);
+                            if (!isCorrect) customMsg = '조각은 합동이에요. 이번에는 '+(prob.id===40?'L':'T')+'자 모양으로 나누어 보세요.';
+                        } else if (prob.id === 48) {
                             const normFirst = normalizePoly(components[0]);
                             const forbidden = new Set(['0,0;0,1;1,0;1,1', '0,0;0,1;0,2;0,3', '0,0;1,0;2,0;3,0']);
                             if (forbidden.has(normFirst)) customMsg = '문제 조건에 따라 정사각형(2×2)이나 일자형(1×4)이 아닌 꺾인 조각(L자·T자 등)으로 나누어 보세요!';
