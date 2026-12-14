@@ -2,6 +2,18 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
+    <script>
+    // 일반 입장에서는 첫 화면을 그리기 전부터 수채화 홈 스타일을 적용한다.
+    (() => {
+        if (new URLSearchParams(location.search).get('mode') === 'student') return;
+        const html = document.documentElement;
+        html.dataset.atlas = 'logic';
+        // 새 홈의 초기화가 실패해도 기존 메뉴로 들어갈 수 있게 한다.
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!document.getElementById('atlas')) delete html.dataset.atlas;
+        }, {once:true});
+    })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>생각을 키워요 - 논리 탐정단</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -248,7 +260,7 @@ html[data-atlas] #atlas .card .num{grid-area:1/2;display:block;background:none;b
             <!-- 배너 내부 컨테이너 (./logic-hero.png 초광폭 일러스트 + 좌측 컴팩트 타이틀) -->
             <div class="relative rounded-[13px] overflow-hidden min-h-[126px] sm:min-h-[144px] md:min-h-[156px] flex items-center">
                 <!-- 초광폭 파노라마 일러스트 -->
-                <img src="./logic-hero.png"
+                <img loading="lazy" src="./logic-hero.png"
                      alt="다락방 탐정 사무소에서 단서를 분석하는 두 어린이 탐정"
                      onerror="this.style.display='none'"
                      class="absolute inset-0 w-full h-full object-cover object-right select-none pointer-events-none" />
