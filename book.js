@@ -78,15 +78,17 @@ window.Book=(()=>{
   <button class="bkPrimary">기록하며 시작하기</button>
   ${a?'<button type="button" id="bkGuest">기록 없이 둘러보기</button>':''}
   ${J.sid()?'<button type="button" id="bkOut">현재 학생 종료</button>':''}
-  <details><summary>다른 기기의 기록 연결</summary><input type="url" placeholder="기록용 웹 앱 주소" aria-label="기록용 웹 앱 주소"><input type="password" placeholder="선생님이 준 개인 연결 키" autocomplete="off"></details></form>`);
+  <details><summary>다른 기기의 기록 연결</summary><input type="url" placeholder="수업 QR로 입장했다면 주소 생략 가능" aria-label="기록용 웹 앱 주소"><input type="password" placeholder="선생님이 준 개인 연결 키" autocomplete="off"></details></form>`);
   const form=$('#bkLogin');form[0].focus();
   form.onsubmit=async e=>{
    e.preventDefault();const [num,url,secret]=form.querySelectorAll('input');
+   if(secret.value&&!url.value&&isServer(getHubGasUrl()))url.value=getHubGasUrl();
    if(secret.value||url.value){
     if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url.value)||!secret.value.trim())return alert('기록용 웹 앱 주소와 개인 연결 키를 확인하세요.');
-    if(ls.bookServer&&ls.bookServer!==url.value)return alert('다른 학교 연결 주소가 등록되어 있습니다.');
-    const previous=ls.bookServer;ls.bookServer=url.value;form.querySelector('button').disabled=true;
-    try{await J.remote({sid:num.value,secret:secret.value.trim(),rows:[],pull:false});ls[J.token(num.value)]=secret.value.trim()}
+    if(ls.bookServer&&ls.bookServer!==url.value&&!confirm('연결 서버를 바꿀까요? 이전 서버의 개인 연결 키는 해제됩니다.'))return;
+    const previous=ls.bookServer;form.querySelector('button').disabled=true;
+    try{await requestServer(url.value,{sid:num.value,year:J.year,secret:secret.value.trim(),rows:[],pull:false});ls.bookServer=url.value;if(previous&&previous!==url.value)for(const k of Object.keys(ls))if(k.startsWith('bookToken'))ls.removeItem(k);
+    ls[J.token(num.value)]=secret.value.trim()}
     catch(err){ls.bookServer=previous||'';form.querySelector('button').disabled=false;return alert('연결에 실패했습니다. 학생번호와 연결 키를 확인하세요.')}
    }
    J.login(num.value);await prepare();dlg.close();if(a)enter(a);else open();
@@ -179,12 +181,11 @@ window.Book=(()=>{
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='탐구기록-'+J.day()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   };
   $('#bkFetch').onclick=async()=>{
-   const url=prompt('탐구 기록용 Apps Script 웹 앱 주소',ls.bookServer||'');if(!url)return;
-   if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)||(ls.bookServer&&ls.bookServer!==url))return alert('기록용 주소를 확인해 주세요.');
-   const secret=prompt('교사용 연결 키');if(!secret)return;
-   const previous=ls.bookServer;ls.bookServer=url;
-   try{const rows=await J.remote({secret,teacher:true});cloud={};for(const [s,k,r] of rows)if(/^\d{4}$/.test(s)&&valid(r))(cloud[s]??={})[k]=r;monitor()}
-   catch{ls.bookServer=previous||'';alert('주소와 교사용 연결 키를 확인하세요.')}
+   try{const {url,secret}=credentials();
+   const {rows}=await teacherRequest(undefined,{teacher:true});
+   cloud={};for(const [s,k,r] of rows)if(/^\d{4}$/.test(s)&&valid(r))(cloud[s]??={})[k]=r;monitor();showToast('탐구 기록을 불러왔습니다.')}
+   catch(e){alert(e.message)}
+        
   };
  }
  addEventListener('pageshow',e=>{badge();prepare();if(e.persisted&&dlg.open){if(J.sid()&&$('#bookBody'))draw();else dlg.close()}});

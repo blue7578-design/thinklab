@@ -104,6 +104,7 @@ ol{width:fit-content}li{padding:2px}.palette button{width:13vw}
 <footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">확인하기</button><button id="again">다시 타기</button><button id="next" class="go">다음 놀이 →</button></footer>
 <div id="show" hidden></div></article></main>
 <dialog><h2>나의 무지개 별</h2><p class="sub">1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><button id="close" class="go">돌아가기</button></dialog>
+<script src="../journal.js"></script>
 <script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],game=$('#game'),menu=$('dialog')
 
@@ -117,14 +118,36 @@ const face=i=>{
 }
 function animal(i,x,y,k=1){return '<g transform="translate('+x+' '+y+') scale('+k+')">'+face(i)+'</g>'}
 const portrait=i=>svg(64,64,animal(i,32,38))
-const key='thinklab.rainbow.v1',range=k=>Array.from({length:k},(_,i)=>i),same=(a,b)=>String(a)===String(b)
+const key=Journal.scope('thinklab.rainbow.v1'),range=k=>Array.from({length:k},(_,i)=>i),same=(a,b)=>String(a)===String(b)
 let saved={n:0,done:[]}
 try{saved=JSON.parse(localStorage.getItem(key))||saved}catch{}
 if(typeof saved!=='object'||Array.isArray(saved))saved={}
 if(!Array.isArray(saved.done))saved.done=[]
 if(!Number.isInteger(saved.n)||saved.n<0||saved.n>=50)saved.n=0
 if(saved.part!==1)saved.part=0
-function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='⭐ '+saved.done.length+'/50 목록'}
+const playUser=Journal.sid(),playGame=1,playField='done';
+let sending=false,again=false,lastCount=-1;
+async function sendStars(){
+ const ls=localStorage,url=ls.bookServer,secret=ls[Journal.token(playUser)];
+ if(!playUser||Journal.sid()!==playUser||!secret||!url||lastCount===saved[playField].length)return;
+ if(sending){again=true;return}
+ sending=true;
+ try{
+  const r=await fetch(url,{method:'POST',keepalive:true,body:JSON.stringify({action:'play',year:Journal.year,sid:playUser,secret,game:playGame,done:saved[playField]})});
+  const d=await r.json();if(!d.ok||!Array.isArray(d.done))throw Error();
+  if(Journal.sid()!==playUser)return;
+  const all=[...new Set([...saved[playField],...d.done])];
+  saved[playField]=all;lastCount=d.done.length;
+  ls.setItem(key,JSON.stringify(saved));
+  document.getElementById('stars').textContent='★ '+all.length+'/50 목록';
+ }catch{lastCount=-1;document.getElementById('stars').title='기기에 저장됨 · 다시 열 때 연결 재시도'}
+ finally{sending=false;if(again){again=false;sendStars()}}
+}
+addEventListener('online',()=>sendStars());
+addEventListener('pageshow',()=>{if(playUser!==Journal.sid())location.reload();else sendStars()});
+addEventListener('storage',()=>{if(playUser!==Journal.sid())location.reload()});
+
+function save(){try{localStorage.setItem(key,JSON.stringify(saved));sendStars()}catch{}$('#stars').textContent='⭐ '+saved.done.length+'/50 목록'}
 let n,l,j,a,goal,sel,stack,won,busy,token=0,drag,clues,solutions,holes,ink,desc,lit,m,rows,locks,cast
 let reverse=false,via=null,dist,ruleText='',measures
 const challenges=[

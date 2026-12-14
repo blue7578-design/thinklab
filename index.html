@@ -89,6 +89,10 @@ body{--fiber:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' w
 .hub svg{width:1.25em;height:1.25em;flex:none}
 .hubbar{background:#fffcf399;border-bottom:1px solid #51401f26}
 .hubrow,.hubmain{width:min(94%,1190px);margin:auto}
+/* 일반 브라우저에서는 주소창 높이 차이가 배너 위 자동 여백으로 쌓이지 않게 한다. */
+@media (display-mode: browser) and (min-width:760px) {
+  body.min-h-screen { min-height:100svh; }
+}
 .hubrow,.hubnav,.hubrow h1,.hubnav button:not(.hidden),.hubgo,.hubname{display:flex;align-items:center;gap:9px}
 .hubrow{min-height:clamp(58px,8svh,76px);justify-content:space-between;padding:6px 0;flex-wrap:wrap}
 .hubrow h1{font-size:clamp(20px,2vw,27px);color:#344931}
@@ -356,13 +360,15 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
                             </div>
 
                             <div class="bg-white border border-[#D5CFE8] rounded-xl p-2.5">
-                                <label class="block text-[11px] font-bold text-[#524E82] mb-1">🌐 Google Apps Script 웹앱 URL (날짜별 탭 자동 생성)</label>
+                                <label class="block text-[11px] font-bold text-[#524E82] mb-1">🌐 통합 서버 웹 앱 주소</label>
                                 <input id="hub-gas-url" type="url" oninput="onHubGasUrlInput(this.value)"
                                     placeholder="https://script.google.com/macros/s/.../exec"
                                     class="w-full px-2.5 py-1.5 rounded-lg bg-[#FDFBF7] border border-[#DECDB6] focus:border-[#68649C] focus:outline-none text-xs font-mono text-slate-700" />
                             </div>
 
-                            <!-- 해당 날짜에 개설된 수업 목록 -->
+                            <div class="flex items-center gap-2">
+<input type="password" id="server-key" autocomplete="off" placeholder="교사용 연결 키 (C2)" aria-label="교사용 연결 키" class="w-full min-w-0 p-2 border rounded-lg text-sm">
+<button type="button" class="shrink-0 bg-green-800 text-white px-3 py-2 rounded-lg" onclick="verifyTeacher()">연결 확인</button></div>
                             <div class="bg-white border border-[#D5CFE8] rounded-xl p-2.5">
                                 <div class="flex items-center justify-between mb-1.5">
                                     <span class="text-[11px] font-extrabold text-[#3D352E]">📋 <span id="hub-deployed-date-label">오늘</span> 개설된 수업 (<span id="hub-deployed-count">0</span>개)</span>
@@ -404,7 +410,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
             </div>
 
             <!-- 탭 2: 통합 학생 해결과정 모니터링 (학생번호순 최근활동 1개씩 + 클릭 시 누적기록 + 참여학생수 통계 + 도움필요 셀 색상) -->
-            <div id="hub-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4"><div id="bookMonitor"></div><h3>기존 수업 기록</h3>
+            <div id="hub-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4"><div id="play-result" style="white-space:pre-line"></div><div id="bookMonitor"></div><h3>기존 수업 기록</h3>
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-[#FDFBF7] border border-[#EADBC8] rounded-2xl p-3.5">
                     <div class="flex items-center gap-4">
                         <div class="bg-[#FAF4E8] border border-[#EADBC8] rounded-xl px-4 py-2">
@@ -502,7 +508,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
         const MATH_GAS_KEY = 'math_lab_gas_url_v1';
         const LOGIC_GAS_KEY = 'logic_detective_gas_url_v1';
 
-        const LESSONS_STORAGE_KEY = 'thinking_series_lessons_v1';
+        const LESSONS_STORAGE_KEY = 'unified_lessons_v1:';
         const ACTIVE_STUDENT_KEY = 'thinking_series_student_num_v1';
         const UNIFIED_PWD_KEY = 'thinking_series_teacher_pwd_v1';
         const DEFAULT_PWD = '1234';
@@ -640,6 +646,69 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
             showToast('🔐 교무실 비밀번호가 저장되었습니다!');
         }
 
+        let adminKey='',adminUrl='',remoteTasks=null,serverSeq=0,polling=false;
+const isServer=url=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url);
+function forgetTeacher(){
+ adminKey='';adminUrl='';remoteTasks=null;
+ document.getElementById('server-key').value='';
+ document.getElementById('play-result').textContent='';
+ document.getElementById('hub-mon-tbody').replaceChildren();
+ document.getElementById('history-modal-tbody').replaceChildren();
+ window.Book?.clearTeacher();
+}
+function credentials(){
+ if(!adminKey||adminUrl!==getHubGasUrl())throw Error('교무실 ①에서 교사용 연결 키(C2)를 입력하고 연결 확인을 눌러 주세요.');
+ return {url:adminUrl,secret:adminKey};
+}
+async function requestServer(url,body){
+ if(!isServer(url))throw Error('웹 앱 주소가 /exec로 끝나는지 확인하세요.');
+ let data;
+ try{
+  const r=await fetch(url,{method:'POST',body:JSON.stringify(body),redirect:'follow'});
+  data=await r.json()
+ }catch{throw Error('서버에 연결되지 않았어요. 배포 주소와 접근 권한을 확인하세요.')}
+ if(!data.ok)throw Error(({KEY:'교사용 연결 키(C2)를 확인하세요.',SETUP:'Apps Script에서 setupBook을 먼저 실행하세요.',BUSY:'서버가 바쁩니다. 잠시 후 다시 시도하세요.'})[data.error]||'서버에서 처리하지 못했습니다. 배포 버전과 입력값을 확인하세요.');
+ if(data.app!=='thinklab-1')throw Error('통합 서버의 배포 주소를 확인하세요.');
+ return data;
+}
+async function teacherRequest(action,body={}){
+ const {url,secret}=credentials();
+ const data=await requestServer(url,{...body,year:Journal.year,action,secret});
+ if(adminKey!==secret||url!==getHubGasUrl())throw Error('교무실을 다시 연결하세요.');
+ return data;
+}
+async function verifyTeacher(){
+ const url=getHubGasUrl(),input=document.getElementById('server-key'),secret=input.value.trim();
+ const badge=document.getElementById('hub-gas-badge');
+ if(!secret)return showToast('연결키 시트의 C2 값을 입력하세요.');
+ forgetTeacher();badge.textContent='확인 중…';
+ try{
+  await requestServer(url,{action:'verify',secret});
+  if(url!==getHubGasUrl()||document.getElementById('hub-teacher-modal').classList.contains('hidden'))return;
+  adminKey=secret;adminUrl=url;badge.textContent='교사 연결 완료';
+  await fetchLessons(document.getElementById('hub-date-input').value||getTodayStr());
+  showToast('연결 성공! 수업 목록을 불러왔습니다.');
+ }catch(e){badge.textContent='연결 확인 필요';showToast(e.message)}
+}
+async function fetchLessons(date){
+ const url=getHubGasUrl(),seq=++serverSeq;
+ if(!isServer(url)||!/^20\d\d-\d\d-\d\d$/.test(date))throw Error('서버 주소와 날짜를 확인하세요.');
+ try{
+  const r=await fetch(url+'?date='+date+'&t='+Date.now()),d=await r.json();
+  if(!d.ok||d.app!=='thinklab-1'||!Array.isArray(d.lessons))throw Error();
+  if(url!==getHubGasUrl()||seq!==serverSeq)return;
+  const list=d.lessons.map(({series,topicId,levels,id})=>{
+   if(!['shape','math','logic'].includes(series)||!/^[a-zA-Z0-9_-]{4,110}$/.test(id))throw Error();
+   const cat=HUB_CATALOG[series],t=cat.topics.find(x=>String(x.id)===String(topicId));
+   if(!t||!levels.length||!levels.every(n=>Number.isInteger(n)&&t.levels[n-(series==='math'?1:0)]))throw Error();
+   return {id,date,series,seriesLabel:cat.label,topicId:t.id,file:t.file,topicTitle:t.title,levels,levelNames:levels.map(n=>t.levels[n-(series==='math'?1:0)])}
+  });
+  saveDeployedLessons([...loadDeployedLessons().filter(l=>l.date!==date),...list]);
+  renderDeployedLessonsList();updateHeroBannerBadge();
+  if(currentModalDate===date)renderTodayLessonsList()
+ }catch{throw Error('수업 목록을 받지 못했습니다. 통합 웹 앱 주소와 배포 권한을 확인하세요.')}
+}
+
         function getHubGasUrl() {
             try {
                 return localStorage.getItem(SHAPE_GAS_KEY) || localStorage.getItem(MATH_GAS_KEY) || localStorage.getItem(LOGIC_GAS_KEY) || '';
@@ -650,12 +719,14 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
 
         function onHubGasUrlInput(val) {
             const trimmed = val.trim();
+            if(trimmed!==adminUrl)forgetTeacher();
             try {
                 localStorage.setItem(SHAPE_GAS_KEY, trimmed);
                 localStorage.setItem(MATH_GAS_KEY, trimmed);
                 localStorage.setItem(LOGIC_GAS_KEY, trimmed);
             } catch (e) {}
             updateHubGasBadge(trimmed);
+            renderDeployedLessonsList();
             renderHubQrCode();
         }
 
@@ -663,7 +734,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
             const badge = document.getElementById('hub-gas-badge');
             const syncBtn = document.getElementById('hub-btn-sync-gas');
             const valid = url && url.startsWith('https://script.google.com/');
-            badge.textContent = valid ? '🟢 전체 시리즈 시트 연동됨' : '미연결 (로컬 저장)';
+            badge.textContent = valid ? '주소 입력됨 · 키 확인 필요' : '미연결 (로컬 저장)';
             badge.className = valid
                 ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E6F4F0] text-[#286B5E]'
                 : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
@@ -673,7 +744,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
 
         function loadDeployedLessons() {
             try {
-                return JSON.parse(localStorage.getItem(LESSONS_STORAGE_KEY) || '[]');
+                return JSON.parse(localStorage.getItem(LESSONS_STORAGE_KEY+getHubGasUrl()) || '[]');
             } catch (e) {
                 return [];
             }
@@ -681,7 +752,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
 
         function saveDeployedLessons(list) {
             try {
-                localStorage.setItem(LESSONS_STORAGE_KEY, JSON.stringify(list));
+                localStorage.setItem(LESSONS_STORAGE_KEY+getHubGasUrl(), JSON.stringify(list));
             } catch (e) {}
         }
 
@@ -701,7 +772,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
         }
 
         function closeHubTeacherModal() {
-            window.Book?.clearTeacher();
+            forgetTeacher();updateHubGasBadge(getHubGasUrl());
             document.getElementById('hub-teacher-modal').classList.add('hidden');
             if (hubPollTimer) { clearInterval(hubPollTimer); hubPollTimer = null; }
             updateHeroBannerBadge();
@@ -728,6 +799,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
                 const monDate = document.getElementById('hub-mon-filter-date');
                 if (monDate && !monDate.value) monDate.value = document.getElementById('hub-date-input').value || getTodayStr();
                 renderHubMonitorDashboard();
+                if(getHubGasUrl()&&!adminKey)showToast('서버 조회는 ① 수업 개설에서 먼저 연결 확인을 눌러 주세요.');
                 if (getHubGasUrl()) {
                     syncHubLogsFromGas(false);
                     hubPollTimer = setInterval(() => syncHubLogsFromGas(false), 6000);
@@ -737,6 +809,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
 
         function onHubDateChange() {
             const dateVal = document.getElementById('hub-date-input').value || getTodayStr();
+            if(adminKey)fetchLessons(dateVal).catch(e=>showToast(e.message));
             document.getElementById('hub-deployed-date-label').textContent = dateVal;
             renderDeployedLessonsList();
             renderHubQrCode();
@@ -771,7 +844,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
             document.querySelectorAll('.hub-level-chk').forEach(c => { c.checked = checked; });
         }
 
-        function addLessonToDate() {
+        async function addLessonToDate() {
             const dateVal = document.getElementById('hub-date-input').value || getTodayStr();
             const seriesKey = document.getElementById('hub-series-select').value;
             const tIdx = Number(document.getElementById('hub-topic-select').value) || 0;
@@ -799,42 +872,22 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
                 createdAt: new Date().toLocaleTimeString('ko-KR', { hour12: false })
             };
 
-            const list = loadDeployedLessons();
-            list.push(lesson);
-            saveDeployedLessons(list);
-
-            // 구글 시트에도 수업 개설 정보 전송
-            const gasUrl = getHubGasUrl();
-            if (gasUrl && gasUrl.startsWith('http')) {
-                fetch(gasUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'save_lesson', lesson })
-                }).catch(() => {});
+            if(getHubGasUrl()){
+                try{await teacherRequest('save_lesson',{lesson});serverSeq++}catch(e){showToast(e.message);return}
             }
-
-            renderDeployedLessonsList();
+            saveDeployedLessons([...loadDeployedLessons(),lesson]);
+        renderDeployedLessonsList();
             renderHubQrCode();
             updateHeroBannerBadge();
             showToast(`✅ ${dateVal} 수업에 [${topicObj.title}] 과제가 추가(배포)되었습니다!`);
         }
 
-        function removeDeployedLesson(lessonId) {
-            const list = loadDeployedLessons().filter(l => l.id !== lessonId);
-            saveDeployedLessons(list);
-
-            const gasUrl = getHubGasUrl();
-            if (gasUrl && gasUrl.startsWith('http')) {
-                fetch(gasUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'delete_lesson', lessonId })
-                }).catch(() => {});
+        async function removeDeployedLesson(lessonId) {
+            if(getHubGasUrl()){
+                try{await teacherRequest('delete_lesson',{lessonId});serverSeq++}catch(e){showToast(e.message);return}
             }
-
-            renderDeployedLessonsList();
+            saveDeployedLessons(loadDeployedLessons().filter(l=>l.id!==lessonId));
+        renderDeployedLessonsList();
             renderHubQrCode();
             updateHeroBannerBadge();
             showToast('🗑️ 선택한 수업이 목록에서 삭제되었습니다.');
@@ -958,39 +1011,11 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
             showToast(`🎒 ${val}번 학생으로 확인되었습니다. 아래 수업을 선택하세요!`);
         }
 
-        async function refreshTodayLessonsFromCloud(silent = false) {
-            const url = getHubGasUrl();
-            if (!url || !url.startsWith('http')) {
-                if (!silent) showToast('연동된 구글 시트 URL이 없습니다.');
-                return;
-            }
-            try {
-                const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}date=${encodeURIComponent(currentModalDate)}&t=${Date.now()}`);
-                const data = await res.json();
-                if (data && data.ok && Array.isArray(data.lessons)) {
-                    const local = loadDeployedLessons();
-                    const map = new Map(local.map(item => [item.id, item]));
-                    data.lessons.forEach(cl => {
-                        const cat = HUB_CATALOG[cl.series];
-                        const tObj = cat ? cat.topics.find(t => String(t.id) === String(cl.topicId)) : null;
-                        map.set(cl.id, {
-                            ...cl,
-                            file: tObj ? tObj.file : 'topic1.html',
-                            levelNames: (cl.levels || []).map(v => {
-                                const idx = cl.series === 'math' ? v - 1 : v;
-                                return tObj && tObj.levels[idx] ? tObj.levels[idx] : `${idx + 1}단계`;
-                            })
-                        });
-                    });
-                    saveDeployedLessons(Array.from(map.values()));
-                    renderTodayLessonsList();
-                    if (!silent) showToast('🔄 개설된 수업 목록을 새로고침했습니다.');
-                }
-            } catch (e) {
-                if (!silent) showToast('⚠️ 서버에서 수업 목록을 불러오지 못했습니다.');
-            }
+        async function refreshTodayLessonsFromCloud(silent=false){
+            if(!getHubGasUrl())return showToast('교사가 배포한 QR로 접속해 주세요.');
+            try{await fetchLessons(currentModalDate);if(!silent)showToast('수업 목록을 새로고침했습니다.')}
+            catch(e){showToast(e.message)}
         }
-
         function renderTodayLessonsList() {
             const sid = document.getElementById('student-num-input').value.trim();
             const list = loadDeployedLessons().filter(l => l.date === currentModalDate);
@@ -1065,6 +1090,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
          * 통합 학생 해결과정 모니터링 (학생번호순 최근활동 1개씩 + 클릭 시 누적기록)
          * ========================================================================= */
         function loadAllSeriesLogs() {
+            if(remoteTasks!==null)return remoteTasks;
             let sLogs = [], mLogs = [], lLogs = [];
             try { sLogs = JSON.parse(localStorage.getItem(SHAPE_LOGS_KEY) || '[]'); } catch (e) {}
             try { mLogs = JSON.parse(localStorage.getItem(MATH_LOGS_KEY) || '[]'); } catch (e) {}
@@ -1077,27 +1103,23 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
             return Array.from(map.values());
         }
 
-        async function syncHubLogsFromGas(showFeedback = false) {
-            const url = getHubGasUrl();
-            if (!url || !url.startsWith('http')) return;
-            try {
-                const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`);
-                const data = await res.json();
-                if (data && data.ok && Array.isArray(data.logs)) {
-                    const shapeOnly = data.logs.filter(l => l.series === 'shape');
-                    const mathOnly = data.logs.filter(l => l.series === 'math' || String(l.topicId).startsWith('math_'));
-                    const logicOnly = data.logs.filter(l => l.series === 'logic');
-                    if (shapeOnly.length) localStorage.setItem(SHAPE_LOGS_KEY, JSON.stringify(shapeOnly));
-                    if (mathOnly.length) localStorage.setItem(MATH_LOGS_KEY, JSON.stringify(mathOnly));
-                    if (logicOnly.length) localStorage.setItem(LOGIC_LOGS_KEY, JSON.stringify(logicOnly));
-                    renderHubMonitorDashboard();
-                    if (showFeedback) showToast(`🔄 구글 시트에서 최신 기록 ${data.logs.length}건을 불러왔습니다.`);
-                }
-            } catch (e) {
-                if (showFeedback) showToast('⚠️ 구글 시트 연결을 확인해 주세요.');
+        async function syncHubLogsFromGas(showFeedback=false){
+          if(polling||(!showFeedback&&!adminKey))return;
+          polling=true;
+          try{
+            const data=await teacherRequest('logs');
+            remoteTasks=data.logs.sort((a,b)=>a.at-b.at);
+            const play=new Map();
+            for(const [sid,i,n] of data.play){
+              if(!play.has(sid))play.set(sid,[0,0]);
+              play.get(sid)[i-1]=n
             }
+            document.getElementById('play-result').textContent=play.size?'생각 놀이터 · 학년도 누적 완료\n'+[...play].sort().map(([s,[a,b]])=>s+'번　무지개 '+a+'/50　블록 '+b+'/50').join('\n'):'';
+            renderHubMonitorDashboard();
+            if(showFeedback)showToast('과제 기록을 불러왔습니다.');
+          }catch(e){if(showFeedback)showToast(e.message)}
+          finally{polling=false}
         }
-
         function renderHubMonitorDashboard() {
             if(!document.getElementById("hub-teacher-modal").classList.contains("hidden")) window.Book?.monitor();
             const allLogs = loadAllSeriesLogs();
@@ -1129,7 +1151,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
                 // 가장 최근 활동 1건 추출
                 const latest = records[records.length - 1];
                 // 누적 기록 중 하나라도 도움필요(시도 5회 이상 or 힌트 2회 이상 or status === 'help')가 있으면 도움 필요 학생으로 셀 강조
-                const needsHelp = records.some(r => r.status === 'help' || (r.attempts || 0) >= 5 || (r.hints || 0) >= 2);
+                const needsHelp = records.some(r => r.status !== 'done' && (r.status === 'help' || (r.attempts || 0) >= 5 || (r.hints || 0) >= 2));
                 const doneCount = records.filter(r => r.status === 'done').length;
 
                 let statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 풀이중</span>`;
@@ -1217,37 +1239,28 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
             showToast('📥 CSV 다운로드가 시작되었습니다.');
         }
 
-        function clearHubLogs() {
-            try {
-                localStorage.setItem(SHAPE_LOGS_KEY, '[]');
-                localStorage.setItem(MATH_LOGS_KEY, '[]');
-                localStorage.setItem(LOGIC_LOGS_KEY, '[]');
-            } catch (e) {}
-            const url = getHubGasUrl();
-            if (url && url.startsWith('http')) {
-                fetch(url, {
-                    method: 'POST', mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'clear' })
-                }).catch(() => {});
+        async function clearHubLogs(){
+            if(!confirm('전체 날짜의 과제 모니터링 기록을 초기화할까요? 학생 탐구 기록과 수업 목록은 유지됩니다.'))return;
+            if(getHubGasUrl()){
+               try{await teacherRequest('clear',{confirm:'TASK_ONLY'});remoteTasks=[]}catch(e){showToast(e.message);return}
             }
-            renderHubMonitorDashboard();
-            showToast('🗑️ 모니터링 기록이 초기화되었습니다.');
+            for(const key of [SHAPE_LOGS_KEY,MATH_LOGS_KEY,LOGIC_LOGS_KEY])localStorage.setItem(key,'[]');
+            renderHubMonitorDashboard();showToast('과제 모니터링 기록을 초기화했습니다.');
         }
-
         window.addEventListener('DOMContentLoaded', () => {
             updateHeroBannerBadge();
             const params = new URLSearchParams(window.location.search);
             const todayParam = params.get('today');
             const gasParam = params.get('gas');
-            if (gasParam) {
+            if (gasParam && isServer(gasParam) && (!getHubGasUrl() || gasParam===getHubGasUrl() || confirm('기존 수업과 다른 서버입니다. 선생님이 배포한 새 QR이 맞나요?'))) {
                 onHubGasUrlInput(gasParam);
             }
-            if (todayParam) {
+            if (/^20\d\d-\d\d-\d\d$/.test(todayParam)) {
                 openTodayLearningModal(todayParam);
             }
         });
         window.addEventListener('pageshow', updateHeroBannerBadge);
+        window.addEventListener('pagehide',()=>{if(adminKey)closeHubTeacherModal()});
 
         // PWA 서비스 워커 등록 및 태블릿 홈 화면 앱 설치 지원
         let deferredInstallPrompt = null;
