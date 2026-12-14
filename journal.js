@@ -73,7 +73,7 @@ window.Journal=(()=>{
   if(Number.isInteger(partner)&&partner>=0&&partner!==p)update(partner,true);
   update(p,false);if(type==='solved')lastWin=now;
   try{ls.setItem(prefix+id,JSON.stringify(data))}catch{alert('저장 공간이 부족해 탐구 기록을 저장하지 못했습니다.');return}
-  if(type==='solved')celebrate(data,l);
+  window.Classroom?.report(l,p,type);if(type==='solved')celebrate(data,l);
   if(ls[token(id)]){ls['bookStatus'+year+id]='기기 저장 · 동기화 대기';clearTimeout(timer);timer=setTimeout(()=>sync(id,false),1400)}
  }
  function visit(l,p){
@@ -88,7 +88,12 @@ window.Journal=(()=>{
  if(topic&&id){
   addEventListener('load',()=>{
    const L=Number(q.get('level')),P=Number(q.get('item'));
-   if(q.has('item')&&Number.isInteger(L)&&Number.isInteger(P)&&L>=0&&L<4&&P>=0&&P<100){
+   if(window.Classroom?.task){
+    const [l,p]=Classroom.pick(L,P);
+    if(area==='math')window['selectT'+topic+'Problem'](l+1,p);
+    if(area==='logic'){selectStage(l);selectProblem(p)}
+    if(area==='shape')loadTopicProblemByIndex(l,p,false);
+   }else if(q.has('item')&&Number.isInteger(L)&&Number.isInteger(P)&&L>=0&&L<4&&P>=0&&P<100){
     const stage=document.querySelectorAll('#level-tabs button,#wsStageButtons button,.stage-tabs-bar button')[L];
     if(stage&&!stage.disabled)stage.click();
     if(area==='math')MathLabCommon.closeStrategyModal();else closeStageGuideModal();
@@ -101,4 +106,133 @@ window.Journal=(()=>{
   addEventListener('pagehide',()=>write());
  }
  return {sid,login,scope,free,visit,event:write,year,prefix,read,sync,token,remote,status,day};
+})();
+// Daily assignments. Item keys use zero-based level.problem, including math.
+window.Classroom=(()=>{
+ const J=window.Journal,ls=localStorage,q=new URLSearchParams(location.search),counts={"brick":[12,12,12,12],"sutile":[12,12,12,12],"tetromino":[12,12,12,12],"pentomino":[12,12,12,6],"geoboard":[12,12,12,12],"mirror":[12,12,12,12],"rotate":[12,12,4,12],"congruent":[12,12,12,12],"perimeter":[12,12,16,12],"area":[12,12,12,12],"cube":[12,12,12,12],"net":[12,12,12,12]};
+ const pairs=[[1,0,3,2,5,4,7,6,9,8,11,10],[1,0,3,2],[],[null,null,null,4,3,null,null,null,null,10,9]];
+ const offset=x=>+(x.series==='math');
+ const size=(x,l)=>x.series==='math'?15:x.series==='logic'?12:counts[x.topicId][l];
+ const all=x=>x.levels.flatMap(n=>{const l=n-offset(x);return Array.from({length:size(x,l)},(_,i)=>l+'.'+i)});
+ const keys=x=>x.items||all(x);
+ function label(x){return x.levels.map(n=>{
+   const l=n-offset(x),a=keys(x).filter(k=>+k[0]===l).map(k=>+k.slice(2)+1);
+   return (l+1)+'단계'+(a.length===size(x,l)?'':' '+a.join('·')+'번')
+ }).join(' · ')}
+ function server(){return ['shape_explorer','math_lab','logic_detective'].map(n=>ls.getItem(n+'_gas_url_v1')).find(Boolean)||''}
+ const store=()=> 'unified_lessons_v1:'+server();
+ const list=d=>JSON.parse(ls.getItem(store())||'[]').filter(x=>x.date===d);
+ function completed(x,s=J.sid()){
+   if(!s)return [];
+   const good=new Set(Object.values(J.read(s)).filter(r=>r.mode==='task'&&r.lesson===x.id&&r.done&&r.a===x.series).map(r=>r.l+'.'+r.p));
+   return keys(x).filter(k=>good.has(k))
+ }
+ function left(x,s){const done=completed(x,s);return keys(x).filter(k=>!done.includes(k))}
+ const locked=(a,s)=>a.some(x=>left(x,s).length);
+ function pending(s,d){return 'classPending:'+server()+':'+d+':'+s}
+ async function join(s,date,x,item){
+   const url=server();if(!url)return;
+   const done={};for(const t of list(date))done['id_'+t.id]=completed(t,s);
+   const body=JSON.stringify({action:'join',date,sid:s,done,lessonId:x?.id,item});
+   const key=pending(s,date);ls.setItem(key,body);
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000);
+   try{
+    const r=await fetch(url,{method:'POST',body,keepalive:true,signal:ctrl.signal}),v=await r.json();
+    if(!v.ok||v.version!==2)throw Error(v.error==='LESSON'?'과제가 변경됐어요. 목록을 새로고침해 주세요.':'입장 기록 실패 · 선생님께 서버 버전과 입장 시트 확인을 요청하세요.');
+    if(ls.getItem(key)===body)ls.removeItem(key);
+   }finally{clearTimeout(timer)}
+ }
+ function retry(){
+   const s=J.sid(),d=q.get('date')||q.get('today')||J.day();
+   if(s&&ls.getItem(pending(s,d))&&list(d).length)join(s,d).catch(()=>{});
+ }
+ window.addEventListener('online',retry);
+ window.addEventListener('pageshow',e=>{if(!task||e.persisted)retry()});
+ const path=location.pathname||'',match=path.match(/\/(shape|logic|math|playground)\/([^/]+)$/);
+ const task=match&&q.get('mode')==='student'&&list(q.get('date')).find(x=>x.id===q.get('lessonId')&&x.series===match[1]&&x.file===match[2]&&q.get('sid')===J.sid());
+ const home=d=>location.replace('../index.html?today='+d+'&required=1');
+ async function guard(){
+   const d=J.day(),url=server();let a=list(d);
+   document.documentElement.style.visibility='hidden';
+   if(url){
+     try{
+      const r=await fetch(url+'?date='+d+'&t='+Date.now(),{signal:AbortSignal.timeout(12000)}),v=await r.json();
+      if(!v.ok||v.app!=='thinklab-1'||!Array.isArray(v.lessons))throw Error();
+      a=v.lessons;
+     }catch{if(!a.length||!locked(a))return location.replace('../index.html?today='+d+'&offline=1')}
+   }
+   if(locked(a))return home(d);
+   document.documentElement.style.visibility='';
+ }
+ if(match&&!task&&(server()||list(J.day()).length)){
+   guard();window.addEventListener('pageshow',e=>{if(e.persisted)guard()});
+   window.addEventListener('storage',e=>{if(e.key===store()||e.key==='thinking_series_student_num_v1')guard()});
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)guard()});
+ }
+ let current='',bar,sendTimer;
+ function pick(l,p){
+   if(!task)return [l,p];
+   const a=keys(task),k=l+'.'+p;if(a.includes(k))return [l,p];
+   const avail=left(task),same=t=>+t[0]===l;
+   return (avail.find(same)||a.find(same)||avail[0]||a[0]).split('.').map(Number)
+ }
+ function go(k){if(!k)return location.href='../index.html?today='+task.date;
+   const [l,p]=k.split('.');q.set('level',l);q.set('item',p);location.replace('?'+q)}
+ function updateButtons(){
+   if(!task||!current)return;
+   for(const b of document.querySelectorAll('.problem-num-grid [data-index]')){
+     b.style.display=keys(task).includes(current[0]+'.'+b.dataset.index)?'':'none'
+   }
+   const nextLabel=bar?.firstChild.textContent.startsWith('✓')?'✓ 오늘의 학습으로':'다음 지정 문제 →';
+   for(const b of document.querySelectorAll('#success-next-btn,#successNextBtn,#btn-modal-next-prob,#btn-modal-go-home')){
+     if(b.textContent!==nextLabel)b.textContent=nextLabel;
+   }
+   for(const b of document.querySelectorAll('#problem-tabs button,#wsQuestionGrid button,button[onclick^="selectT"][onclick*="Problem("]')){
+     const args=b.getAttribute('onclick')?.match(/\((\d+)(?:,\s*(\d+))?/);
+     if(!args)continue;
+     const k=args[2]===undefined?current[0]+'.'+args[1]:(+args[1]-offset(task))+'.'+args[2];
+     b.style.display=keys(task).includes(k)?'':'none'
+   }
+ }
+ function display(){
+   if(!bar)return;
+   const a=left(task),n=keys(task).length;
+   bar.firstChild.textContent=(a.length?'오늘의 학습':'✓ 완료 · 과제 목록')+' '+(n-a.length)+'/'+n;
+   const next=a.find(k=>k!==current);
+   bar.children[1].hidden=!next;
+   bar.children[1].onclick=()=>go(next);
+   updateButtons()
+ }
+ function report(l,p,type){
+   if(!task||!keys(task).includes(l+'.'+p))return;
+   const changed=current!==l+'.'+p;current=l+'.'+p;display();
+   if(!changed&&type!=='solved')return;
+   clearTimeout(sendTimer);
+   const send=()=>J.sid()===q.get('sid')&&join(J.sid(),task.date,task,current).then(()=>{if(bar)bar.lastChild.textContent=''}).catch(()=>{if(bar)bar.lastChild.textContent='전송 재시도'});
+   if(type==='solved')send();else sendTimer=setTimeout(send,600);
+ }
+ if(task){
+   document.addEventListener('click',e=>{
+     if(e.target.closest('#success-next-btn,#successNextBtn,#btn-modal-next-prob,#btn-modal-go-home')){
+       e.preventDefault();e.stopImmediatePropagation();go(left(task)[0])
+     }
+   },true);
+   document.addEventListener('DOMContentLoaded',()=>{
+    const wrap=(name,fn)=>{const old=window[name];if(typeof old==='function')window[name]=function(...args){return old.apply(this,fn(...args))}};
+    wrap('loadTopicProblemByIndex',(l,p,...rest)=>[...pick(l,p),...rest]);
+    wrap('selectT'+task.file.match(/\d+/)[0]+'Problem',(stage,p)=>{const [l,i]=pick(stage-1,p);return [l+1,i]});
+    if(task.series==='logic'){
+     wrap('renderWorkspace',(...args)=>{[activeStageIdx,currentProblemIdx]=pick(activeStageIdx,currentProblemIdx);return args})
+    }
+    bar=document.createElement('div');bar.style.cssText='position:fixed;bottom:max(4px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2147483640;white-space:nowrap;font:bold 14px sans-serif';
+    bar.innerHTML='<button>오늘의 학습</button><button>다음 지정 문제 →</button><button></button>';
+    for(const b of bar.children)b.style.cssText='background:#315738;color:white;border-radius:18px;box-shadow:0 2px 6px #0003;padding:9px 13px;cursor:pointer';
+    bar.lastChild.style.background='#a34122';
+    bar.firstChild.onclick=()=>go();bar.lastChild.onclick=()=>join(J.sid(),task.date,task,current).then(()=>bar.lastChild.textContent='').catch(()=>alert('연결을 확인해 주세요.'));
+    const style=document.createElement('style');style.textContent='#classNav button:empty,#classNav button[hidden]{display:none!important}';bar.id='classNav';document.head.append(style);
+    document.body.append(bar);display();
+    new MutationObserver(updateButtons).observe(document.body,{subtree:true,childList:true});
+   });
+ }
+ return {all,keys,size,label,left,completed,locked,join,task,report,pick,pairs,list};
 })();
