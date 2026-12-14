@@ -130,21 +130,61 @@ window.Classroom=(()=>{
  function left(x,s){const done=completed(x,s);return keys(x).filter(k=>!done.includes(k))}
  const locked=(a,s)=>a.some(x=>left(x,s).length);
  function pending(s,d){return 'classPending:'+server()+':'+d+':'+s}
- async function join(s,date,x,item){
-   const url=server();if(!url)return;
+ const sending=new Map(),timers=new Map(),delays=new Map();
+ function queue(s,date,x,item){
+   if(!server())return;
    const done={};for(const t of list(date))done['id_'+t.id]=completed(t,s);
-   const body=JSON.stringify({action:'join',date,sid:s,done,lessonId:x?.id,item});
-   const key=pending(s,date);ls.setItem(key,body);
-   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000);
-   try{
-    const r=await fetch(url,{method:'POST',body,keepalive:true,signal:ctrl.signal}),v=await r.json();
-    if(!v.ok||v.version!==2)throw Error(v.error==='LESSON'?'과제가 변경됐어요. 목록을 새로고침해 주세요.':'입장 기록 실패 · 선생님께 서버 버전과 입장 시트 확인을 요청하세요.');
-    if(ls.getItem(key)===body)ls.removeItem(key);
-   }finally{clearTimeout(timer)}
+   const key=pending(s,date),old=JSON.parse(ls.getItem(key)||'{}');
+   if(!x&&old.lessonId&&list(date).some(t=>t.id===old.lessonId&&keys(t).includes(old.item))){
+     x={id:old.lessonId};item=old.item
+   }
+   ls.setItem(key,JSON.stringify({action:'join',date,sid:s,done,lessonId:x?.id,item}));
+   return key
  }
+ function notice(text){
+   if(bar)bar.lastChild.textContent=text;
+ }
+ function flush(s,d){
+   const url=server(),key=pending(s,d);
+   if(!url||!ls.getItem(key))return Promise.resolve();
+   if(sending.has(key))return sending.get(key);
+   clearTimeout(timers.get(key));timers.delete(key);
+   const run=async()=>{
+    while(server()===url&&J.sid()===s){
+     const body=ls.getItem(key);if(!body)break;
+     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),40000);
+     const warn=setTimeout(()=>notice('기기 저장 · 전송 중'),3000);
+     try{
+       const r=await fetch(url,{method:'POST',body,keepalive:true,signal:ctrl.signal}),v=await r.json();
+       if(!v.ok||v.version!==2){
+         const reason=v.error||'VERSION';
+         const messages={LESSON:'과제가 바뀌었어요. 수업 목록을 새로고침해 주세요.',SETUP:'선생님께 입장 시트 확인을 요청하세요.',KEY:'선생님께 서버 버전 확인을 요청하세요.',VERSION:'선생님께 서버 버전 확인을 요청하세요.',INPUT:'수업 목록을 새로고침해 주세요.'};
+         if(messages[reason])throw Object.assign(Error(messages[reason]),{permanent:true});
+         throw Error('retry')
+       }
+       if(ls.getItem(key)===body)ls.removeItem(key);
+       delays.delete(key);notice('');
+     }catch(e){
+       if(e.permanent){
+         if(ls.getItem(key)!==body)continue;
+         notice('입장 기록 확인 필요');throw e
+       }
+       const delay=Math.min(60000,(delays.get(key)||2500)*2);
+       delays.set(key,delay);
+       if(server()===url&&J.sid()===s)timers.set(key,setTimeout(()=>{
+          if(server()===url&&J.sid()===s)flush(s,d).catch(()=>{})
+       },delay+Math.floor(Math.random()*1500)));
+       notice('기기 저장 · 다시 전송');
+       throw Error('기기에 저장했어요. 입장 기록은 자동으로 다시 보냅니다.')
+     }finally{clearTimeout(timer);clearTimeout(warn)}
+    }
+   };
+   const job=run().finally(()=>sending.delete(key));sending.set(key,job);return job
+ }
+ async function join(s,d,x,item){if(queue(s,d,x,item))await flush(s,d)}
  function retry(){
    const s=J.sid(),d=q.get('date')||q.get('today')||J.day();
-   if(s&&ls.getItem(pending(s,d))&&list(d).length)join(s,d).catch(()=>{});
+   if(s&&ls.getItem(pending(s,d)))flush(s,d).catch(()=>{})
  }
  window.addEventListener('online',retry);
  window.addEventListener('pageshow',e=>{if(!task||e.persisted)retry()});
@@ -208,8 +248,10 @@ window.Classroom=(()=>{
    const changed=current!==l+'.'+p;current=l+'.'+p;display();
    if(!changed&&type!=='solved')return;
    clearTimeout(sendTimer);
-   const send=()=>J.sid()===q.get('sid')&&join(J.sid(),task.date,task,current).then(()=>{if(bar)bar.lastChild.textContent=''}).catch(()=>{if(bar)bar.lastChild.textContent='전송 재시도'});
-   if(type==='solved')send();else sendTimer=setTimeout(send,600);
+   const s=J.sid();if(s!==q.get('sid'))return;
+   queue(s,task.date,task,current);
+   const send=()=>flush(s,task.date).catch(e=>{if(e.permanent)alert(e.message)});
+   if(type==='solved')send();else sendTimer=setTimeout(send,450);
  }
  if(task){
    document.addEventListener('click',e=>{
@@ -228,11 +270,11 @@ window.Classroom=(()=>{
     bar.innerHTML='<button>오늘의 학습</button><button>다음 지정 문제 →</button><button></button>';
     for(const b of bar.children)b.style.cssText='background:#315738;color:white;border-radius:18px;box-shadow:0 2px 6px #0003;padding:9px 13px;cursor:pointer';
     bar.lastChild.style.background='#a34122';
-    bar.firstChild.onclick=()=>go();bar.lastChild.onclick=()=>join(J.sid(),task.date,task,current).then(()=>bar.lastChild.textContent='').catch(()=>alert('연결을 확인해 주세요.'));
+    bar.firstChild.onclick=()=>go();bar.lastChild.onclick=()=>join(J.sid(),task.date,task,current).then(()=>bar.lastChild.textContent='').catch(e=>alert(e.message));
     const style=document.createElement('style');style.textContent='#classNav button:empty,#classNav button[hidden]{display:none!important}';bar.id='classNav';document.head.append(style);
     document.body.append(bar);display();
     new MutationObserver(updateButtons).observe(document.body,{subtree:true,childList:true});
    });
  }
- return {all,keys,size,label,left,completed,locked,join,task,report,pick,pairs,list};
+ return {all,keys,size,label,left,completed,locked,join,queue,task,report,pick,pairs,list};
 })();

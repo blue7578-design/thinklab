@@ -79,7 +79,7 @@
         }
     </style>
     <script src="shape/catalog.js"></script>
-<link rel="stylesheet" href="book.css"><script src="journal.js"></script><script defer src="book.js"></script>
+<link rel="stylesheet" href="book.css"><script src="journal.js?v=21"></script><script defer src="book.js"></script>
 <style>
 body{--fiber:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.46' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.22' d='M0 0h180v180H0z'/%3E%3C/svg%3E");--book:'Nanum Myeongjo','Noto Serif KR','Noto Serif CJK KR',Batang,'AppleMyungjo',serif; background:#f7f4e9 var(--fiber) repeat;background-size:180px;color:#393327}
 .hub{font-family:'Noto Sans KR',sans-serif;letter-spacing:-.025em;word-break:keep-all}
@@ -1074,7 +1074,7 @@ async function fetchLessons(date){
             renderTodayLessonsList();
             if(getHubGasUrl()){if(!Classroom.list(currentModalDate).length)await refreshTodayLessonsFromCloud(true);if(!Classroom.list(currentModalDate).length)return showToast('수업 목록을 확인한 뒤 다시 눌러 주세요.');
                 showToast('입장 기록 전송 중…');
-                try{await Classroom.join(val,currentModalDate)}catch(e){showToast('입장 미확인 · '+e.message);return}
+                try{await Classroom.join(val,currentModalDate)}catch(e){if(Journal.sid()===val&&!el2('today-lesson-modal').classList.contains('hidden'))showToast(e.message);return}
             }
             showToast(`🎒 ${val}번 학생으로 확인되었습니다. 아래 수업을 선택하세요!`);
         }
@@ -1122,7 +1122,11 @@ async function fetchLessons(date){
                 document.getElementById('student-num-input').focus();
                 return;
             }
-            Journal.login(sid);await Book.prepare();if(Journal.sid()!==sid)return;
+            Journal.login(sid);
+            let limit;
+            try{await Promise.race([Book.prepare(),new Promise(resolve=>{limit=setTimeout(resolve,1200)})])}
+            finally{clearTimeout(limit)}
+            if(Journal.sid()!==sid)return;
 
             const lesson = loadDeployedLessons().find(l => l.id === lessonId);
             if (!lesson) return;
@@ -1141,8 +1145,8 @@ async function fetchLessons(date){
             const [l,p]=item.split('.');
             params.set('level',l);params.set('item',p);
             if(getHubGasUrl()){
-              showToast('수업 입장 확인 중…');
-              try{await Classroom.join(sid,lesson.date,lesson,item)}catch(e){showToast('입장 미확인 · '+e.message);return}
+              try{Classroom.queue(sid,lesson.date,lesson,item)}
+              catch(e){showToast('과제를 기기에 저장할 수 없어요. 저장 공간을 확인하세요.');return}
               if(Journal.sid()!==sid||el2('student-num-input').value.trim()!==sid||el2('today-lesson-modal').classList.contains('hidden'))return
             }
 
