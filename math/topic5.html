@@ -1319,8 +1319,8 @@
             const banner = document.getElementById("t5FeedbackBanner");
             for (let i = 0; i < prob.challenges.length; i++) {
                 const el = document.getElementById(`t5-ans-${i}`);
-                const val = parseInt(el ? el.value : "", 10);
-                if (isNaN(val)) {
+                const val = el && el.value.trim() ? Number(el.value) : NaN;
+                if (!Number.isSafeInteger(val)) {
                     banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
                     banner.textContent = "빈칸에 추리한 정답 숫자를 모두 입력해 주세요!";
                     banner.classList.remove("hidden");

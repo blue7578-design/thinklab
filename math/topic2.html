@@ -1115,6 +1115,12 @@
 
         function stepOnPondTile(tileIdx) { recordTelemetryEvent("attempt");
             const prob = getCurrentT2Problem();
+            const path = state.t2.path;
+            const last = path[path.length - 1];
+            if (!path.length || !Number.isInteger(tileIdx) || tileIdx < 0 || tileIdx >= prob.cells.length ||
+                last === prob.cells.length - 1 || path.includes(tileIdx) || prob.cells[tileIdx] === "X" ||
+                Math.abs(last % prob.cols - tileIdx % prob.cols) > 1 ||
+                Math.abs(Math.floor(last / prob.cols) - Math.floor(tileIdx / prob.cols)) > 1) return;
             const curVal = state.t2.values[state.t2.values.length - 1];
             const nextVal = applyStepOp(curVal, prob.cells[tileIdx]);
             const banner = document.getElementById("t2FeedbackBanner");
@@ -1147,9 +1153,10 @@
                     banner.classList.remove("hidden");
                 } else {
                     const key = `${state.t2.stage}-${state.t2.index}`;
-                    const pathSig = state.t2.path.map(i => prob.cells[i]).join("→");
+                    const legacySig = state.t2.path.map(i => prob.cells[i]).join("→");
+                    const pathSig = state.t2.path.map(i => prob.cells[i] + "(" + (Math.floor(i / prob.cols) + 1) + "," + (i % prob.cols + 1) + ")").join("→");
                     if (!state.t2.savedPaths[key]) state.t2.savedPaths[key] = [];
-                    if (state.t2.savedPaths[key].includes(pathSig)) {
+                    if (state.t2.savedPaths[key].includes(pathSig) || state.t2.savedPaths[key].includes(legacySig)) {
                         banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
                         banner.textContent = "이미 찾은 길이에요! 다른 갈래의 징검다리 길을 찾아보세요!";
                         banner.classList.remove("hidden");
