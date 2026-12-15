@@ -270,56 +270,234 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
         </div>
     </div>
 
-    <!-- ==================== 통합 교사 수업 관리 & 모니터링 센터 모달 ==================== -->
-    <div id="hub-teacher-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white border-2 border-[#EADBC8] rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
-            <!-- 헤더 -->
-            <div class="bg-gradient-to-r from-[#FBF2E6] via-[#F5F0FC] to-[#F7EFE2] border-b border-[#EADBC8] px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-2xl">🏫</span>
+    <!-- ==================== 통합 교무실 V3 (숲속 학교 교사 수업·학급·성장 관리 센터) ==================== -->
+    <style>
+        /* 교무실 V3 숲속 학교 테마 & 다이어리 색인 탭 스타일 */
+        .v3-office-shell {
+            background: linear-gradient(180deg, #FDFBF5 0%, #F7F2E6 100%);
+            border: 2.5px solid #8C6842;
+            box-shadow: 0 24px 60px rgba(45, 34, 20, 0.32), inset 0 1px 0 rgba(255,255,255,0.85);
+        }
+        .v3-office-banner {
+            background:
+                radial-gradient(circle at 92% 20%, rgba(255, 243, 205, 0.75) 0%, transparent 42%),
+                linear-gradient(125deg, #EEF3E6 0%, #FBF5E8 52%, #EFE5D4 100%);
+            border-bottom: 1.5px solid #D8C7AE;
+        }
+        .v3-index-strip {
+            background: #EFE7D6;
+            border-bottom: 2px solid #CBB698;
+        }
+        .v3-index-tab {
+            position: relative;
+            padding: 8px 13px;
+            border-radius: 12px 12px 0 0;
+            font-weight: 800;
+            font-size: 13px;
+            color: #635341;
+            background: #E4D8C3;
+            border: 1.5px solid #CBB698;
+            border-bottom: none;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .v3-index-tab:hover {
+            background: #F4EDE0;
+            color: #384D31;
+        }
+        .v3-index-tab.active {
+            background: #FDFBF5;
+            color: #2E4A28;
+            border-color: #8C6842;
+            box-shadow: 0 -2px 6px rgba(72, 54, 32, 0.08);
+            transform: translateY(1px);
+            z-index: 2;
+        }
+        .v3-desk-card {
+            background: #FFFDF8;
+            border: 1.5px solid #DFD1BA;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(72, 54, 32, 0.05);
+        }
+        .v3-seat-card {
+            background: #FFFDF9;
+            border: 1.5px solid #DFD1BA;
+            border-radius: 13px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+        }
+        .v3-seat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(64, 48, 28, 0.12);
+            border-color: #6D8F74;
+        }
+        .v3-seat-help {
+            background: #FFF5F5;
+            border-color: #E58E8E;
+            box-shadow: 0 0 0 2px rgba(225, 83, 83, 0.15);
+        }
+        .v3-seat-done {
+            background: #F3FAF4;
+            border-color: #8EC098;
+        }
+        .v3-seat-active {
+            background: #F4F8FC;
+            border-color: #8BB4D9;
+        }
+        @media print {
+            body * { visibility: hidden !important; }
+            #v3-print-area, #v3-print-area * { visibility: visible !important; }
+            #v3-print-area {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                background: #fff !important;
+                padding: 20px !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+
+    <div id="hub-teacher-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+        <div class="v3-office-shell rounded-3xl max-w-6xl w-full max-h-[94vh] flex flex-col overflow-hidden">
+            <!-- 상단 숲속 학교 교무실 헤더 -->
+            <div class="v3-office-banner px-5 py-3 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#4D6E41] to-[#36522C] text-white flex items-center justify-center text-2xl shadow-xs border border-[#2B4222]">
+                        🏫
+                    </div>
                     <div>
-                        <h3 class="font-jua text-xl sm:text-2xl text-[#3D352E] leading-tight">통합 교무실 · 수업 관리 센터</h3>
-                        <p class="text-xs text-[#7A6B5D]">도형 탐험대 · 수리 연구소 · 논리 탐정단 수업 개설(QR 배포) 및 학생 해결과정을 통합 관리합니다</p>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 class="font-jua text-xl sm:text-2xl text-[#2F3B28] leading-tight">생각을 키워요 · 교무실 V3</h3>
+                            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#E3EDE0] text-[#2F5226] border border-[#B8CEB1]">
+                                숲속 연구실 수업 운영 센터
+                            </span>
+                        </div>
+                        <p class="text-xs text-[#6B5B4B] hidden sm:block">오늘의 교실 현황 · 수업 설계 · 학급 관리 · 실시간 모니터링 · 문항 분석 · 학생 성장 기록</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeHubTeacherModal()"
-                    class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-[#EADBC8] text-[#6E5D4F] hover:text-rose-600 font-bold text-base flex items-center justify-center transition cursor-pointer">
-                    ✕
-                </button>
+                <div class="flex items-center gap-2">
+                    <span id="hub-gas-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">미연결 (로컬 저장)</span>
+                    <button type="button" onclick="closeHubTeacherModal()"
+                        class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-[#D8C7AE] text-[#5C4E42] hover:text-rose-600 font-bold text-base flex items-center justify-center transition cursor-pointer">
+                        ✕
+                    </button>
+                </div>
             </div>
 
-            <!-- 탭 -->
-            <div class="bg-[#FAF4E8] border-b border-[#EADBC8] px-5 pt-2.5 flex items-center gap-2 shrink-0">
-                <button type="button" id="hub-tab-assign" onclick="switchHubTeacherTab('assign')"
-                    class="px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-white text-[#C86D3B] border-[#EADBC8] cursor-pointer">
-                    📅 ① 수업 개설 및 QR 코드 배포
-                </button>
-                <button type="button" id="hub-tab-monitor" onclick="switchHubTeacherTab('monitor')"
-                    class="px-4 py-2 rounded-t-xl font-jua text-base border-t border-x transition bg-[#F3E9D8] text-[#6E5D4F] border-transparent hover:bg-white/60 cursor-pointer">
-                    📊 ② 통합 학생 해결과정 모니터링
-                </button>
+            <!-- 가죽 다이어리 색인 7대 탭 메뉴 -->
+            <div class="v3-index-strip px-4 pt-2.5 flex items-end gap-1.5 overflow-x-auto shrink-0">
+                <button type="button" id="v3-tab-classroom" onclick="switchHubTeacherTab('classroom')" class="v3-index-tab active">📋 오늘의 교실</button>
+                <button type="button" id="v3-tab-assign" onclick="switchHubTeacherTab('assign')" class="v3-index-tab">📅 수업 설계</button>
+                <button type="button" id="v3-tab-class" onclick="switchHubTeacherTab('class')" class="v3-index-tab">👥 학급 관리</button>
+                <button type="button" id="v3-tab-monitor" onclick="switchHubTeacherTab('monitor')" class="v3-index-tab">📊 수업 모니터링</button>
+                <button type="button" id="v3-tab-analysis" onclick="switchHubTeacherTab('analysis')" class="v3-index-tab">📚 문항 분석</button>
+                <button type="button" id="v3-tab-growth" onclick="switchHubTeacherTab('growth')" class="v3-index-tab">🌱 성장 기록</button>
+                <button type="button" id="v3-tab-settings" onclick="switchHubTeacherTab('settings')" class="v3-index-tab">⚙️ 환경 설정</button>
             </div>
 
-            <!-- 탭 1: 수업 개설 및 QR 배포 -->
-            <div id="hub-panel-assign" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4">
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-                    <!-- 좌측: 날짜·시리즈·주제·단계(학년 난이도 표시) 선택 -->
-                    <div class="md:col-span-7 bg-[#FDFBF7] border border-[#EADBC8] rounded-2xl p-4 flex flex-col gap-3">
-                        <div class="flex items-center justify-between">
-                            <h4 class="font-jua text-lg text-[#3D352E]">1️⃣ 수업 날짜 · 영역 · 주제 · 단계 지정</h4>
-                            <span class="text-[11px] font-bold text-[#8A6122] bg-[#FBF0D6] px-2.5 py-0.5 rounded-full">같은 날짜에 여러 수업 개설 가능</span>
+            <!-- ==================== [1] 📋 오늘의 교실 (6×5 학급 현황판 & 상세 카드) ==================== -->
+            <div id="v3-panel-classroom" class="p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <!-- 상단 필터 & 수업 요약 바 -->
+                <div class="v3-desk-card p-3.5 flex flex-wrap items-center justify-between gap-3 bg-[#F6F9F2]">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="text-xs font-extrabold text-[#3A4D32]">📅 수업 날짜</label>
+                        <input id="v3-cls-date" type="date" onchange="onV3ClassroomFilterChange()"
+                            class="px-2.5 py-1.5 rounded-xl bg-white border border-[#C5D1BC] text-xs font-bold text-[#2F3B28]" />
+                        <label class="text-xs font-extrabold text-[#3A4D32] ml-1">🏫 학급 선택</label>
+                        <select id="v3-cls-select" onchange="onV3ClassroomFilterChange()"
+                            class="px-3 py-1.5 rounded-xl bg-white border border-[#C5D1BC] text-xs font-extrabold text-[#2F3B28] min-w-[140px]">
+                        </select>
+                        <span id="v3-cls-lesson-summary" class="text-xs font-bold text-[#5A6E4E] bg-white px-3 py-1.5 rounded-xl border border-[#D4DFCC]">
+                            개설된 과제를 불러오는 중...
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="syncV3ClassroomNow()"
+                            class="px-3 py-1.5 rounded-xl bg-[#4D6E41] hover:bg-[#3B5731] text-white font-bold text-xs transition cursor-pointer">
+                            🔄 실시간 새로고침
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 6대 학습 상태 요약 카드 (전체 / 참여 / 학습 중 / 완료 / 도움 필요 / 미접속) -->
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                    <div class="v3-desk-card p-2.5 text-center bg-[#FAF6EE]">
+                        <div class="text-[11px] font-bold text-[#6E5D4F]">전체 학생</div>
+                        <div id="v3-stat-total" class="font-jua text-xl sm:text-2xl text-[#3D352E] mt-0.5">30명</div>
+                    </div>
+                    <div class="v3-desk-card p-2.5 text-center bg-[#F4F8F2]">
+                        <div class="text-[11px] font-bold text-[#486B3C]">참여 학생</div>
+                        <div id="v3-stat-joined" class="font-jua text-xl sm:text-2xl text-[#36592B] mt-0.5">0명</div>
+                    </div>
+                    <div class="v3-desk-card p-2.5 text-center bg-[#F2F7FC]">
+                        <div class="text-[11px] font-bold text-[#35638C]">🔵 학습 중</div>
+                        <div id="v3-stat-solving" class="font-jua text-xl sm:text-2xl text-[#27527A] mt-0.5">0명</div>
+                    </div>
+                    <div class="v3-desk-card p-2.5 text-center bg-[#EFF9F1]">
+                        <div class="text-[11px] font-bold text-[#2D7040]">🟢 완료</div>
+                        <div id="v3-stat-done" class="font-jua text-xl sm:text-2xl text-[#236239] mt-0.5">0명</div>
+                    </div>
+                    <div class="v3-desk-card p-2.5 text-center bg-[#FFF2F2] border-[#E8A5A5]">
+                        <div class="text-[11px] font-bold text-[#B53838]">🔴 도움 필요</div>
+                        <div id="v3-stat-help" class="font-jua text-xl sm:text-2xl text-[#C22B2B] mt-0.5">0명</div>
+                    </div>
+                    <div class="v3-desk-card p-2.5 text-center bg-[#F7F6F4]">
+                        <div class="text-[11px] font-bold text-[#7A746C]">⚪ 미접속</div>
+                        <div id="v3-stat-offline" class="font-jua text-xl sm:text-2xl text-[#6E685F] mt-0.5">30명</div>
+                    </div>
+                </div>
+
+                <!-- 6열 × 5행 학생 현황판 -->
+                <div class="v3-desk-card p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-jua text-lg text-[#3D352E]">🪑 학급 좌석 현황판 (카드를 클릭하면 상세 풀이 및 관찰 메모 작성)</h4>
+                        </div>
+                        <div class="flex items-center gap-3 text-[11px] font-bold text-[#6E5D4F]">
+                            <span>🟢 완료</span>
+                            <span>🔵 진행중</span>
+                            <span>🔴 미해결 도움필요</span>
+                            <span>⚪ 미접속</span>
+                        </div>
+                    </div>
+                    <div id="v3-seat-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5"></div>
+                </div>
+            </div>
+
+            <!-- ==================== [2] 📅 수업 설계 (개별문항 · 영역혼합 · 수업복제 · 보관함) ==================== -->
+            <div id="v3-panel-assign" class="hidden p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <!-- 좌측: 수업 범위 및 문항 설계 (7칸) -->
+                    <div class="lg:col-span-7 v3-desk-card p-4 flex flex-col gap-3">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h4 class="font-jua text-lg text-[#3D352E]">1️⃣ 수업 날짜 · 영역 · 주제 · 개별 문항 설계</h4>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="addCurrentToMixCart()"
+                                    class="px-2.5 py-1 rounded-lg bg-[#E9F1E4] hover:bg-[#DCE8D4] text-[#35542B] border border-[#BBD0AE] font-extrabold text-[11px] cursor-pointer">
+                                    🧺 혼합 바구니 담기
+                                </button>
+                                <button type="button" onclick="saveCurrentDesignToLibrary()"
+                                    class="px-2.5 py-1 rounded-lg bg-[#FBF0D9] hover:bg-[#F5E3BE] text-[#855A1A] border border-[#E2C896] font-extrabold text-[11px] cursor-pointer">
+                                    🔖 보관함 저장
+                                </button>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <div>
                                 <label class="block text-xs font-bold text-[#6E5D4F] mb-1">수업 날짜</label>
                                 <input id="hub-date-input" type="date" onchange="onHubDateChange()"
-                                    class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-[#C86D3B] focus:outline-none text-sm font-bold text-[#3D352E]" />
+                                    class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-[#4D6E41] focus:outline-none text-sm font-bold text-[#3D352E]" />
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-[#6E5D4F] mb-1">시리즈(영역) 선택</label>
                                 <select id="hub-series-select" onchange="onHubSeriesChange()"
-                                    class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-[#C86D3B] focus:outline-none text-sm font-bold text-[#3D352E]">
+                                    class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-[#4D6E41] focus:outline-none text-sm font-bold text-[#3D352E]">
                                     <option value="shape">🧩 도형 탐험대</option>
                                     <option value="math">🔬 수리 연구소</option>
                                     <option value="logic">🕵️ 논리 탐정단</option>
@@ -328,62 +506,76 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
                             <div>
                                 <label class="block text-xs font-bold text-[#6E5D4F] mb-1">주제 선택 (12개)</label>
                                 <select id="hub-topic-select" onchange="onHubTopicChange()"
-                                    class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-[#C86D3B] focus:outline-none text-sm font-bold text-[#3D352E]">
+                                    class="w-full px-3 py-2 rounded-xl bg-white border border-[#DECDB6] focus:border-[#4D6E41] focus:outline-none text-sm font-bold text-[#3D352E]">
                                 </select>
                             </div>
                         </div>
 
                         <div>
                             <div class="flex items-center justify-between mb-1.5">
-                                <label class="text-xs font-bold text-[#6E5D4F]">허용할 단계 선택 (단계별 권장 학년 난이도 표시)</label>
+                                <label class="text-xs font-bold text-[#6E5D4F]">단계 선택 (권장 학년 난이도)</label>
                                 <div class="flex items-center gap-1.5 text-[11px] font-bold">
-                                    <button type="button" onclick="toggleAllHubLevels(true)" class="text-[#C86D3B] hover:underline cursor-pointer">전체 선택</button>
+                                    <button type="button" onclick="toggleAllHubLevels(true)" class="text-[#4D6E41] hover:underline cursor-pointer">전체 선택</button>
                                     <span class="text-slate-300">|</span>
                                     <button type="button" onclick="toggleAllHubLevels(false)" class="text-slate-500 hover:underline cursor-pointer">전체 해제</button>
                                 </div>
                             </div>
-                            <div id="hub-levels-box" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-white border border-[#EADBC8] rounded-xl p-3"></div>
-<style>#classItems{font-size:14px;padding:10px;background:#fbf6ec;border-radius:12px}#classItems button{border-radius:10px;background:white;border:1px solid #b8b09f;margin:3px;min-width:39px;min-height:39px;padding:4px}#classItems button[aria-pressed=true]{color:white;background:#41643d}#classItems div{margin-top:6px}</style><details id="classItems"></details>
+                            <div id="hub-levels-box" class="grid grid-cols-1 sm:grid-cols-2 gap-2 bg-white border border-[#EADBC8] rounded-xl p-2.5"></div>
+                            <style>#classItems{font-size:13px;padding:10px;background:#F9F4E8;border-radius:12px;margin-top:8px;border:1px solid #E4D5BC}#classItems button{border-radius:9px;background:white;border:1px solid #b8b09f;margin:2.5px;min-width:35px;min-height:35px;padding:3px;font-weight:700}#classItems button[aria-pressed=true]{color:white;background:#41643d;border-color:#2F4D2C}#classItems div{margin-top:6px}</style>
+                            <details id="classItems" open></details>
+                        </div>
+
+                        <!-- 영역 혼합 배정 바구니 -->
+                        <div id="v3-mix-cart-box" class="hidden bg-[#F2F7EE] border border-[#C3D6B8] rounded-xl p-3">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-extrabold text-[#2F4F27]">🧺 영역 혼합 배정 바구니 (<span id="v3-mix-cart-count">0</span>개 묶음)</span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="clearMixCart()" class="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">비우기</button>
+                                    <button type="button" onclick="deployMixCartToDate()"
+                                        class="px-3 py-1 rounded-lg bg-[#3B6631] hover:bg-[#2C4F24] text-white font-extrabold text-xs cursor-pointer">
+                                        🚀 혼합 수업 일괄 배포
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="v3-mix-cart-list" class="flex flex-wrap gap-1.5 text-xs"></div>
                         </div>
 
                         <button type="button" onclick="addLessonToDate()"
-                            class="w-full py-2.5 px-4 rounded-xl bg-[#C86D3B] hover:bg-[#B55F30] text-white font-jua text-base shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
-                            <span>➕</span> <span>이 날짜에 수업 추가(배포)하기</span>
+                            class="w-full py-2.5 px-4 rounded-xl bg-[#4D6E41] hover:bg-[#3C5832] text-white font-jua text-base shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
+                            <span>➕</span> <span>선택한 수업을 이 날짜에 배포하기</span>
                         </button>
                     </div>
 
-                    <!-- 우측: 구글 시트 연동 & 개설된 수업 목록 + QR 코드 바로 제시 -->
-                    <div class="md:col-span-5 bg-[#F6F4FB] border border-[#DDD7EE] rounded-2xl p-4 flex flex-col justify-between gap-3">
-                        <div class="flex flex-col gap-2.5">
+                    <!-- 우측: 배포된 수업 · 수업 복제 · 보관함 · QR (5칸) -->
+                    <div class="lg:col-span-5 flex flex-col gap-3">
+                        <div class="v3-desk-card p-3.5 bg-[#F8F5EC] flex flex-col gap-2.5">
                             <div class="flex items-center justify-between">
-                                <h4 class="font-jua text-lg text-[#3D352E]">2️⃣ 구글 시트 & QR 접속 코드</h4>
-                                <span id="hub-gas-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">미연결 (로컬 저장)</span>
+                                <h4 class="font-jua text-base text-[#3D352E]">📋 <span id="hub-deployed-date-label">오늘</span> 배포된 수업 (<span id="hub-deployed-count">0</span>개)</h4>
+                                <button type="button" onclick="openCloneLessonBox()"
+                                    class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#F3EBD9] border border-[#D4C2A5] text-[#6B4E2E] font-extrabold text-[11px] cursor-pointer">
+                                    📑 다른 날짜로 수업 복제
+                                </button>
                             </div>
 
-                            <div class="bg-white border border-[#D5CFE8] rounded-xl p-2.5">
-                                <label class="block text-[11px] font-bold text-[#524E82] mb-1">🌐 통합 서버 웹 앱 주소</label>
-                                <input id="hub-gas-url" type="url" oninput="onHubGasUrlInput(this.value)"
-                                    placeholder="https://script.google.com/macros/s/.../exec"
-                                    class="w-full px-2.5 py-1.5 rounded-lg bg-[#FDFBF7] border border-[#DECDB6] focus:border-[#68649C] focus:outline-none text-xs font-mono text-slate-700" />
+                            <!-- 수업 복제 미니 패널 -->
+                            <div id="v3-clone-box" class="hidden bg-white border border-[#D4C2A5] rounded-xl p-2.5 flex items-center gap-2">
+                                <span class="text-xs font-bold text-[#5C4E42] shrink-0">복제 대상 날짜:</span>
+                                <input id="v3-clone-target-date" type="date" class="px-2 py-1 rounded-lg border border-[#DECDB6] text-xs font-bold flex-1 min-w-0" />
+                                <button type="button" onclick="executeCloneLessons()"
+                                    class="px-3 py-1 rounded-lg bg-[#8C6842] text-white font-bold text-xs shrink-0 cursor-pointer">
+                                    복제 실행
+                                </button>
                             </div>
 
-                            <div class="flex items-center gap-2">
-<input type="password" id="server-key" autocomplete="off" placeholder="교사용 연결 키 (C2)" aria-label="교사용 연결 키" class="w-full min-w-0 p-2 border rounded-lg text-sm">
-<button type="button" class="shrink-0 bg-green-800 text-white px-3 py-2 rounded-lg" onclick="verifyTeacher()">연결 확인</button></div>
-                            <div class="bg-white border border-[#D5CFE8] rounded-xl p-2.5">
-                                <div class="flex items-center justify-between mb-1.5">
-                                    <span class="text-[11px] font-extrabold text-[#3D352E]">📋 <span id="hub-deployed-date-label">오늘</span> 개설된 수업 (<span id="hub-deployed-count">0</span>개)</span>
-                                </div>
-                                <div id="hub-deployed-list" class="flex flex-col gap-1.5 max-h-28 overflow-y-auto text-xs"></div>
-                            </div>
+                            <div id="hub-deployed-list" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto text-xs"></div>
 
-                            <!-- 학생 전용 접속 QR 코드 바로 제시 -->
-                            <div class="bg-white border border-[#D5CFE8] rounded-xl p-3 flex items-center gap-3">
-                                <div id="hub-qr-box" class="w-28 h-28 shrink-0 bg-white border border-slate-200 rounded-lg flex items-center justify-center p-1"></div>
+                            <!-- QR 코드 및 미리보기 -->
+                            <div class="bg-white border border-[#DFD1BA] rounded-xl p-3 flex items-center gap-3 mt-1">
+                                <div id="hub-qr-box" class="w-24 h-24 shrink-0 bg-white border border-slate-200 rounded-lg flex items-center justify-center p-1"></div>
                                 <div class="flex-1 min-w-0">
-                                    <div class="text-xs font-extrabold text-[#3D352E] mb-1">📱 학생 전용 접속 QR 코드</div>
+                                    <div class="text-xs font-extrabold text-[#3D352E] mb-1">📱 학생 접속 QR 코드</div>
                                     <p class="text-[11px] text-[#6E5D4F] leading-snug mb-2">
-                                        태블릿 카메라로 QR을 스캔하면 해당 날짜의 수업 선택 창으로 바로 입장합니다.
+                                        태블릿으로 스캔하면 오늘의 과제 목록으로 바로 입장합니다.
                                     </p>
                                     <button type="button" onclick="previewTodayStudentModal()"
                                         class="w-full py-1.5 px-3 rounded-lg bg-[#4B7432] hover:bg-[#3A5B25] text-white font-bold text-xs transition cursor-pointer">
@@ -392,39 +584,92 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- 교무실 비밀번호 변경 바 -->
-                <div class="bg-[#FAF4E8] border border-[#EADBC8] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs font-extrabold text-[#5C4E42]">🔐 교무실 비밀번호 변경:</span>
-                        <input id="hub-new-pwd-input" type="password" placeholder="새 비밀번호 (4자리 이상)"
-                            class="px-3 py-1.5 rounded-lg bg-white border border-[#DECDB6] text-xs font-bold text-[#3D352E] w-44" />
-                        <button type="button" onclick="saveHubTeacherPwd()"
-                            class="px-3.5 py-1.5 rounded-lg bg-[#3D352E] hover:bg-black text-white font-bold text-xs cursor-pointer">
-                            비밀번호 저장
-                        </button>
+                        <!-- 수업 보관함 (자주 쓰는 수업 묶음) -->
+                        <div class="v3-desk-card p-3.5 bg-[#FFFDF8]">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-jua text-base text-[#3D352E]">🔖 수업 보관함 (자주 쓰는 문제 묶음)</h4>
+                                <span id="v3-lib-count" class="text-[11px] font-bold text-[#8C6842]">0개 저장됨</span>
+                            </div>
+                            <div id="v3-lesson-library-list" class="flex flex-col gap-1.5 max-h-32 overflow-y-auto text-xs"></div>
+                        </div>
                     </div>
-                    <span class="text-[11px] font-semibold text-[#7A6B5D]">※ 구글 시트에 연결하면 날짜별 시트 탭으로 자동 기록됩니다.</span>
                 </div>
             </div>
 
-            <!-- 탭 2: 통합 학생 해결과정 모니터링 (학생번호순 최근활동 1개씩 + 클릭 시 누적기록 + 참여학생수 통계 + 도움필요 셀 색상) -->
-            <div id="hub-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4"><div style="background:#f3f7ed;border:1px solid #c2d5bc;padding:15px;border-radius:15px"><h3 class="font-jua text-xl">오늘의 과제 · 학생별 입장과 진행</h3><div id="attDate" style="margin:8px 0"></div>
-<div id="connectHere" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
-<input id="monitorKey" type="password" autocomplete="off" aria-label="교사용 연결 키 C2" placeholder="교사용 연결 키 (C2)" class="border rounded-lg p-2">
-<button type="button" class="bg-white border rounded-lg px-3" onclick="connectHereNow()">연결하고 조회</button></div><div id="attendance" aria-live="polite">교사용 연결 키(C2)를 입력하면 입장 명단이 표시됩니다.</div></div><details><summary>개인 연결 키로 동기화한 탐구 기록 · 놀이터</summary><div id="play-result" style="white-space:pre-line"></div><div id="bookMonitor"></div></details><h3>문항별 풀이 기록</h3>
-                <div class="flex flex-wrap items-center justify-between gap-3 bg-[#FDFBF7] border border-[#EADBC8] rounded-2xl p-3.5">
-                    <div class="flex items-center gap-4">
-                        <div class="bg-[#FAF4E8] border border-[#EADBC8] rounded-xl px-4 py-2">
+            <!-- ==================== [3] 👥 학급 관리 (학급별 학생 명단 등록 및 관리) ==================== -->
+            <div id="v3-panel-class" class="hidden p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <!-- 좌측: 학급 목록 및 새 학급 추가 -->
+                    <div class="md:col-span-4 v3-desk-card p-4 flex flex-col gap-3">
+                        <h4 class="font-jua text-lg text-[#3D352E]">🏫 내 학급 목록</h4>
+                        <div class="flex gap-1.5">
+                            <input id="v3-new-class-name" type="text" placeholder="예: 4학년 1반"
+                                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-[#DECDB6] text-xs font-bold" />
+                            <input id="v3-new-class-prefix" type="text" maxlength="2" placeholder="코드(예:41)"
+                                class="w-20 px-2.5 py-2 rounded-xl bg-white border border-[#DECDB6] text-xs font-bold text-center" />
+                            <button type="button" onclick="createV3Class()"
+                                class="px-3 py-2 rounded-xl bg-[#4D6E41] text-white font-bold text-xs shrink-0 cursor-pointer">
+                                추가
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-[#7A6B5D] leading-snug">
+                            ※ 학급 코드 2자리(예: 4학년 1반 → <strong>41</strong>)를 지정하면 학생번호(4101~4130)와 자동 연결됩니다.
+                        </p>
+                        <div id="v3-class-list-box" class="flex flex-col gap-2"></div>
+                    </div>
+
+                    <!-- 우측: 선택된 학급 학생 명단 편집 (1번~30번) -->
+                    <div class="md:col-span-8 v3-desk-card p-4 flex flex-col gap-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 id="v3-roster-title" class="font-jua text-lg text-[#3D352E]">4학년 1반 학생 명단 (30명)</h4>
+                                <p class="text-[11px] text-[#7A6B5D]">학생 이름을 입력한 뒤 [명단 저장]을 누르면 오늘의 교실 및 성장 기록에 반영됩니다.</p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="fillSampleRosterNames()"
+                                    class="px-3 py-1.5 rounded-xl bg-[#FAF4E8] hover:bg-[#EFE4D2] border border-[#DECDB6] text-[#6E5D4F] font-bold text-xs cursor-pointer">
+                                    ✨ 예시 이름 채우기
+                                </button>
+                                <button type="button" onclick="saveCurrentRoster()"
+                                    class="px-3.5 py-1.5 rounded-xl bg-[#4D6E41] hover:bg-[#3B5731] text-white font-extrabold text-xs cursor-pointer">
+                                    💾 명단 저장
+                                </button>
+                            </div>
+                        </div>
+                        <div id="v3-roster-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 max-h-[52vh] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== [4] 📊 수업 모니터링 (실시간 입장·진행·도움 요청 처리) ==================== -->
+            <div id="v3-panel-monitor" class="hidden p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div style="background:#f3f7ed;border:1px solid #c2d5bc;padding:15px;border-radius:15px">
+                    <h3 class="font-jua text-xl text-[#2F3B28]">오늘의 과제 · 학생별 입장과 진행</h3>
+                    <div id="attDate" style="margin:8px 0"></div>
+                    <div id="connectHere" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+                        <input id="monitorKey" type="password" autocomplete="off" aria-label="교사용 연결 키 C2" placeholder="교사용 연결 키 (C2)" class="border rounded-lg p-2 bg-white text-xs font-bold">
+                        <button type="button" class="bg-[#4D6E41] text-white font-bold text-xs rounded-lg px-3 py-2 cursor-pointer" onclick="connectHereNow()">연결하고 조회</button>
+                    </div>
+                    <div id="attendance" aria-live="polite" class="text-xs font-medium text-[#3D352E]">교사용 연결 키(C2)를 입력하면 입장 명단이 표시됩니다.</div>
+                </div>
+
+                <details class="v3-desk-card p-3 text-xs">
+                    <summary class="font-extrabold text-[#4D6E41] cursor-pointer">📖 개인 연결 키로 동기화한 탐구 기록 · 생각 놀이터 현황 보기</summary>
+                    <div id="play-result" style="white-space:pre-line" class="mt-2 text-[#5C4E42]"></div>
+                    <div id="bookMonitor" class="mt-2"></div>
+                </details>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 v3-desk-card p-3.5">
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <div class="bg-[#FAF4E8] border border-[#EADBC8] rounded-xl px-3.5 py-1.5">
                             <span class="text-xs font-bold text-[#7A6B5D] mr-2">풀이 기록 학생</span>
-                            <span id="hub-mon-students" class="font-jua text-2xl text-[#3D352E]">0명</span>
+                            <span id="hub-mon-students" class="font-jua text-xl text-[#3D352E]">0명</span>
                         </div>
-                        <div class="flex items-center gap-2 text-xs font-bold text-[#6E5D4F]">
-                            <span class="inline-block w-3 h-3 rounded-xs bg-rose-200 border border-rose-400"></span>
-                            <span>붉은색 표시 학생 = 도움 필요 (시도 5회 이상 또는 힌트 2회 이상)</span>
-                        </div>
+                        <label class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#B53838] bg-[#FFF4F4] border border-[#E8B5B5] px-3 py-1.5 rounded-xl cursor-pointer">
+                            <input id="v3-mon-help-only" type="checkbox" onchange="renderHubMonitorDashboard()" class="accent-rose-600">
+                            <span>🔴 미해결 도움 필요 학생만 보기</span>
+                        </label>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-1.5">
@@ -440,27 +685,242 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
                         </button>
                         <button type="button" onclick="clearHubLogs()"
                             class="px-3 py-1.5 rounded-xl bg-[#FDF0F0] hover:bg-[#F9E0E0] border border-[#ECCACA] text-[#A8383B] font-bold text-xs transition active:scale-95 cursor-pointer">
-                            🗑️ 문항별 기록 초기화
+                            🗑️ 기록 초기화
                         </button>
                     </div>
                 </div>
 
-                <div class="border border-[#EADBC8] rounded-2xl overflow-x-auto bg-white">
+                <div class="v3-desk-card overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr class="bg-[#FAF4E8] border-b border-[#EADBC8] text-[#5C4E42] font-bold">
-                                <th class="py-2.5 px-3">학생번호 (클릭 시 누적기록)</th>
+                                <th class="py-2.5 px-3">학생번호 (클릭 시 상세)</th>
                                 <th class="py-2.5 px-3">수업 날짜</th>
                                 <th class="py-2.5 px-3">최근 활동 (영역 · 주제 · 단계 · 문항)</th>
-                                <th class="py-2.5 px-3 text-center">상태</th>
+                                <th class="py-2.5 px-3 text-center">상태 (미해결 기준)</th>
                                 <th class="py-2.5 px-3 text-center">시도</th>
                                 <th class="py-2.5 px-3 text-center">힌트</th>
                                 <th class="py-2.5 px-3 text-center">누적 풀이</th>
-                                <th class="py-2.5 px-3">최근 활동 시각</th>
+                                <th class="py-2.5 px-3 text-center">지도 확인</th>
                             </tr>
                         </thead>
                         <tbody id="hub-mon-tbody" class="divide-y divide-[#F2E8D9]"></tbody>
                     </table>
+                </div>
+            </div>
+
+            <!-- ==================== [5] 📚 문항 분석 (정답률 · 난이도 · 오류 의심 문항 검토) ==================== -->
+            <div id="v3-panel-analysis" class="hidden p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="v3-desk-card p-3.5 flex flex-wrap items-center justify-between gap-3 bg-[#FBF7EE]">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="text-xs font-extrabold text-[#5C4E42]">영역 선택</label>
+                        <select id="v3-ana-series" onchange="onV3AnaSeriesChange()"
+                            class="px-3 py-1.5 rounded-xl bg-white border border-[#DECDB6] text-xs font-bold">
+                            <option value="all">전체 영역</option>
+                            <option value="shape">🧩 도형 탐험대</option>
+                            <option value="math">🔬 수리 연구소</option>
+                            <option value="logic">🕵️ 논리 탐정단</option>
+                        </select>
+                        <label class="text-xs font-extrabold text-[#5C4E42]">주제 필터</label>
+                        <select id="v3-ana-topic" onchange="renderV3ItemAnalysis()"
+                            class="px-3 py-1.5 rounded-xl bg-white border border-[#DECDB6] text-xs font-bold">
+                            <option value="all">전체 주제</option>
+                        </select>
+                        <label class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#B53838] ml-2 cursor-pointer">
+                            <input id="v3-ana-flag-only" type="checkbox" onchange="renderV3ItemAnalysis()" class="accent-rose-600">
+                            <span>🔴 검토·오류 의심 문항만 보기</span>
+                        </label>
+                    </div>
+                    <span class="text-[11px] font-bold text-[#7A6B5D]">※ 누적 풀이 로그 기반 자동 분석 (정답률 30% 미만 또는 평균 시도 5회↑ 자동 표시)</span>
+                </div>
+
+                <div class="v3-desk-card overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-[#FAF4E8] border-b border-[#EADBC8] text-[#5C4E42] font-bold">
+                                <th class="py-2.5 px-3">영역 · 주제 · 단계 · 문항</th>
+                                <th class="py-2.5 px-3 text-center">풀이 인원</th>
+                                <th class="py-2.5 px-3 text-center">정답률</th>
+                                <th class="py-2.5 px-3 text-center">평균 시도</th>
+                                <th class="py-2.5 px-3 text-center">평균 시간</th>
+                                <th class="py-2.5 px-3 text-center">힌트 사용률</th>
+                                <th class="py-2.5 px-3 text-center">자동 진단</th>
+                                <th class="py-2.5 px-3">교사 문항 검토 메모</th>
+                            </tr>
+                        </thead>
+                        <tbody id="v3-ana-tbody" class="divide-y divide-[#F2E8D9]"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ==================== [6] 🌱 성장 기록 (영역별 성취도 · 관찰 메모 · 상담용 출력) ==================== -->
+            <div id="v3-panel-growth" class="hidden p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="v3-desk-card p-3.5 flex flex-wrap items-center justify-between gap-3 bg-[#F4F8F1] no-print">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="text-xs font-extrabold text-[#3A4D32]">학급</label>
+                        <select id="v3-grw-class" onchange="onV3GrowthClassChange()"
+                            class="px-3 py-1.5 rounded-xl bg-white border border-[#C5D1BC] text-xs font-bold"></select>
+                        <label class="text-xs font-extrabold text-[#3A4D32]">학생 선택</label>
+                        <select id="v3-grw-student" onchange="renderV3GrowthProfile()"
+                            class="px-3 py-1.5 rounded-xl bg-white border border-[#C5D1BC] text-xs font-extrabold min-w-[150px]"></select>
+                    </div>
+                    <button type="button" onclick="window.print()"
+                        class="px-4 py-1.5 rounded-xl bg-[#4D6E41] hover:bg-[#3A5630] text-white font-extrabold text-xs flex items-center gap-1.5 cursor-pointer">
+                        <span>🖨️</span> <span>학부모 상담용 자료 인쇄</span>
+                    </button>
+                </div>
+
+                <!-- 인쇄 대상 영역 (#v3-print-area) -->
+                <div id="v3-print-area" class="v3-desk-card p-5 flex flex-col gap-4 bg-white">
+                    <div class="border-b-2 border-[#4D6E41] pb-3 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] font-extrabold text-[#4D6E41]">생각을 키워요 사고력 탐구 성장 리포트</span>
+                            <h4 id="v3-grw-header" class="font-jua text-2xl text-[#2F3B28] mt-0.5">4학년 1반 01번 학생 성장 기록</h4>
+                        </div>
+                        <span id="v3-grw-date-stamp" class="text-xs font-bold text-[#7A6B5D]"></span>
+                    </div>
+
+                    <!-- 3대 영역 성취도 + 과정 기반 보조 관찰 지표 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-[#FAF8F2] border border-[#E5DAC5] rounded-2xl p-4">
+                            <h5 class="font-jua text-base text-[#3D352E] mb-3">📊 3대 사고력 영역별 성취 현황</h5>
+                            <div id="v3-grw-bars" class="flex flex-col gap-3 text-xs"></div>
+                        </div>
+
+                        <div class="bg-[#F6F9F4] border border-[#D4E2CC] rounded-2xl p-4 flex flex-col justify-between">
+                            <div>
+                                <h5 class="font-jua text-base text-[#2F4726] mb-2">🔍 해결 과정 관찰 지표 (참고용)</h5>
+                                <div id="v3-grw-process-stats" class="grid grid-cols-2 gap-2.5 text-xs mt-2"></div>
+                            </div>
+                            <p class="text-[11px] text-[#687860] mt-3 leading-snug">
+                                ※ 재도전 해결 및 자유탐구 기록은 학생의 학습 과정을 이해하기 위한 보조 관찰 자료입니다.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 교사 수업 관찰 기록 누적 및 작성 -->
+                    <div class="bg-[#FFFDF8] border border-[#E5DAC5] rounded-2xl p-4">
+                        <h5 class="font-jua text-base text-[#3D352E] mb-2">📝 교사 수업 관찰 기록</h5>
+                        <div class="flex gap-2 mb-3 no-print">
+                            <input id="v3-grw-memo-input" type="text"
+                                placeholder="예: 여러 번의 시행착오를 거쳐 도형을 회전하는 규칙을 발견하고 스스로 문제를 해결함."
+                                onkeydown="if(event.key==='Enter') addV3StudentMemo()"
+                                class="flex-1 px-3 py-2 rounded-xl bg-[#FAF6EE] border border-[#DECDB6] text-xs font-medium" />
+                            <button type="button" onclick="addV3StudentMemo()"
+                                class="px-4 py-2 rounded-xl bg-[#8C6842] hover:bg-[#735332] text-white font-bold text-xs shrink-0 cursor-pointer">
+                                기록 추가
+                            </button>
+                        </div>
+                        <div id="v3-grw-memo-list" class="flex flex-col gap-2 text-xs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== [7] ⚙️ 환경 설정 (구글 시트 연동 · 비밀번호 · 백업/복원) ==================== -->
+            <div id="v3-panel-settings" class="hidden p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="v3-desk-card p-4 flex flex-col gap-3">
+                        <h4 class="font-jua text-lg text-[#3D352E]">🌐 Google Apps Script 서버 연동</h4>
+                        <div>
+                            <label class="block text-xs font-bold text-[#6E5D4F] mb-1">통합 서버 웹 앱 주소 (/exec)</label>
+                            <input id="hub-gas-url" type="url" oninput="onHubGasUrlInput(this.value)"
+                                placeholder="https://script.google.com/macros/s/.../exec"
+                                class="w-full px-3 py-2 rounded-xl bg-[#FDFBF7] border border-[#DECDB6] focus:border-[#4D6E41] focus:outline-none text-xs font-mono text-slate-700" />
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="password" id="server-key" autocomplete="off" placeholder="교사용 연결 키 (C2)" aria-label="교사용 연결 키"
+                                class="flex-1 min-w-0 px-3 py-2 border border-[#DECDB6] rounded-xl text-xs font-bold bg-white">
+                            <button type="button" onclick="verifyTeacher()"
+                                class="shrink-0 bg-[#4D6E41] hover:bg-[#3B5731] text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer">
+                                연결 확인
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-[#7A6B5D] leading-relaxed">
+                            ※ 학생 기기에서 학습 기록이 로컬에 먼저 저장된 후 묶음 전송되며, 교무실에서는 설정된 주기로 최신 기록을 동기화합니다.
+                        </p>
+                    </div>
+
+                    <div class="v3-desk-card p-4 flex flex-col gap-3">
+                        <h4 class="font-jua text-lg text-[#3D352E]">🔐 교무실 비밀번호 및 데이터 백업</h4>
+                        <div class="flex items-center gap-2">
+                            <input id="hub-new-pwd-input" type="password" placeholder="새 비밀번호 (4자리 이상)"
+                                class="flex-1 px-3 py-2 rounded-xl bg-white border border-[#DECDB6] text-xs font-bold text-[#3D352E]" />
+                            <button type="button" onclick="saveHubTeacherPwd()"
+                                class="px-4 py-2 rounded-xl bg-[#3D352E] hover:bg-black text-white font-bold text-xs cursor-pointer">
+                                비밀번호 저장
+                            </button>
+                        </div>
+                        <div class="border-t border-[#EADBC8] pt-3 flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="exportV3BackupJson()"
+                                class="px-3.5 py-2 rounded-xl bg-[#FAF4E8] hover:bg-[#EFE4D2] border border-[#DECDB6] text-[#5C4E42] font-bold text-xs cursor-pointer">
+                                💾 학급·관찰기록 백업 (JSON)
+                            </button>
+                            <label class="px-3.5 py-2 rounded-xl bg-[#EEF3E6] hover:bg-[#E1EBD4] border border-[#C2D4B6] text-[#36522C] font-bold text-xs cursor-pointer">
+                                📂 백업 파일 불러오기
+                                <input type="file" accept=".json" onchange="importV3BackupJson(event)" class="hidden" />
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== V3 학생 상세 풀이 & 피드백·관찰 메모 모달 ==================== -->
+    <div id="v3-student-detail-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-[#FFFDF8] border-2 border-[#8C6842] rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-[#F4EDE0] border-b border-[#D8C7AE] px-5 py-3.5 flex items-center justify-between">
+                <div>
+                    <span id="v3-det-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#E3EDE0] text-[#2F5226]">4학년 1반</span>
+                    <h4 id="v3-det-title" class="font-jua text-xl text-[#2F3B28] mt-0.5">01번 김○○ 학생 학습 상세</h4>
+                </div>
+                <button type="button" onclick="closeV3StudentDetailModal()"
+                    class="w-8 h-8 rounded-xl bg-white hover:bg-rose-50 border border-[#D8C7AE] text-[#6E5D4F] font-bold cursor-pointer">
+                    ✕
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-4">
+                <!-- 현재/최근 문항 요약 -->
+                <div id="v3-det-summary-box" class="bg-[#F8F5EC] border border-[#DFD1BA] rounded-2xl p-3.5 text-xs"></div>
+
+                <!-- 오늘 풀이 문항 목록 -->
+                <div>
+                    <h5 class="font-jua text-base text-[#3D352E] mb-2">📋 문항별 시도 · 힌트 · 해결 내역</h5>
+                    <div class="border border-[#E5DAC5] rounded-xl overflow-x-auto bg-white">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-[#FAF4E8] border-b border-[#EADBC8] text-[#5C4E42] font-bold">
+                                    <th class="py-2 px-2.5">영역 · 주제 · 문항</th>
+                                    <th class="py-2 px-2.5 text-center">상태</th>
+                                    <th class="py-2 px-2.5 text-center">시도</th>
+                                    <th class="py-2 px-2.5 text-center">힌트</th>
+                                    <th class="py-2 px-2.5 text-center">시간</th>
+                                </tr>
+                            </thead>
+                            <tbody id="v3-det-tbody" class="divide-y divide-[#F2E8D9]"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 교사 피드백 & 관찰 기록 즉시 입력 -->
+                <div class="bg-[#F3F8F0] border border-[#C6D9BC] rounded-2xl p-3.5 flex flex-col gap-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-extrabold text-[#2F4F27]">📝 교사 관찰 메모 & 개별 지도 기록</label>
+                        <button type="button" id="v3-det-ack-btn" onclick="acknowledgeStudentHelp()"
+                            class="hidden px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] cursor-pointer">
+                            ✅ 도움 지도 완료 표시
+                        </button>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="v3-det-memo-input" type="text" placeholder="학생의 사고 과정이나 개별 지도 내용을 메모하세요..."
+                            onkeydown="if(event.key==='Enter') saveV3DetailMemo()"
+                            class="flex-1 px-3 py-2 rounded-xl bg-white border border-[#C2D4B6] text-xs font-medium" />
+                        <button type="button" onclick="saveV3DetailMemo()"
+                            class="px-3.5 py-2 rounded-xl bg-[#4D6E41] text-white font-bold text-xs shrink-0 cursor-pointer">
+                            메모 저장
+                        </button>
+                    </div>
+                    <div id="v3-det-memos" class="flex flex-col gap-1 text-xs text-[#3D4F35]"></div>
                 </div>
             </div>
         </div>
@@ -1384,6 +1844,943 @@ async function fetchLessons(date){
             } else {
                 showToast('📲 Safari 상단 [공유(□↑)] 버튼을 누른 뒤 [홈 화면에 추가]를 선택하세요!');
             }
+        }
+
+    
+        /* =========================================================================
+         * 교무실 V3 확장 모듈 (오늘의 교실 · 수업 설계 · 학급 관리 · 문항 분석 · 성장 기록)
+         * ========================================================================= */
+        const V3_CLASSES_KEY = 'thinklab_v3_classes_v1';
+        const V3_LIBRARY_KEY = 'thinklab_v3_lesson_library_v1';
+        const V3_MEMOS_KEY = 'thinklab_v3_student_memos_v1';
+        const V3_ITEM_NOTES_KEY = 'thinklab_v3_item_notes_v1';
+        const V3_HELP_ACK_KEY = 'thinklab_v3_help_ack_v1';
+
+        let v3MixCart = [];
+        let v3SelectedClassId = null;
+        let v3ActiveDetailSid = null;
+
+        function loadV3Classes() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(V3_CLASSES_KEY) || 'null');
+                if (Array.isArray(raw) && raw.length > 0) return raw;
+            } catch (e) {}
+            const defaultStudents = {};
+            for (let i = 1; i <= 30; i++) {
+                const num = String(i).padStart(2, '0');
+                defaultStudents[`41${num}`] = '';
+            }
+            return [{ id: 'cls_41', name: '4학년 1반', prefix: '41', students: defaultStudents }];
+        }
+
+        function saveV3Classes(list) {
+            try { localStorage.setItem(V3_CLASSES_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function loadV3Library() {
+            try { return JSON.parse(localStorage.getItem(V3_LIBRARY_KEY) || '[]'); } catch (e) { return []; }
+        }
+        function saveV3Library(list) {
+            try { localStorage.setItem(V3_LIBRARY_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+
+        function loadV3Memos() {
+            try { return JSON.parse(localStorage.getItem(V3_MEMOS_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function saveV3Memos(obj) {
+            try { localStorage.setItem(V3_MEMOS_KEY, JSON.stringify(obj)); } catch (e) {}
+        }
+
+        function loadV3ItemNotes() {
+            try { return JSON.parse(localStorage.getItem(V3_ITEM_NOTES_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function saveV3ItemNotes(obj) {
+            try { localStorage.setItem(V3_ITEM_NOTES_KEY, JSON.stringify(obj)); } catch (e) {}
+        }
+
+        function loadV3HelpAck() {
+            try { return JSON.parse(localStorage.getItem(V3_HELP_ACK_KEY) || '{}'); } catch (e) { return {}; }
+        }
+        function saveV3HelpAck(obj) {
+            try { localStorage.setItem(V3_HELP_ACK_KEY, JSON.stringify(obj)); } catch (e) {}
+        }
+
+        // 미해결 문항 중심 '도움 필요' 판정 (이미 완료된 문항은 제외, 교사가 지도 확인 완료한 건 제외)
+        function isRecordNeedsHelp(rec, ackMap) {
+            if (!rec || rec.status === 'done') return false;
+            const ackKey = `${rec.studentId}_${rec.topicId}_${rec.levelIdx}_${rec.problemIdx}`;
+            if (ackMap && ackMap[ackKey] && ackMap[ackKey] >= (rec.attempts || 0)) return false;
+            return rec.status === 'help' || (rec.attempts || 0) >= 5 || (rec.hints || 0) >= 2;
+        }
+
+        // 기존 openHubTeacherModal & switchHubTeacherTab 확장
+        const _origOpenHubTeacherModal = openHubTeacherModal;
+        openHubTeacherModal = function(tabName = 'classroom') {
+            const targetTab = (tabName === 'assign') ? 'classroom' : tabName;
+            const gasInput = document.getElementById('hub-gas-url');
+            const savedGas = getHubGasUrl();
+            if (gasInput) gasInput.value = savedGas;
+            updateHubGasBadge(savedGas);
+
+            const dateInp = document.getElementById('hub-date-input');
+            if (dateInp && !dateInp.value) dateInp.value = getTodayStr();
+            const clsDateInp = document.getElementById('v3-cls-date');
+            if (clsDateInp && !clsDateInp.value) clsDateInp.value = getTodayStr();
+
+            onHubSeriesChange();
+            onHubDateChange();
+            populateV3ClassSelectors();
+            renderV3Library();
+            document.getElementById('hub-teacher-modal').classList.remove('hidden');
+            switchHubTeacherTab(targetTab);
+        };
+
+        switchHubTeacherTab = function(tabName) {
+            const tabs = ['classroom', 'assign', 'class', 'monitor', 'analysis', 'growth', 'settings'];
+            if (hubPollTimer) { clearInterval(hubPollTimer); hubPollTimer = null; }
+
+            tabs.forEach(t => {
+                const btn = document.getElementById(`v3-tab-${t}`);
+                const pan = document.getElementById(`v3-panel-${t}`);
+                if (btn) btn.classList.toggle('active', t === tabName);
+                if (pan) {
+                    if (t === tabName) pan.classList.remove('hidden');
+                    else pan.classList.add('hidden');
+                }
+            });
+
+            if (tabName === 'classroom') {
+                populateV3ClassSelectors();
+                renderV3ClassroomBoard();
+                if (getHubGasUrl() && adminKey) {
+                    syncHubLogsFromGas(false).then(() => renderV3ClassroomBoard());
+                    hubPollTimer = setInterval(() => syncHubLogsFromGas(false).then(() => renderV3ClassroomBoard()), 6000);
+                }
+            } else if (tabName === 'assign') {
+                renderHubQrCode();
+                renderV3Library();
+            } else if (tabName === 'class') {
+                renderV3ClassManager();
+            } else if (tabName === 'monitor') {
+                const monDate = document.getElementById('hub-mon-filter-date');
+                const attDate = el2('attDate');
+                if (attDate && monDate) { attDate.append(monDate); monDate.required = true; }
+                if (monDate && !monDate.value) monDate.value = document.getElementById('hub-date-input').value || getTodayStr();
+                renderHubMonitorDashboard();
+                if (getHubGasUrl() && adminKey) el2('attendance').textContent = '입장 기록을 불러오는 중…';
+                if (getHubGasUrl()) {
+                    syncHubLogsFromGas(false);
+                    hubPollTimer = setInterval(() => syncHubLogsFromGas(false), 6000);
+                }
+            } else if (tabName === 'analysis') {
+                initV3AnalysisFilters();
+                renderV3ItemAnalysis();
+            } else if (tabName === 'growth') {
+                populateV3ClassSelectors();
+                onV3GrowthClassChange();
+            }
+        };
+
+        /* -------------------- [1] 오늘의 교실 (6×5 학급 현황판) -------------------- */
+        function populateV3ClassSelectors() {
+            const classes = loadV3Classes();
+            if (!v3SelectedClassId || !classes.some(c => c.id === v3SelectedClassId)) {
+                v3SelectedClassId = classes[0].id;
+            }
+            ['v3-cls-select', 'v3-grw-class'].forEach(selId => {
+                const sel = document.getElementById(selId);
+                if (!sel) return;
+                sel.innerHTML = classes.map(c => `<option value="${c.id}" ${c.id === v3SelectedClassId ? 'selected' : ''}>${c.name}</option>`).join('');
+            });
+        }
+
+        function onV3ClassroomFilterChange() {
+            const sel = document.getElementById('v3-cls-select');
+            if (sel) v3SelectedClassId = sel.value;
+            renderV3ClassroomBoard();
+        }
+
+        async function syncV3ClassroomNow() {
+            if (!getHubGasUrl()) {
+                renderV3ClassroomBoard();
+                showToast('로컬 저장 데이터를 새로고침했습니다.');
+                return;
+            }
+            if (!adminKey) {
+                switchHubTeacherTab('settings');
+                showToast('⚙️ 환경 설정에서 교사용 연결 키(C2)를 먼저 입력해 주세요.');
+                return;
+            }
+            const dateVal = document.getElementById('v3-cls-date').value || getTodayStr();
+            document.getElementById('hub-mon-filter-date').value = dateVal;
+            await syncHubLogsFromGas(true);
+            renderV3ClassroomBoard();
+        }
+
+        function renderV3ClassroomBoard() {
+            const classes = loadV3Classes();
+            const cls = classes.find(c => c.id === v3SelectedClassId) || classes[0];
+            const dateVal = document.getElementById('v3-cls-date').value || getTodayStr();
+
+            const lessons = loadDeployedLessons().filter(l => l.date === dateVal);
+            const summaryEl = document.getElementById('v3-cls-lesson-summary');
+            let totalAssignedItems = 0;
+            lessons.forEach(l => { totalAssignedItems += Classroom.keys(l).length; });
+
+            if (lessons.length > 0) {
+                const titles = lessons.map(l => `${l.topicTitle}(${Classroom.label(l)})`).join(' · ');
+                summaryEl.textContent = `📚 오늘 배정: ${titles} (총 ${totalAssignedItems}문항)`;
+            } else {
+                summaryEl.textContent = `📅 ${dateVal} 날짜에 배정된 수업이 없습니다 (자유 탐구 기록 표시)`;
+            }
+
+            const allLogs = loadAllSeriesLogs().filter(l => (l.date || l.className || '').includes(dateVal));
+            const ackMap = loadV3HelpAck();
+
+            const studentKeys = Object.keys(cls.students).sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+            let cntJoined = 0, cntSolving = 0, cntDone = 0, cntHelp = 0, cntOffline = 0;
+
+            const gridEl = document.getElementById('v3-seat-grid');
+            gridEl.innerHTML = studentKeys.map((sid, idx) => {
+                const sName = cls.students[sid] || '';
+                const numLabel = String(idx + 1).padStart(2, '0');
+                const displayName = sName ? `${numLabel} ${sName}` : `${sid}번`;
+                const recs = allLogs.filter(r => String(r.studentId).trim() === sid);
+
+                let cardClass = 'v3-seat-card p-2.5 flex flex-col justify-between min-h-[74px]';
+                let badgeHtml = `<span class="text-[11px] font-bold text-[#7A746C]">⚪ 미접속</span>`;
+                let subInfo = `<span class="text-[10px] text-slate-400">대기 중</span>`;
+
+                if (recs.length === 0) {
+                    cntOffline++;
+                } else {
+                    cntJoined++;
+                    const doneCount = recs.filter(r => r.status === 'done').length;
+                    const denom = totalAssignedItems > 0 ? totalAssignedItems : recs.length;
+                    const hasUnresolvedHelp = recs.some(r => isRecordNeedsHelp(r, ackMap));
+                    const isAllDone = totalAssignedItems > 0 ? (doneCount >= totalAssignedItems) : recs.every(r => r.status === 'done');
+                    const latest = recs[recs.length - 1];
+
+                    if (hasUnresolvedHelp) {
+                        cntHelp++;
+                        cardClass += ' v3-seat-help';
+                        badgeHtml = `<span class="text-[11px] font-extrabold text-[#C22B2B]">🔴 도움 필요</span>`;
+                        subInfo = `<span class="text-[10px] font-bold text-[#A33030] truncate">${latest.topicTitle} ${latest.problemNum}번</span>`;
+                    } else if (isAllDone) {
+                        cntDone++;
+                        cardClass += ' v3-seat-done';
+                        badgeHtml = `<span class="text-[11px] font-extrabold text-[#236239]">🟢 완료</span>`;
+                        subInfo = `<span class="text-[10px] font-bold text-[#3C6E47]">${doneCount}/${denom}문항 해결</span>`;
+                    } else {
+                        cntSolving++;
+                        cardClass += ' v3-seat-active';
+                        badgeHtml = `<span class="text-[11px] font-extrabold text-[#27527A]">🔵 ${doneCount}/${denom}</span>`;
+                        subInfo = `<span class="text-[10px] text-[#4C6D8C] truncate">${latest.topicTitle} ${latest.problemNum}번</span>`;
+                    }
+                }
+
+                return `
+                    <div onclick="openV3StudentDetailModal('${sid}')" class="${cardClass}">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-xs font-extrabold text-[#2F3B28] truncate">${displayName}</span>
+                        </div>
+                        <div class="mt-1.5 flex flex-col gap-0.5">
+                            ${badgeHtml}
+                            ${subInfo}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('v3-stat-total').textContent = `${studentKeys.length}명`;
+            document.getElementById('v3-stat-joined').textContent = `${cntJoined}명`;
+            document.getElementById('v3-stat-solving').textContent = `${cntSolving}명`;
+            document.getElementById('v3-stat-done').textContent = `${cntDone}명`;
+            document.getElementById('v3-stat-help').textContent = `${cntHelp}명`;
+            document.getElementById('v3-stat-offline').textContent = `${cntOffline}명`;
+        }
+
+        function openV3StudentDetailModal(sid) {
+            v3ActiveDetailSid = sid;
+            const classes = loadV3Classes();
+            const cls = classes.find(c => c.id === v3SelectedClassId) || classes[0];
+            const sName = cls.students[sid] ? ` ${cls.students[sid]}` : '';
+            const dateVal = document.getElementById('v3-cls-date').value || getTodayStr();
+
+            document.getElementById('v3-det-badge').textContent = `${cls.name} · ${dateVal}`;
+            document.getElementById('v3-det-title').textContent = `🎒 ${sid}번${sName} 학생 학습 상세 기록`;
+
+            const recs = loadAllSeriesLogs().filter(r => String(r.studentId).trim() === sid && (r.date || r.className || '').includes(dateVal));
+            const ackMap = loadV3HelpAck();
+            const hasHelp = recs.some(r => isRecordNeedsHelp(r, ackMap));
+
+            const ackBtn = document.getElementById('v3-det-ack-btn');
+            if (hasHelp) ackBtn.classList.remove('hidden');
+            else ackBtn.classList.add('hidden');
+
+            const sumBox = document.getElementById('v3-det-summary-box');
+            if (recs.length === 0) {
+                sumBox.innerHTML = `<span class="text-[#7A6B5D] font-bold">해당 날짜에 기록된 풀이 데이터가 없습니다.</span>`;
+            } else {
+                const latest = recs[recs.length - 1];
+                const totalSec = recs.reduce((acc, r) => acc + (r.elapsedSec || 0), 0);
+                sumBox.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="font-extrabold text-[#2F4F27]">최근 활동 문항:</span>
+                            <span class="font-bold text-[#3D352E]">${latest.seriesLabel || ''} ${latest.topicTitle} · ${latest.levelTitle} · ${latest.problemNum}번</span>
+                        </div>
+                        <div class="font-bold text-[#6E5D4F]">총 풀이 문항 ${recs.length}건 · 누적 시간 ${Math.floor(totalSec / 60)}분 ${totalSec % 60}초</div>
+                    </div>
+                `;
+            }
+
+            const tbody = document.getElementById('v3-det-tbody');
+            if (recs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-slate-400">풀이 기록 없음</td></tr>`;
+            } else {
+                tbody.innerHTML = recs.map(r => {
+                    const helpFlag = isRecordNeedsHelp(r, ackMap);
+                    const stHtml = r.status === 'done'
+                        ? '<span class="text-emerald-700 font-bold">🟢 완료</span>'
+                        : helpFlag
+                            ? '<span class="text-rose-600 font-bold">🔴 도움필요</span>'
+                            : '<span class="text-amber-700 font-bold">🔵 풀이중</span>';
+                    return `
+                        <tr class="${helpFlag ? 'bg-rose-50/70' : ''}">
+                            <td class="py-2 px-2.5 font-bold text-[#3D352E]">${r.topicTitle} · ${r.levelTitle} · ${r.problemNum}번</td>
+                            <td class="py-2 px-2.5 text-center">${stHtml}</td>
+                            <td class="py-2 px-2.5 text-center font-bold">${r.attempts || 0}회</td>
+                            <td class="py-2 px-2.5 text-center">${r.hints || 0}회</td>
+                            <td class="py-2 px-2.5 text-center">${r.elapsedSec || 0}초</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            renderV3DetailMemos(sid);
+            document.getElementById('v3-student-detail-modal').classList.remove('hidden');
+        }
+
+        function closeV3StudentDetailModal() {
+            document.getElementById('v3-student-detail-modal').classList.add('hidden');
+            v3ActiveDetailSid = null;
+        }
+
+        function acknowledgeStudentHelp() {
+            if (!v3ActiveDetailSid) return;
+            const recs = loadAllSeriesLogs().filter(r => String(r.studentId).trim() === v3ActiveDetailSid);
+            const ackMap = loadV3HelpAck();
+            recs.forEach(r => {
+                if (r.status !== 'done') {
+                    const ackKey = `${r.studentId}_${r.topicId}_${r.levelIdx}_${r.problemIdx}`;
+                    ackMap[ackKey] = r.attempts || 1;
+                }
+            });
+            saveV3HelpAck(ackMap);
+            document.getElementById('v3-det-ack-btn').classList.add('hidden');
+            renderV3ClassroomBoard();
+            renderHubMonitorDashboard();
+            showToast('✅ 개별 지도 확인이 완료되어 도움 필요 표시가 해제되었습니다.');
+        }
+
+        function renderV3DetailMemos(sid) {
+            const memos = loadV3Memos()[sid] || [];
+            const box = document.getElementById('v3-det-memos');
+            if (memos.length === 0) {
+                box.innerHTML = `<span class="text-slate-400">아직 기록된 관찰 메모가 없습니다.</span>`;
+                return;
+            }
+            box.innerHTML = memos.slice().reverse().map(m => `
+                <div class="bg-white border border-[#D4E2CC] rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+                    <span>• ${m.text}</span>
+                    <span class="text-[10px] text-slate-400 shrink-0">${m.date}</span>
+                </div>
+            `).join('');
+        }
+
+        function saveV3DetailMemo() {
+            if (!v3ActiveDetailSid) return;
+            const inp = document.getElementById('v3-det-memo-input');
+            const txt = inp.value.trim();
+            if (!txt) return;
+            const allMemos = loadV3Memos();
+            if (!allMemos[v3ActiveDetailSid]) allMemos[v3ActiveDetailSid] = [];
+            allMemos[v3ActiveDetailSid].push({ date: getTodayStr(), text: txt });
+            saveV3Memos(allMemos);
+            inp.value = '';
+            renderV3DetailMemos(v3ActiveDetailSid);
+            showToast('📝 학생 관찰 메모가 저장되었습니다.');
+        }
+
+        /* -------------------- [2] 📅 수업 설계 확장 (혼합 바구니 · 수업 복제 · 보관함) -------------------- */
+        function buildCurrentDesignDraft() {
+            const seriesKey = document.getElementById('hub-series-select').value;
+            const tIdx = Number(document.getElementById('hub-topic-select').value) || 0;
+            const topicObj = HUB_CATALOG[seriesKey].topics[tIdx];
+            const levels = Array.from(document.querySelectorAll('.hub-level-chk:checked')).map(el => Number(el.value));
+            if (levels.length === 0) return null;
+            const chosen = Array.from(el2('classItems').querySelectorAll('.classItem[aria-pressed=true]'), b => b.value);
+            const items = chosen.length ? chosen : Classroom.all({ series: seriesKey, topicId: topicObj.id, levels });
+            return {
+                series: seriesKey,
+                seriesLabel: HUB_CATALOG[seriesKey].label,
+                topicId: topicObj.id,
+                file: topicObj.file,
+                topicTitle: topicObj.title,
+                levels,
+                items
+            };
+        }
+
+        function addCurrentToMixCart() {
+            const draft = buildCurrentDesignDraft();
+            if (!draft) { showToast('⚠️ 최소 1개 이상의 단계를 선택해 주세요!'); return; }
+            v3MixCart.push(draft);
+            renderV3MixCart();
+            showToast(`🧺 [${draft.topicTitle}] 과제를 혼합 바구니에 담았습니다!`);
+        }
+
+        function clearMixCart() {
+            v3MixCart = [];
+            renderV3MixCart();
+        }
+
+        function renderV3MixCart() {
+            const box = document.getElementById('v3-mix-cart-box');
+            const listEl = document.getElementById('v3-mix-cart-list');
+            document.getElementById('v3-mix-cart-count').textContent = v3MixCart.length;
+            if (v3MixCart.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            listEl.innerHTML = v3MixCart.map((d, i) => `
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#BBD0AE] font-bold text-[#2F4F27]">
+                    ${d.seriesLabel} ${d.topicTitle} (${d.items.length}문항)
+                    <button type="button" onclick="v3MixCart.splice(${i},1);renderV3MixCart()" class="text-rose-500 ml-1 cursor-pointer">✕</button>
+                </span>
+            `).join('');
+        }
+
+        async function deployMixCartToDate() {
+            if (v3MixCart.length === 0) return;
+            const dateVal = document.getElementById('hub-date-input').value || getTodayStr();
+            for (const draft of v3MixCart) {
+                const lesson = {
+                    ...draft,
+                    id: `${dateVal}_${draft.series}_${draft.topicId}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,5)}`,
+                    date: dateVal,
+                    createdAt: new Date().toLocaleTimeString('ko-KR', { hour12: false })
+                };
+                if (getHubGasUrl()) {
+                    try { await teacherRequest('save_lesson', { lesson }); serverSeq++; } catch (e) { showToast(e.message); return; }
+                }
+                saveDeployedLessons([...loadDeployedLessons(), lesson]);
+            }
+            v3MixCart = [];
+            renderV3MixCart();
+            renderDeployedLessonsList();
+            renderHubQrCode();
+            updateHeroBannerBadge();
+            showToast(`🚀 ${dateVal} 날짜에 영역 혼합 수업이 일괄 배포되었습니다!`);
+        }
+
+        function openCloneLessonBox() {
+            const box = document.getElementById('v3-clone-box');
+            box.classList.toggle('hidden');
+        }
+
+        async function executeCloneLessons() {
+            const srcDate = document.getElementById('hub-date-input').value || getTodayStr();
+            const targetDate = document.getElementById('v3-clone-target-date').value;
+            if (!targetDate) { showToast('⚠️ 복제할 대상 날짜를 선택해 주세요!'); return; }
+            if (srcDate === targetDate) { showToast('⚠️ 원본 날짜와 다른 날짜를 선택해 주세요!'); return; }
+            const srcLessons = loadDeployedLessons().filter(l => l.date === srcDate);
+            if (srcLessons.length === 0) { showToast('⚠️ 현재 날짜에 복제할 수업이 없습니다.'); return; }
+
+            for (const item of srcLessons) {
+                const cloned = {
+                    ...item,
+                    id: `${targetDate}_${item.series}_${item.topicId}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,5)}`,
+                    date: targetDate,
+                    createdAt: new Date().toLocaleTimeString('ko-KR', { hour12: false })
+                };
+                if (getHubGasUrl()) {
+                    try { await teacherRequest('save_lesson', { lesson: cloned }); serverSeq++; } catch (e) { showToast(e.message); return; }
+                }
+                saveDeployedLessons([...loadDeployedLessons(), cloned]);
+            }
+            document.getElementById('v3-clone-box').classList.add('hidden');
+            showToast(`📑 ${srcDate}의 수업 ${srcLessons.length}건을 ${targetDate}로 복제했습니다!`);
+        }
+
+        function saveCurrentDesignToLibrary() {
+            const draft = buildCurrentDesignDraft();
+            if (!draft) { showToast('⚠️ 저장할 단계와 문항을 선택해 주세요!'); return; }
+            const title = prompt('수업 보관함에 저장할 이름을 입력하세요:', `${draft.topicTitle} (${draft.items.length}문항)`);
+            if (!title) return;
+            const lib = loadV3Library();
+            lib.unshift({ id: Date.now().toString(36), title: title.trim(), draft });
+            saveV3Library(lib);
+            renderV3Library();
+            showToast('🔖 수업 보관함에 저장되었습니다!');
+        }
+
+        function renderV3Library() {
+            const lib = loadV3Library();
+            const countEl = document.getElementById('v3-lib-count');
+            const box = document.getElementById('v3-lesson-library-list');
+            if (!box) return;
+            if (countEl) countEl.textContent = `${lib.length}개 저장됨`;
+            if (lib.length === 0) {
+                box.innerHTML = `<div class="text-slate-400 text-center py-3">자주 쓰는 문제 구성을 [🔖 보관함 저장]으로 등록해 두세요.</div>`;
+                return;
+            }
+            box.innerHTML = lib.map((item, idx) => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#FAF6EE] border border-[#EADBC8]">
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-[#3D352E] truncate">${item.title}</div>
+                        <div class="text-[10px] text-[#7A6B5D]">${item.draft.seriesLabel} · ${item.draft.items.length}문항</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="deployLibraryItem(${idx})"
+                            class="px-2 py-1 rounded bg-[#4D6E41] text-white font-bold text-[10px] cursor-pointer">
+                            오늘 배포
+                        </button>
+                        <button type="button" onclick="removeLibraryItem(${idx})"
+                            class="px-1.5 py-1 rounded bg-rose-50 text-rose-600 font-bold text-[10px] cursor-pointer">
+                            삭제
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function deployLibraryItem(idx) {
+            const lib = loadV3Library();
+            const item = lib[idx];
+            if (!item) return;
+            const dateVal = document.getElementById('hub-date-input').value || getTodayStr();
+            const lesson = {
+                ...item.draft,
+                id: `${dateVal}_${item.draft.series}_${item.draft.topicId}_${Date.now().toString(36)}`,
+                date: dateVal,
+                createdAt: new Date().toLocaleTimeString('ko-KR', { hour12: false })
+            };
+            if (getHubGasUrl()) {
+                try { await teacherRequest('save_lesson', { lesson }); serverSeq++; } catch (e) { showToast(e.message); return; }
+            }
+            saveDeployedLessons([...loadDeployedLessons(), lesson]);
+            renderDeployedLessonsList();
+            renderHubQrCode();
+            updateHeroBannerBadge();
+            showToast(`✅ [${item.title}] 수업을 ${dateVal}에 배포했습니다!`);
+        }
+
+        function removeLibraryItem(idx) {
+            const lib = loadV3Library();
+            lib.splice(idx, 1);
+            saveV3Library(lib);
+            renderV3Library();
+        }
+
+        /* -------------------- [3] 👥 학급 관리 -------------------- */
+        function createV3Class() {
+            const nameInp = document.getElementById('v3-new-class-name');
+            const prefInp = document.getElementById('v3-new-class-prefix');
+            const name = nameInp.value.trim();
+            const prefix = prefInp.value.trim();
+            if (!name || !/^\d{2}$/.test(prefix)) {
+                showToast('⚠️ 학급명과 2자리 학급 코드(예: 42)를 입력해 주세요!');
+                return;
+            }
+            const classes = loadV3Classes();
+            const students = {};
+            for (let i = 1; i <= 30; i++) students[`${prefix}${String(i).padStart(2, '0')}`] = '';
+            const newCls = { id: `cls_${Date.now().toString(36)}`, name, prefix, students };
+            classes.push(newCls);
+            saveV3Classes(classes);
+            v3SelectedClassId = newCls.id;
+            nameInp.value = '';
+            prefInp.value = '';
+            renderV3ClassManager();
+            showToast(`🏫 [${name}] 학급이 추가되었습니다.`);
+        }
+
+        function renderV3ClassManager() {
+            const classes = loadV3Classes();
+            if (!v3SelectedClassId || !classes.some(c => c.id === v3SelectedClassId)) v3SelectedClassId = classes[0].id;
+            const activeCls = classes.find(c => c.id === v3SelectedClassId);
+
+            const listBox = document.getElementById('v3-class-list-box');
+            listBox.innerHTML = classes.map(c => `
+                <div onclick="v3SelectedClassId='${c.id}';renderV3ClassManager()"
+                    class="p-2.5 rounded-xl border cursor-pointer flex items-center justify-between ${c.id === v3SelectedClassId ? 'bg-[#EEF4EA] border-[#4D6E41] font-extrabold text-[#2F4A28]' : 'bg-white border-[#EADBC8] text-[#5C4E42]'}">
+                    <span class="text-xs">${c.name} (코드 ${c.prefix}XX)</span>
+                    ${classes.length > 1 ? `<button type="button" onclick="event.stopPropagation();deleteV3Class('${c.id}')" class="text-[11px] text-rose-500 hover:underline cursor-pointer">삭제</button>` : ''}
+                </div>
+            `).join('');
+
+            document.getElementById('v3-roster-title').textContent = `${activeCls.name} 학생 명단 (1번 ~ 30번)`;
+            const keys = Object.keys(activeCls.students).sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+            document.getElementById('v3-roster-grid').innerHTML = keys.map((sid, idx) => `
+                <div class="flex items-center gap-1.5 bg-[#FAF6EE] border border-[#E2D4BE] rounded-lg px-2 py-1.5">
+                    <span class="text-[11px] font-extrabold text-[#6E5D4F] shrink-0">${String(idx + 1).padStart(2, '0')} (${sid})</span>
+                    <input type="text" data-sid="${sid}" value="${activeCls.students[sid] || ''}" placeholder="이름"
+                        class="v3-roster-inp w-full min-w-0 bg-white border border-[#DECDB6] rounded px-1.5 py-0.5 text-xs font-bold text-[#2F3B28]" />
+                </div>
+            `).join('');
+        }
+
+        function deleteV3Class(cid) {
+            let classes = loadV3Classes().filter(c => c.id !== cid);
+            if (classes.length === 0) return;
+            saveV3Classes(classes);
+            v3SelectedClassId = classes[0].id;
+            renderV3ClassManager();
+        }
+
+        function fillSampleRosterNames() {
+            const sampleNames = ['김민준','이서연','박도윤','최지우','정하준','강서윤','윤예준','한지민','장시우','임하은','송주원','오수아','신지호','권지아','황준서','안서현','유현우','홍채원','전건우','고다은','문우진','양소율','손선우','배지유','조연우','백서아','허민재','남윤서','심유준','노아린'];
+            document.querySelectorAll('.v3-roster-inp').forEach((inp, idx) => {
+                if (!inp.value.trim() && sampleNames[idx]) inp.value = sampleNames[idx];
+            });
+        }
+
+        function saveCurrentRoster() {
+            const classes = loadV3Classes();
+            const activeCls = classes.find(c => c.id === v3SelectedClassId);
+            if (!activeCls) return;
+            document.querySelectorAll('.v3-roster-inp').forEach(inp => {
+                activeCls.students[inp.dataset.sid] = inp.value.trim();
+            });
+            saveV3Classes(classes);
+            populateV3ClassSelectors();
+            showToast(`💾 ${activeCls.name} 학생 명단이 저장되었습니다!`);
+        }
+
+        /* -------------------- [4] 📊 수업 모니터링 확장 (미해결 기준 연동) -------------------- */
+        const _origRenderHubMonitorDashboard = renderHubMonitorDashboard;
+        renderHubMonitorDashboard = function() {
+            if (!document.getElementById("hub-teacher-modal").classList.contains("hidden")) window.Book?.monitor();
+            const allLogs = loadAllSeriesLogs();
+            const filterDate = document.getElementById('hub-mon-filter-date').value;
+            const helpOnly = document.getElementById('v3-mon-help-only')?.checked;
+            const ackMap = loadV3HelpAck();
+
+            const logs = filterDate
+                ? allLogs.filter(l => (l.date || l.className || '').includes(filterDate))
+                : allLogs;
+
+            const byStudent = new Map();
+            logs.forEach(item => {
+                const sid = String(item.studentId || '').trim() || '미입력';
+                if (!byStudent.has(sid)) byStudent.set(sid, []);
+                byStudent.get(sid).push(item);
+            });
+
+            let sortedStudentIds = Array.from(byStudent.keys()).sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+            document.getElementById('hub-mon-students').textContent = getHubGasUrl() && remoteTasks === null ? '—' : `${sortedStudentIds.length}명`;
+
+            if (helpOnly) {
+                sortedStudentIds = sortedStudentIds.filter(sid => byStudent.get(sid).some(r => isRecordNeedsHelp(r, ackMap)));
+            }
+
+            const tbody = document.getElementById('hub-mon-tbody');
+            if (sortedStudentIds.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-[#8C7B6B] font-medium">표시할 학생 풀이 기록이 없습니다.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = sortedStudentIds.map(sid => {
+                const records = byStudent.get(sid);
+                const latest = records[records.length - 1];
+                const needsHelp = records.some(r => isRecordNeedsHelp(r, ackMap));
+                const doneCount = records.filter(r => r.status === 'done').length;
+
+                let statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🔵 풀이중</span>`;
+                if (latest.status === 'done' && !needsHelp) statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🟢 완료</span>`;
+                if (needsHelp) statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">🔴 미해결 도움</span>`;
+
+                const sLabel = latest.seriesLabel || (String(latest.topicId).startsWith('math_') ? '🔬 수리' : '🧩 도형');
+
+                return `
+                    <tr class="hover:bg-[#FDFBF7] transition">
+                        <td class="py-2.5 px-3 whitespace-nowrap ${needsHelp ? 'bg-rose-100 text-rose-800 font-black' : 'font-extrabold text-[#3D352E]'}">
+                            <button type="button" onclick="openStudentHistoryModal('${sid}')"
+                                class="underline decoration-dotted underline-offset-4 hover:text-[#4D6E41] cursor-pointer flex items-center gap-1">
+                                <span>${sid}번</span>
+                                <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-white/80 border border-black/10">상세</span>
+                            </button>
+                        </td>
+                        <td class="py-2.5 px-3 text-[#6E5D4F] whitespace-nowrap">${latest.date || latest.className || '-'}</td>
+                        <td class="py-2.5 px-3 font-bold text-[#3D352E] whitespace-nowrap">${sLabel} · ${latest.topicTitle} · ${latest.levelTitle} · ${latest.problemNum}번</td>
+                        <td class="py-2.5 px-3 text-center whitespace-nowrap">${statusBadge}</td>
+                        <td class="py-2.5 px-3 text-center font-bold">${latest.attempts || 0}회</td>
+                        <td class="py-2.5 px-3 text-center font-bold">${latest.hints || 0}회</td>
+                        <td class="py-2.5 px-3 text-center font-extrabold text-[#4B7432] whitespace-nowrap">${doneCount} / ${records.length}건</td>
+                        <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                            ${needsHelp ? `<button type="button" onclick="v3ActiveDetailSid='${sid}';acknowledgeStudentHelp()" class="px-2 py-1 rounded bg-rose-600 text-white font-bold text-[10px] cursor-pointer">지도 완료</button>` : `<span class="text-[#8C7B6B]">${latest.updatedAt || '-'}</span>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        /* -------------------- [5] 📚 문항 분석 -------------------- */
+        function initV3AnalysisFilters() {
+            const sVal = document.getElementById('v3-ana-series').value;
+            const tSel = document.getElementById('v3-ana-topic');
+            let topics = [];
+            if (sVal === 'all') {
+                topics = [...HUB_CATALOG.shape.topics, ...HUB_CATALOG.math.topics, ...HUB_CATALOG.logic.topics];
+            } else {
+                topics = HUB_CATALOG[sVal].topics;
+            }
+            tSel.innerHTML = `<option value="all">전체 주제</option>` + topics.map(t => `<option value="${t.title}">${t.title}</option>`).join('');
+        }
+
+        function onV3AnaSeriesChange() {
+            initV3AnalysisFilters();
+            renderV3ItemAnalysis();
+        }
+
+        function renderV3ItemAnalysis() {
+            const logs = loadAllSeriesLogs();
+            const sFilter = document.getElementById('v3-ana-series').value;
+            const tFilter = document.getElementById('v3-ana-topic').value;
+            const flagOnly = document.getElementById('v3-ana-flag-only').checked;
+            const notesMap = loadV3ItemNotes();
+
+            const itemMap = new Map();
+            logs.forEach(l => {
+                const sKey = l.series || (String(l.topicId).startsWith('math_') ? 'math' : 'shape');
+                if (sFilter !== 'all' && sKey !== sFilter) return;
+                if (tFilter !== 'all' && l.topicTitle !== tFilter) return;
+
+                const k = `${sKey}|${l.topicTitle}|${l.levelTitle}|${l.problemNum}`;
+                if (!itemMap.has(k)) {
+                    itemMap.set(k, {
+                        key: k,
+                        label: `${l.seriesLabel || ''} ${l.topicTitle} · ${l.levelTitle} · ${l.problemNum}번`,
+                        total: 0, done: 0, attemptsSum: 0, secSum: 0, hintUsed: 0
+                    });
+                }
+                const stat = itemMap.get(k);
+                stat.total++;
+                if (l.status === 'done') stat.done++;
+                stat.attemptsSum += (l.attempts || 1);
+                stat.secSum += (l.elapsedSec || 0);
+                if ((l.hints || 0) > 0) stat.hintUsed++;
+            });
+
+            let rows = Array.from(itemMap.values()).map(st => {
+                const passRate = Math.round((st.done / st.total) * 100);
+                const avgTry = (st.attemptsSum / st.total).toFixed(1);
+                const avgSec = Math.round(st.secSum / st.total);
+                const hintRate = Math.round((st.hintUsed / st.total) * 100);
+
+                let diagHtml = `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">적정</span>`;
+                let flagged = false;
+                if (st.total >= 2 && passRate === 0 && Number(avgTry) >= 5) {
+                    diagHtml = `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold">🔴 오류 의심</span>`;
+                    flagged = true;
+                } else if (passRate < 35 || Number(avgTry) >= 5 || hintRate >= 70) {
+                    diagHtml = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">🔴 검토 필요</span>`;
+                    flagged = true;
+                } else if (passRate >= 90 && Number(avgTry) <= 1.3) {
+                    diagHtml = `<span class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-bold">쉬움</span>`;
+                }
+                return { ...st, passRate, avgTry, avgSec, hintRate, diagHtml, flagged };
+            });
+
+            if (flagOnly) rows = rows.filter(r => r.flagged);
+
+            const tbody = document.getElementById('v3-ana-tbody');
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-[#8C7B6B] font-medium">분석할 누적 풀이 데이터가 아직 없습니다. 학생들이 문제를 풀면 자동으로 문항 통계가 집계됩니다.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(r => `
+                <tr class="${r.flagged ? 'bg-rose-50/40' : 'hover:bg-[#FDFBF7]'}">
+                    <td class="py-2.5 px-3 font-bold text-[#3D352E] whitespace-nowrap">${r.label}</td>
+                    <td class="py-2.5 px-3 text-center">${r.total}명</td>
+                    <td class="py-2.5 px-3 text-center font-extrabold ${r.passRate < 35 ? 'text-rose-600' : 'text-[#2F4F27]'}">${r.passRate}%</td>
+                    <td class="py-2.5 px-3 text-center font-bold">${r.avgTry}회</td>
+                    <td class="py-2.5 px-3 text-center">${r.avgSec}초</td>
+                    <td class="py-2.5 px-3 text-center">${r.hintRate}%</td>
+                    <td class="py-2.5 px-3 text-center whitespace-nowrap">${r.diagHtml}</td>
+                    <td class="py-2.5 px-3">
+                        <input type="text" value="${(notesMap[r.key] || '').replace(/"/g, '&quot;')}"
+                            onchange="saveV3ItemNote('${r.key}', this.value)"
+                            placeholder="검토 메모 입력 후 엔터..."
+                            class="w-full min-w-[160px] px-2 py-1 rounded bg-white border border-[#DECDB6] text-xs" />
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function saveV3ItemNote(key, val) {
+            const notes = loadV3ItemNotes();
+            notes[key] = val.trim();
+            saveV3ItemNotes(notes);
+            showToast('📚 문항 검토 메모가 저장되었습니다.');
+        }
+
+        /* -------------------- [6] 🌱 성장 기록 -------------------- */
+        function onV3GrowthClassChange() {
+            const clsId = document.getElementById('v3-grw-class').value;
+            const classes = loadV3Classes();
+            const cls = classes.find(c => c.id === clsId) || classes[0];
+            const sSel = document.getElementById('v3-grw-student');
+            const keys = Object.keys(cls.students).sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+            sSel.innerHTML = keys.map((sid, idx) => {
+                const nm = cls.students[sid] ? ` ${cls.students[sid]}` : '';
+                return `<option value="${sid}">${String(idx + 1).padStart(2, '0')}번 (${sid})${nm}</option>`;
+            }).join('');
+            renderV3GrowthProfile();
+        }
+
+        function renderV3GrowthProfile() {
+            const clsId = document.getElementById('v3-grw-class').value;
+            const classes = loadV3Classes();
+            const cls = classes.find(c => c.id === clsId) || classes[0];
+            const sid = document.getElementById('v3-grw-student').value;
+            const sName = cls.students[sid] ? ` ${cls.students[sid]}` : '';
+
+            document.getElementById('v3-grw-header').textContent = `${cls.name} · ${sid}번${sName} 학생 성장 기록`;
+            document.getElementById('v3-grw-date-stamp').textContent = `출력 기준일: ${getTodayStr()}`;
+
+            const recs = loadAllSeriesLogs().filter(r => String(r.studentId).trim() === sid);
+            const areas = [
+                { key: 'shape', name: '🧩 공간 감각 (도형 탐험대)', color: '#A87A51' },
+                { key: 'math', name: '🔬 수리 사고력 (수리 연구소)', color: '#D4A14A' },
+                { key: 'logic', name: '🕵️ 논리적 추론 (논리 탐정단)', color: '#4D6E41' }
+            ];
+
+            document.getElementById('v3-grw-bars').innerHTML = areas.map(a => {
+                const sub = recs.filter(r => (r.series || (String(r.topicId).startsWith('math_') ? 'math' : 'shape')) === a.key);
+                const done = sub.filter(r => r.status === 'done').length;
+                const pct = sub.length > 0 ? Math.round((done / sub.length) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between font-bold text-[#3D352E] mb-1">
+                            <span>${a.name}</span>
+                            <span>${done} / ${sub.length}문항 완료 (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-3 rounded-full bg-[#ECE5D5] overflow-hidden">
+                            <div style="width:${pct}%;background:${a.color}" class="h-full rounded-full transition-all"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const totalSolved = recs.filter(r => r.status === 'done').length;
+            const retrySolved = recs.filter(r => r.status === 'done' && (r.attempts || 1) >= 2).length;
+            const selfSolved = recs.filter(r => r.status === 'done' && (r.hints || 0) === 0).length;
+
+            document.getElementById('v3-grw-process-stats').innerHTML = `
+                <div class="bg-white border border-[#D4E2CC] rounded-xl p-2.5">
+                    <div class="text-[11px] text-[#5C6E54] font-bold">누적 해결 문항</div>
+                    <div class="font-jua text-xl text-[#2F4726] mt-0.5">${totalSolved}문항</div>
+                </div>
+                <div class="bg-white border border-[#D4E2CC] rounded-xl p-2.5">
+                    <div class="text-[11px] text-[#5C6E54] font-bold">재도전 끝 해결 (끈기 관찰)</div>
+                    <div class="font-jua text-xl text-[#2F4726] mt-0.5">${retrySolved}회</div>
+                </div>
+                <div class="bg-white border border-[#D4E2CC] rounded-xl p-2.5 col-span-2">
+                    <div class="text-[11px] text-[#5C6E54] font-bold">힌트 없이 스스로 해결한 문항</div>
+                    <div class="font-jua text-lg text-[#2F4726] mt-0.5">${selfSolved}문항</div>
+                </div>
+            `;
+
+            renderV3GrowthMemos(sid);
+        }
+
+        function renderV3GrowthMemos(sid) {
+            const memos = loadV3Memos()[sid] || [];
+            const box = document.getElementById('v3-grw-memo-list');
+            if (memos.length === 0) {
+                box.innerHTML = `<div class="text-slate-400 py-2">기록된 교사 관찰 메모가 없습니다. 위 입력창에서 학생의 사고 과정을 기록해 보세요.</div>`;
+                return;
+            }
+            box.innerHTML = memos.slice().reverse().map((m, revIdx) => {
+                const origIdx = memos.length - 1 - revIdx;
+                return `
+                    <div class="p-2.5 rounded-xl bg-[#FAF6EE] border border-[#E5DAC5] flex items-center justify-between gap-2">
+                        <span class="font-medium text-[#3D352E]">• [${m.date}] ${m.text}</span>
+                        <button type="button" onclick="deleteV3StudentMemo('${sid}', ${origIdx})" class="text-[11px] text-rose-500 hover:underline shrink-0 no-print cursor-pointer">삭제</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addV3StudentMemo() {
+            const sid = document.getElementById('v3-grw-student').value;
+            const inp = document.getElementById('v3-grw-memo-input');
+            const txt = inp.value.trim();
+            if (!sid || !txt) return;
+            const allMemos = loadV3Memos();
+            if (!allMemos[sid]) allMemos[sid] = [];
+            allMemos[sid].push({ date: getTodayStr(), text: txt });
+            saveV3Memos(allMemos);
+            inp.value = '';
+            renderV3GrowthMemos(sid);
+            showToast('📝 성장 기록에 관찰 내용이 추가되었습니다.');
+        }
+
+        function deleteV3StudentMemo(sid, idx) {
+            const allMemos = loadV3Memos();
+            if (allMemos[sid]) {
+                allMemos[sid].splice(idx, 1);
+                saveV3Memos(allMemos);
+                renderV3GrowthMemos(sid);
+            }
+        }
+
+        /* -------------------- [7] ⚙️ 백업/복원 -------------------- */
+        function exportV3BackupJson() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                classes: loadV3Classes(),
+                library: loadV3Library(),
+                memos: loadV3Memos(),
+                itemNotes: loadV3ItemNotes()
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `생각을키워요_교무실V3_백업_${getTodayStr()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('💾 교무실 V3 백업 파일이 다운로드되었습니다.');
+        }
+
+        function importV3BackupJson(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.classes) saveV3Classes(data.classes);
+                    if (data.library) saveV3Library(data.library);
+                    if (data.memos) saveV3Memos(data.memos);
+                    if (data.itemNotes) saveV3ItemNotes(data.itemNotes);
+                    populateV3ClassSelectors();
+                    renderV3ClassManager();
+                    renderV3Library();
+                    showToast('📂 백업 데이터를 성공적으로 복원했습니다!');
+                } catch (err) {
+                    showToast('⚠️ 올바른 백업 JSON 파일이 아닙니다.');
+                }
+            };
+            reader.readAsText(file);
         }
 
     </script>
