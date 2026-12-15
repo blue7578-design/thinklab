@@ -528,7 +528,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
                         <!-- 영역 혼합 배정 바구니 -->
                         <div id="v3-mix-cart-box" class="hidden bg-[#F2F7EE] border border-[#C3D6B8] rounded-xl p-3">
                             <div class="flex items-center justify-between mb-1.5">
-                                <span class="text-xs font-extrabold text-[#2F4F27]">🧺 영역 혼합 배정 바구니 (<span id="v3-mix-cart-count">0</span>개 묶음)</span>
+                                <span class="text-xs font-extrabold text-[#2F4F27]">🧺 영역 혼합 배정 바구니 (<span id="v3-mix-cart-count">0개 주제 · 총 0문항</span>)</span>
                                 <div class="flex items-center gap-2">
                                     <button type="button" onclick="clearMixCart()" class="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer">비우기</button>
                                     <button type="button" onclick="deployMixCartToDate()"
@@ -1371,14 +1371,16 @@ async function fetchLessons(date){
             const seriesKey = document.getElementById('hub-series-select').value;
             const tIdx = Number(document.getElementById('hub-topic-select').value) || 0;
             const topicObj = HUB_CATALOG[seriesKey].topics[tIdx];
-            const levels = Array.from(document.querySelectorAll('.hub-level-chk:checked')).map(el => Number(el.value));
-
-            if (levels.length === 0) {
-                showToast('⚠️ 최소 1개 이상의 단계를 선택해 주세요!');
-                return;
+            const chosen=Array.from(el2('classItems').querySelectorAll('.classItem[aria-pressed=true]'),b=>b.value);
+            let levels = Array.from(document.querySelectorAll('.hub-level-chk:checked')).map(el => Number(el.value));
+            if (chosen.length > 0 && levels.length === 0) {
+                levels = Array.from(new Set(chosen.map(v => Number(v.split('.')[0]) + (seriesKey === 'math' ? 1 : 0)))).sort((a, b) => a - b);
             }
 
-            const chosen=Array.from(el2('classItems').querySelectorAll('.classItem[aria-pressed=true]'),b=>b.value);
+            if (levels.length === 0 && chosen.length === 0) {
+                showToast('⚠️ 최소 1개 이상의 문항(또는 단계)을 선택해 주세요!');
+                return;
+            }
             const lesson = {
                 items:chosen.length?chosen:Classroom.all({series:seriesKey,topicId:topicObj.id,levels}),
                 id: `${dateVal}_${seriesKey}_${topicObj.id}_${Date.now().toString(36)}`,
@@ -2218,10 +2220,20 @@ async function fetchLessons(date){
             const seriesKey = document.getElementById('hub-series-select').value;
             const tIdx = Number(document.getElementById('hub-topic-select').value) || 0;
             const topicObj = HUB_CATALOG[seriesKey].topics[tIdx];
-            const levels = Array.from(document.querySelectorAll('.hub-level-chk:checked')).map(el => Number(el.value));
-            if (levels.length === 0) return null;
             const chosen = Array.from(el2('classItems').querySelectorAll('.classItem[aria-pressed=true]'), b => b.value);
+            let levels = Array.from(document.querySelectorAll('.hub-level-chk:checked')).map(el => Number(el.value));
+
+            if (chosen.length > 0) {
+                const derivedLevels = Array.from(new Set(chosen.map(v => Number(v.split('.')[0]) + (seriesKey === 'math' ? 1 : 0)))).sort((a, b) => a - b);
+                if (levels.length === 0) levels = derivedLevels;
+            }
+
+            if (levels.length === 0 && chosen.length === 0) return null;
             const items = chosen.length ? chosen : Classroom.all({ series: seriesKey, topicId: topicObj.id, levels });
+            const itemLabels = items.map(v => {
+                const [lv, idx] = v.split('.').map(Number);
+                return `${lv + 1}단계 ${idx + 1}번`;
+            });
             return {
                 series: seriesKey,
                 seriesLabel: HUB_CATALOG[seriesKey].label,
@@ -2229,16 +2241,58 @@ async function fetchLessons(date){
                 file: topicObj.file,
                 topicTitle: topicObj.title,
                 levels,
-                items
+                levelNames: levels.map(v => {
+                    const idx = seriesKey === 'math' ? v - 1 : v;
+                    return topicObj.levels[idx] || `${idx + 1}단계`;
+                }),
+                items,
+                itemLabels
             };
         }
 
         function addCurrentToMixCart() {
             const draft = buildCurrentDesignDraft();
-            if (!draft) { showToast('⚠️ 최소 1개 이상의 단계를 선택해 주세요!'); return; }
-            v3MixCart.push(draft);
+            if (!draft) { showToast('⚠️ 최소 1개 이상의 문항(또는 단계)을 선택해 주세요!'); return; }
+            const existingIdx = v3MixCart.findIndex(x => x.series === draft.series && String(x.topicId) === String(draft.topicId));
+            if (existingIdx !== -1) {
+                const mergedItems = Array.from(new Set([...v3MixCart[existingIdx].items, ...draft.items])).sort((a, b) => {
+                    const [la, ia] = a.split('.').map(Number);
+                    const [lb, ib] = b.split('.').map(Number);
+                    return la !== lb ? la - lb : ia - ib;
+                });
+                const mergedLevels = Array.from(new Set([...v3MixCart[existingIdx].levels, ...draft.levels])).sort((a, b) => a - b);
+                v3MixCart[existingIdx] = {
+                    ...v3MixCart[existingIdx],
+                    levels: mergedLevels,
+                    items: mergedItems,
+                    itemLabels: mergedItems.map(v => {
+                        const [lv, idx] = v.split('.').map(Number);
+                        return `${lv + 1}단계 ${idx + 1}번`;
+                    })
+                };
+                renderV3MixCart();
+                showToast(`🧺 [${draft.topicTitle}] 선택 문항이 기존 바구니 항목에 합쳐졌습니다! (총 ${mergedItems.length}문항)`);
+            } else {
+                v3MixCart.push(draft);
+                renderV3MixCart();
+                showToast(`🧺 [${draft.topicTitle}] ${draft.items.length}문항을 혼합 바구니에 담았습니다!`);
+            }
+        }
+
+        function removeSingleItemFromMixCart(cartIdx, itemKey) {
+            const entry = v3MixCart[cartIdx];
+            if (!entry) return;
+            entry.items = entry.items.filter(k => k !== itemKey);
+            if (entry.items.length === 0) {
+                v3MixCart.splice(cartIdx, 1);
+            } else {
+                entry.levels = Array.from(new Set(entry.items.map(v => Number(v.split('.')[0]) + (entry.series === 'math' ? 1 : 0)))).sort((a, b) => a - b);
+                entry.itemLabels = entry.items.map(v => {
+                    const [lv, idx] = v.split('.').map(Number);
+                    return `${lv + 1}단계 ${idx + 1}번`;
+                });
+            }
             renderV3MixCart();
-            showToast(`🧺 [${draft.topicTitle}] 과제를 혼합 바구니에 담았습니다!`);
         }
 
         function clearMixCart() {
@@ -2249,17 +2303,29 @@ async function fetchLessons(date){
         function renderV3MixCart() {
             const box = document.getElementById('v3-mix-cart-box');
             const listEl = document.getElementById('v3-mix-cart-list');
-            document.getElementById('v3-mix-cart-count').textContent = v3MixCart.length;
+            const totalItems = v3MixCart.reduce((acc, d) => acc + d.items.length, 0);
+            document.getElementById('v3-mix-cart-count').textContent = `${v3MixCart.length}개 주제 · 총 ${totalItems}문항`;
             if (v3MixCart.length === 0) {
                 box.classList.add('hidden');
                 return;
             }
             box.classList.remove('hidden');
             listEl.innerHTML = v3MixCart.map((d, i) => `
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#BBD0AE] font-bold text-[#2F4F27]">
-                    ${d.seriesLabel} ${d.topicTitle} (${d.items.length}문항)
-                    <button type="button" onclick="v3MixCart.splice(${i},1);renderV3MixCart()" class="text-rose-500 ml-1 cursor-pointer">✕</button>
-                </span>
+                <div class="w-full p-2 rounded-xl bg-white border border-[#BBD0AE] flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-[#2F4F27] text-xs">${d.seriesLabel} ${d.topicTitle} (${d.items.length}문항)</span>
+                        <button type="button" onclick="v3MixCart.splice(${i},1);renderV3MixCart()" class="text-[11px] font-bold text-rose-500 hover:underline cursor-pointer">주제 삭제</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                        ${d.items.map(itKey => {
+                            const [lv, idx] = itKey.split('.').map(Number);
+                            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F2F7EE] border border-[#CFE0C5] text-[11px] font-bold text-[#35542B]">
+                                ${lv + 1}단계 ${idx + 1}번
+                                <button type="button" onclick="removeSingleItemFromMixCart(${i}, '${itKey}')" class="text-rose-500 hover:text-rose-700 cursor-pointer">×</button>
+                            </span>`;
+                        }).join('')}
+                    </div>
+                </div>
             `).join('');
         }
 
