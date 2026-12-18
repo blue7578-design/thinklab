@@ -1,8 +1,16 @@
 // 생각을 키워요 PWA 서비스 워커
 // 수정 후 앱에 새 버전을 반영하려면 아래 CACHE_VERSION 숫자만 올려주세요 (예: v1 -> v2)
-const CACHE_VERSION = 'thinklab-math48-thinklab-main-1';
+const CACHE_VERSION = 'thinklab-main-watercolor-1';
 
 const CORE_ASSETS = [
+  './shape/banner.webp',
+  './images/treehouse.webp',
+  './math/banner.webp',
+  './images/clock.webp',
+  './logic/banner.webp',
+  './images/attic.webp',
+  './images/meadow.webp',
+
   './',
   './index.html',
   './tablet-board.js', './study.css', './study.js', './shape/guides.js', './logic/guides.js', './math/guides.js', './journal.js','./journal.js?v=21', './book.js', './book.css',
@@ -40,7 +48,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
-        keys.filter((key) => key.startsWith('thinking-series-') && key !== CACHE_VERSION).map((key) => caches.delete(key))
+        keys.filter((key) => (key.startsWith('thinking-series-') || key === 'thinklab-math48-thinklab-main-1' || key.startsWith('thinklab-main-watercolor-')) && key !== CACHE_VERSION).map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())
   );
