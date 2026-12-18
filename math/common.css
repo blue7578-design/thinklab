@@ -251,7 +251,10 @@ body.topic-workspace-body {
 
 .stage-tab-btn {
     flex: 1;
-    min-width: 68px;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
     border: 1px solid #E5DAC3;
     background: #FAF6EE;
     border-radius: 999px;
@@ -260,7 +263,7 @@ body.topic-workspace-body {
     font-weight: 800;
     color: #544630;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 .stage-tab-btn:hover:not(.active):not(.locked) {
     background: var(--brand-purple-soft);
@@ -759,3 +762,12 @@ body .study-tools > button {
 
 #lab-common-sidebar .stage-tabs-bar,#lab-common-sidebar .problem-num-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #lab-common-sidebar .stage-tabs-bar button{font-size:clamp(13px,1.7vh,16px)!important;letter-spacing:-.06em}
+
+/* Keep four touch targets on one row. Use two rows for narrow sidebars. */
+#lab-common-sidebar .stage-tabs-bar {
+    container-type: inline-size;
+    column-gap: 6px !important;
+}
+@container (max-width: 193px) {
+    #lab-common-sidebar .stage-tabs-bar > .stage-tab-btn {grid-column: span 2;}
+}
