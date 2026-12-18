@@ -182,7 +182,7 @@ body:has(#arcadeView[open]){overflow:hidden}
 <div class="hubcopy"><div class="hubname"><svg viewBox="0 0 48 48" stroke="#765734" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="#dea24c" d="M25 4 12 28h26Z"/><path fill="#84a8b2" d="M3 24l12-6 12 6v15l-12 6-12-6Z"/><path d="m3 24 12 6 12-6M15 30v15"/><circle fill="#d89075" cx="35" cy="34" r="10"/></svg><div><b>공간지각 · 기하 탐구</b><h3>도형 탐험대</h3></div></div>
 <p>도형을 옮기고 돌려 모양을 만들어요.</p><div class="hubgo">입장하기 <span>→</span></div></div></article>
 <article class="hubpanel hubcard" tabindex="0" role="button" aria-label="수리 연구소 입장하기" onclick="Book.enter('math')">
-<div class="hubart"><img alt="" src="images/card-math.png"><small>12개 주제 · 540문항</small></div>
+<div class="hubart"><img alt="" src="images/card-math.png"><small>12개 주제 · 576문항</small></div>
 <div class="hubcopy"><div class="hubname"><svg viewBox="0 0 48 48" stroke="#765734" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="#dbac54" d="M19 3h10l1 6 5 2 6-3 5 9-5 4v6l5 4-5 9-6-3-5 2-1 6H19l-1-6-5-2-6 3-5-9 5-4v-6l-5-4 5-9 6 3 5-2Z"/><circle cx="24" cy="24" r="10" fill="#fff5d8"/></svg><div><b>창의 연산 · 대수 추리</b><h3>수리 연구소</h3></div></div>
 <p>수와 연산에 숨은 규칙을 찾아요.</p><div class="hubgo">입장하기 <span>→</span></div></div></article>
 <article class="hubpanel hubcard" tabindex="0" role="button" aria-label="논리 탐정단 입장하기" onclick="Book.enter('logic')">
@@ -1036,18 +1036,18 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
                 label: '🔬 수리 연구소',
                 folder: 'math',
                 topics: [
-                    { id: '1', file: 'topic1.html', title: '1. 고장 난 계산기', levels: ['1단계: 기초 탐색 (초2~3)', '2단계: 구조 확장 (초3~4)', '3단계: 창의 심화 (초5~6)'] },
-                    { id: '2', file: 'topic2.html', title: '2. 연산 징검다리', levels: ['1단계: 기초 탐색 (초2~3)', '2단계: 구조 확장 (초3~4)', '3단계: 창의 심화 (초5~6)'] },
-                    { id: '3', file: 'topic3.html', title: '3. 반쪽 피자 조각 가게', levels: ['1단계: 기초 탐색 (초3~4)', '2단계: 구조 확장 (초4~5)', '3단계: 창의 심화 (초5~6)'] },
-                    { id: '4', file: 'topic4.html', title: '4. 덧셈 피라미드', levels: ['1단계: 기초 탐색 (초2~3)', '2단계: 구조 확장 (초3~4)', '3단계: 창의 심화 (초5~6)'] },
-                    { id: '5', file: 'topic5.html', title: '5. 비밀 계산 기계', levels: ['1단계: 기초 탐색 (초2~3)', '2단계: 구조 확장 (초3~4)', '3단계: 창의 심화 (초5~6)'] },
-                    { id: '6', file: 'topic6.html', title: '6. 수수께끼 블록 저울', levels: ['1단계: 기초 탐색 (초2~3)', '2단계: 구조 확장 (초3~4)', '3단계: 창의 심화 (초5~6)'] },
-                    { id: '7', file: 'topic7.html', title: '7. 황금비율 마법삼각형', levels: ['1단계: 기초 탐색 (초2~3)', '2단계: 구조 확장 (초3~4)', '3단계: 창의 심화 (초5~6)'] },
-                    { id: '8', file: 'topic8.html', title: '8. 세 꼭짓점의 비밀', levels: ['1단계: 기초 탐색 (초2~3)', '2단계: 구조 확장 (초3~4)', '3단계: 창의 심화 (초5~6)'] },
-                    { id: '9', file: 'topic9.html', title: '9. 가나다 판별기', levels: ['1단계: 기초 탐색 (초3~4)', '2단계: 구조 확장 (초4~5)', '3단계: 창의 심화 (초5~6)'] },
-                    { id: '10', file: 'topic10.html', title: '10. 네모 창문 숫자 암호', levels: ['1단계: 기초 탐색 (초2~3)', '2단계: 구조 확장 (초3~4)', '3단계: 창의 심화 (초5~6)'] },
-                    { id: '11', file: 'topic11.html', title: '11. 수배열 마방진', levels: ['1단계: 기초 탐색 (초2~3)', '2단계: 구조 확장 (초3~4)', '3단계: 창의 심화 (초5~6)'] },
-                    { id: '12', file: 'topic12.html', title: '12. 비밀 금고의 자물쇠', levels: ['1단계: 기초 탐색 (초3~4)', '2단계: 구조 확장 (초4~5)', '3단계: 창의 심화 (초5~6)'] }
+                    { id: '1', file: 'topic1.html', title: '1. 고장 난 계산기', levels: ['1단계','2단계','3단계','4단계'] },
+                    { id: '2', file: 'topic2.html', title: '2. 연산 징검다리', levels: ['1단계','2단계','3단계','4단계'] },
+                    { id: '3', file: 'topic3.html', title: '3. 반쪽 피자 조각 가게', levels: ['1단계','2단계','3단계','4단계'] },
+                    { id: '4', file: 'topic4.html', title: '4. 덧셈 피라미드', levels: ['1단계','2단계','3단계','4단계'] },
+                    { id: '5', file: 'topic5.html', title: '5. 비밀 계산 기계', levels: ['1단계','2단계','3단계','4단계'] },
+                    { id: '6', file: 'topic6.html', title: '6. 수수께끼 블록 저울', levels: ['1단계','2단계','3단계','4단계'] },
+                    { id: '7', file: 'topic7.html', title: '7. 황금비율 마법삼각형', levels: ['1단계','2단계','3단계','4단계'] },
+                    { id: '8', file: 'topic8.html', title: '8. 세 꼭짓점의 비밀', levels: ['1단계','2단계','3단계','4단계'] },
+                    { id: '9', file: 'topic9.html', title: '9. 가나다 판별기', levels: ['1단계','2단계','3단계','4단계'] },
+                    { id: '10', file: 'topic10.html', title: '10. 네모 창문 숫자 암호', levels: ['1단계','2단계','3단계','4단계'] },
+                    { id: '11', file: 'topic11.html', title: '11. 수배열 마방진', levels: ['1단계','2단계','3단계','4단계'] },
+                    { id: '12', file: 'topic12.html', title: '12. 비밀 금고의 자물쇠', levels: ['1단계','2단계','3단계','4단계'] }
                 ]
             },
             logic: {

@@ -1,6 +1,6 @@
 // 생각을 키워요 PWA 서비스 워커
 // 수정 후 앱에 새 버전을 반영하려면 아래 CACHE_VERSION 숫자만 올려주세요 (예: v1 -> v2)
-const CACHE_VERSION = 'thinking-series-class-v21';
+const CACHE_VERSION = 'thinklab-math48-thinklab-main-1';
 
 const CORE_ASSETS = [
   './',

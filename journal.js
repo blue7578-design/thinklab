@@ -1,3 +1,47 @@
+// 2026.12 수리 연구소. 이전 번호와 새 번호는 0부터 센다.
+window.MathProgress48=(()=>{
+ const order=[null,[1,2,3,4,5,6,7,8,9,10,11,12,0,13,14,15,31,32,33,34,35,16,17,18,0,19,20,21,22,23,24,25,26,27,28,29,30,36,37,38,39,40,41,42,43,44,45,0],[12,13,15,2,11,14,1,7,8,9,10,3,0,4,5,6,30,19,27,28,29,20,21,22,0,16,17,18,23,24,25,26,36,37,38,39,40,41,42,43,33,34,32,35,44,45,31,0],[1,2,3,4,5,6,7,8,9,10,11,12,0,13,14,15,16,17,18,19,20,21,22,23,0,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,0],[1,2,3,4,5,6,7,8,9,10,11,12,0,13,14,15,16,17,18,19,20,21,22,23,0,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,0],[1,2,3,4,5,6,7,8,9,10,11,12,0,13,14,15,16,17,18,19,20,21,22,23,0,24,25,31,32,36,37,38,39,40,41,42,33,34,35,43,44,45,26,27,28,29,30,0],[1,2,3,4,5,6,7,8,9,10,11,12,0,13,14,15,16,17,18,19,20,31,32,33,0,34,35,21,22,23,24,25,26,27,28,29,30,36,37,38,39,40,41,42,43,44,45,0],[1,2,3,4,5,6,7,8,9,10,11,12,0,13,14,15,21,22,23,24,25,31,32,33,0,34,35,16,17,18,19,20,26,27,28,29,30,36,37,38,39,40,41,42,43,44,45,0],[1,2,3,4,5,6,7,8,9,10,11,12,0,13,14,15,16,17,18,19,20,21,22,23,0,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,0],[1,2,3,4,5,6,7,8,9,10,11,12,0,13,14,15,16,17,18,19,20,26,27,30,0,21,22,23,24,25,28,29,36,37,38,39,40,31,32,33,34,35,41,42,43,44,45,0],[1,2,3,4,5,6,7,8,9,10,11,12,0,13,14,15,16,17,18,19,20,21,22,23,0,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,0],[1,2,3,4,5,6,7,8,9,10,11,12,0,13,14,15,16,17,18,19,20,21,22,23,0,24,25,36,37,38,26,27,28,29,30,31,32,33,34,35,39,40,41,42,43,44,45,0],[1,2,3,4,5,6,7,8,9,10,11,12,0,13,14,15,16,17,18,19,20,21,22,23,0,24,25,26,27,28,29,30,31,32,33,34,35,36,37,41,42,43,38,39,40,44,45,0]];
+ function target(t,l,p){
+  if(!order[t]||l<0||l>=3||p<0||p>=15)return null;
+  const i=order[t].indexOf(l*15+Number(p)+1);
+  return i<0?null:[Math.floor(i/12),i%12];
+ }
+ function row(r){
+  if(r?.a!=='math'||r.mathRev===48)return r;
+  const pos=target(r.t,r.l,r.p);
+  if(pos){r.previousMathLevel=Number(r.l);r.previousMathItem=Number(r.p);[r.l,r.p]=pos;r.mathRev=48;if(r.levels)r.levels=String(r.l+1)}
+  return r;
+ }
+ function read(data){Object.values(data).forEach(row);return data}
+ function scope(k){
+  if(!k.startsWith('math_lab_platform_v5_225_grade3'))return k;
+  const dest=k.replace('v5_225_grade3','v6_576_grade4');
+  if(localStorage.getItem(dest)!==null)return dest;
+  const raw=localStorage.getItem(k);
+  if(raw)try{
+   const obj=JSON.parse(raw);
+   obj.completedByTopic={};
+   for(let t=1;t<=12;t++){
+    const st=obj['t'+t]||{}, counts=obj.completedByTopic[t]=[0,0,0,0];
+    for(const [prop,map] of Object.entries(st)){
+     if(!map||typeof map!=='object'||Array.isArray(map))continue;
+     const out={};
+     for(const [key,v] of Object.entries(map)){
+      const m=key.match(/^([123])-(\d+)$/);
+      const pos=m&&target(t,m[1]-1,+m[2]);
+      if(!pos){out[key]=v;continue}
+      const [l,p]=pos;out[(l+1)+'-'+p]=v;
+      if(prop==='solvedMap'&&v)counts[l]++;
+     }
+     st[prop]=out;
+    }
+   }
+   localStorage.setItem(dest,JSON.stringify(obj));
+  }catch(e){console.warn('이전 수리 기록 보관 중',e)}
+  return dest;
+ }
+ return {scope,row,read,target};
+})();
 // 한 학년도의 학생별 기록. 동일 날짜·활동·문항의 재도전은 한 행에 누적한다.
 window.Journal=(()=>{
  const ls=localStorage, key='thinking_series_student_num_v1', q=new URLSearchParams(location.search);
@@ -11,8 +55,8 @@ window.Journal=(()=>{
  function sid(){const id=ls.getItem(key);return /^\d{4}$/.test(id)?id:''}
  if(assigned&&!preview&&/^\d{4}$/.test(q.get('sid')))login(q.get('sid'));
  const id=preview?'':sid(), prefix='book6:'+year+':', free=!!id&&!assigned;
- const scope=k=>preview?k+':preview':id?k+':'+year+':'+id:k;
- const read=(s=sid())=>JSON.parse(ls.getItem(prefix+s)||'{}');
+ const scope=k=>MathProgress48.scope(preview?k+':preview':id?k+':'+year+':'+id:k);
+ const read=(s=sid())=>MathProgress48.read(JSON.parse(ls.getItem(prefix+s)||'{}'));
  const device=ls.bookDevice ||= Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16)).join('-');
  const mode=assigned?'task':'free', lesson=assigned?(q.get('lessonId')||q.get('date')||'task'):'';
  let active, start=0, ready=false, lastTry=0, lastWin=0, timer;
@@ -30,14 +74,14 @@ window.Journal=(()=>{
    const rows=await remote({sid:s,secret:ls[token(s)],rows:entries.map(([k,r])=>[k,{...r,dirty:false}]),pull});
    const data=read(s);
    for(const [k,r] of entries)if(data[k]?.at===r.at)data[k].dirty=false;
-   for(const [k,r] of rows||[])if(!data[k]||r.at>data[k].at)data[k]=r;
+   for(const [k,r] of rows||[])if(!data[k]||r.at>data[k].at)data[k]=MathProgress48.row(r);
    ls.setItem(prefix+s,JSON.stringify(data));ls[state]='동기화 완료';
   }catch(e){ls[state]='기기 저장 · 연결 재시도 필요'}
  }
  function celebrate(data,l){
-  const n=area==='shape'?Object.values(ShapeCatalog.counts)[topic-1][l]:area==='math'?15:12;
+  const n=area==='shape'?Object.values(ShapeCatalog.counts)[topic-1][l]:12;
   const completed=new Set(Object.values(data).filter(r=>r.a===area&&r.t===topic&&r.l===l&&r.done).map(r=>r.p));
-  const key='won:'+year+':'+id+':'+area+':'+topic+':'+l;
+  const key=(area==='math'?'won48:':'won:')+year+':'+id+':'+area+':'+topic+':'+l;
   if(completed.size!==n||ls[key])return;
   ls[key]='1';
   const notice=document.createElement('div');
@@ -52,9 +96,9 @@ window.Journal=(()=>{
   const seconds=start?Math.max(0,Math.round((now-start)/1000)):0;
   start=document.hidden?0:now;
   const update=(n,twin)=>{
-   const k=[device,date,mode,lesson,area,topic,l,n].join('|');
+   const k=[device,date,mode,lesson,area,topic,l,n].join('|')+(area==='math'?'|m48':'');
    const r=data[k] ||= {date,mode,lesson,levels:q.get("levels"),taskDate:q.get("date"),a:area,t:topic,l,p:n,tries:0,hints:0,resets:0,sec:0,done:false};
-   r.at=now-(twin?1:0);r.dirty=true;
+   if(area==='math')r.mathRev=48; r.at=now-(twin?1:0);r.dirty=true;
    if(!twin){
     r.sec+=seconds;
     if(type==='attempt'){r.tries++;lastTry=now}
@@ -93,7 +137,7 @@ window.Journal=(()=>{
     if(area==='math')window['selectT'+topic+'Problem'](l+1,p);
     if(area==='logic'){selectStage(l);selectProblem(p)}
     if(area==='shape')loadTopicProblemByIndex(l,p,false);
-   }else if(q.has('item')&&Number.isInteger(L)&&Number.isInteger(P)&&L>=0&&L<4&&P>=0&&P<100){
+   }else if(q.has('item')&&Number.isInteger(L)&&Number.isInteger(P)&&L>=0&&L<4&&P>=0&&P<(area==='math'?12:100)){
     const stage=document.querySelectorAll('#level-tabs button,#wsStageButtons button,.stage-tabs-bar button')[L];
     if(stage&&!stage.disabled)stage.click();
     if(area==='math')MathLabCommon.closeStrategyModal();else closeStageGuideModal();
@@ -112,7 +156,7 @@ window.Classroom=(()=>{
  const J=window.Journal,ls=localStorage,q=new URLSearchParams(location.search),counts={"brick":[12,12,12,12],"sutile":[12,12,12,12],"tetromino":[12,12,12,12],"pentomino":[12,12,12,6],"geoboard":[12,12,12,12],"mirror":[12,12,12,12],"rotate":[12,12,4,12],"congruent":[12,12,12,12],"perimeter":[12,12,16,12],"area":[12,12,12,12],"cube":[12,12,12,12],"net":[12,12,12,12]};
  const pairs=[[1,0,3,2,5,4,7,6,9,8,11,10],[1,0,3,2],[],[null,null,null,4,3,null,null,null,null,10,9]];
  const offset=x=>+(x.series==='math');
- const size=(x,l)=>x.series==='math'?15:x.series==='logic'?12:counts[x.topicId][l];
+ const size=(x,l)=>x.series==='math'?12:x.series==='logic'?12:counts[x.topicId][l];
  const all=x=>x.levels.flatMap(n=>{const l=n-offset(x);return Array.from({length:size(x,l)},(_,i)=>l+'.'+i)});
  const keys=x=>x.items||all(x);
  function label(x){return x.levels.map(n=>{

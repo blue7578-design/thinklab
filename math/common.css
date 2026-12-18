@@ -756,3 +756,6 @@ body .study-tools > button {
  #t11MagicBoard .grid-cols-4 {grid-template-columns:repeat(4,minmax(0,1fr));}
  #t11MagicBoard .grid-rows-4 {grid-template-rows:repeat(4,minmax(0,1fr));}
 }
+
+#lab-common-sidebar .stage-tabs-bar,#lab-common-sidebar .problem-num-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#lab-common-sidebar .stage-tabs-bar button{font-size:clamp(13px,1.7vh,16px)!important;letter-spacing:-.06em}

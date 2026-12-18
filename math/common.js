@@ -4,7 +4,7 @@
  * - 좌측 사이드바: 짙은 보라(#7C4EC6) & 톤 다운된 라벤더(#F3EEFC) 일관성 적용
  * - 규칙과 전략 모달 (단계 첫 진입 시 자동 오픈 + 좌측 사이드바 버튼)
  * - 1-1 형식 문제 번호 표기 및 학년 표기 제거
- * - 마지막 단계(3단계) 마지막 문제(15번) 완료 모달 [🏠 메인으로] 버튼 지원
+ * - 마지막 단계(4단계) 마지막 문제(12번) 완료 모달 [🏠 메인으로] 버튼 지원
  * ========================================================================= */
 
 const MATH_TOPICS_META = [
@@ -13,8 +13,8 @@ const MATH_TOPICS_META = [
         categoryName: "창의 연산",
         title: "고장 난 계산기",
         description: "켜진 숫자와 연산 버튼만 한 번씩 눌러 목표 숫자를 만드는 연산 추리 퍼즐",
-        stages: [15, 15, 15],
-        completed: [0, 0, 0],
+        stages: [12, 12, 12, 12],
+        completed: [0, 0, 0, 0],
         locked: false,
         tip: "켜진 버튼은 식 하나당 최대 1번만 사용할 수 있어요. 목표 수에 가까운 큰 수부터 먼저 만들어 보세요!",
         strategies: {
@@ -58,8 +58,8 @@ const MATH_TOPICS_META = [
         categoryName: "창의 연산",
         title: "연산 징검다리",
         description: "출발 돌에서 사칙연산 징검다리를 한 번씩 밟으며 건너 목표 숫자에 도달하는 경로 퍼즐",
-        stages: [15, 15, 15],
-        completed: [0, 0, 0],
+        stages: [12, 12, 12, 12],
+        completed: [0, 0, 0, 0],
         locked: false,
         tip: "상·하·좌·우 및 대각선 8방향 인접 돌을 밟을 수 있으며, 한 번 밟은 돌은 다시 밟을 수 없어요!",
         strategies: {
@@ -100,8 +100,8 @@ const MATH_TOPICS_META = [
         categoryName: "창의 연산",
         title: "반쪽 피자 조각 가게",
         description: "1/2, 1/4, 1/8 크기의 피자 조각을 주문판에 올려 목표 크기를 빈틈없이 채우기",
-        stages: [15, 15, 15],
-        completed: [0, 0, 0],
+        stages: [12, 12, 12, 12],
+        completed: [0, 0, 0, 0],
         locked: false,
         tip: "1/2은 1/4 두 조각과 같아요! 큰 조각부터 먼저 담고 남은 빈칸을 작은 조각으로 채워 보세요.",
         strategies: {
@@ -140,8 +140,8 @@ const MATH_TOPICS_META = [
         categoryName: "논리 수 추리",
         title: "덧셈 피라미드",
         description: "아래 칸 두 수의 합이 위 칸이 되는 피라미드에서 빈칸 완성하기",
-        stages: [15, 15, 15],
-        completed: [0, 0, 0],
+        stages: [12, 12, 12, 12],
+        completed: [0, 0, 0, 0],
         locked: false,
         tip: "왼쪽 아래 + 오른쪽 아래 = 바로 위 칸! 이미 채워진 두 칸이 맞닿은 곳부터 공략하세요.",
         strategies: {
@@ -180,8 +180,8 @@ const MATH_TOPICS_META = [
         categoryName: "탐구 기계",
         title: "비밀 계산 기계",
         description: "기계에 숫자를 투입해 나오는 결과를 관찰하고 숨겨진 연산 규칙을 추리하는 실험",
-        stages: [15, 15, 15],
-        completed: [0, 0, 0],
+        stages: [12, 12, 12, 12],
+        completed: [0, 0, 0, 0],
         locked: false,
         tip: "기존 단서 표에서 입력과 출력의 차이나 배수 관계를 먼저 비교해 보세요!",
         strategies: {
@@ -220,8 +220,8 @@ const MATH_TOPICS_META = [
         categoryName: "논리 수 추리",
         title: "수수께끼 블록 저울",
         description: "저울 위에 올라간 입체 블록들의 무게를 비교해 각 블록 1개의 무게를 구하는 논리 추리",
-        stages: [15, 15, 15],
-        completed: [0, 0, 0],
+        stages: [12, 12, 12, 12],
+        completed: [0, 0, 0, 0],
         locked: false,
         tip: "두 저울에서 똑같이 올라간 블록을 함께 덜어내면 남은 블록의 무게 차이가 바로 드러나요!",
         strategies: {
@@ -260,8 +260,8 @@ const MATH_TOPICS_META = [
         categoryName: "논리 수 추리",
         title: "황금비율 마법삼각형",
         description: "삼각형 변 위의 원에 주어진 수를 한 번씩 넣어 세 변의 합이 모두 같아지게 만들기",
-        stages: [15, 15, 15],
-        completed: [0, 0, 0],
+        stages: [12, 12, 12, 12],
+        completed: [0, 0, 0, 0],
         locked: false,
         tip: "세 꼭짓점의 숫자는 양쪽 두 변에 두 번씩 더해져요! 꼭짓점부터 정하면 훨씬 쉬워집니다.",
         strategies: {
@@ -300,8 +300,8 @@ const MATH_TOPICS_META = [
         categoryName: "논리 수 추리",
         title: "세 꼭짓점의 비밀",
         description: "꼭짓점 사이의 네모에 양쪽 두 수의 합 또는 차가 적혀 있을 때 세 꼭짓점 수 추리하기",
-        stages: [15, 15, 15],
-        completed: [0, 0, 0],
+        stages: [12, 12, 12, 12],
+        completed: [0, 0, 0, 0],
         locked: false,
         tip: "변 가운데 네모에 '합'이 적히면 두 꼭짓점을 더한 값, '차'가 적히면 큰 수에서 작은 수를 뺀 값이에요!",
         strategies: {
@@ -340,8 +340,8 @@ const MATH_TOPICS_META = [
         categoryName: "탐구 기계",
         title: "가나다 판별기",
         description: "세 수의 통과(○)·탈락(×) 기록을 보고 숨은 공식을 찾아 새로운 조합을 판별하기",
-        stages: [15, 15, 15],
-        completed: [0, 0, 0],
+        stages: [12, 12, 12, 12],
+        completed: [0, 0, 0, 0],
         locked: false,
         tip: "통과(○)한 줄에서 가, 나, 다 세 숫자가 어떤 연산으로 연결되는지 먼저 규칙을 세워 보세요!",
         strategies: {
@@ -380,8 +380,8 @@ const MATH_TOPICS_META = [
         categoryName: "탐구 기계",
         title: "네모 창문 숫자 암호",
         description: "창문 안의 수와 바깥 원 숫자 사이의 공통 연산 규칙을 발견해 빈칸 채우기",
-        stages: [15, 15, 15],
-        completed: [0, 0, 0],
+        stages: [12, 12, 12, 12],
+        completed: [0, 0, 0, 0],
         locked: false,
         tip: "창문 테두리의 두 칸과 바깥 원 하나가 한 줄로 연결되어 네 방향 모두 같은 규칙을 따릅니다!",
         strategies: {
@@ -420,8 +420,8 @@ const MATH_TOPICS_META = [
         categoryName: "논리 수 추리",
         title: "수배열 마방진",
         description: "가로·세로·대각선 줄의 합 또는 곱이 모두 같아지도록 빈칸에 알맞은 수를 배열하는 추리",
-        stages: [15, 15, 15],
-        completed: [0, 0, 0],
+        stages: [12, 12, 12, 12],
+        completed: [0, 0, 0, 0],
         locked: false,
         tip: "빈칸이 딱 1개만 남은 가로줄·세로줄·대각선 줄을 먼저 찾으면 바로 정답을 채울 수 있어요!",
         strategies: {
@@ -460,8 +460,8 @@ const MATH_TOPICS_META = [
         categoryName: "논리 수 추리",
         title: "비밀 금고의 자물쇠",
         description: "단서 카드의 [자리 일치]와 [숫자만 일치] 힌트를 교차 검증해 금고 비밀번호를 해독하기",
-        stages: [15, 15, 15],
-        completed: [0, 0, 0],
+        stages: [12, 12, 12, 12],
+        completed: [0, 0, 0, 0],
         locked: false,
         tip: "[모두 불일치] 카드에 나온 숫자부터 오른쪽 메모 패드에서 X 표시로 소거하면 후보가 확 줄어들어요!",
         strategies: {
@@ -499,7 +499,7 @@ const MATH_TOPICS_META = [
 ];
 
 const MATH_STORAGE_KEY = Journal.scope("math_lab_platform_v5_225_grade3");
-const MATH_STAGE_NAMES = ["1단계: 기초 탐색", "2단계: 구조 확장", "3단계: 창의 심화"];
+const MATH_STAGE_NAMES = ["1단계","2단계","3단계","4단계"];
 
 window.MathLabCommon = {
     topics: MATH_TOPICS_META,
@@ -514,7 +514,7 @@ window.MathLabCommon = {
             if (parsed.completedByTopic) {
                 MATH_TOPICS_META.forEach(t => {
                     if (Array.isArray(parsed.completedByTopic[t.id])) {
-                        t.completed = parsed.completedByTopic[t.id].slice(0, 3);
+                        t.completed = parsed.completedByTopic[t.id].slice(0, 4);
                     }
                     if (typeof parsed.lockedByTopic?.[t.id] === "boolean") {
                         t.locked = parsed.lockedByTopic[t.id];
@@ -593,7 +593,7 @@ window.MathLabCommon = {
             currentStage = 1,
             currentIndex = 0,
             solvedMap = {},
-            allowedStages = [1, 2, 3],
+            allowedStages = [1, 2, 3, 4],
             onSelectStage,
             onSelectProblem
         } = options;
@@ -603,10 +603,10 @@ window.MathLabCommon = {
 
         const meta = this.getTopicMeta(topicId);
         const stageIdx = currentStage - 1;
-        const stageTotal = meta.stages[stageIdx] || 15;
+        const stageTotal = meta.stages[stageIdx] || 12;
         const stageDone = meta.completed[stageIdx] || 0;
 
-        const stageTabsHtml = [1, 2, 3].map(st => {
+        const stageTabsHtml = [1, 2, 3, 4].map(st => {
             const isAllowed = allowedStages.includes(st);
             const isActive = st === currentStage;
             return `<button type="button"
@@ -755,7 +755,7 @@ window.MathLabCommon = {
     },
 
     maybeAutoOpenStrategyModal(topicId, stageNum = 1) {
-        const seenKey = `math_lab_strategy_seen_${topicId}_s${stageNum}`;
+        const seenKey = `math_lab_strategy48_seen_${topicId}_s${stageNum}`;
         try {
             if (!sessionStorage.getItem(seenKey)) {
                 sessionStorage.setItem(seenKey, "1");
@@ -766,7 +766,7 @@ window.MathLabCommon = {
         }
     },
 
-    showSolveCompleteModal({ topicId, stageNum, problemIndex, totalInStage = 15, totalStages = 3, message, subText, onNext }) {
+    showSolveCompleteModal({ topicId, stageNum, problemIndex, totalInStage = 12, totalStages = 4, message, subText, onNext }) {
         this.ensureModalsExist();
         const isLastProblemInStage = problemIndex >= totalInStage - 1;
         const isFinalProblemOfTopic = stageNum >= totalStages && isLastProblemInStage;
@@ -790,11 +790,14 @@ window.MathLabCommon = {
         const allowedRaw = urlParams.get("levels");
         const allowedList = isStuMode && allowedRaw ? allowedRaw.split(",").map(Number).filter(n => !isNaN(n)) : null;
         const isLastAllowedStage = allowedList ? stageNum >= allowedList[allowedList.length - 1] : stageNum >= totalStages;
-        const isActuallyFinal = isLastProblemInStage && isLastAllowedStage;
+        const solved = this.loadProgress()?.['t'+topicId]?.solvedMap || {};
+        const missing = Array.from({length:48},(_,i)=>[1+Math.floor(i/12),i%12]).find(([l,p])=>!solved[l+'-'+p]);
+        const isActuallyFinal = isStuMode ? isLastProblemInStage && isLastAllowedStage : !missing;
+        if(!isStuMode && missing && isFinalProblemOfTopic)onNext=()=>window['selectT'+topicId+'Problem'](...missing);
 
         if (isActuallyFinal) {
             emojiEl.textContent = "🏆";
-            titleEl.textContent = `축하합니다! ${code} 최종 연구 완료!`;
+            titleEl.textContent = `${isStuMode ? code+' 해결 성공!' : '축하합니다! 48문항 연구 완료!'}`;
             descEl.textContent = message || (isStuMode ? "배정된 과제를 모두 해결했습니다! 다음 수업을 선택해 계속 탐험해 보세요." : "모든 단계의 마지막 문제까지 완벽하게 해결했습니다.");
             actionsEl.innerHTML = `
                 <button type="button" id="btn-modal-close-stay"

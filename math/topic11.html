@@ -532,22 +532,22 @@
          * 1. 12가지 수리 탐구 주제 메타데이터 (topicsData)
          * ========================================================================= */
         const topicsData = [
-            { id: 1, categoryName: "창의 연산", title: "고장 난 계산기", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
-            { id: 2, categoryName: "창의 연산", title: "연산 징검다리", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
-            { id: 3, categoryName: "창의 연산", title: "반쪽 피자 조각 가게", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
-            { id: 4, categoryName: "논리 수 추리", title: "덧셈 피라미드", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
-            { id: 5, categoryName: "탐구 기계", title: "비밀 계산 기계", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
-            { id: 6, categoryName: "논리 수 추리", title: "수수께끼 블록 저울", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
-            { id: 7, categoryName: "논리 수 추리", title: "황금비율 마법삼각형", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
-            { id: 8, categoryName: "논리 수 추리", title: "세 꼭짓점의 비밀", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
-            { id: 9, categoryName: "탐구 기계", title: "가나다 판별기", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
-            { id: 10, categoryName: "탐구 기계", title: "네모 창문 숫자 암호", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
-            { id: 11, categoryName: "논리 수 추리", title: "수배열 마방진", stages: [15, 15, 15], completed: [0, 0, 0], locked: false },
-            { id: 12, categoryName: "창의 연산", title: "기호 방정식 & 조건 표 추리", stages: [15, 15, 15], completed: [0, 0, 0], locked: false }
+            { id: 1, categoryName: "창의 연산", title: "고장 난 계산기", stages: [12, 12, 12, 12], completed: [0, 0, 0, 0], locked: false },
+            { id: 2, categoryName: "창의 연산", title: "연산 징검다리", stages: [12, 12, 12, 12], completed: [0, 0, 0, 0], locked: false },
+            { id: 3, categoryName: "창의 연산", title: "반쪽 피자 조각 가게", stages: [12, 12, 12, 12], completed: [0, 0, 0, 0], locked: false },
+            { id: 4, categoryName: "논리 수 추리", title: "덧셈 피라미드", stages: [12, 12, 12, 12], completed: [0, 0, 0, 0], locked: false },
+            { id: 5, categoryName: "탐구 기계", title: "비밀 계산 기계", stages: [12, 12, 12, 12], completed: [0, 0, 0, 0], locked: false },
+            { id: 6, categoryName: "논리 수 추리", title: "수수께끼 블록 저울", stages: [12, 12, 12, 12], completed: [0, 0, 0, 0], locked: false },
+            { id: 7, categoryName: "논리 수 추리", title: "황금비율 마법삼각형", stages: [12, 12, 12, 12], completed: [0, 0, 0, 0], locked: false },
+            { id: 8, categoryName: "논리 수 추리", title: "세 꼭짓점의 비밀", stages: [12, 12, 12, 12], completed: [0, 0, 0, 0], locked: false },
+            { id: 9, categoryName: "탐구 기계", title: "가나다 판별기", stages: [12, 12, 12, 12], completed: [0, 0, 0, 0], locked: false },
+            { id: 10, categoryName: "탐구 기계", title: "네모 창문 숫자 암호", stages: [12, 12, 12, 12], completed: [0, 0, 0, 0], locked: false },
+            { id: 11, categoryName: "논리 수 추리", title: "수배열 마방진", stages: [12, 12, 12, 12], completed: [0, 0, 0, 0], locked: false },
+            { id: 12, categoryName: "창의 연산", title: "기호 방정식 & 조건 표 추리", stages: [12, 12, 12, 12], completed: [0, 0, 0, 0], locked: false }
         ];
 
         /* =========================================================================
-         * 2. 주제 11 「수배열 마방진」 45문항 데이터 (3×3 / 십자형 / 4×4 / 곱셈 / 창의 설계)
+         * 2. 주제 11 「수배열 마방진」 48문항 데이터 (3×3 / 십자형 / 4×4 / 곱셈 / 창의 설계)
          * 구조:
          * {
          *   id, shape: '3x3' | '4x4' | 'cross',
@@ -567,58 +567,1471 @@
         const TOPIC11_BANK = {
             title: "수배열 마방진",
             stages: {
-                1: [
-                    {"id":"S1_1","shape":"3x3","op":"sum","target":15,"showTargetBadge":true,"typeLabel":"기준 합이 주어진 3×3 기초","grid":[8,1,"?",3,5,7,4,"?",2],"numberPool":null,"extraCondition":null,"hintFocusIdx":2,"ruleSummary":"가로·세로·대각선 세 수의 합 = 15","explanation":"첫째 가로줄 8 + 1 + ? = 15이므로 오른쪽 위는 6입니다. 셋째 가로줄 4 + ? + 2 = 15이므로 아래 가운데는 9입니다."},
-                    {"id":"S1_2","shape":"3x3","op":"sum","target":18,"showTargetBadge":true,"typeLabel":"기준 합이 주어진 3×3 기초","grid":[7,"?",9,8,6,4,"?",10,5],"numberPool":null,"extraCondition":null,"hintFocusIdx":1,"ruleSummary":"가로·세로·대각선 세 수의 합 = 18","explanation":"첫째 가로줄 7 + ? + 9 = 18에서 위 가운데는 2, 첫째 세로줄 7 + 8 + ? = 18에서 왼쪽 아래는 3입니다."},
-                    {"id":"S1_3","shape":"3x3","op":"sum","target":21,"showTargetBadge":true,"typeLabel":"기준 합이 주어진 3×3 기초","grid":["?",3,8,5,7,"?",6,"?",4],"numberPool":null,"extraCondition":null,"hintFocusIdx":0,"ruleSummary":"가로·세로·대각선 세 수의 합 = 21","explanation":"빈칸이 하나인 줄부터 뺄셈으로 채워요. 위에서부터 [10, 3, 8] / [5, 7, 9] / [6, 11, 4]. 가로, 세로, 두 대각선의 합이 모두 21입니다."},
-                    {"id":"S1_4","shape":"3x3","op":"sum","target":15,"showTargetBadge":false,"typeLabel":"기준 합 찾기 (빈칸 3개)","grid":[2,9,4,"?",5,3,6,"?","?"],"numberPool":null,"extraCondition":null,"hintFocusIdx":3,"ruleSummary":"완성된 첫째 줄(2+9+4=15)로 기준 합 15 발견","explanation":"완성된 첫째 가로줄의 합이 2 + 9 + 4 = 15입니다. 둘째 줄 ? + 5 + 3 = 15 → 7, 대각선 2 + 5 + ? = 15 → 8, 셋째 줄 6 + ? + 8 = 15 → 1입니다."},
-                    {"id":"S1_5","shape":"3x3","op":"sum","target":24,"showTargetBadge":false,"typeLabel":"기준 합 찾기 (빈칸 3개)","grid":[9,"?",11,10,8,6,"?",12,"?"],"numberPool":null,"extraCondition":null,"hintFocusIdx":1,"ruleSummary":"가운데 줄(10+8+6=24)로 기준 합 24 발견","explanation":"완성된 둘째 가로줄 10 + 8 + 6 = 24가 마법의 합입니다. 첫째 줄 9 + ? + 11 = 24 → 4, 첫째 세로줄 9 + 10 + ? = 24 → 5, 셋째 줄 5 + 12 + ? = 24 → 7입니다."},
-                    {"id":"S1_6","shape":"3x3","op":"sum","target":30,"showTargetBadge":false,"typeLabel":"기준 합 찾기 (대각선 단서)","grid":[11,"?",13,12,10,"?","?",14,9],"numberPool":null,"extraCondition":null,"hintFocusIdx":1,"ruleSummary":"대각선(11+10+9=30)으로 기준 합 30 발견","explanation":"왼쪽 위에서 오른쪽 아래 대각선 11 + 10 + 9 = 30이 마법의 합입니다. 첫째 줄 → 6, 둘째 줄 → 8, 첫째 세로줄 → 7입니다."},
-                    {"id":"S1_7","shape":"3x3","op":"sum","target":15,"showTargetBadge":true,"typeLabel":"1~9 연속수 마방진 (빈칸 4개)","grid":[6,1,"?","?",5,3,2,"?","?"],"numberPool":[1,2,3,4,5,6,7,8,9],"extraCondition":null,"hintFocusIdx":2,"ruleSummary":"1~9를 한 번씩 사용해 합 15 완성","explanation":"첫째 줄 6 + 1 + ? = 15 → 8, 첫째 세로줄 6 + ? + 2 = 15 → 7, 셋째 세로줄 8 + 3 + ? = 15 → 4, 셋째 줄 2 + ? + 4 = 15 → 9입니다."},
-                    {"id":"S1_8","shape":"3x3","op":"sum","target":15,"showTargetBadge":true,"typeLabel":"1~9 연속수 마방진 (빈칸 5개)","grid":["?",7,6,9,"?",1,"?","?",8],"numberPool":[1,2,3,4,5,6,7,8,9],"extraCondition":null,"hintFocusIdx":4,"ruleSummary":"1~9 마방진의 중앙수는 항상 5!","explanation":"둘째 줄 9 + ? + 1 = 15에서 중앙수는 5입니다. 첫째 줄 → 2, 첫째 세로줄 → 4, 셋째 줄 4 + ? + 8 = 15 → 3입니다."},
-                    {"id":"S1_9","shape":"3x3","op":"sum","target":15,"showTargetBadge":true,"typeLabel":"1~9 연속수 마방진 (빈칸 5개)","grid":[4,"?",8,"?",5,"?",2,"?",6],"numberPool":[1,2,3,4,5,6,7,8,9],"extraCondition":null,"hintFocusIdx":1,"ruleSummary":"네 모서리(짝수) 사이 변에 홀수 배치","explanation":"첫째 줄 4 + ? + 8 = 15 → 3, 첫째 세로줄 4 + ? + 2 = 15 → 9, 셋째 세로줄 8 + ? + 6 = 15 → 1, 셋째 줄 2 + ? + 6 = 15 → 7입니다."},
-                    {"id":"S1_10","shape":"3x3","op":"sum","target":30,"showTargetBadge":false,"typeLabel":"짝수(2~18) 등차 마방진","grid":[16,2,12,"?",10,"?",8,18,"?"],"numberPool":[2,4,6,8,10,12,14,16,18],"extraCondition":null,"hintFocusIdx":8,"ruleSummary":"짝수 2~18 배열의 기준 합 = 30 (중앙수 10 × 3)","explanation":"첫째 줄 16 + 2 + 12 = 30입니다. 대각선 16 + 10 + ? = 30 → 4, 첫째 세로줄 16 + ? + 8 = 30 → 6, 셋째 세로줄 12 + ? + 4 = 30 → 14입니다."},
-                    {"id":"S1_11","shape":"3x3","op":"sum","target":27,"showTargetBadge":false,"typeLabel":"홀수(1~17) 등차 마방진","grid":["?",17,7,13,9,"?",11,"?",15],"numberPool":[1,3,5,7,9,11,13,15,17],"extraCondition":null,"hintFocusIdx":0,"ruleSummary":"홀수 1~17 배열의 기준 합 = 27 (중앙수 9 × 3)","explanation":"대각선 7 + 9 + 11 = 27이 기준 합입니다. 첫째 줄 ? + 17 + 7 = 27 → 3, 둘째 줄 13 + 9 + ? = 27 → 5, 셋째 줄 11 + ? + 15 = 27 → 1입니다."},
-                    {"id":"S1_12","shape":"3x3","op":"sum","target":45,"showTargetBadge":false,"typeLabel":"3의 배수(3~27) 등차 마방진","grid":[24,"?",18,9,15,21,"?",27,"?"],"numberPool":[3,6,9,12,15,18,21,24,27],"extraCondition":null,"hintFocusIdx":1,"ruleSummary":"3의 배수 배열의 기준 합 = 45 (중앙수 15 × 3)","explanation":"둘째 줄 9 + 15 + 21 = 45입니다. 첫째 줄 24 + ? + 18 = 45 → 3, 첫째 세로줄 24 + 9 + ? = 45 → 12, 셋째 줄 12 + 27 + ? = 45 → 6입니다."},
-                    {"id":"S1_13","shape":"3x3","op":"sum","target":15,"showTargetBadge":false,"typeLabel":"중앙수 역추리 ①","grid":[8,1,6,3,"?",7,4,9,2],"numberPool":null,"extraCondition":null,"hintFocusIdx":4,"ruleSummary":"기준 합 ÷ 3 = 중앙수 (15 ÷ 3 = 5)","explanation":"첫째 줄 8 + 1 + 6 = 15이므로 마법의 합은 15입니다. 가운데 줄 3 + ? + 7 = 15이므로 중앙수는 5입니다."},
-                    {"id":"S1_14","shape":"3x3","op":"sum","target":33,"showTargetBadge":false,"typeLabel":"중앙수 역추리 ② (대칭짝 성질)","grid":[14,"?",12,9,"?",13,10,"?",8],"numberPool":null,"extraCondition":null,"hintFocusIdx":4,"ruleSummary":"마주 보는 두 수의 합 = 중앙수 × 2","explanation":"마주 보는 모서리 14 + 8 = 22이고 12 + 10 = 22이므로 중앙수는 22 ÷ 2 = 11입니다! 기준 합 33에 맞춰 위 가운데는 7, 아래 가운데는 15입니다."},
-                    {"id":"S1_15","shape":"3x3","op":"sum","target":36,"showTargetBadge":false,"typeLabel":"중앙수 역추리 ③","grid":["?",17,10,13,"?",11,14,7,"?"],"numberPool":null,"extraCondition":null,"hintFocusIdx":4,"ruleSummary":"마주 보는 변의 합(17+7=24, 11+13=24) = 중앙수 × 2","explanation":"가운데 수는 12이고 기준 합은 36입니다. 빈칸이 하나인 줄부터 뺄셈으로 채워요. 위에서부터 [9, 17, 10] / [13, 12, 11] / [14, 7, 15]. 가로, 세로, 두 대각선의 합이 모두 36입니다."}
-                ],
-                2: [
-                    {"id":"S2_1","shape":"3x3","op":"sum","target":15,"showTargetBadge":false,"typeLabel":"교차 줄 공통칸 추리 ①","grid":["?",1,6,3,5,"?","?",9,2],"numberPool":null,"extraCondition":null,"hintFocusIdx":0,"ruleSummary":"교차하는 두 줄(첫째 가로줄과 대각선)의 합 비교","explanation":"첫째 가로줄(? + 1 + 6)과 오른쪽 위→왼쪽 아래 대각선(6 + 5 + ?)에서 6이 공통이므로, 왼쪽 위 + 1 = 5 + 왼쪽 아래입니다. 가운데 세로줄 1 + 5 + 9 = 15가 기준 합이므로 빈칸은 순서대로 8, 7, 4입니다."},
-                    {"id":"S2_2","shape":"3x3","op":"sum","target":21,"showTargetBadge":false,"typeLabel":"교차 줄 공통칸 추리 ②","grid":[10,"?",8,"?",7,9,6,"?","?"],"numberPool":null,"extraCondition":null,"hintFocusIdx":8,"ruleSummary":"중앙수(7) × 3 = 기준 합(21) 성질 활용","explanation":"3×3 마방진의 기준 합은 항상 중앙수의 3배이므로 7 × 3 = 21입니다! 첫째 줄 → 3, 둘째 줄 → 5, 대각선 10 + 7 + ? = 21 → 4, 셋째 줄 → 11입니다."},
-                    {"id":"S2_3","shape":"3x3","op":"sum","target":27,"showTargetBadge":false,"typeLabel":"교차 줄 공통칸 추리 ③","grid":["?",13,8,11,"?",7,10,"?",12],"numberPool":null,"extraCondition":null,"hintFocusIdx":4,"ruleSummary":"두 줄의 교차점(중앙수) 먼저 구하기","explanation":"첫째 가로줄(? + 13 + 8)과 첫째 세로줄(? + 11 + 10)이 같은 합이므로 왼쪽 위는 공통이고 합이 21로 같습니다. 대각선 8 + ? + 10과 비교하면 중앙수는 9, 기준 합은 27입니다! 빈칸은 6, 9, 5입니다."},
-                    {"id":"S2_4","shape":"3x3","op":"sum","target":39,"showTargetBadge":false,"typeLabel":"교차 줄 공통칸 추리 ④","grid":[16,"?",14,"?",13,15,12,"?","?"],"numberPool":null,"extraCondition":null,"hintFocusIdx":1,"ruleSummary":"중앙수 13 → 기준 합 39 도출 후 연쇄 소거","explanation":"중앙수가 13이므로 마법의 합은 13 × 3 = 39입니다. 첫째 줄 → 9, 둘째 줄 → 11, 대각선 16 + 13 + ? = 39 → 10, 셋째 줄 → 17입니다."},
-                    {"id":"S2_5","shape":"3x3","op":"sum","target":150,"showTargetBadge":false,"typeLabel":"십단위 수(10~90) 마방진","grid":[80,10,"?","?",50,70,40,"?",20],"numberPool":[10,20,30,40,50,60,70,80,90],"extraCondition":null,"hintFocusIdx":2,"ruleSummary":"1~9 마방진에 10을 곱한 확장 구조 (합 = 150)","explanation":"대각선 80 + 50 + 20 = 150이 기준 합입니다. 첫째 줄 → 60, 둘째 줄 → 30, 셋째 줄 → 90입니다."},
-                    {"id":"S2_6","shape":"3x3","op":"sum","target":48,"showTargetBadge":true,"typeLabel":"큰 자연수(12~20) 마방진","grid":[19,"?",17,14,16,"?","?",20,13],"numberPool":[12,13,14,15,16,17,18,19,20],"extraCondition":null,"hintFocusIdx":1,"ruleSummary":"12~20 연속 자연수 마방진 (기준 합 = 48)","explanation":"첫째 줄 19 + ? + 17 = 48 → 12, 둘째 줄 14 + 16 + ? = 48 → 18, 첫째 세로줄 19 + 14 + ? = 48 → 15입니다."},
-                    {"id":"S2_7","shape":"3x3","op":"sum","target":60,"showTargetBadge":false,"typeLabel":"두 자리 수 혼합 마방진 ①","grid":["?",25,16,17,20,"?",24,"?",21],"numberPool":null,"extraCondition":null,"hintFocusIdx":0,"ruleSummary":"중앙수 20 × 3 = 기준 합 60","explanation":"가운데 수는 20이고 기준 합은 60입니다. 빈칸이 하나인 줄부터 뺄셈으로 채워요. 위에서부터 [19, 25, 16] / [17, 20, 23] / [24, 15, 21]. 가로, 세로, 두 대각선의 합이 모두 60입니다."},
-                    {"id":"S2_8","shape":"3x3","op":"sum","target":75,"showTargetBadge":false,"typeLabel":"두 자리 수 혼합 마방진 ②","grid":[28,"?",26,"?",25,27,24,29,"?"],"numberPool":null,"extraCondition":null,"hintFocusIdx":1,"ruleSummary":"중앙수 25 × 3 = 기준 합 75","explanation":"중앙수가 25이므로 마법의 합은 75입니다. 첫째 줄 → 21, 둘째 줄 → 23, 셋째 줄 → 22입니다."},
-                    {"id":"S2_9","shape":"cross","op":"sum","target":15,"showTargetBadge":true,"typeLabel":"십자형 수배열 마방진 ①","grid":[null,4,null,3,5,"?",null,"?",null],"numberPool":[3,4,5,6,7],"extraCondition":null,"hintFocusIdx":5,"ruleSummary":"십자 모양 가로 3칸 합 = 세로 3칸 합 = 15","explanation":"가로줄 3 + 5 + ? = 15에서 오른쪽 칸은 7, 세로줄 4 + 5 + ? = 15에서 아래 칸은 6입니다."},
-                    {"id":"S2_10","shape":"cross","op":"sum","target":18,"showTargetBadge":false,"typeLabel":"십자형 수배열 마방진 ②","grid":[null,8,null,"?",6,9,null,"?",null],"numberPool":[3,4,6,8,9],"extraCondition":null,"hintFocusIdx":3,"ruleSummary":"중앙 교차칸(6)이 가로·세로에 동시에 포함!","explanation":"세로줄 8 + 6 + ?와 가로줄 ? + 6 + 9의 합이 같아야 합니다. 남은 수 3, 4 중 세로줄(8+6+4=18)과 가로줄(3+6+9=18)을 맞추면 왼쪽은 3, 아래는 4입니다."},
-                    {"id":"S2_11","shape":"cross","op":"sum","target":24,"showTargetBadge":false,"typeLabel":"십자형 수배열 마방진 ③","grid":[null,"?",null,11,"?",7,null,10,null],"numberPool":[6,7,8,10,11],"extraCondition":null,"hintFocusIdx":4,"ruleSummary":"위+아래 합 = 왼쪽+오른쪽 합 성질","explanation":"가운데 칸은 가로·세로에 모두 더해지므로 (위 + 아래) = (왼쪽 + 오른쪽)입니다! 왼쪽+오른쪽 = 11 + 7 = 18이고 아래가 10이므로 위는 8입니다. 남은 수 6을 가운데 넣으면 가로·세로 합이 모두 24가 됩니다."},
-                    {"id":"S2_12","shape":"4x4","op":"sum","target":34,"showTargetBadge":true,"typeLabel":"4×4 마방진 기초 ① (빈칸 4개)","grid":[16,3,2,"?",5,10,11,8,9,"?",7,12,4,15,"?","?"],"numberPool":null,"extraCondition":null,"hintFocusIdx":3,"ruleSummary":"4×4 마방진: 네 수의 합 = 34","explanation":"첫째 줄 16+3+2+? = 34 → 13, 셋째 줄 9+?+7+12 = 34 → 6, 셋째 세로줄 2+11+7+? = 34 → 14, 넷째 줄 4+15+14+? = 34 → 1입니다."},
-                    {"id":"S2_13","shape":"4x4","op":"sum","target":34,"showTargetBadge":true,"typeLabel":"4×4 마방진 기초 ② (빈칸 5개)","grid":[1,"?",14,4,12,6,"?",9,8,10,11,"?","?",3,2,"?"],"numberPool":null,"extraCondition":null,"hintFocusIdx":1,"ruleSummary":"네 칸 중 세 칸이 채워진 줄부터 순서대로 공략","explanation":"빈칸이 하나인 줄부터 뺄셈으로 채워요. 위에서부터 [1, 15, 14, 4] / [12, 6, 7, 9] / [8, 10, 11, 5] / [13, 3, 2, 16]. 가로, 세로, 두 대각선의 합이 모두 34입니다."},
-                    {"id":"S2_14","shape":"4x4","op":"sum","target":34,"showTargetBadge":false,"typeLabel":"4×4 마방진 기초 ③ (기준 합 찾기)","grid":[16,2,3,13,"?",11,10,8,9,7,"?",12,4,"?",15,"?"],"numberPool":null,"extraCondition":null,"hintFocusIdx":4,"ruleSummary":"완성된 첫째 줄(16+2+3+13=34)로 기준 합 34 발견","explanation":"첫째 줄의 합이 34입니다. 둘째 줄 → 5, 셋째 줄 → 6, 둘째 세로줄 2+11+7+? = 34 → 14, 넷째 줄 4+14+15+? = 34 → 1입니다."},
-                    {"id":"S2_15","shape":"4x4","op":"sum","target":40,"showTargetBadge":true,"typeLabel":"4×4 확장 마방진 (기준 합 = 40)","grid":[19,3,"?",16,5,13,14,"?",12,"?",7,15,"?",18,17,1],"numberPool":null,"extraCondition":null,"hintFocusIdx":2,"ruleSummary":"기준 합 40에 맞춰 네 줄과 대각선 검증","explanation":"빈칸이 하나인 줄부터 뺄셈으로 채워요. 위에서부터 [19, 3, 2, 16] / [5, 13, 14, 8] / [12, 6, 7, 15] / [4, 18, 17, 1]. 가로, 세로, 두 대각선의 합이 모두 40입니다."}
-                ],
-                3: [
-                    {"id":"S3_1","shape":"4x4","op":"sum","target":34,"showTargetBadge":false,"typeLabel":"4×4 마방진 심화 ① (빈칸 6개)","grid":[16,3,2,13,5,"?",11,"?",9,6,"?",12,"?",15,"?","?"],"numberPool":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"extraCondition":null,"hintFocusIdx":12,"ruleSummary":"1~16을 한 번씩 사용해 가로·세로·대각선 합 = 34","explanation":"첫째 줄 합이 34입니다. 첫째 세로줄 16+5+9+? = 34 → 4, 대각선 13+11+?+4 = 34 → 6(이미 있으므로 위에서 아래 대각선 16+?+?+? 확인): 셋째 줄 9+6+?+12=34 → 7, 대각선 13+11+6+4=34 성립! 둘째 세로줄 3+?+6+15=34 → 10, 둘째 줄 → 8, 셋째 세로줄 → 14, 넷째 줄 → 1입니다."},
-                    {"id":"S3_2","shape":"4x4","op":"sum","target":34,"showTargetBadge":true,"typeLabel":"4×4 마방진 심화 ② (대각선 연쇄)","grid":[16,2,"?",13,5,"?",10,8,"?",7,6,12,4,"?","?","?"],"numberPool":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"extraCondition":null,"hintFocusIdx":2,"ruleSummary":"두 대각선의 합도 각각 34임을 이용","explanation":"빈칸이 하나인 줄부터 뺄셈으로 채워요. 위에서부터 [16, 2, 3, 13] / [5, 11, 10, 8] / [9, 7, 6, 12] / [4, 14, 15, 1]. 가로, 세로, 두 대각선의 합이 모두 34입니다."},
-                    {"id":"S3_3","shape":"4x4","op":"sum","target":34,"showTargetBadge":false,"typeLabel":"4×4 마방진 심화 ③ (모서리 4칸의 합 = 34)","grid":[16,"?",3,13,5,11,"?",8,"?",7,6,12,4,14,"?","?"],"numberPool":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16],"extraCondition":null,"hintFocusIdx":15,"ruleSummary":"4×4 마방진은 네 모서리 합(16+13+4+1)도 34!","explanation":"첫째 세로줄 16+5+?+4 = 34 → 9, 둘째 세로줄 ?+11+7+14 = 34 → 2, 첫째 줄 → 13(이미 있음, 16+2+3+13=34), 둘째 줄 → 10, 셋째 세로줄 → 15, 넷째 줄 → 1입니다."},
-                    {"id":"S3_4","shape":"4x4","op":"sum","target":68,"showTargetBadge":true,"typeLabel":"4×4 짝수 마방진 (기준 합 = 68)","grid":[32,6,4,"?",10,20,"?",16,18,"?",14,24,8,30,"?","?"],"numberPool":null,"extraCondition":null,"hintFocusIdx":3,"ruleSummary":"1~16 마방진을 2배로 확장한 짝수 마방진 (합 = 68)","explanation":"첫째 줄 → 26, 둘째 줄 → 22, 셋째 줄 → 12, 셋째 세로줄 → 28, 넷째 줄 → 2입니다."},
-                    {"id":"S3_5","shape":"cross","op":"sum","target":30,"showTargetBadge":false,"typeLabel":"십자형 수배열 심화 ①","grid":[null,14,null,"?",10,13,null,"?",null],"numberPool":[6,7,10,13,14],"extraCondition":null,"hintFocusIdx":3,"ruleSummary":"중앙수 10과 남은 숫자 카드로 가로·세로 합 일치","explanation":"위(14)와 오른쪽(13)의 차이가 1이므로, 아래는 왼쪽보다 1 커야 합니다! 남은 수 6, 7을 배치하면 세로(14+10+6=30), 가로(7+10+13=30)가 됩니다."},
-                    {"id":"S3_6","shape":"cross","op":"sum","target":45,"showTargetBadge":true,"typeLabel":"십자형 수배열 심화 ② (두 자리 수)","grid":[null,"?",null,19,"?",12,null,16,null],"numberPool":[12,14,15,16,19],"extraCondition":null,"hintFocusIdx":4,"ruleSummary":"기준 합 45에서 두 수의 합을 빼서 중앙수 도출","explanation":"가로줄 19 + ? + 12 = 45이므로 가운데 칸은 14입니다. 세로줄 ? + 14 + 16 = 45이므로 위 칸은 15입니다."},
-                    {"id":"S3_7","shape":"cross","op":"prod","target":120,"showTargetBadge":true,"typeLabel":"십자형 곱셈 마방진 (마법의 곱 = 120)","grid":[null,3,null,5,"?",6,null,"?",null],"numberPool":[3,4,5,6,10],"extraCondition":null,"hintFocusIdx":4,"ruleSummary":"가로 세 수의 곱 = 세로 세 수의 곱 = 120","explanation":"가로줄 5 × ? × 6 = 120에서 가운데 칸은 4입니다. 세로줄 3 × 4 × ? = 120에서 아래 칸은 10입니다."},
-                    {"id":"S3_8","shape":"3x3","op":"prod","target":216,"showTargetBadge":true,"typeLabel":"곱셈 마방진 ① (마법의 곱 = 216)","grid":[12,1,"?",9,6,4,2,"?",3],"numberPool":null,"extraCondition":null,"hintFocusIdx":2,"ruleSummary":"가로·세로·대각선 세 수의 곱 = 216 (중앙수 6의 세제곱)","explanation":"빈칸이 하나인 줄부터 나눗셈으로 채워요. 위에서부터 [12, 1, 18] / [9, 6, 4] / [2, 36, 3]. 가로, 세로, 두 대각선의 곱이 모두 216입니다."},
-                    {"id":"S3_9","shape":"3x3","op":"prod","target":64,"showTargetBadge":false,"typeLabel":"곱셈 마방진 ② (마법의 곱 찾기)","grid":[8,1,8,"?",4,"?",2,16,"?"],"numberPool":null,"extraCondition":null,"hintFocusIdx":3,"ruleSummary":"완성된 첫째 줄(8×1×8=64)로 기준 곱 64 발견","explanation":"첫째 줄 8 × 1 × 8 = 64가 기준 곱입니다. 첫째 세로줄 8 × ? × 2 = 64 → 4, 둘째 줄 4 × 4 × ? = 64 → 4, 셋째 줄 2 × 16 × ? = 64 → 2입니다."},
-                    {"id":"S3_10","shape":"3x3","op":"prod","target":1000,"showTargetBadge":true,"typeLabel":"곱셈 마방진 ③ (마법의 곱 = 1000)","grid":[20,25,"?",1,10,100,50,"?",5],"numberPool":null,"extraCondition":null,"hintFocusIdx":2,"ruleSummary":"중앙수 10의 세제곱 = 1000 곱셈 마방진","explanation":"빈칸이 하나인 줄부터 나눗셈으로 채워요. 위에서부터 [20, 25, 2] / [1, 10, 100] / [50, 4, 5]. 가로, 세로, 두 대각선의 곱이 모두 1000입니다."},
-                    {"id":"S3_11","shape":"3x3","op":"sum","target":15,"showTargetBadge":true,"typeLabel":"이중 조건 마방진 ① (모서리는 모두 짝수)","grid":["?",1,"?",3,5,7,"?",9,"?"],"numberPool":[1,2,3,4,5,6,7,8,9],"extraCondition":{"type":"even_corners","text":"추가 조건: 네 모서리 칸에는 모두 짝수(2, 4, 6, 8)가 들어가야 합니다."},"hintFocusIdx":0,"ruleSummary":"합이 15이면서 네 모서리가 모두 짝수인 배열","explanation":"첫째 줄 ? + 1 + ? = 15이므로 두 모서리의 합은 14(6과 8)입니다. 왼쪽 세로줄 ? + 3 + ? = 15이므로 두 모서리의 합은 12(8과 4)입니다. 따라서 왼쪽 위는 8, 오른쪽 위는 6, 왼쪽 아래는 4, 오른쪽 아래는 2입니다."},
-                    {"id":"S3_12","shape":"3x3","op":"sum","target":24,"showTargetBadge":true,"typeLabel":"이중 조건 마방진 ② (모서리 모두 홀수)","grid":["?",4,"?",6,8,10,"?",12,"?"],"numberPool":[4,5,6,7,8,9,10,11,12],"extraCondition":{"type":"odd_corners","text":"추가 조건: 네 모서리 칸에는 모두 홀수(5, 7, 9, 11)가 들어가야 합니다."},"hintFocusIdx":0,"ruleSummary":"4~12 연속수 마방진 (합 = 24, 모서리 홀수 조건)","explanation":"첫째 줄 ? + 4 + ? = 24이므로 두 모서리 합은 20(11과 9)입니다. 왼쪽 세로줄 ? + 6 + ? = 24이므로 두 모서리 합은 18(11과 7)입니다. 따라서 왼쪽 위는 11, 오른쪽 위는 9, 왼쪽 아래는 7, 오른쪽 아래는 5입니다."},
-                    {"id":"S3_13","shape":"3x3","op":"sum","target":30,"showTargetBadge":true,"typeLabel":"이중 조건 마방진 ③ (대각선과 변의 대칭)","grid":["?",2,"?",6,10,14,"?",18,"?"],"numberPool":[2,4,6,8,10,12,14,16,18],"extraCondition":{"type":"min_top_left","text":"추가 조건: 왼쪽 위 칸(첫째 칸)에는 오른쪽 위 칸보다 큰 수가 들어가야 합니다."},"hintFocusIdx":0,"ruleSummary":"기준 합 30 & 크기 비교 조건 결합","explanation":"첫째 줄 ? + 2 + ? = 30이므로 위 두 모서리 합은 28(16과 12)입니다. 왼쪽 위 > 오른쪽 위 조건에 따라 왼쪽 위는 16, 오른쪽 위는 12이며, 대각선 합 30에 맞춰 왼쪽 아래는 8, 오른쪽 아래는 4입니다."},
-                    {"id":"S3_14","shape":"3x3","op":"sum","target":18,"showTargetBadge":true,"typeLabel":"3×3 마방진 창의 설계 (서로 다른 2안)","grid":["?","?","?","?",6,"?","?","?","?"],"numberPool":null,"extraCondition":{"type":"distinct_positive","text":"설계 조건: 가운데 수 6을 포함하여 모든 칸에 서로 다른 자연수를 넣어 가로·세로·대각선의 합이 모두 18이 되게 만드세요! (회전/대칭 포함 서로 다른 2가지 해답)"},"hintFocusIdx":0,"ruleSummary":"중앙수 6 기준 합 18인 서로 다른 3×3 마방진 2가지 설계","explanation":"1~9 마방진의 모든 수에 1씩 더하면(2~10 사용) 합이 18인 마방진이 됩니다! 예: 1안 [9, 2, 7 / 4, 6, 8 / 5, 10, 3], 2안 [7, 2, 9 / 8, 6, 4 / 3, 10, 5] 등.","isCreative":true},
-                    {"id":"S3_15","shape":"cross","op":"sum","target":25,"showTargetBadge":true,"typeLabel":"십자형 마방진 마스터 설계 (서로 다른 2안)","grid":[null,"?",null,"?","?","?",null,"?",null],"numberPool":null,"extraCondition":{"type":"distinct_positive","text":"설계 조건: 5개의 칸에 서로 다른 자연수를 넣어 가로 3칸의 합과 세로 3칸의 합이 모두 25가 되도록 2가지 서로 다른 배열을 만드세요!"},"hintFocusIdx":4,"ruleSummary":"가로 합 = 세로 합 = 25인 서로 다른 십자 마방진 2가지 설계","explanation":"가운데 수 c를 정한 뒤 (위 + 아래) = (왼쪽 + 오른쪽) = 25 - c가 되도록 서로 다른 자연수를 배치합니다! 예: 가운데 5일 때 위 12·아래 8, 왼쪽 11·오른쪽 9.","isCreative":true}
-                ]
-            }
+ "1": [
+  {
+   "id": "S1_1",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 15,
+   "showTargetBadge": true,
+   "typeLabel": "기준 합이 주어진 3×3 기초",
+   "grid": [
+    8,
+    1,
+    "?",
+    3,
+    5,
+    7,
+    4,
+    "?",
+    2
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 2,
+   "ruleSummary": "가로·세로·대각선 세 수의 합 = 15",
+   "explanation": "첫째 가로줄 8 + 1 + ? = 15이므로 오른쪽 위는 6입니다. 셋째 가로줄 4 + ? + 2 = 15이므로 아래 가운데는 9입니다."
+  },
+  {
+   "id": "S1_2",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 18,
+   "showTargetBadge": true,
+   "typeLabel": "기준 합이 주어진 3×3 기초",
+   "grid": [
+    7,
+    "?",
+    9,
+    8,
+    6,
+    4,
+    "?",
+    10,
+    5
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 1,
+   "ruleSummary": "가로·세로·대각선 세 수의 합 = 18",
+   "explanation": "첫째 가로줄 7 + ? + 9 = 18에서 위 가운데는 2, 첫째 세로줄 7 + 8 + ? = 18에서 왼쪽 아래는 3입니다."
+  },
+  {
+   "id": "S1_3",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 21,
+   "showTargetBadge": true,
+   "typeLabel": "기준 합이 주어진 3×3 기초",
+   "grid": [
+    "?",
+    3,
+    8,
+    5,
+    7,
+    "?",
+    6,
+    "?",
+    4
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 0,
+   "ruleSummary": "가로·세로·대각선 세 수의 합 = 21",
+   "explanation": "빈칸이 하나인 줄부터 뺄셈으로 채워요. 위에서부터 [10, 3, 8] / [5, 7, 9] / [6, 11, 4]. 가로, 세로, 두 대각선의 합이 모두 21입니다."
+  },
+  {
+   "id": "S1_4",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 15,
+   "showTargetBadge": false,
+   "typeLabel": "기준 합 찾기 (빈칸 3개)",
+   "grid": [
+    2,
+    9,
+    4,
+    "?",
+    5,
+    3,
+    6,
+    "?",
+    "?"
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 3,
+   "ruleSummary": "완성된 첫째 줄(2+9+4=15)로 기준 합 15 발견",
+   "explanation": "완성된 첫째 가로줄의 합이 2 + 9 + 4 = 15입니다. 둘째 줄 ? + 5 + 3 = 15 → 7, 대각선 2 + 5 + ? = 15 → 8, 셋째 줄 6 + ? + 8 = 15 → 1입니다."
+  },
+  {
+   "id": "S1_5",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 24,
+   "showTargetBadge": false,
+   "typeLabel": "기준 합 찾기 (빈칸 3개)",
+   "grid": [
+    9,
+    "?",
+    11,
+    10,
+    8,
+    6,
+    "?",
+    12,
+    "?"
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 1,
+   "ruleSummary": "가운데 줄(10+8+6=24)로 기준 합 24 발견",
+   "explanation": "완성된 둘째 가로줄 10 + 8 + 6 = 24가 마법의 합입니다. 첫째 줄 9 + ? + 11 = 24 → 4, 첫째 세로줄 9 + 10 + ? = 24 → 5, 셋째 줄 5 + 12 + ? = 24 → 7입니다."
+  },
+  {
+   "id": "S1_6",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 30,
+   "showTargetBadge": false,
+   "typeLabel": "기준 합 찾기 (대각선 단서)",
+   "grid": [
+    11,
+    "?",
+    13,
+    12,
+    10,
+    "?",
+    "?",
+    14,
+    9
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 1,
+   "ruleSummary": "대각선(11+10+9=30)으로 기준 합 30 발견",
+   "explanation": "왼쪽 위에서 오른쪽 아래 대각선 11 + 10 + 9 = 30이 마법의 합입니다. 첫째 줄 → 6, 둘째 줄 → 8, 첫째 세로줄 → 7입니다."
+  },
+  {
+   "id": "S1_7",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 15,
+   "showTargetBadge": true,
+   "typeLabel": "1~9 연속수 마방진 (빈칸 4개)",
+   "grid": [
+    6,
+    1,
+    "?",
+    "?",
+    5,
+    3,
+    2,
+    "?",
+    "?"
+   ],
+   "numberPool": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 2,
+   "ruleSummary": "1~9를 한 번씩 사용해 합 15 완성",
+   "explanation": "첫째 줄 6 + 1 + ? = 15 → 8, 첫째 세로줄 6 + ? + 2 = 15 → 7, 셋째 세로줄 8 + 3 + ? = 15 → 4, 셋째 줄 2 + ? + 4 = 15 → 9입니다."
+  },
+  {
+   "id": "S1_8",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 15,
+   "showTargetBadge": true,
+   "typeLabel": "1~9 연속수 마방진 (빈칸 5개)",
+   "grid": [
+    "?",
+    7,
+    6,
+    9,
+    "?",
+    1,
+    "?",
+    "?",
+    8
+   ],
+   "numberPool": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 4,
+   "ruleSummary": "1~9 마방진의 중앙수는 항상 5!",
+   "explanation": "둘째 줄 9 + ? + 1 = 15에서 중앙수는 5입니다. 첫째 줄 → 2, 첫째 세로줄 → 4, 셋째 줄 4 + ? + 8 = 15 → 3입니다."
+  },
+  {
+   "id": "S1_9",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 15,
+   "showTargetBadge": true,
+   "typeLabel": "1~9 연속수 마방진 (빈칸 5개)",
+   "grid": [
+    4,
+    "?",
+    8,
+    "?",
+    5,
+    "?",
+    2,
+    "?",
+    6
+   ],
+   "numberPool": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 1,
+   "ruleSummary": "네 모서리(짝수) 사이 변에 홀수 배치",
+   "explanation": "첫째 줄 4 + ? + 8 = 15 → 3, 첫째 세로줄 4 + ? + 2 = 15 → 9, 셋째 세로줄 8 + ? + 6 = 15 → 1, 셋째 줄 2 + ? + 6 = 15 → 7입니다."
+  },
+  {
+   "id": "S1_10",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 30,
+   "showTargetBadge": false,
+   "typeLabel": "짝수(2~18) 등차 마방진",
+   "grid": [
+    16,
+    2,
+    12,
+    "?",
+    10,
+    "?",
+    8,
+    18,
+    "?"
+   ],
+   "numberPool": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 8,
+   "ruleSummary": "짝수 2~18 배열의 기준 합 = 30 (중앙수 10 × 3)",
+   "explanation": "첫째 줄 16 + 2 + 12 = 30입니다. 대각선 16 + 10 + ? = 30 → 4, 첫째 세로줄 16 + ? + 8 = 30 → 6, 셋째 세로줄 12 + ? + 4 = 30 → 14입니다."
+  },
+  {
+   "id": "S1_11",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 27,
+   "showTargetBadge": false,
+   "typeLabel": "홀수(1~17) 등차 마방진",
+   "grid": [
+    "?",
+    17,
+    7,
+    13,
+    9,
+    "?",
+    11,
+    "?",
+    15
+   ],
+   "numberPool": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    11,
+    13,
+    15,
+    17
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 0,
+   "ruleSummary": "홀수 1~17 배열의 기준 합 = 27 (중앙수 9 × 3)",
+   "explanation": "대각선 7 + 9 + 11 = 27이 기준 합입니다. 첫째 줄 ? + 17 + 7 = 27 → 3, 둘째 줄 13 + 9 + ? = 27 → 5, 셋째 줄 11 + ? + 15 = 27 → 1입니다."
+  },
+  {
+   "id": "S1_12",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 45,
+   "showTargetBadge": false,
+   "typeLabel": "3의 배수(3~27) 등차 마방진",
+   "grid": [
+    24,
+    "?",
+    18,
+    9,
+    15,
+    21,
+    "?",
+    27,
+    "?"
+   ],
+   "numberPool": [
+    3,
+    6,
+    9,
+    12,
+    15,
+    18,
+    21,
+    24,
+    27
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 1,
+   "ruleSummary": "3의 배수 배열의 기준 합 = 45 (중앙수 15 × 3)",
+   "explanation": "둘째 줄 9 + 15 + 21 = 45입니다. 첫째 줄 24 + ? + 18 = 45 → 3, 첫째 세로줄 24 + 9 + ? = 45 → 12, 셋째 줄 12 + 27 + ? = 45 → 6입니다."
+  }
+ ],
+ "2": [
+  {
+   "id": "N1",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 15,
+   "showTargetBadge": true,
+   "typeLabel": "교차하는 줄의 빈칸 찾기",
+   "grid": [
+    8,
+    1,
+    "?",
+    3,
+    5,
+    "?",
+    "?",
+    "?",
+    2
+   ],
+   "numberPool": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 2,
+   "ruleSummary": "각 줄의 합은 15",
+   "explanation": "윗줄 오른쪽은 6, 가운데 줄 오른쪽은 7, 아래쪽은 4와 9예요."
+  },
+  {
+   "id": "S1_13",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 15,
+   "showTargetBadge": false,
+   "typeLabel": "중앙수 역추리 ①",
+   "grid": [
+    8,
+    1,
+    6,
+    3,
+    "?",
+    7,
+    4,
+    9,
+    2
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 4,
+   "ruleSummary": "기준 합 ÷ 3 = 중앙수 (15 ÷ 3 = 5)",
+   "explanation": "첫째 줄 8 + 1 + 6 = 15이므로 마법의 합은 15입니다. 가운데 줄 3 + ? + 7 = 15이므로 중앙수는 5입니다."
+  },
+  {
+   "id": "S1_14",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 33,
+   "showTargetBadge": false,
+   "typeLabel": "중앙수 역추리 ② (대칭짝 성질)",
+   "grid": [
+    14,
+    "?",
+    12,
+    9,
+    "?",
+    13,
+    10,
+    "?",
+    8
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 4,
+   "ruleSummary": "마주 보는 두 수의 합 = 중앙수 × 2",
+   "explanation": "마주 보는 모서리 14 + 8 = 22이고 12 + 10 = 22이므로 중앙수는 22 ÷ 2 = 11입니다! 기준 합 33에 맞춰 위 가운데는 7, 아래 가운데는 15입니다."
+  },
+  {
+   "id": "S1_15",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 36,
+   "showTargetBadge": false,
+   "typeLabel": "중앙수 역추리 ③",
+   "grid": [
+    "?",
+    17,
+    10,
+    13,
+    "?",
+    11,
+    14,
+    7,
+    "?"
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 4,
+   "ruleSummary": "마주 보는 변의 합(17+7=24, 11+13=24) = 중앙수 × 2",
+   "explanation": "가운데 수는 12이고 기준 합은 36입니다. 빈칸이 하나인 줄부터 뺄셈으로 채워요. 위에서부터 [9, 17, 10] / [13, 12, 11] / [14, 7, 15]. 가로, 세로, 두 대각선의 합이 모두 36입니다."
+  },
+  {
+   "id": "S2_1",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 15,
+   "showTargetBadge": false,
+   "typeLabel": "교차 줄 공통칸 추리 ①",
+   "grid": [
+    "?",
+    1,
+    6,
+    3,
+    5,
+    "?",
+    "?",
+    9,
+    2
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 0,
+   "ruleSummary": "교차하는 두 줄(첫째 가로줄과 대각선)의 합 비교",
+   "explanation": "첫째 가로줄(? + 1 + 6)과 오른쪽 위→왼쪽 아래 대각선(6 + 5 + ?)에서 6이 공통이므로, 왼쪽 위 + 1 = 5 + 왼쪽 아래입니다. 가운데 세로줄 1 + 5 + 9 = 15가 기준 합이므로 빈칸은 순서대로 8, 7, 4입니다."
+  },
+  {
+   "id": "S2_2",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 21,
+   "showTargetBadge": false,
+   "typeLabel": "교차 줄 공통칸 추리 ②",
+   "grid": [
+    10,
+    "?",
+    8,
+    "?",
+    7,
+    9,
+    6,
+    "?",
+    "?"
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 8,
+   "ruleSummary": "중앙수(7) × 3 = 기준 합(21) 성질 활용",
+   "explanation": "3×3 마방진의 기준 합은 항상 중앙수의 3배이므로 7 × 3 = 21입니다! 첫째 줄 → 3, 둘째 줄 → 5, 대각선 10 + 7 + ? = 21 → 4, 셋째 줄 → 11입니다."
+  },
+  {
+   "id": "S2_3",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 27,
+   "showTargetBadge": false,
+   "typeLabel": "교차 줄 공통칸 추리 ③",
+   "grid": [
+    "?",
+    13,
+    8,
+    11,
+    "?",
+    7,
+    10,
+    "?",
+    12
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 4,
+   "ruleSummary": "두 줄의 교차점(중앙수) 먼저 구하기",
+   "explanation": "첫째 가로줄(? + 13 + 8)과 첫째 세로줄(? + 11 + 10)이 같은 합이므로 왼쪽 위는 공통이고 합이 21로 같습니다. 대각선 8 + ? + 10과 비교하면 중앙수는 9, 기준 합은 27입니다! 빈칸은 6, 9, 5입니다."
+  },
+  {
+   "id": "S2_4",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 39,
+   "showTargetBadge": false,
+   "typeLabel": "교차 줄 공통칸 추리 ④",
+   "grid": [
+    16,
+    "?",
+    14,
+    "?",
+    13,
+    15,
+    12,
+    "?",
+    "?"
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 1,
+   "ruleSummary": "중앙수 13 → 기준 합 39 도출 후 연쇄 소거",
+   "explanation": "중앙수가 13이므로 마법의 합은 13 × 3 = 39입니다. 첫째 줄 → 9, 둘째 줄 → 11, 대각선 16 + 13 + ? = 39 → 10, 셋째 줄 → 17입니다."
+  },
+  {
+   "id": "S2_5",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 150,
+   "showTargetBadge": false,
+   "typeLabel": "십단위 수(10~90) 마방진",
+   "grid": [
+    80,
+    10,
+    "?",
+    "?",
+    50,
+    70,
+    40,
+    "?",
+    20
+   ],
+   "numberPool": [
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 2,
+   "ruleSummary": "1~9 마방진에 10을 곱한 확장 구조 (합 = 150)",
+   "explanation": "대각선 80 + 50 + 20 = 150이 기준 합입니다. 첫째 줄 → 60, 둘째 줄 → 30, 셋째 줄 → 90입니다."
+  },
+  {
+   "id": "S2_6",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 48,
+   "showTargetBadge": true,
+   "typeLabel": "큰 자연수(12~20) 마방진",
+   "grid": [
+    19,
+    "?",
+    17,
+    14,
+    16,
+    "?",
+    "?",
+    20,
+    13
+   ],
+   "numberPool": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 1,
+   "ruleSummary": "12~20 연속 자연수 마방진 (기준 합 = 48)",
+   "explanation": "첫째 줄 19 + ? + 17 = 48 → 12, 둘째 줄 14 + 16 + ? = 48 → 18, 첫째 세로줄 19 + 14 + ? = 48 → 15입니다."
+  },
+  {
+   "id": "S2_7",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 60,
+   "showTargetBadge": false,
+   "typeLabel": "두 자리 수 혼합 마방진 ①",
+   "grid": [
+    "?",
+    25,
+    16,
+    17,
+    20,
+    "?",
+    24,
+    "?",
+    21
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 0,
+   "ruleSummary": "중앙수 20 × 3 = 기준 합 60",
+   "explanation": "가운데 수는 20이고 기준 합은 60입니다. 빈칸이 하나인 줄부터 뺄셈으로 채워요. 위에서부터 [19, 25, 16] / [17, 20, 23] / [24, 15, 21]. 가로, 세로, 두 대각선의 합이 모두 60입니다."
+  },
+  {
+   "id": "S2_8",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 75,
+   "showTargetBadge": false,
+   "typeLabel": "두 자리 수 혼합 마방진 ②",
+   "grid": [
+    28,
+    "?",
+    26,
+    "?",
+    25,
+    27,
+    24,
+    29,
+    "?"
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 1,
+   "ruleSummary": "중앙수 25 × 3 = 기준 합 75",
+   "explanation": "중앙수가 25이므로 마법의 합은 75입니다. 첫째 줄 → 21, 둘째 줄 → 23, 셋째 줄 → 22입니다."
+  }
+ ],
+ "3": [
+  {
+   "id": "N24",
+   "shape": "cross",
+   "op": "sum",
+   "target": 18,
+   "showTargetBadge": true,
+   "typeLabel": "교차하는 줄의 빈칸 찾기",
+   "grid": [
+    null,
+    5,
+    null,
+    8,
+    6,
+    "?",
+    null,
+    "?",
+    null
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 5,
+   "ruleSummary": "각 줄의 합은 18",
+   "explanation": "오른쪽은 18−8−6＝4, 아래는 18−5−6＝7이에요."
+  },
+  {
+   "id": "S2_9",
+   "shape": "cross",
+   "op": "sum",
+   "target": 15,
+   "showTargetBadge": true,
+   "typeLabel": "십자형 수배열 마방진 ①",
+   "grid": [
+    null,
+    4,
+    null,
+    3,
+    5,
+    "?",
+    null,
+    "?",
+    null
+   ],
+   "numberPool": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 5,
+   "ruleSummary": "십자 모양 가로 3칸 합 = 세로 3칸 합 = 15",
+   "explanation": "가로줄 3 + 5 + ? = 15에서 오른쪽 칸은 7, 세로줄 4 + 5 + ? = 15에서 아래 칸은 6입니다."
+  },
+  {
+   "id": "S2_10",
+   "shape": "cross",
+   "op": "sum",
+   "target": 18,
+   "showTargetBadge": false,
+   "typeLabel": "십자형 수배열 마방진 ②",
+   "grid": [
+    null,
+    8,
+    null,
+    "?",
+    6,
+    9,
+    null,
+    "?",
+    null
+   ],
+   "numberPool": [
+    3,
+    4,
+    6,
+    8,
+    9
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 3,
+   "ruleSummary": "중앙 교차칸(6)이 가로·세로에 동시에 포함!",
+   "explanation": "세로줄 8 + 6 + ?와 가로줄 ? + 6 + 9의 합이 같아야 합니다. 남은 수 3, 4 중 세로줄(8+6+4=18)과 가로줄(3+6+9=18)을 맞추면 왼쪽은 3, 아래는 4입니다."
+  },
+  {
+   "id": "S3_6",
+   "shape": "cross",
+   "op": "sum",
+   "target": 45,
+   "showTargetBadge": true,
+   "typeLabel": "십자형 수배열 심화 ② (두 자리 수)",
+   "grid": [
+    null,
+    "?",
+    null,
+    19,
+    "?",
+    12,
+    null,
+    16,
+    null
+   ],
+   "numberPool": [
+    12,
+    14,
+    15,
+    16,
+    19
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 4,
+   "ruleSummary": "기준 합 45에서 두 수의 합을 빼서 중앙수 도출",
+   "explanation": "가로줄 19 + ? + 12 = 45이므로 가운데 칸은 14입니다. 세로줄 ? + 14 + 16 = 45이므로 위 칸은 15입니다."
+  },
+  {
+   "id": "S3_7",
+   "shape": "cross",
+   "op": "prod",
+   "target": 120,
+   "showTargetBadge": true,
+   "typeLabel": "십자형 곱셈 마방진 (마법의 곱 = 120)",
+   "grid": [
+    null,
+    3,
+    null,
+    5,
+    "?",
+    6,
+    null,
+    "?",
+    null
+   ],
+   "numberPool": [
+    3,
+    4,
+    5,
+    6,
+    10
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 4,
+   "ruleSummary": "가로 세 수의 곱 = 세로 세 수의 곱 = 120",
+   "explanation": "가로줄 5 × ? × 6 = 120에서 가운데 칸은 4입니다. 세로줄 3 × 4 × ? = 120에서 아래 칸은 10입니다."
+  },
+  {
+   "id": "S3_8",
+   "shape": "3x3",
+   "op": "prod",
+   "target": 216,
+   "showTargetBadge": true,
+   "typeLabel": "곱셈 마방진 ① (마법의 곱 = 216)",
+   "grid": [
+    12,
+    1,
+    "?",
+    9,
+    6,
+    4,
+    2,
+    "?",
+    3
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 2,
+   "ruleSummary": "가로·세로·대각선 세 수의 곱 = 216 (중앙수 6의 세제곱)",
+   "explanation": "빈칸이 하나인 줄부터 나눗셈으로 채워요. 위에서부터 [12, 1, 18] / [9, 6, 4] / [2, 36, 3]. 가로, 세로, 두 대각선의 곱이 모두 216입니다."
+  },
+  {
+   "id": "S2_11",
+   "shape": "cross",
+   "op": "sum",
+   "target": 24,
+   "showTargetBadge": false,
+   "typeLabel": "십자형 수배열 마방진 ③",
+   "grid": [
+    null,
+    "?",
+    null,
+    11,
+    "?",
+    7,
+    null,
+    10,
+    null
+   ],
+   "numberPool": [
+    6,
+    7,
+    8,
+    10,
+    11
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 4,
+   "ruleSummary": "위+아래 합 = 왼쪽+오른쪽 합 성질",
+   "explanation": "가운데 칸은 가로·세로에 모두 더해지므로 (위 + 아래) = (왼쪽 + 오른쪽)입니다! 왼쪽+오른쪽 = 11 + 7 = 18이고 아래가 10이므로 위는 8입니다. 남은 수 6을 가운데 넣으면 가로·세로 합이 모두 24가 됩니다."
+  },
+  {
+   "id": "S2_12",
+   "shape": "4x4",
+   "op": "sum",
+   "target": 34,
+   "showTargetBadge": true,
+   "typeLabel": "4×4 마방진 기초 ① (빈칸 4개)",
+   "grid": [
+    16,
+    3,
+    2,
+    "?",
+    5,
+    10,
+    11,
+    8,
+    9,
+    "?",
+    7,
+    12,
+    4,
+    15,
+    "?",
+    "?"
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 3,
+   "ruleSummary": "4×4 마방진: 네 수의 합 = 34",
+   "explanation": "첫째 줄 16+3+2+? = 34 → 13, 셋째 줄 9+?+7+12 = 34 → 6, 셋째 세로줄 2+11+7+? = 34 → 14, 넷째 줄 4+15+14+? = 34 → 1입니다."
+  },
+  {
+   "id": "S2_13",
+   "shape": "4x4",
+   "op": "sum",
+   "target": 34,
+   "showTargetBadge": true,
+   "typeLabel": "4×4 마방진 기초 ② (빈칸 5개)",
+   "grid": [
+    1,
+    "?",
+    14,
+    4,
+    12,
+    6,
+    "?",
+    9,
+    8,
+    10,
+    11,
+    "?",
+    "?",
+    3,
+    2,
+    "?"
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 1,
+   "ruleSummary": "네 칸 중 세 칸이 채워진 줄부터 순서대로 공략",
+   "explanation": "빈칸이 하나인 줄부터 뺄셈으로 채워요. 위에서부터 [1, 15, 14, 4] / [12, 6, 7, 9] / [8, 10, 11, 5] / [13, 3, 2, 16]. 가로, 세로, 두 대각선의 합이 모두 34입니다."
+  },
+  {
+   "id": "S2_14",
+   "shape": "4x4",
+   "op": "sum",
+   "target": 34,
+   "showTargetBadge": false,
+   "typeLabel": "4×4 마방진 기초 ③ (기준 합 찾기)",
+   "grid": [
+    16,
+    2,
+    3,
+    13,
+    "?",
+    11,
+    10,
+    8,
+    9,
+    7,
+    "?",
+    12,
+    4,
+    "?",
+    15,
+    "?"
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 4,
+   "ruleSummary": "완성된 첫째 줄(16+2+3+13=34)로 기준 합 34 발견",
+   "explanation": "첫째 줄의 합이 34입니다. 둘째 줄 → 5, 셋째 줄 → 6, 둘째 세로줄 2+11+7+? = 34 → 14, 넷째 줄 4+14+15+? = 34 → 1입니다."
+  },
+  {
+   "id": "S2_15",
+   "shape": "4x4",
+   "op": "sum",
+   "target": 40,
+   "showTargetBadge": true,
+   "typeLabel": "4×4 확장 마방진 (기준 합 = 40)",
+   "grid": [
+    19,
+    3,
+    "?",
+    16,
+    5,
+    13,
+    14,
+    "?",
+    12,
+    "?",
+    7,
+    15,
+    "?",
+    18,
+    17,
+    1
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 2,
+   "ruleSummary": "기준 합 40에 맞춰 네 줄과 대각선 검증",
+   "explanation": "빈칸이 하나인 줄부터 뺄셈으로 채워요. 위에서부터 [19, 3, 2, 16] / [5, 13, 14, 8] / [12, 6, 7, 15] / [4, 18, 17, 1]. 가로, 세로, 두 대각선의 합이 모두 40입니다."
+  },
+  {
+   "id": "S3_1",
+   "shape": "4x4",
+   "op": "sum",
+   "target": 34,
+   "showTargetBadge": false,
+   "typeLabel": "4×4 마방진 심화 ① (빈칸 6개)",
+   "grid": [
+    16,
+    3,
+    2,
+    13,
+    5,
+    "?",
+    11,
+    "?",
+    9,
+    6,
+    "?",
+    12,
+    "?",
+    15,
+    "?",
+    "?"
+   ],
+   "numberPool": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 12,
+   "ruleSummary": "1~16을 한 번씩 사용해 가로·세로·대각선 합 = 34",
+   "explanation": "첫째 줄 합이 34입니다. 첫째 세로줄 16+5+9+? = 34 → 4, 대각선 13+11+?+4 = 34 → 6(이미 있으므로 위에서 아래 대각선 16+?+?+? 확인): 셋째 줄 9+6+?+12=34 → 7, 대각선 13+11+6+4=34 성립! 둘째 세로줄 3+?+6+15=34 → 10, 둘째 줄 → 8, 셋째 세로줄 → 14, 넷째 줄 → 1입니다."
+  }
+ ],
+ "4": [
+  {
+   "id": "S3_2",
+   "shape": "4x4",
+   "op": "sum",
+   "target": 34,
+   "showTargetBadge": true,
+   "typeLabel": "4×4 마방진 심화 ② (대각선 연쇄)",
+   "grid": [
+    16,
+    2,
+    "?",
+    13,
+    5,
+    "?",
+    10,
+    8,
+    "?",
+    7,
+    6,
+    12,
+    4,
+    "?",
+    "?",
+    "?"
+   ],
+   "numberPool": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 2,
+   "ruleSummary": "두 대각선의 합도 각각 34임을 이용",
+   "explanation": "빈칸이 하나인 줄부터 뺄셈으로 채워요. 위에서부터 [16, 2, 3, 13] / [5, 11, 10, 8] / [9, 7, 6, 12] / [4, 14, 15, 1]. 가로, 세로, 두 대각선의 합이 모두 34입니다."
+  },
+  {
+   "id": "S3_3",
+   "shape": "4x4",
+   "op": "sum",
+   "target": 34,
+   "showTargetBadge": false,
+   "typeLabel": "4×4 마방진 심화 ③ (모서리 4칸의 합 = 34)",
+   "grid": [
+    16,
+    "?",
+    3,
+    13,
+    5,
+    11,
+    "?",
+    8,
+    "?",
+    7,
+    6,
+    12,
+    4,
+    14,
+    "?",
+    "?"
+   ],
+   "numberPool": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 15,
+   "ruleSummary": "4×4 마방진은 네 모서리 합(16+13+4+1)도 34!",
+   "explanation": "첫째 세로줄 16+5+?+4 = 34 → 9, 둘째 세로줄 ?+11+7+14 = 34 → 2, 첫째 줄 → 13(이미 있음, 16+2+3+13=34), 둘째 줄 → 10, 셋째 세로줄 → 15, 넷째 줄 → 1입니다."
+  },
+  {
+   "id": "S3_4",
+   "shape": "4x4",
+   "op": "sum",
+   "target": 68,
+   "showTargetBadge": true,
+   "typeLabel": "4×4 짝수 마방진 (기준 합 = 68)",
+   "grid": [
+    32,
+    6,
+    4,
+    "?",
+    10,
+    20,
+    "?",
+    16,
+    18,
+    "?",
+    14,
+    24,
+    8,
+    30,
+    "?",
+    "?"
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 3,
+   "ruleSummary": "1~16 마방진을 2배로 확장한 짝수 마방진 (합 = 68)",
+   "explanation": "첫째 줄 → 26, 둘째 줄 → 22, 셋째 줄 → 12, 셋째 세로줄 → 28, 넷째 줄 → 2입니다."
+  },
+  {
+   "id": "S3_5",
+   "shape": "cross",
+   "op": "sum",
+   "target": 30,
+   "showTargetBadge": false,
+   "typeLabel": "십자형 수배열 심화 ①",
+   "grid": [
+    null,
+    14,
+    null,
+    "?",
+    10,
+    13,
+    null,
+    "?",
+    null
+   ],
+   "numberPool": [
+    6,
+    7,
+    10,
+    13,
+    14
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 3,
+   "ruleSummary": "중앙수 10과 남은 숫자 카드로 가로·세로 합 일치",
+   "explanation": "위(14)와 오른쪽(13)의 차이가 1이므로, 아래는 왼쪽보다 1 커야 합니다! 남은 수 6, 7을 배치하면 세로(14+10+6=30), 가로(7+10+13=30)가 됩니다."
+  },
+  {
+   "id": "S3_9",
+   "shape": "3x3",
+   "op": "prod",
+   "target": 64,
+   "showTargetBadge": false,
+   "typeLabel": "곱셈 마방진 ② (마법의 곱 찾기)",
+   "grid": [
+    8,
+    1,
+    8,
+    "?",
+    4,
+    "?",
+    2,
+    16,
+    "?"
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 3,
+   "ruleSummary": "완성된 첫째 줄(8×1×8=64)로 기준 곱 64 발견",
+   "explanation": "첫째 줄 8 × 1 × 8 = 64가 기준 곱입니다. 첫째 세로줄 8 × ? × 2 = 64 → 4, 둘째 줄 4 × 4 × ? = 64 → 4, 셋째 줄 2 × 16 × ? = 64 → 2입니다."
+  },
+  {
+   "id": "S3_10",
+   "shape": "3x3",
+   "op": "prod",
+   "target": 1000,
+   "showTargetBadge": true,
+   "typeLabel": "곱셈 마방진 ③ (마법의 곱 = 1000)",
+   "grid": [
+    20,
+    25,
+    "?",
+    1,
+    10,
+    100,
+    50,
+    "?",
+    5
+   ],
+   "numberPool": null,
+   "extraCondition": null,
+   "hintFocusIdx": 2,
+   "ruleSummary": "중앙수 10의 세제곱 = 1000 곱셈 마방진",
+   "explanation": "빈칸이 하나인 줄부터 나눗셈으로 채워요. 위에서부터 [20, 25, 2] / [1, 10, 100] / [50, 4, 5]. 가로, 세로, 두 대각선의 곱이 모두 1000입니다."
+  },
+  {
+   "id": "S3_11",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 15,
+   "showTargetBadge": true,
+   "typeLabel": "이중 조건 마방진 ① (모서리는 모두 짝수)",
+   "grid": [
+    "?",
+    1,
+    "?",
+    3,
+    5,
+    7,
+    "?",
+    9,
+    "?"
+   ],
+   "numberPool": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "extraCondition": {
+    "type": "even_corners",
+    "text": "추가 조건: 네 모서리 칸에는 모두 짝수(2, 4, 6, 8)가 들어가야 합니다."
+   },
+   "hintFocusIdx": 0,
+   "ruleSummary": "합이 15이면서 네 모서리가 모두 짝수인 배열",
+   "explanation": "첫째 줄 ? + 1 + ? = 15이므로 두 모서리의 합은 14(6과 8)입니다. 왼쪽 세로줄 ? + 3 + ? = 15이므로 두 모서리의 합은 12(8과 4)입니다. 따라서 왼쪽 위는 8, 오른쪽 위는 6, 왼쪽 아래는 4, 오른쪽 아래는 2입니다."
+  },
+  {
+   "id": "S3_12",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 24,
+   "showTargetBadge": true,
+   "typeLabel": "이중 조건 마방진 ② (모서리 모두 홀수)",
+   "grid": [
+    "?",
+    4,
+    "?",
+    6,
+    8,
+    10,
+    "?",
+    12,
+    "?"
+   ],
+   "numberPool": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "extraCondition": {
+    "type": "odd_corners",
+    "text": "추가 조건: 네 모서리 칸에는 모두 홀수(5, 7, 9, 11)가 들어가야 합니다."
+   },
+   "hintFocusIdx": 0,
+   "ruleSummary": "4~12 연속수 마방진 (합 = 24, 모서리 홀수 조건)",
+   "explanation": "첫째 줄 ? + 4 + ? = 24이므로 두 모서리 합은 20(11과 9)입니다. 왼쪽 세로줄 ? + 6 + ? = 24이므로 두 모서리 합은 18(11과 7)입니다. 따라서 왼쪽 위는 11, 오른쪽 위는 9, 왼쪽 아래는 7, 오른쪽 아래는 5입니다."
+  },
+  {
+   "id": "S3_13",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 30,
+   "showTargetBadge": true,
+   "typeLabel": "이중 조건 마방진 ③ (대각선과 변의 대칭)",
+   "grid": [
+    "?",
+    2,
+    "?",
+    6,
+    10,
+    14,
+    "?",
+    18,
+    "?"
+   ],
+   "numberPool": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18
+   ],
+   "extraCondition": {
+    "type": "min_top_left",
+    "text": "추가 조건: 왼쪽 위 칸(첫째 칸)에는 오른쪽 위 칸보다 큰 수가 들어가야 합니다."
+   },
+   "hintFocusIdx": 0,
+   "ruleSummary": "기준 합 30 & 크기 비교 조건 결합",
+   "explanation": "첫째 줄 ? + 2 + ? = 30이므로 위 두 모서리 합은 28(16과 12)입니다. 왼쪽 위 > 오른쪽 위 조건에 따라 왼쪽 위는 16, 오른쪽 위는 12이며, 대각선 합 30에 맞춰 왼쪽 아래는 8, 오른쪽 아래는 4입니다."
+  },
+  {
+   "id": "S3_14",
+   "shape": "3x3",
+   "op": "sum",
+   "target": 18,
+   "showTargetBadge": true,
+   "typeLabel": "3×3 마방진 창의 설계 (서로 다른 2안)",
+   "grid": [
+    "?",
+    "?",
+    "?",
+    "?",
+    6,
+    "?",
+    "?",
+    "?",
+    "?"
+   ],
+   "numberPool": null,
+   "extraCondition": {
+    "type": "distinct_positive",
+    "text": "설계 조건: 가운데 수 6을 포함하여 모든 칸에 서로 다른 자연수를 넣어 가로·세로·대각선의 합이 모두 18이 되게 만드세요! (회전/대칭 포함 서로 다른 2가지 해답)"
+   },
+   "hintFocusIdx": 0,
+   "ruleSummary": "중앙수 6 기준 합 18인 서로 다른 3×3 마방진 2가지 설계",
+   "explanation": "1~9 마방진의 모든 수에 1씩 더하면(2~10 사용) 합이 18인 마방진이 됩니다! 예: 1안 [9, 2, 7 / 4, 6, 8 / 5, 10, 3], 2안 [7, 2, 9 / 8, 6, 4 / 3, 10, 5] 등.",
+   "isCreative": true
+  },
+  {
+   "id": "S3_15",
+   "shape": "cross",
+   "op": "sum",
+   "target": 25,
+   "showTargetBadge": true,
+   "typeLabel": "십자형 마방진 마스터 설계 (서로 다른 2안)",
+   "grid": [
+    null,
+    "?",
+    null,
+    "?",
+    "?",
+    "?",
+    null,
+    "?",
+    null
+   ],
+   "numberPool": null,
+   "extraCondition": {
+    "type": "distinct_positive",
+    "text": "설계 조건: 5개의 칸에 서로 다른 자연수를 넣어 가로 3칸의 합과 세로 3칸의 합이 모두 25가 되도록 2가지 서로 다른 배열을 만드세요!"
+   },
+   "hintFocusIdx": 4,
+   "ruleSummary": "가로 합 = 세로 합 = 25인 서로 다른 십자 마방진 2가지 설계",
+   "explanation": "가운데 수 c를 정한 뒤 (위 + 아래) = (왼쪽 + 오른쪽) = 25 - c가 되도록 서로 다른 자연수를 배치합니다! 예: 가운데 5일 때 위 12·아래 8, 왼쪽 11·오른쪽 9.",
+   "isCreative": true
+  },
+  {
+   "id": "N31",
+   "shape": "4x4",
+   "op": "sum",
+   "target": 34,
+   "showTargetBadge": true,
+   "typeLabel": "교차하는 줄의 빈칸 찾기",
+   "grid": [
+    16,
+    "?",
+    "?",
+    13,
+    "?",
+    10,
+    11,
+    "?",
+    9,
+    6,
+    "?",
+    12,
+    "?",
+    15,
+    "?",
+    1
+   ],
+   "numberPool": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "extraCondition": null,
+   "hintFocusIdx": 1,
+   "ruleSummary": "각 줄의 합은 34",
+   "explanation": "둘째 열에서 3을 찾고 첫 행을 완성해요. 완성한 행은 16·3·2·13 / 5·10·11·8 / 9·6·7·12 / 4·15·14·1이에요."
+  }
+ ]
+}
         };
 
         function deepFreezeTopicModule(obj) {
@@ -632,7 +2045,7 @@
          * 3. 전역 상태 및 로컬스토리지 관리 (주제10 플랫폼과 동일 스토리지 키 연동)
          * ========================================================================= */
         const STORAGE_KEY = Journal.scope("math_lab_platform_v5_225_grade3");
-        const STAGE_NAMES = ["1단계: 기초 탐색", "2단계: 구조 확장", "3단계: 창의 심화"];
+        const STAGE_NAMES = ["1단계","2단계","3단계","4단계"];
 
         const state = {
             currentTopicId: 11,
@@ -655,7 +2068,7 @@
                 if (parsed.completedByTopic) {
                     topicsData.forEach(t => {
                         if (Array.isArray(parsed.completedByTopic[t.id])) {
-                            t.completed = parsed.completedByTopic[t.id].slice(0, 3);
+                            t.completed = parsed.completedByTopic[t.id].slice(0, 4);
                         }
                         if (parsed.lockedByTopic && typeof parsed.lockedByTopic[t.id] === "boolean") {
                             t.locked = parsed.lockedByTopic[t.id];
@@ -696,7 +2109,7 @@
             const topic = topicsData.find(t => t.id === topicId);
             if (!topic) return;
             let count = 0;
-            for (let i = 0; i < 15; i++) {
+            for (let i = 0; i < 12; i++) {
                 if (solvedMap[`${stageIdx + 1}-${i}`]) count++;
             }
             topic.completed[stageIdx] = count;
@@ -963,11 +2376,11 @@
             const savedDesigns = state.t11.savedDesigns[key] || [];
             const t11Topic = topicsData[10];
 
-            document.getElementById("t11SidebarStageCount").textContent = `${t11Topic.completed[s - 1]} / 15 완료`;
+            document.getElementById("t11SidebarStageCount").textContent = `${t11Topic.completed[s - 1]} / 12 완료`;
             document.getElementById("t11SidebarStageLabel").textContent = STAGE_NAMES[s - 1];
-            document.getElementById("t11TopicTotalBadge").textContent = `${t11Topic.completed.reduce((a, b) => a + b, 0)} / 45`;
+            document.getElementById("t11TopicTotalBadge").textContent = `${t11Topic.completed.reduce((a, b) => a + b, 0)} / 48`;
 
-            const allowedStList = (sessionConfig.isStudentMode && Array.isArray(sessionConfig.allowedStages)) ? sessionConfig.allowedStages : [1, 2, 3];
+            const allowedStList = (sessionConfig.isStudentMode && Array.isArray(sessionConfig.allowedStages)) ? sessionConfig.allowedStages : [1, 2, 3, 4];
             document.getElementById("t11StageTabs").innerHTML = allowedStList.map(st => `
                 <button type="button" onclick="selectT11Stage(${st})"
                     class="py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${st === s ? 'bg-white text-lavender-700 shadow-xs' : 'text-beige-700 hover:text-gray-900'}">
@@ -975,7 +2388,7 @@
                 </button>
             `).join("");
 
-            document.getElementById("t11ProblemGrid").innerHTML = Array.from({ length: 15 }, (_, i) => {
+            document.getElementById("t11ProblemGrid").innerHTML = Array.from({ length: 12 }, (_, i) => {
                 const pKey = `${s}-${i}`;
                 const solved = !!state.t11.solvedMap[pKey];
                 const isCurrent = i === idx;
@@ -1083,7 +2496,7 @@
                 : "";
 
             const stageSolvedRules = [];
-            for (let i = 0; i < 15; i++) {
+            for (let i = 0; i < 12; i++) {
                 if (state.t11.solvedMap[`${s}-${i}`]) {
                     const p = TOPIC11_BANK.stages[s][i];
                     stageSolvedRules.push(`문제 ${i + 1}: ${p.ruleSummary}`);
@@ -1266,11 +2679,11 @@
         }
         function goToPrevT11Problem() {
             if (state.t11.index > 0) selectT11Problem(state.t11.stage, state.t11.index - 1);
-            else if (state.t11.stage > 1) selectT11Problem(state.t11.stage - 1, 14);
+            else if (state.t11.stage > 1) selectT11Problem(state.t11.stage - 1, 11);
         }
         function goToNextT11Problem() {
-            if (state.t11.index < 14) selectT11Problem(state.t11.stage, state.t11.index + 1);
-            else if (state.t11.stage < 3) selectT11Problem(state.t11.stage + 1, 0);
+            if (state.t11.index < 11) selectT11Problem(state.t11.stage, state.t11.index + 1);
+            else if (state.t11.stage < 4) selectT11Problem(state.t11.stage + 1, 0);
         }
 
         function openSuccessModal(desc, subText) {
@@ -1628,7 +3041,7 @@
                         class="assign-level-chk w-4 h-4 accent-purple-600 rounded cursor-pointer" />
                     <div class="text-xs">
                         <div class="font-bold text-gray-800">${name}</div>
-                        <div class="text-[10px] text-beige-700">15문항 · 단계별 사고력 확장</div>
+                        <div class="text-[10px] text-beige-700">12문항 · 단계별 사고력 확장</div>
                     </div>
                 </label>
             `).join('');
@@ -1923,13 +3336,13 @@
         }
 
         function resetAllProgress() {
-            topicsData.forEach(t => (t.completed = [0, 0, 0]));
+            topicsData.forEach(t => (t.completed = [0, 0, 0, 0]));
             state.t11.savedDesigns = {};
             state.t11.solvedMap = {};
             saveStateToStorage();
             renderTopic11View();
             updateGlobalHeaderCounters();
-            showToast("전체 진행 기록을 0 / 540으로 초기화했습니다.");
+            showToast("전체 진행 기록을 0 / 576으로 초기화했습니다.");
         }
 
         window.addEventListener("DOMContentLoaded", () => {
@@ -1941,7 +3354,7 @@
                 const gasParam = params.get("gas") || "";
                 const levelsRaw = params.get("levels");
                 const allowedStages = levelsRaw
-                    ? levelsRaw.split(",").map(v => Number(v)).filter(n => n >= 1 && n <= 3)
+                    ? levelsRaw.split(",").map(v => Number(v)).filter(n => n >= 1 && n <= 4)
                     : [1];
                 const isPreview = params.get("preview") === "1";
                 const sid = params.get("sid") || "";
@@ -2025,7 +3438,7 @@
                 if (!stObj || !window.MathLabCommon) return;
                 const allowedSt = (typeof sessionConfig !== "undefined" && sessionConfig.isStudentMode && Array.isArray(sessionConfig.allowedStages))
                     ? sessionConfig.allowedStages
-                    : [1, 2, 3];
+                    : [1, 2, 3, 4];
 
                 MathLabCommon.loadProgress();
                 MathLabCommon.renderHeader(TOPIC_NUM);
@@ -2063,7 +3476,7 @@
                 };
             }
 
-            // 4) 완료 모달 후킹: 마지막 단계(3단계) 마지막 문제(15번) 완료 시 [🏠 메인으로] 버튼 표시
+            // 4) 완료 모달 후킹: 마지막 단계(4단계) 마지막 문제(12번) 완료 시 [🏠 메인으로] 버튼 표시
             window.openSuccessModal = function(desc, subText) {
                 if (typeof recordTelemetryEvent === "function") recordTelemetryEvent("solved");
                 const stObj = state[STATE_KEY] || { stage: 1, index: 0 };
@@ -2071,8 +3484,8 @@
                     topicId: TOPIC_NUM,
                     stageNum: stObj.stage,
                     problemIndex: stObj.index,
-                    totalInStage: 15,
-                    totalStages: 3,
+                    totalInStage: 12,
+                    totalStages: 4,
                     message: desc,
                     subText: subText,
                     onNext: () => {
