@@ -3,6 +3,7 @@
 <head>
 <script>if(location.protocol==='file:'){const base=document.createElement('base');base.href='https://blue7578-design.github.io/thinklab/';document.head.append(base)}</script>
     <meta charset="UTF-8">
+    <script src="arcade-link.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>생각을 키워요 시리즈 - 통합 학습 플랫폼</title>
     <meta name="theme-color" content="#435635">
@@ -163,7 +164,7 @@ body{--fiber:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' w
 body:has(#arcadeView[open]){overflow:hidden}
 @media(max-width:759px){.funRow{grid-template-columns:1fr}.funRow .hubplay{height:clamp(82px,20vw,128px)}}
 @media(max-height:620px) and (min-width:760px){.funRow .hubplay{height:82px}}
-</style></head>
+</style><link rel="stylesheet" href="arcade-link.css"></head>
 <body class="min-h-screen flex flex-col font-sans antialiased">
 
     <!-- 상단 공통 헤더 (교무실은 index 화면에만 유지, 전체 누적현황 삭제) -->
@@ -806,7 +807,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="bg-[#FAF8F2] border border-[#E5DAC5] rounded-2xl p-4">
                             <h5 class="font-jua text-base text-[#3D352E] mb-3">📊 3대 사고력 영역별 성취 현황</h5>
-                            <div id="v3-grw-bars" class="flex flex-col gap-3 text-xs"></div>
+                            <div id="v3-grw-bars" class="flex flex-col gap-3 text-xs"></div><div id="arcade-report"></div>
                         </div>
 
                         <div class="bg-[#F6F9F4] border border-[#D4E2CC] rounded-2xl p-4 flex flex-col justify-between">
@@ -2738,6 +2739,7 @@ async function fetchLessons(date){
             const sid = document.getElementById('v3-grw-student').value;
             const sName = cls.students[sid] ? ` ${cls.students[sid]}` : '';
 
+            window.ArcadeLink?.teacher(sid);
             document.getElementById('v3-grw-header').textContent = `${cls.name} · ${sid}번${sName} 학생 성장 기록`;
             document.getElementById('v3-grw-date-stamp').textContent = `출력 기준일: ${getTodayStr()}`;
 
@@ -2875,7 +2877,8 @@ async function fetchLessons(date){
 <dialog id="arcadeView" aria-label="생각 오락실"></dialog>
 <script>
 function showThinkArcade(){
- window.location.assign("https://think-boardroom-7578.zestytiger512.chatgpt.site/");
+ if(window.ArcadeLink) return ArcadeLink.launch();
+ showToast('연동 파일을 불러오지 못했어요. 새로고침해 주세요.');
 }
 </script></body>
 </html>

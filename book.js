@@ -93,9 +93,9 @@ window.Book=(()=>{
     ls[J.token(num.value)]=secret.value.trim()}
     catch(err){ls.bookServer=previous||'';form.querySelector('button').disabled=false;return alert('연결에 실패했습니다. 학생번호와 연결 키를 확인하세요.')}
    }
-   J.login(num.value);await prepare();dlg.close();if(a)enter(a);else open();
+   J.login(num.value);await prepare();dlg.close();if(a==='arcade')document.querySelector('[onclick="showThinkArcade()"]').click();else if(a)enter(a);else open();
   };
-  if(a)$('#bkGuest').onclick=()=>{J.login('');location.href=a+'/home.html'};
+  if(a)$('#bkGuest').onclick=()=>{J.login('');if(a==='arcade')location.assign('https://think-boardroom-7578.zestytiger512.chatgpt.site/#guest1');else location.href=a+'/home.html'};
   if($('#bkOut'))$('#bkOut').onclick=()=>{J.login('');badge();dlg.close();location.reload()};
  }
  function enter(a){if(!J.sid())return login(a);restore();location.href=a+'/home.html'}
@@ -117,16 +117,18 @@ window.Book=(()=>{
   const rewards=window.Rewards?.refresh();
   const rows=list(),all=stats(rows),done=sum(all.map(x=>x.d)),earned=sum(all.map(x=>x.earned));
   show(`<header><h2>나의 탐구 기록</h2><button onclick="Book.login()">${J.sid()}번 · 학생 전환</button><small>${J.status(J.sid())}</small></header>
-  <nav><button onclick="Rewards.open()">배지 도감</button>${['나의 성장 기록','단계별 진도'].map((x,i)=>`<button data-tab="${i}" aria-pressed="${i===tab}">${x}</button>`).join('')}</nav>
+  <nav><button onclick="Rewards.open()">배지 도감</button>${['나의 성장 기록','단계별 진도',...(window.ArcadeLink?['생각 오락실 '+ArcadeLink.count()+'/61']:[])].map((x,i)=>`<button data-tab="${i}" aria-pressed="${i===tab}">${x}</button>`).join('')}</nav>
   <section id="bookBody"></section>`);
   const body=$('#bookBody');
+  if(tab===2)return ArcadeLink.draw(body);
   if(!tab){
    const recent=[...new Map([...rows].reverse().map(r=>[code(r),r])).values()].sort((a,b)=>b.at-a.at).slice(0,3);
-   body.innerHTML=`<div class="bkStats">해결 <b>${done}문항</b> 보상 <b>${rewards?.count||0} / 181개</b> 탐구한 날 <b>${rewards?.days||0}일</b></div>
+   body.innerHTML=`<div class="bkStats">해결 <b>${done}문항</b> 탐구 배지 <b>${rewards?.count||0} / 181개</b> 탐구한 날 <b>${rewards?.days||0}일</b></div>
    <div class="bkCards">${all.map(({pct,d,n,next,earned},i)=>`<article ${tone(areas[i])}><div class="bkArt"><span>${names[i]}</span></div>
    <div class="bkPad"><p>${d} / ${n}문항 <b>${pct}%</b></p><div class="bkTrack"><div style="width:${pct}%"></div></div>
    <button data-book="${i}">${d===n?top[i]:awards[i]+' '+earned+'개'}  ›</button>
    <a href="${route(next)||areas[i]+'/home.html'}">${d===n?'다시 도전':rows.some(r=>r.a===areas[i])?'이어하기':'시작하기'} →</a></div></article>`).join('')}</div>
+   ${window.ArcadeLink?'<button type="button" class="ar-summary" data-tab="2"><strong>생각 오락실</strong><span>'+ArcadeLink.summary(J.sid())+'</span><b>기록 보기 ›</b></button>':''}
    <h3>최근 탐구 활동</h3>${recent.map(r=>`<a class="bkRow" href="${route(r)}"><small>${r.mode==='task'?'오늘의 학습':'자유탐구'}</small><strong>${title(r.a,r.t)}</strong> ${r.l+1}단계 ${r.p+1}번 <b>${r.done?'해결 완료':'도전 중'} ›</b></a>`).join('')||'<p>첫 문제를 열면 여기에 탐구 발자국이 남아요.</p>'}`;
   }else{
    const a=areas[which],s=all[which],cur=s.topics[focus],next=cur.stages.find(x=>x.left.length);
