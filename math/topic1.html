@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script>
+<head><link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>생각을 키워요 시리즈 - 수리 연구소 플랫폼</title>
@@ -1201,7 +1201,7 @@
             topic.completed[stageIdx] = count;
         }
 
-        function showToast(msg) {
+        function showToast(msg) { if(/맞지 않|아니에요|틀렸|다시 (확인|살펴|생각|시도)|달라요|다릅니다|같지 않/.test(msg))window.Journal?.event('wrong');
             const el = document.getElementById("toastNotification");
             if (!el) return;
             el.textContent = msg;
@@ -1409,20 +1409,20 @@
             }
             if (!res.valid) {
                 banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
-                banner.textContent = "완성된 식이 아니거나 나누어떨어지지 않습니다!";
+                Journal.event('wrong');banner.textContent = "완성된 식이 아니거나 나누어떨어지지 않습니다!";
                 banner.classList.remove("hidden");
                 return;
             }
             if (res.value !== prob.target) {
                 banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
-                banner.textContent = `계산 결과가 ${res.value}입니다. 목표 숫자 ${prob.target}에 맞춰 보세요!`;
+                Journal.event('wrong');banner.textContent = `계산 결과가 ${res.value}입니다. 목표 숫자 ${prob.target}에 맞춰 보세요!`;
                 banner.classList.remove("hidden");
                 return;
             }
             const btnCount = state.t1.tokens.length + 1;
             if (prob.maxButtons && btnCount > prob.maxButtons) {
                 banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
-                banner.textContent = `정답 ${prob.target}이지만 버튼을 ${btnCount}개 썼어요! ${prob.maxButtons}개 이하로 줄여 보세요!`;
+                Journal.event('wrong');banner.textContent = `정답 ${prob.target}이지만 버튼을 ${btnCount}개 썼어요! ${prob.maxButtons}개 이하로 줄여 보세요!`;
                 banner.classList.remove("hidden");
                 return;
             }

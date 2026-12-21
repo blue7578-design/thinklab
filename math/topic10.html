@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script>
+<head><link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>생각을 키워요 시리즈 - 수리 연구소 플랫폼 (주제 10)</title>
@@ -1717,7 +1717,7 @@
             topic.completed[stageIdx] = count;
         }
 
-        function showToast(msg) {
+        function showToast(msg) { if(/맞지 않|아니에요|틀렸|다시 (확인|살펴|생각|시도)|달라요|다릅니다|같지 않/.test(msg))window.Journal?.event('wrong');
             const el = document.getElementById("toastNotification");
             if (!el) return;
             el.textContent = msg;
@@ -2190,7 +2190,7 @@
                 }
                 if (state.t10.selectedRuleIdx !== prob.correctOptionIdx) {
                     banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
-                    banner.textContent = "선택한 규칙이 창문의 다른 줄과 맞지 않아요! 숫자가 채워진 줄을 다시 확인해 보세요!";
+                    Journal.event('wrong');banner.textContent = "선택한 규칙이 창문의 다른 줄과 맞지 않아요! 숫자가 채워진 줄을 다시 확인해 보세요!";
                     banner.classList.remove("hidden");
                     return;
                 }
@@ -2256,7 +2256,7 @@
 
             if (!isAllMatch) {
                 banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
-                banner.textContent = "빈칸에 입력한 숫자가 규칙과 맞지 않아요! 화살표 방향대로 다시 계산해 보세요!";
+                Journal.event('wrong');banner.textContent = "빈칸에 입력한 숫자가 규칙과 맞지 않아요! 화살표 방향대로 다시 계산해 보세요!";
                 banner.classList.remove("hidden");
                 return;
             }

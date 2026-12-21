@@ -88,7 +88,7 @@ dialog{width:min(94%,680px);padding:20px}dialog::backdrop{background:#27204c88}#
  #steps.long button,#steps.long span{font-size:11px}
  #note.conditions{padding:4px 7px}article:has(#note.conditions) #model svg{max-height:11.8vh}
 }
-</style></head><body>
+</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body>
 <svg id="sky" xmlns="http://www.w3.org/2000/svg"><defs>
 <g id="cloud" fill="white" opacity=".7"><rect width="167" height="37" rx="19"/><circle cx="47" r="29"/><circle cx="92" cy="-9" r="42"/><circle cx="132" r="24"/></g>
 <pattern id="air" width="540" height="390" patternUnits="userSpaceOnUse"><use href="#cloud" x="30" y="95"/><use href="#cloud" transform="translate(327 295) scale(.77)"/><path d="M203 230q15 0 19 13q7 -16 22 -17M340 56q10 0 14 9q6 -10 16 -11" stroke="#6ab1d2" fill="none" stroke-width="4" stroke-linecap="round"/></pattern>
@@ -113,7 +113,7 @@ const sequences=[
 const patterns=[
  ['100/120/000','020/110/010','012/010/110','2100/0110/0010/0000','1000/1220/0300/0003','0110/0200/0220/0000','1003/1120/0000/0000','0100/0220/0013/0010','0120/0010/0310/0300','1002/1300/0110/0200'],
  ['100/110/000','010/011/000','001/020/010','1200/0100/1000/0010','0020/1100/0100/0010','1000/1100/0220/0000','00100/02200/00010/03000/01100','01002/01100/00220/03001/00300','12000/01030/03100/20042/00040','00120/01200/02030/11004/00340']]
-const key='thinklab.spin.v1',mod=x=>(x%4+4)%4,seqSum=a=>a.reduce((v,k)=>v+k,0)
+const key=Journal.scope('thinklab.spin.v1'),mod=x=>(x%4+4)%4,seqSum=a=>a.reduce((v,k)=>v+k,0)
 let state={done:[],n:0,bonus:false}
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
 let n,j,l,free,bonus,steps,missing,initial,goal,source,user,target,ink,undo,won,choice,opts,subject,mark,token=0,busy,pen,preview,turns
@@ -434,12 +434,12 @@ function check(){
  if(won||busy||free)return
  if(program){
   let error=issue(steps)
-  if(error){if(!steps.includes(0)){say('내가 만든 순서를 따라가 봐요.');play(steps.slice(),error)}else say(error);return}
+  if(error){window.Rewards?.fail(4,n);if(!steps.includes(0)){say('내가 만든 순서를 따라가 봐요.');play(steps.slice(),error)}else say(error);return}
   won=true
  }else if(restore){
   if(slots.filter(v=>v!==-1).length<bank.length)return say('그림을 모두 놓은 뒤 확인해요.')
   let v=bank.find(i=>slots[destOf(i)]!==i)
-  if(v!==undefined)return say(items[v]+'의 출발 자리와 회전 순서를 다시 살펴봐요.')
+  if(v!==undefined)window.Rewards?.fail(4,n);if(v!==undefined)return say(items[v]+'의 출발 자리와 회전 순서를 다시 살펴봐요.')
   won=true
  }else won=l===3?equal(user,target):choice===answer()
  if(!won){
@@ -449,7 +449,7 @@ function check(){
  return
  }
  if(bonus)state.bonus=true
- else if(!state.done.includes(n))state.done.push(n)
+ else { window.Rewards?.playWin(4,n);if(!state.done.includes(n))state.done.push(n)}
  save();say('정답이에요! 함께 돌려 봐요.');play()
 }
 function hint(){

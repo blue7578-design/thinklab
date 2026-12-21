@@ -1,8 +1,8 @@
 window.Book=(()=>{
  const J=Journal,ls=localStorage,$=s=>document.querySelector(s),areas=['shape','math','logic'];
- const names=['도형 탐험대','수리 연구소','논리 탐정단'],books=['탐험 수첩','연구 보고서','탐정 노트'],awards=['탐험 배지','연구 인증서','사건 해결 카드'];
- const ranks=[['동배지','은배지','금배지','다이아 배지'],['기초 연구원','탐구 연구원','전문 연구원','수석 연구원'],['견습 탐정','정식 탐정','수석 탐정','명탐정']];
- const top=['전설의 탐험가','수학 박사','전설의 명탐정'];
+ const names=['도형 탐험대','수리 연구소','논리 탐정단'],books=['탐험 수첩','연구 보고서','탐정 노트'],awards=['성장 배지','성장 배지','성장 배지'];
+ const ranks=areas.map(()=>["새싹","동빛","은빛","금빛"]);
+ const top=['도형 탐험왕','수리 박사','명탐정'];
  const info=(a,t)=>HUB_CATALOG[a]?.topics[t-1], title=(a,t)=>info(a,t).title.replace(/^\d+\.\s*/,'');
  const counts=(a,t)=>a==='shape'?ShapeCatalog.counts[info(a,t).id]:info(a,t).levels.map(()=>12);
  const valid=r=>areas.includes(r?.a)&&Number.isInteger(r.t)&&info(r.a,r.t)&&Number.isInteger(r.l)&&Number.isInteger(r.p)&&r.p>=0&&r.p<counts(r.a,r.t)[r.l]&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&['task','free'].includes(r.mode);
@@ -24,7 +24,7 @@ window.Book=(()=>{
     const previous=['','기초 연구원','전문 연구원','수석 연구원'][prior];
     return {t,n,d,stages,level,previous,rank:level?ranks[i][level-1]:d?'도전 중':'미획득'};
    });
-   const n=sum(topics.map(x=>x.n)),d=sum(topics.map(x=>x.d)),earned=topics.filter(x=>x.level).length;
+   const n=sum(topics.map(x=>x.n)),d=sum(topics.map(x=>x.d)),earned=sum(topics.map(x=>x.level));
    const last=rows.find(r=>r.a===a);
    const next=rows.find(r=>r.a===a&&!done.has(code(r)))||topics[last?.t-1]?.stages[last?.l]?.left.find(x=>x.p>last.p)||topics[last?.t-1]?.stages.find(x=>x.left.length)?.left[0]||topics.flatMap(x=>x.stages).find(x=>x.left.length)?.left[0];
    return {topics,n,d,earned,next,pct:d===n?100:Math.min(99.9,Math.round(d*1000/n)/10)};
@@ -114,14 +114,15 @@ window.Book=(()=>{
  const symbols=['▦ ⑨ ◩ ✚ △ ◧ ↻ ◈ ⬡ ▧ ◫ ◇','± ➜ ½ △ ⚙ ⚖ ◆ ✦ ⌘ ▦ ⑮ ✧','● ▤ ✂ ▩ ▥ ∞ ✹ ★ ⋈ ◈ ♠ ⑨'].map(x=>x.split(' '));
  const tone=a=>'class="bkTone '+a+'"';
  function draw(){
+  const rewards=window.Rewards?.refresh();
   const rows=list(),all=stats(rows),done=sum(all.map(x=>x.d)),earned=sum(all.map(x=>x.earned));
   show(`<header><h2>나의 탐구 기록</h2><button onclick="Book.login()">${J.sid()}번 · 학생 전환</button><small>${J.status(J.sid())}</small></header>
-  <nav>${['나의 성장 기록','보상 컬렉션'].map((x,i)=>`<button data-tab="${i}" aria-pressed="${i===tab}">${x}</button>`).join('')}</nav>
+  <nav><button onclick="Rewards.open()">배지 도감</button>${['나의 성장 기록','단계별 진도'].map((x,i)=>`<button data-tab="${i}" aria-pressed="${i===tab}">${x}</button>`).join('')}</nav>
   <section id="bookBody"></section>`);
   const body=$('#bookBody');
   if(!tab){
    const recent=[...new Map([...rows].reverse().map(r=>[code(r),r])).values()].sort((a,b)=>b.at-a.at).slice(0,3);
-   body.innerHTML=`<div class="bkStats">해결 <b>${done}문항</b> 보상 <b>${earned} / 36개</b> 탐구한 날 <b>${new Set(rows.map(r=>r.date)).size}일</b></div>
+   body.innerHTML=`<div class="bkStats">해결 <b>${done}문항</b> 보상 <b>${rewards?.count||0} / 181개</b> 탐구한 날 <b>${rewards?.days||0}일</b></div>
    <div class="bkCards">${all.map(({pct,d,n,next,earned},i)=>`<article ${tone(areas[i])}><div class="bkArt"><span>${names[i]}</span></div>
    <div class="bkPad"><p>${d} / ${n}문항 <b>${pct}%</b></p><div class="bkTrack"><div style="width:${pct}%"></div></div>
    <button data-book="${i}">${d===n?top[i]:awards[i]+' '+earned+'개'}  ›</button>
@@ -129,8 +130,8 @@ window.Book=(()=>{
    <h3>최근 탐구 활동</h3>${recent.map(r=>`<a class="bkRow" href="${route(r)}"><small>${r.mode==='task'?'오늘의 학습':'자유탐구'}</small><strong>${title(r.a,r.t)}</strong> ${r.l+1}단계 ${r.p+1}번 <b>${r.done?'해결 완료':'도전 중'} ›</b></a>`).join('')||'<p>첫 문제를 열면 여기에 탐구 발자국이 남아요.</p>'}`;
   }else{
    const a=areas[which],s=all[which],cur=s.topics[focus],next=cur.stages.find(x=>x.left.length);
-   body.innerHTML=`<div class="bkShelves">${books.map((b,i)=>`<button data-book="${i}" aria-pressed="${i===which}">${b} · ${all[i].earned}/12</button>`).join('')}</div>
-   <div ${tone(a)}><div class="bkGrid">${s.topics.slice(page*6,page*6+6).map(({t,level,rank,d,n})=>`<button data-topic="${t-1}" aria-pressed="${focus===t-1}"><span style="background-position:${(t-1)%4*33}% ${Math.floor((t-1)/4)*50}%" class="bkSeal ${level?'':'locked'}"><em style="--shade:${['#746654','#ae632d','#7d8b99','#cc8d14','#158c9e'][level]}">${symbols[which][t-1]}</em><i>${t}</i></span><span>${title(a,t)}<small>${rank} · ${d}/${n}</small></span></button>`).join('')}</div>
+   body.innerHTML=`<div class="bkShelves">${books.map((b,i)=>`<button data-book="${i}" aria-pressed="${i===which}">${b} · ${all[i].earned}/48</button>`).join('')}</div>
+   <div ${tone(a)}><div class="bkGrid">${s.topics.slice(page*6,page*6+6).map(({t,level,rank,d,n})=>`<button data-topic="${t-1}" aria-pressed="${focus===t-1}"><reward-art style="display:block;margin:auto;width:62px;filter:${level?'none':'grayscale(1) opacity(.5)'}" data-file="main/${a}/topic${String(t).padStart(2,'0')}-${['sprout','bronze','silver','gold'][Math.max(0,level-1)]}.png"></reward-art><span>${title(a,t)}<small>${rank} · ${d}/${n}</small></span></button>`).join('')}</div>
    <div class="bkPages">${[0,1].map(i=>`<button data-page="${i}" aria-pressed="${page===i}">${i?'7 – 12':'1 – 6'} 주제</button>`).join('')}</div>
    <div class="bkDetail"><b>${title(a,focus+1)} · ${awards[which]}</b>
    ${cur.previous?'<small>개편 전 획득한 연구 인증서 · '+cur.previous+'</small>':''}
@@ -155,7 +156,7 @@ window.Book=(()=>{
   const box=$('#bookMonitor');if(!box)return;
   const expanded=new Set([...box.querySelectorAll('details[open]')].map(el=>el.dataset.sid));
   const students=[...new Set([...Object.keys(ls).filter(k=>k.startsWith(J.prefix)).map(k=>k.slice(J.prefix.length)),...Object.keys(cloud)])].filter(s=>/^\d{4}$/.test(s)).sort();
-  const csv=[['학생번호','날짜','활동','영역','주제','단계','문항','상태','시도','힌트','초','최고 힌트 단계','완료 시 도움','도형 달성률','수리 달성률','논리 달성률','보상 수']];
+  const csv=[['학생번호','날짜','활동','영역','주제','단계','문항','상태','시도','힌트','초','최고 힌트 단계','완료 시 도움','도형 달성률','수리 달성률','논리 달성률','완료 단계 수']];
   let n=0;
   const contents=students.map(s=>{
    const data={...cloud[s]};
@@ -172,7 +173,7 @@ window.Book=(()=>{
     csv.push([s,...fields,r.hintLevel??(r.hints?"미분류":0),helpLabel(r),...all.map(x=>x.pct+'%'),aw]);
     return `<p class="${stateLabel(r)==='도움 필요'?'bkHelp':''}">${fields.slice(0,4).join(' · ')}　${r.l+1}단계 ${r.p+1}번　${fields[6]} · 시도 ${r.tries} · 힌트 ${r.hints}회 · ${helpLabel(r)} · ${r.sec}초</p>`;
    }).join('');
-   return `<details data-sid="${s}" ${expanded.has(s)?"open":""}><summary><b>${s}번</b>　${all.map((x,i)=>names[i].slice(0,2)+' '+x.pct+'%').join('　')}　보상 ${aw}개　미완료 ${pending.length}건　도움 ${pending.filter(r=>stateLabel(r)==='도움 필요').length}건<br>스스로 ${byLevel[0]} · 1차 도움 ${byLevel[1]} · 2차 도움 ${byLevel[2]} · 3차 도움 ${byLevel[3]} · 미분류 ${unknown}<br>최근 활동 ${rows[0].date} · ${Math.floor(sec/60)}분 ${sec%60}초</summary>${details}</details>`;
+   return `<details data-sid="${s}" ${expanded.has(s)?"open":""}><summary><b>${s}번</b>　${all.map((x,i)=>names[i].slice(0,2)+' '+x.pct+'%').join('　')}　완료 단계 ${aw}개　미완료 ${pending.length}건　도움 ${pending.filter(r=>stateLabel(r)==='도움 필요').length}건<br>스스로 ${byLevel[0]} · 1차 도움 ${byLevel[1]} · 2차 도움 ${byLevel[2]} · 3차 도움 ${byLevel[3]} · 미분류 ${unknown}<br>최근 활동 ${rows[0].date} · ${Math.floor(sec/60)}분 ${sec%60}초</summary>${details}</details>`;
   }).join('');
   box.innerHTML=`<h3>${J.year}학년도 탐구 기록 · ${n}명</h3>
    <select aria-label="활동 구분"><option value="">전체 활동</option><option value="task">오늘의 학습</option><option value="free">자유탐구</option></select>

@@ -182,7 +182,7 @@ function getTopicStateSolvedSet(topicKey) {
   return map[topicKey] || brickState.solvedSet;
 }
 
-function showToast(msg) {
+function showToast(msg) { if(/맞지 않|아니에요|틀렸|다시 (확인|살펴|생각|시도)|달라요|다릅니다|같지 않/.test(msg))window.Journal?.event('wrong');
   const box = document.getElementById("toast-box");
   if (!box) return;
   box.textContent = msg;

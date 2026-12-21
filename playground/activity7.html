@@ -91,7 +91,7 @@ body{background:linear-gradient(#b7e6ee,#fff7ce 76%,#e3efbb)}
 #left{left:12%}#right{left:88%}
 @media(max-width:740px){.pan[data-load="1"] .dish{width:72%}.dish{height:16px}.pan{padding-bottom:9px}.pan .pet{width:32%}}
 
-</style></head><body>
+</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body>
 <main><header><a href="home.html">← 놀이터 지도</a><h1>🐻 동물 시소</h1><button id="stars"></button></header>
 <nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
 <section id="game"><div id="rules"></div><div id="field">
@@ -109,7 +109,7 @@ body{background:linear-gradient(#b7e6ee,#fff7ce 76%,#e3efbb)}
 <dialog><h2>나의 별 도장</h2><p>1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><button id="close" class="go">돌아가기</button></dialog>
 <script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i)
-const titles=['누가 무거울까','기울기 예측','빈자리 채우기','균형 맞추기','무게 탐정'],tones=['#bd5134','#2079ab','#24845b','#8859ae','#ac601a'],key='thinklab.seesaw.v1'
+const titles=['누가 무거울까','기울기 예측','빈자리 채우기','균형 맞추기','무게 탐정'],tones=['#bd5134','#2079ab','#24845b','#8859ae','#ac601a'],key=Journal.scope('thinklab.seesaw.v1')
 const names=['곰','토끼','고양이','병아리','강아지','판다'],colors=['#cc8855','#fff8ed','#f5a85a','#ffda59','#efc383','#fffdf5']
 function face(i){
  let c=colors[i],dark='#50362b',ear=i===5?'#423b39':c
@@ -263,11 +263,11 @@ function check(){
  if(!ready())return say(pool.length?'먼저 자리를 모두 채워요.':'답을 먼저 골라요.')
  let [x,y]=totals()
  if(l===1||pool.length)angle=Math.sign(x-y)
- if(pool.length?x!==y:choice!==ans){
+ if(pool.length?x!==y:choice!==ans){window.Rewards?.fail(7,n);
  render();return say(pool.length?'왼쪽 '+x+'칸, 오른쪽 '+y+'칸이에요. 탄 동물을 눌러 내려 보세요.':tip)
  }
  won=true;sel=null
- if(!saved.done.includes(n))saved.done.push(n)
+ window.Rewards?.playWin(7,n);if(!saved.done.includes(n))saved.done.push(n)
  save();render()
  say(l===0?tip:l===4?names[mystery[j][2]]+' 한 마리는 '+ans+'칸이에요!':'왼쪽 '+x+'칸 · 오른쪽 '+y+'칸　'+(x===y?'수평이에요!':(x>y?'왼쪽':'오른쪽')+'이 '+Math.abs(x-y)+'칸 더 무거워요!'))
 }

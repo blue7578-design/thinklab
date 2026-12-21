@@ -23,7 +23,7 @@ dialog{width:min(94%,680px);padding:20px}dialog::backdrop{background:#27204c88}#
 @media(max-height:680px){body{--height:48vh;font-size:15px}main{padding:1.2vh 0}nav{margin:1.4vh 0}button,a,nav button{padding:8px}article{padding:1.2vh 1vw}.row,footer{margin:6px 0}#field,aside{gap:6px}}
 @media(max-width:930px){nav button{font-size:13px;padding:9px 0}button,a{padding:9px}nav b{margin-right:2px}.choice b{font-size:12px}.choice{padding:6px 3px 6px 14px}}
 @media(max-width:730px),(orientation:portrait){body{--height:min(34vh,71vw);font-size:clamp(13px,3.45vw,18px)}h1{font-size:1.27em;gap:2px}h1 svg{width:27px}header{gap:3px}main{padding:8px 0}nav{gap:4px;margin:12px 0}nav button{display:grid;justify-items:center;gap:4px;font-size:clamp(11px,2.75vw,15px);padding:6px 0;border-radius:13px}nav b{margin:0}article{padding:10px 6px;border-radius:20px}.row{flex-wrap:wrap;gap:5px;margin-bottom:8px}h2{flex-basis:100%;order:3;font-size:1.12em}#label,#num{padding:5px 10px}section{display:flex;flex-direction:column;gap:10px}#field{min-height:27vh;padding:7px 3px}aside{gap:7px}#choices{grid-template-columns:repeat(4,1fr);gap:5px}.choice{padding:18px 2px 3px}.choice svg{height:min(18vw,14vh)}.choice b{font-size:10px;top:1px;left:3px}#model svg{max-height:16vh}#note{max-width:100%}footer{flex-wrap:wrap;gap:6px;margin:10px 0 4px}#msg{flex-basis:100%;order:-1}dialog{padding:10px}#list{gap:3px}#tools{gap:6px}button,a{padding:8px 7px}}
-</style></head><body>
+</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body>
 <svg id="sky" xmlns="http://www.w3.org/2000/svg"><defs>
 <pattern id="stars" width="210" height="180" patternUnits="userSpaceOnUse"><path d="M29 9Q30 23 41 24Q30 25 29 39Q28 25 17 24Q28 23 29 9M163 92Q164 101 171 102Q164 103 163 112Q162 103 155 102Q162 101 163 92" fill="#fff"/><circle cx="87" cy="144" r="3" fill="#ffffd2"/><circle cx="140" cy="18" r="2" fill="white"/></pattern>
 <pattern id="garden" width="310" height="120" patternUnits="userSpaceOnUse" y="100%"><path d="M0 110Q40 48 82 83Q150 18 204 88Q267 51 310 110V120H0" fill="#908ada" opacity=".45"/><g stroke="#648ac1" stroke-width="4" fill="#99d9de"><path d="M60 120Q46 83 58 49M60 111Q21 105 27 80Q51 79 60 111M60 98Q65 66 87 68Q85 95 60 98M228 120Q215 91 230 70"/></g><g fill="#fff9fe"><circle cx="58" cy="38" r="12"/><circle cx="47" cy="50" r="12"/><circle cx="69" cy="50" r="12"/><circle cx="58" cy="60" r="11"/><circle cx="230" cy="70" r="13"/></g><circle cx="58" cy="49" r="9" fill="#ffcd65"/><circle cx="230" cy="70" r="6" fill="#ffcd65"/></pattern></defs><rect width="100%" height="100%" fill="url(#stars)"/><svg y="100%" overflow="visible"><rect y="-120" width="100%" height="120" fill="url(#garden)"/></svg></svg>
@@ -44,7 +44,7 @@ const patterns=[
 ['10/12/00','01/12/02','20/21/01','12/01/21','102/011/002','012/211/100','010/132/002/110','310/122/001/020','012/113/220/001','121/032/201/003'],
 ['10/12','01/21','100/110/021','002/021/210','110/132/020','013/110/202','211/120/031','1100/1312/0112/0012','0011/0021/1203/1133','0202/0022/0222/2223']]
 const parse=s=>s.split('/').map(r=>[...r].map(Number)),make=(w,h,f=()=>0)=>Array.from({length:h},(_,y)=>Array.from({length:w},(_,x)=>f(x,y))),transpose=a=>make(a.length,a[0].length,(x,y)=>a[x][y]),flip=(a,d)=>d==='x'?a.map(r=>r.slice().reverse()):a.slice().reverse(),eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
-const key='thinklab.mirror.gems.1'
+const key=Journal.scope('thinklab.mirror.gems.1')
 let state={done:[],n:0,bonus:false}
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
 let n,l,j,dir,w,h,src,target,base,user,axis,pos,ink,historyList,won,choices,selected,mark,drag,free,bonus,mirror,limit,seen
@@ -210,10 +210,10 @@ function hint(){
 function check(){
  if(won||free)return
  let ok=!l?eq(choices[selected],flip(src,dir)):l===2?mirror===dir&&pos===axis:eq(result(),target)
- if(ok){
+ if(!ok&&!bonus)window.Rewards?.fail(3,n);if(ok){
  won=true;mark=null;drag=null
  if(bonus)state.bonus=true
- else if(!state.done.includes(n))state.done.push(n)
+ else { window.Rewards?.playWin(3,n);if(!state.done.includes(n))state.done.push(n)}
  save();gems();draw()
  say(bonus?'10칸을 모두 찾았어요! 도형 탐험대로 가 볼까요?':state.done.length===50?'💎 보석 50개를 모두 모았어요!':'💎 성공! '+['거울에서 같은 거리의 칸끼리 짝이에요.','짝끼리 거울까지의 거리가 같아요.','거울을 따라 접으면 두 그림이 포개져요.','거울이 한 칸 움직이면 짝은 두 칸 움직여요.','두 거울 덕분에 같은 무늬가 네 곳에 생겼어요.'][l])
  }else{

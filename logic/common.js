@@ -947,7 +947,7 @@ function goNextFromModal() {
   }
 }
 
-function showWsFeedback(msg, styleClasses) {
+function showWsFeedback(msg, styleClasses) { if(String(msg).includes('❌'))Journal.event('wrong');
   const box = document.getElementById("wsFeedbackBox");
   box.textContent = msg;
   box.className = `text-xs font-extrabold px-3.5 py-1.5 rounded-xl whitespace-pre-line ${styleClasses}`;

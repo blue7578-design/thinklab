@@ -102,6 +102,7 @@ window.Journal=(()=>{
    if(!twin){
     r.sec+=seconds;
     if(type==='attempt'){r.tries++;lastTry=now}
+    if(type==='wrong'&&!r.done)r.wrong=(r.wrong||0)+1;
     if(type==='hint'){
      r.hints++;
      r.hintLevel=Math.max(r.hintLevel||0,window.Study?.level()||0);
@@ -117,7 +118,7 @@ window.Journal=(()=>{
   if(Number.isInteger(partner)&&partner>=0&&partner!==p)update(partner,true);
   update(p,false);if(type==='solved')lastWin=now;
   try{ls.setItem(prefix+id,JSON.stringify(data))}catch{alert('저장 공간이 부족해 탐구 기록을 저장하지 못했습니다.');return}
-  window.Classroom?.report(l,p,type);if(type==='solved')celebrate(data,l);
+  window.Classroom?.report(l,p,type);if(type==='solved')window.Rewards?.refresh(null,true);
   if(ls[token(id)]){ls['bookStatus'+year+id]='기기 저장 · 동기화 대기';clearTimeout(timer);timer=setTimeout(()=>sync(id,false),1400)}
  }
  function visit(l,p){

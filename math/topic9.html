@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head><link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script>
+<head><link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>생각을 키워요 시리즈 - 수리 연구소 플랫폼</title>
@@ -2911,7 +2911,7 @@
             topic.completed[stageIdx] = count;
         }
 
-        function showToast(msg) {
+        function showToast(msg) { if(/맞지 않|아니에요|틀렸|다시 (확인|살펴|생각|시도)|달라요|다릅니다|같지 않/.test(msg))window.Journal?.event('wrong');
             const el = document.getElementById("toastNotification");
             if (!el) return;
             el.textContent = msg;
@@ -3371,7 +3371,7 @@
                     }
                     if (op1 !== spec.ans1 || op2 !== spec.ans2) {
                         banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
-                        banner.textContent = "공통 숨은 식의 연산 기호가 기록표와 맞지 않아요! 통과(○) 조합에 대입해 다시 확인해 보세요!";
+                        Journal.event('wrong');banner.textContent = "공통 숨은 식의 연산 기호가 기록표와 맞지 않아요! 통과(○) 조합에 대입해 다시 확인해 보세요!";
                         banner.classList.remove("hidden");
                         return;
                     }
@@ -3384,7 +3384,7 @@
                     }
                     if (state.t9.formulaOps[0] !== spec.ansIdx) {
                         banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
-                        banner.textContent = "선택한 공통 규칙이 탈락(×) 반례를 설명하지 못해요! 다시 살펴보세요!";
+                        Journal.event('wrong');banner.textContent = "선택한 공통 규칙이 탈락(×) 반례를 설명하지 못해요! 다시 살펴보세요!";
                         banner.classList.remove("hidden");
                         return;
                     }
@@ -3404,7 +3404,7 @@
                 });
                 if (!allCorrect) {
                     banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
-                    banner.textContent = "판별 결과가 맞지 않아요! 왼쪽 기록표의 통과(○)와 탈락(×) 규칙을 다시 비교해 보세요!";
+                    Journal.event('wrong');banner.textContent = "판별 결과가 맞지 않아요! 왼쪽 기록표의 통과(○)와 탈락(×) 규칙을 다시 비교해 보세요!";
                     banner.classList.remove("hidden");
                     return;
                 }

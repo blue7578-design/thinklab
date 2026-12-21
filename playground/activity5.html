@@ -70,7 +70,7 @@ article{padding:10px 5px;border-radius:20px}#game{min-height:0;gap:12px}#station
 .car .long{font-size:clamp(10px,2.8cqw,20px)}.car .order{font-size:clamp(10px,2cqw,17px);padding:1px 4px;top:-28%}
 #rules.many{gap:5px}#rules span{font-size:.92em}#tray{gap:7px}#tray button{min-width:44px;padding:7px 10px}footer{flex-wrap:wrap;gap:6px;min-height:0}#msg{order:-1;flex-basis:100%;margin:3px 0}#list{gap:3px}dialog{padding:10px}
 }
-</style></head><body>
+</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body>
 <main><header><a href="home.html">← 놀이터 지도</a><h1><svg width="44" viewBox="0 0 52 45"><rect x="11" y="2" width="30" height="34" rx="10" fill="#e86644"/><rect x="15" y="7" width="22" height="12" rx="3" fill="#fff7cb"/><path d="M18 35L12 44M34 35L40 44" stroke="#56483a" stroke-width="4"/><circle cx="18" cy="27" r="4" fill="#ffdf83"/><circle cx="34" cy="27" r="4" fill="#ffdf83"/></svg>숫자 기차</h1><button id="stars"></button></header>
 <nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
 <section id="game"><div id="rules"></div>
@@ -144,7 +144,7 @@ function clue(r,b){
 }
 function permutations(a){return a.length?a.flatMap(x=>permutations(a.filter(y=>y!==x)).map(p=>[x,...p])):[[]]}
 function shuffle(b,seed){let a=b.slice();for(let k=a.length-1;k>0;k--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;let i=seed%(k+1);[a[i],a[k]]=[a[k],a[i]]}return a}
-const same=(a,b)=>String(a)===String(b),key='thinklab.train.v1'
+const same=(a,b)=>String(a)===String(b),key=Journal.scope('thinklab.train.v1')
 let saved={n:0,done:[]}
 try{saved=JSON.parse(localStorage.getItem(key))||saved}catch{}
 let n,l,j,a,goal,pool,slots,clues,rules,answers,mode,selected,historyList,lit,won,busy,drag,motion,epoch=0,delta,orient
@@ -286,13 +286,13 @@ function hint(){
 async function check(){
  if(busy||won)return
  if(a.includes(null))return say('물음표를 모두 채운 뒤 출발해요.')
- if(!solved()){
+ if(!solved()){window.Rewards?.fail(5,n);
   if(l===4)return hint()
   if(l===2)return say('바뀐 칸을 다시 누르면 처음 수로 돌아와요. 이웃한 수의 차이를 비교해요.')
   return say(l===0?'순서가 뒤바뀐 이웃 칸을 찾아요.':'왼쪽부터 규칙에 맞는지 확인해 봐요.')
  }
  let id=++epoch,train=$('#train'),fresh=!saved.done.includes(n)
- if(fresh)saved.done.push(n)
+ window.Rewards?.playWin(5,n);if(fresh)saved.done.push(n)
  won=busy=true;selected=null;lit=[];save();render();say('출발! 칙칙폭폭!')
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
   train.classList.add('moving')

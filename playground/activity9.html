@@ -74,7 +74,7 @@ body{background:linear-gradient(#bddcf9,#fff0df 80%)}
 #markers .arrival{background:#0f604b;box-shadow:0 0 0 3px #ffcf46}
 .car.rider{background:#fff1ad;border-color:#b87813;font-size:7cqw}
 
-</style></head><body>
+</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body>
 <main><header><a href="home.html">← 놀이터 지도</a><h1>🎡 생각 관람차</h1><button id="stars"></button></header>
 <nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
 <section id="game"><div id="stage"><div id="field"><svg id="land" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
@@ -97,7 +97,7 @@ body{background:linear-gradient(#bddcf9,#fff0df 80%)}
 <dialog><h2>나의 별 도장</h2><p>1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><button id="close" class="go">돌아가기</button></dialog>
 <script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i)
-const key='thinklab.wheel.v1'
+const key=Journal.scope('thinklab.wheel.v1')
 const titles=['마주 보는 짝','거울 놀이','수의 짝','돌아라!','자리 탐정']
 const symbols=['●','▲','■','★','♥','◆'],animals=['🐻','🐰','🐱','🐶','🐼','🐥'],paints=['#ffad9f','#9be3bf','#9dd7ff','#ffe487','#ffbee4','#d1c0ff']
 let size,full,holes,opts,clues,turns,origin,answer,tip,axis,offset,pairs
@@ -277,8 +277,8 @@ function record(){historyList.push([a.slice(),sel])}
 function check(){
  if(won)return
  let error=judge()
- if(error)return say(error)
- won=true;sel=null;if(!saved.done.includes(n))saved.done.push(n)
+ if(error)window.Rewards?.fail(9,n);if(error)return say(error)
+ won=true;sel=null;window.Rewards?.playWin(9,n);if(!saved.done.includes(n))saved.done.push(n)
  save();render();celebrate()
 }
 $('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
