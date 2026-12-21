@@ -1,8 +1,9 @@
 // 생각을 키워요 PWA 서비스 워커
 // 수정 후 앱에 새 버전을 반영하려면 아래 CACHE_VERSION 숫자만 올려주세요 (예: v1 -> v2)
-const CACHE_VERSION = 'thinklab-main-watercolor-3-arcade';
+const CACHE_VERSION = 'thinklab-main-watercolor-5-journal';
 
 const CORE_ASSETS = [
+  './journal-art/0.webp','./journal-art/1.webp','./journal-art/2.webp','./journal-art/title.woff','./journal-art/grain.svg',
   './arcade-link.js','./arcade-link.css',
   './awards/main.js','./awards/play.js','./playground/home.html',
   './shape/banner.webp',

@@ -63,22 +63,30 @@ function teacher(s){
  const v=load(s)
  box.textContent='생각 오락실  ·  '+summary(s)+(v?'  ('+new Date(v.at).toLocaleDateString('ko-KR')+' 이 기기 기준)':'')
 }
+function preview(){
+ const v=load(id())
+ const recent=badges.map((b,i)=>({file:b[2],date:v?.won[i]})).filter(x=>x.date).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3)
+ return recent.map(x=>'<img alt="" src="awards/'+x.file+'">').join('')
+}
 function draw(el){
  const s=id(),v=load(s)
  const tile=i=>{
-  const [title,stage,file,goal,msg]=badges[i],date=v?.won[i]
-  return '<button type="button" class="ar-token '+(date?'ar-won':'')+'" aria-label="'+title+' '+stage+(date?' 획득':' 미획득')+'" data-award="'+i+'"><img loading="lazy" alt="" src="awards/'+file+'"><span>'+(stage||title)+'</span></button>'
+  const [title,stage,file]=badges[i],date=v?.won[i]
+  return '<button type="button" class="gameBadge '+(date?'':'unwon')+'" aria-label="'+title+' '+stage+(date?' 획득':' 미획득')+'" data-award="'+i+'"><img loading="lazy" alt="" src="awards/'+file+'">'+(i<36?'':'<span>'+title+'</span>')+'</button>'
  }
- el.innerHTML='<div class="ar-panel"><div class="ar-head"><b>'+summary(s)+'</b><small>'+(v?'마지막 반영 '+new Date(v.at).toLocaleString('ko-KR'):'오락실에서 ‘생각을 키워요 홈’을 누르면 여기에 기록돼요.')+'</small></div><div class="ar-tip" role="status">배지를 누르면 받는 방법을 볼 수 있어요.</div><div class="ar-games">'+Array.from({length:9},(_,i)=>{
-  const [n,a,b,c]=v?.rows[i]||[0,0,0,0]
-  return '<div class="ar-card"><b>'+badges[4*i][0]+' · '+n+'회</b><small>혼자 '+a+'　친구랑 '+b+'　다 함께 '+c+'</small><div>'+[0,1,2,3].map(j=>tile(4*i+j)).join('')+'</div></div>'
- }).join('')+'</div><h3>공통 성취 배지 · '+(v?.won.slice(36).filter(Boolean).length||0)+' / 25</h3><div class="ar-common">'+badges.slice(36).map((_,i)=>tile(i+36)).join('')+'</div></div>'
- el.querySelector('.ar-panel').onclick=e=>{
+ const rows=Array.from({length:9},(_,i)=>'<div class="gameLine"><div>'+badges[4*i][0]+'</div>'+[0,1,2,3].map(j=>tile(4*i+j)).join('')+'</div>').join('')
+ const tasks=(name,start,end)=>'<section class="tasks"><h3>'+name+'</h3><div>'+Array.from({length:end-start},(_,i)=>tile(start+i)).join('')+'</div></section>'
+ el.innerHTML='<div class="gameScroll" tabindex="0" aria-label="생각 오락실 배지"><section class="gameLevels"><div class="gameLine levelNames"><div>게임별 성장 배지</div><span>새싹</span><span>동빛</span><span>은빛</span><span>금빛</span></div>'+rows+'</section>'+tasks('탐구 성취',36,56)+tasks('특별 칭호',56,61)+'</div><dialog class="gameInfo"><div></div><form method="dialog"><button>닫기</button></form></dialog>'
+ const modal=el.querySelector('.gameInfo')
+ el.querySelector('.gameScroll').onclick=e=>{
   const b=e.target.closest('[data-award]');if(!b)return
-  const i=+b.dataset.award,[title,stage,,goal,msg]=badges[i]
-  el.querySelector('.ar-tip').textContent=title+' '+stage+' · '+msg+' · '+(v?.won[i]?v.won[i]+' 획득':Math.min(goal,v?.progress[i]||0)+' / '+goal+(i<36&&i%4>=2?' · 미션 기록 '+(v?.rows[i>>2][i%4+2]||0):''))
+  const i=+b.dataset.award,[title,stage,file,goal,msg]=badges[i],date=v?.won[i]
+  const [n,a,f,c]=v?.rows[i>>2]||[0,0,0,0]
+  modal.querySelector('div').innerHTML='<img alt="" src="awards/'+file+'" style="'+(date?'':'filter:grayscale(1);opacity:.33')+'"><h3>'+title+' '+stage+'</h3><p>'+msg+'</p><p>'+(date?date+' 획득':Math.min(goal,v?.progress[i]||0)+' / '+goal+(i<36&&i%4>=2?' · 미션 기록 '+(v?.rows[i>>2][i%4+2]||0):''))+'</p>'+(i<36?'<small>완주 '+n+'회 · 혼자 '+a+' · 친구랑 '+f+' · 다 함께 '+c+'</small>':'')+(v?'':'<p>오락실에서 생각을 키워요 홈으로 돌아오면 기록이 연결돼요.</p>')
+  modal.showModal()
  }
 }
+
 receive()
-return {launch,summary,teacher,draw,count:()=>count(load(id()))}
+return {launch,summary,teacher,draw,preview,count:()=>count(load(id()))}
 })()

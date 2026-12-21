@@ -113,28 +113,40 @@ window.Book=(()=>{
  }
  const symbols=['▦ ⑨ ◩ ✚ △ ◧ ↻ ◈ ⬡ ▧ ◫ ◇','± ➜ ½ △ ⚙ ⚖ ◆ ✦ ⌘ ▦ ⑮ ✧','● ▤ ✂ ▩ ▥ ∞ ✹ ★ ⋈ ◈ ♠ ⑨'].map(x=>x.split(' '));
  const tone=a=>'class="bkTone '+a+'"';
+const paths=[
+'<path fill="#f5dc9e" d="M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20Z"/><path d="M12 6V21M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/>',
+'<path d="M12 21v-9M7 21h10"/><path fill="#a6bd79" d="M12 14Q3 15 3 6Q12 6 12 14ZM12 11Q12 2 22 3Q22 11 12 11Z"/>',
+'<path d="M3 20V13H9V8H15V3H21V20Z"/>',
+'<path fill="#f1cf86" d="M8 13L5 22L12 19L19 22L16 13"/><circle cx="12" cy="9" r="7" fill="#ffe5a8"/><path d="m9 9 2 2 4-4"/>',
+'<path d="M7 6H17Q21 6 22 16Q22 21 16 16H8Q2 21 2 16Q3 6 7 6ZM6 11h4m-2-2v4m7-1h.5m2-2h.5"/>',
+'<rect x="3" y="5" width="18" height="16" rx="3" fill="#e5eddc"/><path d="M3 10h18M8 3v4m8-4v4M8 15l3 3 5-5"/>',
+'<circle cx="12" cy="12" r="9" fill="#e4ecd6"/><path d="M7 12l3 3 7-7"/>']
+const icon=(i,w=22)=>'<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none">'+paths[i]+'</svg>'
+ function medals(data,g){
+  const last=(data?.out||[]).filter(b=>b.group===g&&b.won).sort((a,b)=>String(b.won).localeCompare(String(a.won))).slice(0,3);
+  return last.length?last.map(b=>'<reward-art data-file="'+b.file+'"></reward-art>').join(''):'<span class="emptyPin">'+icon(3,34)+'</span>';
+ }
  function draw(){
   const rewards=window.Rewards?.refresh();
   const rows=list(),all=stats(rows),done=sum(all.map(x=>x.d)),earned=sum(all.map(x=>x.earned));
-  show(`<header><h2>나의 탐구 기록</h2><button onclick="Book.login()">${J.sid()}번 · 학생 전환</button><small>${J.status(J.sid())}</small></header>
-  <nav><button onclick="Rewards.open()">배지 도감</button>${['나의 성장 기록','단계별 진도',...(window.ArcadeLink?['생각 오락실 '+ArcadeLink.count()+'/61']:[])].map((x,i)=>`<button data-tab="${i}" aria-pressed="${i===tab}">${x}</button>`).join('')}</nav>
+  show(`<header><h2>${icon(0,34)} 나의 탐구 기록</h2><small>${J.status(J.sid())}</small><button onclick="Book.login()">${J.sid()}번 · 학생 전환</button></header>
+  <nav><button data-tab="0" aria-pressed="${tab===0}">${icon(1)}나의 성장 기록</button><button data-tab="1" aria-pressed="${tab===1}">${icon(2)}단계별 진도</button><button onclick="Rewards.open()">${icon(3)}배지 도감</button>${window.ArcadeLink?'<button data-tab="2" aria-pressed="'+(tab===2)+'">'+icon(4)+'생각 오락실</button>':''}</nav>
   <section id="bookBody"></section>`);
   const body=$('#bookBody');
   if(tab===2)return ArcadeLink.draw(body);
   if(!tab){
    const recent=[...new Map([...rows].reverse().map(r=>[code(r),r])).values()].sort((a,b)=>b.at-a.at).slice(0,3);
-   body.innerHTML=`<div class="bkStats">해결 <b>${done}문항</b> 탐구 배지 <b>${rewards?.count||0} / 181개</b> 탐구한 날 <b>${rewards?.days||0}일</b></div>
-   <div class="bkCards">${all.map(({pct,d,n,next,earned},i)=>`<article ${tone(areas[i])}><div class="bkArt"><span>${names[i]}</span></div>
-   <div class="bkPad"><p>${d} / ${n}문항 <b>${pct}%</b></p><div class="bkTrack"><div style="width:${pct}%"></div></div>
-   <button data-book="${i}">${d===n?top[i]:awards[i]+' '+earned+'개'}  ›</button>
-   <a href="${route(next)||areas[i]+'/home.html'}">${d===n?'다시 도전':rows.some(r=>r.a===areas[i])?'이어하기':'시작하기'} →</a></div></article>`).join('')}</div>
-   ${window.ArcadeLink?'<button type="button" class="ar-summary" data-tab="2"><strong>생각 오락실</strong><span>'+ArcadeLink.summary(J.sid())+'</span><b>기록 보기 ›</b></button>':''}
-   <h3>최근 탐구 활동</h3>${recent.map(r=>`<a class="bkRow" href="${route(r)}"><small>${r.mode==='task'?'오늘의 학습':'자유탐구'}</small><strong>${title(r.a,r.t)}</strong> ${r.l+1}단계 ${r.p+1}번 <b>${r.done?'해결 완료':'도전 중'} ›</b></a>`).join('')||'<p>첫 문제를 열면 여기에 탐구 발자국이 남아요.</p>'}`;
+   body.innerHTML=`<div class="bkStats"><div>${icon(6,26)}해결한 문제 <span><b>${done}</b>문항</span></div><div>${icon(3,27)}탐구 배지 <span><b>${rewards?.count||0}</b> / 181개</span></div><div>${icon(5,25)}탐구한 날 <span><b>${rewards?.days||0}</b>일</span></div></div>
+   <div class="bkCards">${all.map(({pct,d,n,next,earned},i)=>`<article ${tone(areas[i])}><div class="bkArt"><img alt="" src="journal-art/${i}.webp"></div>
+   <div class="bkPad"><p>${names[i]} <b>${pct}%</b></p><div class="bkTrack"><div style="width:${pct}%"></div></div><div class="bkCount">${d} / ${n}문항 해결</div>
+   <button class="medals" onclick="Rewards.open(${i})" aria-label="${names[i]} 성장 배지 ${earned}개 · 도감 열기"><span>${medals(rewards,i)}</span>${d===n?top[i]+' · ':''}성장 배지 ${earned}개 ›</button>
+   <a href="${route(next)||areas[i]+'/home.html'}">${d===n?'다시 도전':rows.some(r=>r.a===areas[i])?'이어서 탐구하기':'시작하기'}　→</a></div></article>`).join('')}</div>
+   ${window.ArcadeLink?'<button type="button" class="ar-summary" data-tab="2"><span>'+icon(4,28)+' 생각 오락실</span><span>'+(ArcadeLink.preview?.()||'')+' 배지 '+ArcadeLink.count()+' / 61개</span><span>게임 기록 보기　›</span></button>':''}
+   <h3>최근 탐구 활동</h3>${recent.map(r=>`<a class="bkRow bkTone ${r.a}" href="${route(r)}"><em>${names[areas.indexOf(r.a)]}</em><small>${r.mode==='task'?'오늘의 학습':'자유탐구'}</small><strong>${title(r.a,r.t)}</strong> ${r.l+1}단계 ${r.p+1}번 <b>${r.done?'해결 완료':'도전 중'} ›</b></a>`).join('')||'<p>첫 문제를 열면 여기에 탐구 발자국이 남아요.</p>'}`;
   }else{
    const a=areas[which],s=all[which],cur=s.topics[focus],next=cur.stages.find(x=>x.left.length);
    body.innerHTML=`<div class="bkShelves">${books.map((b,i)=>`<button data-book="${i}" aria-pressed="${i===which}">${b} · ${all[i].earned}/48</button>`).join('')}</div>
-   <div ${tone(a)}><div class="bkGrid">${s.topics.slice(page*6,page*6+6).map(({t,level,rank,d,n})=>`<button data-topic="${t-1}" aria-pressed="${focus===t-1}"><reward-art style="display:block;margin:auto;width:62px;filter:${level?'none':'grayscale(1) opacity(.5)'}" data-file="main/${a}/topic${String(t).padStart(2,'0')}-${['sprout','bronze','silver','gold'][Math.max(0,level-1)]}.png"></reward-art><span>${title(a,t)}<small>${rank} · ${d}/${n}</small></span></button>`).join('')}</div>
-   <div class="bkPages">${[0,1].map(i=>`<button data-page="${i}" aria-pressed="${page===i}">${i?'7 – 12':'1 – 6'} 주제</button>`).join('')}</div>
+   <div ${tone(a)}><div class="bkGrid">${s.topics.map(({t,level,rank,d,n})=>`<button data-topic="${t-1}" aria-pressed="${focus===t-1}"><reward-art style="display:block;margin:auto;width:62px;filter:${level?'none':'grayscale(1) opacity(.5)'}" data-file="main/${a}/topic${String(t).padStart(2,'0')}-${['sprout','bronze','silver','gold'][Math.max(0,level-1)]}.png"></reward-art><span>${title(a,t)}<small>${rank} · ${d}/${n}</small><span class="bkTicks">${s.topics[t-1].stages.map(st=>'<i class="'+(st.left.length?'':'filled')+'"></i>').join('')}</span></span></button>`).join('')}</div>
    <div class="bkDetail"><b>${title(a,focus+1)} · ${awards[which]}</b>
    ${cur.previous?'<small>개편 전 획득한 연구 인증서 · '+cur.previous+'</small>':''}
    <p>${cur.stages.map(x=>(x.left.length?'○':'✓')+' '+(x.l+1)+'단계 '+(x.n-x.left.length)+'/'+x.n).join('　')}</p>
@@ -147,7 +159,7 @@ window.Book=(()=>{
   else if('book'in d){tab=1;which=+d.book;focus=page=0}
   else if('topic'in d)focus=+d.topic;
   else if('page'in d){page=+d.page;focus=page*6}
-  else return;draw();
+  else return;draw();if("topic" in d)dlg.querySelector(".bkDetail")?.scrollIntoView({block:"nearest"});
  });
  function lessonCount(lesson){
   return new Set(list().filter(r=>r.done&&r.mode==='task'&&r.a===lesson.series&&info(r.a,r.t).id===String(lesson.topicId)&&(r.lesson?r.lesson===String(lesson.id):r.date===lesson.date)&&lesson.levels.map(Number).includes(r.l+(r.a==='math'?1:0))).map(code)).size;

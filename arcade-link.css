@@ -1,21 +1,23 @@
-#logBook nav:has([data-tab="2"]){display:flex;flex-wrap:wrap;gap:6px}
-#logBook nav button[data-tab="2"]{color:#674989;background:#f3ecfa;border:1px solid #d9c9e8}
-#logBook nav button[data-tab="2"][aria-pressed=true]{background:#674989;color:white}
-#logBook #bookBody:has(.ar-panel){overflow-y:auto;min-height:0;display:block}
-#logBook .ar-panel{color:#4c4056;text-align:left;padding:4px 6px 20px}
-.ar-head{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px}
-.ar-tip{position:sticky;top:0;z-index:3;padding:10px 13px;background:#f3ebfb;color:#523a6c;border-radius:13px;margin:6px 0 12px;font-size:15px;line-height:1.5}
-.ar-games,.ar-common{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
-.ar-card,.ar-common{padding:12px;border-radius:17px;border:1px solid #e1d6c6;background:#fffdf7}
-.ar-card small{display:block;margin:4px 0;color:#665a69}
-.ar-card>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.ar-common{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
-#logBook .ar-panel button.ar-token{display:flex;align-items:center;flex-direction:column;justify-content:flex-start;white-space:normal;word-break:keep-all;background:transparent;padding:4px 1px;border:0;font:inherit;font-size:13px;color:#62576b;min-width:0;width:100%;height:auto;box-shadow:none}
-#logBook .ar-token img{width:min(100%,74px);height:auto;aspect-ratio:1;object-fit:contain;filter:grayscale(1);opacity:.48}
-#logBook .ar-won img{filter:none;opacity:1}
-#logBook .ar-won span{font-weight:800;color:#5a398b}
-#logBook .ar-won span:before{content:'✓ '}
-#logBook .ar-token:focus-visible{outline:2px solid #674989}
+#logBook .gameScroll{height:calc(96dvh - 148px);min-height:245px;overflow-y:auto;overscroll-behavior:contain;scroll-padding-top:56px;scrollbar-color:#b6b89f transparent;padding:0 8px 12px 0;margin-top:10px}
+#logBook .gameLine{display:grid;grid-template-columns:1.45fr repeat(4,1fr);align-items:center;text-align:center;gap:4px;padding:4px 10px;margin-bottom:6px;background:#fffdf7;border:1px solid #e7dbc4;border-radius:15px}
+#logBook .gameLine div{font-size:1.05em;padding:0 5px}
+#logBook .levelNames{position:sticky;top:0;z-index:2;min-height:45px;background:#efe9f4;color:#614a70;border-color:#e1d7e9;box-shadow:0 2px 4px #684c2910}
+#logBook .gameBadge{padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0}
+#logBook .gameBadge img{width:min(100%,clamp(68px,11.5dvh,102px));height:auto;aspect-ratio:1;object-fit:contain}
+#logBook .unwon img{filter:grayscale(1);opacity:.33}
+#logBook .tasks h3{color:#654e73;background:#efe9f4;padding:10px 18px;border-radius:14px;margin:16px 0 8px}
+#logBook .tasks>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#logBook .tasks button{background:#fffdf7;border:1px solid #eadfc9;padding:8px 3px;font-size:.93em}
+#logBook .tasks button:hover{background:#f6eedb}
+@media(max-width:680px){#logBook .gameScroll{padding-right:1px;height:calc(100dvh - 145px)}#logBook .gameLine{gap:0;padding:4px 1px;font-size:13px}#logBook .gameLine div{padding:0 3px}#logBook .tasks>div{grid-template-columns:repeat(3,minmax(0,1fr))}#logBook .gameBadge img{width:min(100%,74px)}}
+
+#logBook #bookBody:has(.gameScroll){overflow:hidden;display:flex;padding-bottom:10px}
+#logBook .gameScroll{height:auto;min-height:0;flex:1}
+#logBook .gameInfo{position:fixed;inset:0;margin:auto;padding:24px;border:1px solid #dbc8a5;border-radius:20px;color:#493d2e;width:min(420px,90vw);text-align:center;background:#fffaf0}
+#logBook .gameInfo::backdrop{background:#30281970}
+#logBook .gameInfo img{width:106px;margin:auto}
+#logBook .gameInfo button{background:#e2ead6;min-width:130px;border-radius:12px;margin-top:16px}
+#logBook .gameInfo p{margin:9px 0}
+#logBook .gameLevels,#logBook .tasks{height:auto;overflow:visible}
 #arcade-report{margin-top:10px;padding:9px 12px;background:#f6f0fc;border-radius:12px;color:#523a6c;font-weight:700;font-size:14px}
-#logBook button.ar-summary{width:100%;background:#f5eefb;border:1px solid #decfe9;border-radius:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-height:48px;padding:10px 16px;margin:12px 0;color:#63417c;font:inherit;cursor:pointer}
-#logBook .ar-summary span{font-size:14px}
+#logBook .gameBadge{border-radius:12px}#logBook .gameBadge:hover{background:#f3ecdf}#logBook .gameBadge:focus-visible{outline-offset:-2px}#logBook .gameInfo[open]{display:block}

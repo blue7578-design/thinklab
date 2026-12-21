@@ -46,7 +46,7 @@
 .bkPages{margin:9px 0;font-size:13px}
 .bkDetail{padding:12px;background:var(--paper);text-align:center}
 .bkDetail p{font-size:14px;margin:6px 0}
-#logBook:has(form){width:min(420px,95vw)}
+#logBook:has(#bkLogin){width:min(420px,95vw)}
 #bkLogin{display:grid;text-align:center;gap:10px;padding:130px 24px 22px;background:linear-gradient(transparent 65px,#fffaf0 132px),url(images/card-shape.png) center -45px/100% auto no-repeat}
 #bkLogin input{width:100%;padding:10px;border-radius:12px;border:1px solid #ccaf83;text-align:center;margin:4px 0}
 #bkLogin>input{font-size:21px;letter-spacing:3px}
@@ -64,3 +64,66 @@
 .bkSeal{display:grid;place-items:center;background-size:230% auto}
 .bkSeal em{display:grid;place-items:center;width:63%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#fff8d9,#f3d699);border:3px solid var(--shade);box-shadow:0 1px 4px #392107a0;color:#5c3519;font:900 clamp(17px,2.6vh,26px)/1 Georgia,serif}
 .math .bkSeal em{border-radius:3px}.logic .bkSeal em{border-radius:7px}
+
+@font-face{font-family:JournalTitle;src:url(journal-art/title.woff) format('woff');font-weight:500;font-display:swap}
+#logBook,#logBook :is(h2,h3,button,a,small,strong,b,em,span,p,div){font-family:JournalTitle,ThinkTitle,sans-serif!important;font-weight:500!important;letter-spacing:-.012em!important}
+#logBook{padding:0;width:min(1160px,96vw);max-width:96vw;max-height:96dvh;background:linear-gradient(#fffaf0e8,#fffaf0e8),url(journal-art/grain.svg),#fffaf0;color:#493d2e;border:1px solid #decead;box-shadow:0 10px 48px #48361538;font-size:clamp(14px,1.3vw,17px);text-align:left}
+#logBook:has(#bookBody)[open]{display:flex;flex-direction:column;overflow:hidden;height:96dvh}
+#logBook::backdrop{background:#30281966;backdrop-filter:blur(4px)}
+#logBook header{background:none;padding:10px 66px 10px 22px;flex:none}
+#logBook h2{display:flex;align-items:center;gap:9px;color:#3b5038;font-size:clamp(24px,2.45vw,32px);margin:0 auto 0 0}
+#logBook header small,#logBook small{color:#77694f;font-size:.85em}
+#logBook header button{background:#f3edda;border-radius:22px;font-size:.95em}
+#logBook nav{background:transparent;border-bottom:1px solid #d8ccb2;gap:5px;flex:none}
+#logBook nav button{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:14px 14px 0 0;font-size:1.07em;color:#746451;padding:2px}
+#logBook nav button[aria-pressed=true]{background:#e4edda;color:#365330;border-bottom-color:#719161}
+#logBook :is(button,a):hover{filter:brightness(.96);cursor:pointer}
+#logBook :is(button,a):focus-visible{outline:3px solid #c29346;outline-offset:-3px}
+#logBook #bookBody{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#adb998 transparent;flex:1;padding:0 clamp(13px,2vw,28px) 16px}
+#logBook .bkStats{padding:clamp(12px,2vh,22px) 0;margin:0;gap:0;flex-wrap:nowrap}
+#logBook .bkStats div{flex:1;display:flex;justify-content:center;align-items:center;gap:9px;border-right:1px dashed #d2c2a4}
+#logBook .bkStats div:last-child{border:none}
+#logBook .bkStats b{font-size:1.45em;color:#3f5e3b;margin:0}
+#logBook .bkStats span{white-space:nowrap}
+#logBook .bkCards{gap:clamp(10px,1.45vw,20px)}
+#logBook .shape{--ink:#405b3d;--paper:#e5efdf;--bar:#7f9f65;--art:url(journal-art/0.webp)}
+#logBook .math{--ink:#815123;--paper:#f8ebd2;--bar:#d39a4c;--art:url(journal-art/1.webp)}
+#logBook .logic{--ink:#3d5d76;--paper:#e1edf5;--bar:#719dbc;--art:url(journal-art/2.webp)}
+#logBook .bkCards article{border-radius:20px;background:#fffef9;border:1px solid #ded0b8;box-shadow:0 4px 8px #54300c0b;min-width:0}
+#logBook .bkArt{padding:0;display:block;height:clamp(162px,min(30dvh,22vw),280px);position:relative;isolation:isolate;overflow:hidden;background:var(--paper)}
+#logBook .bkArt:before{content:"";position:absolute;inset:-15px;background:var(--art) center/cover;filter:blur(12px);opacity:.68;z-index:-1}
+#logBook .bkArt img{width:auto;max-width:100%;height:104%;object-fit:contain;display:block;margin:auto;mask-image:linear-gradient(to right,transparent,black 9%,black 91%,transparent)}
+#logBook .bkArt:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 78%,#fffef9)}
+#logBook .bkPad{padding:0 clamp(12px,1.6vw,22px) 14px}
+#logBook .bkPad p{margin:0;color:var(--ink);font-size:clamp(19px,1.95vw,25px)}
+#logBook .bkPad b{font-size:1.1em}
+#logBook .bkTrack{height:10px;border-radius:9px;overflow:hidden;background:var(--paper);margin:8px 0 5px}
+#logBook .bkTrack div{background:var(--bar);border-radius:9px}
+#logBook .bkCount{font-size:.9em;color:#76664d}
+#logBook .medals{display:flex;align-items:center;justify-content:space-between;padding:0;width:100%;margin:3px 0 6px;gap:2px;color:var(--ink);font-size:.93em}
+#logBook .medals span{display:flex;gap:2px}
+#logBook .medals reward-art{width:clamp(32px,3.8vw,48px)}
+#logBook .emptyPin{opacity:.36;filter:grayscale(1)}
+#logBook .bkPad a{background:var(--paper);color:var(--ink);font-size:1.05em;border:1px solid color-mix(in srgb,var(--bar) 30%,white)}
+#logBook .bkPad a:hover{background:var(--ink);color:white}
+#logBook .ar-summary{display:flex;justify-content:space-between;align-items:center;margin:16px 0 14px;padding:7px 18px;background:#f0eaf6;border:1px solid #ddd1e7;border-radius:16px;width:100%;color:#674e79}
+#logBook .ar-summary span{display:flex;align-items:center;gap:8px}
+#logBook .ar-summary img{width:42px}
+#logBook .ar-summary img+img{margin-left:-13px}
+#logBook .bkRow{border-top:1px dashed #ddcfb8;padding:5px 3px;min-height:45px}
+#logBook .bkRow em{font-style:normal;background:var(--paper);color:var(--ink);padding:3px 9px;border-radius:8px;font-size:.92em}
+#logBook .bkShelves{margin:12px 0}
+#logBook .bkGrid button>span{flex:1}
+#logBook .bkTicks{display:flex;gap:3px;margin:6px 0}
+#logBook .bkTicks i{flex:1;height:6px;background:#e7dfd1;border-radius:5px}
+#logBook .bkTicks i.filled{background:var(--bar)}
+#logBook .bkDetail{margin-top:12px}
+#logBook #bkLogin{background:linear-gradient(transparent 45px,#fffaf0 132px),url(journal-art/0.webp) center 39%/cover}
+#logBook #bkLogin h2{margin:auto}
+@media(max-width:900px){#logBook .medals{font-size:13px}#logBook .medals reward-art{width:30px}#logBook .bkStats div{gap:4px}#logBook .ar-summary{padding:7px}#logBook .ar-summary img{width:32px}}
+@media(max-width:700px){#logBook header small,#logBook nav svg,#logBook .bkStats svg,#logBook .ar-summary img,#logBook .ar-summary svg,#logBook .bkRow small{display:none}
+#logBook header{padding:8px 54px 8px 9px}#logBook h2{font-size:19px;gap:4px}#logBook h2 svg{width:23px}#logBook header button{font-size:12px;padding:4px 6px}
+#logBook nav{padding:0 4px;gap:1px}#logBook nav button{font-size:12px;white-space:nowrap}
+#logBook .bkStats div{flex-direction:column;font-size:13px;gap:0}
+#logBook .bkArt{height:230px}#logBook .ar-summary{font-size:12px}
+#logBook .bkRow{gap:5px}#logBook .bkShelves button{font-size:13px}}
