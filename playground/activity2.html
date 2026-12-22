@@ -113,15 +113,15 @@ function start(i,b=0){
  P=free?{name:'나만의 작품',ps:data[49].ps,t:Array.from({length:36},(_,j)=>[j%6,Math.floor(j/6)])}:data[i]
  if(b)P={...P,...P.second}
  ;[w,h]=tower?[P.h.length,4]:size(P.t)
- stacks=Array.from({length:w},()=> '');turn=Array(10).fill(0);placed=[];sel=0;undo=[];won=false;hintMove=null
+ stacks=Array(w).fill('.'.repeat(h));turn=Array(10).fill(0);placed=[];sel=0;undo=[];won=false;hintMove=null
  all('nav button').forEach((e,j)=>e.classList.toggle('on',j===L))
  $('#num').textContent=free?'자유 놀이':(i%10+1)+' / 10'+(L===4?'　'+(b+1)+'차':'')
  $('#name').textContent=L===4?P.name.split(' · ')[b]:P.name
- $('#goal').textContent=['조각을 모두 써서 빈칸을 채워요.','조각을 돌려 빈칸을 채워요.','딱 맞는 조각 '+P.m+'개를 찾아요.','약속을 지켜 모두 쌓아요.',b?'같은 조각으로 새 모양을 만들어요.':'한 벌의 조각으로 두 모양에 도전해요.','조각을 돌리고 옮겨 그림을 만들어요.'][L]
+ $('#goal').textContent=['조각을 모두 써서 빈칸을 채워요.','조각을 돌려 빈칸을 채워요.','딱 맞는 조각 '+P.m+'개를 찾아요.','약속을 지켜 모두 쌓아요.',b?'같은 조각으로 새 모양을 만들어요.':'같은 조각들로 두 모양에 도전해요.','조각을 돌리고 옮겨 그림을 만들어요.'][L]
  $('#rules').innerHTML=(P.rules||[]).map(x=>'<li>'+x+'</li>').join('');$('#rules').hidden=!tower
  $('#caption').textContent=tower?'건축가의 약속':L===2?'어떤 조각이 들어갈까요?':'내 조각 상자'
  $('#extra').hidden=!free
- save();draw(n<2?'옅은 색을 보고 같은 조각을 놓아요.':tower?'색을 고르고 쌓을 줄을 눌러요.':'조각을 끌어 놓거나, 조각을 고른 뒤 빈칸을 눌러요.')
+ save();draw(n<2?'옅은 색을 보고 같은 조각을 놓아요.':tower?'색을 고르고 놓고 싶은 칸을 눌러요.':'조각을 끌어 놓거나, 조각을 고른 뒤 빈칸을 눌러요.')
 }
 function remaining(i){return P.cnt[i]-stacks.join('').split('ryb'[i]).length+1}
 function available(i){return tower?remaining(i)>0:!placed.some(a=>a[0]===i)}
@@ -181,13 +181,13 @@ function fitBlocks(){
 function paint(){
  let content='',grid=tower?Array.from({length:w*h},(_,i)=>[i%w,Math.floor(i/w)]):P.t
  for(let [x,y] of grid)content+='<rect x="'+(x*100+2)+'" y="'+(y*100+2)+'" width="96" height="96" rx="9" fill="'+(free||tower?'#ffffff90':'#becfac')+'" stroke="#92aa80" stroke-width="2" stroke-dasharray="8 5"/>'
- if(tower)stacks.forEach((s,x)=>[...s].forEach((c,j)=>content+=block([[x,h-1-j]],palette['ryb'.indexOf(c)])))
+ if(tower)stacks.forEach((s,x)=>[...s].forEach((c,j)=>{if(c!==".")content+=block([[x,h-1-j]],palette['ryb'.indexOf(c)])}))
  else for(let a of [...P.fix||[],...placed])content+=block(cells(a),palette[a[0]])
  if(!hintMove&&n<2&&!won&&!placed.length){
  let m=P.sol[0].find(z=>z[0]===sel)
  if(m)content+=block(cells(m),palette[sel],.32)
  }
- if(hintMove){let p=tower?[[hintMove[1],h-1-stacks[hintMove[1]].length]]:cells(hintMove)
+ if(hintMove){let p=tower?[[hintMove[1],h-1-hintMove[2]]]:cells(hintMove)
  content+=block(p,palette[hintMove[0]],.52)}
  board.innerHTML=svg(w,h,content)
  $('#tray').dataset.kind=tower?'tower':L?'rotate':'plain'
@@ -195,10 +195,10 @@ function paint(){
 
 }
 function draw(msg){clearBlockDrag();const alreadyWon=won;
- won=!free&&(tower?P.sol.some(s=>same(s,stacks)):placed.length===(P.m||count())&&placed.flatMap(cells).length+(P.fix||[]).flatMap(cells).length===P.t.length)
+ won=!free&&(tower?P.sol.some(s=>s.every((v,i)=>v.padEnd(h,'.')===stacks[i])):placed.length===(P.m||count())&&placed.flatMap(cells).length+(P.fix||[]).flatMap(cells).length===P.t.length)
  if(won){
  if(!alreadyWon&&!(L===4&&!part))window.Rewards?.playWin(2,n);if(!(L===4&&!part)&&!saved.stars.includes(n))saved.stars.push(n)
- save();msg=L===4&&!part?'첫 모양 완성! 같은 조각으로 한 번 더!':saved.stars.length===50?'★ 별 50개를 모두 모았어요!':saved.stars.filter(i=>Math.floor(i/10)===L).length===10?'★ '+titles[L]+' 배지 획득!':'★ '+$('#name').textContent+' 완성!'
+ save();if(L===4&&!part){saved.part=1;try{localStorage.setItem(key,JSON.stringify(saved))}catch{}}msg=L===4&&!part?'첫 모양 완성! 같은 조각으로 한 번 더!':saved.stars.length===50?'★ 별 50개를 모두 모았어요!':saved.stars.filter(i=>Math.floor(i/10)===L).length===10?'★ '+titles[L]+' 배지 획득!':'★ '+$('#name').textContent+' 완성!'
  }
  if(!available(sel))sel=Array.from({length:count()},(_,j)=>j).find(available)??0
  $('#stars').textContent='★ '+saved.stars.length+'/50　목록'
@@ -206,6 +206,7 @@ function draw(msg){clearBlockDrag();const alreadyWon=won;
  let p=tower?[[0,0]]:shape(i),used=!available(i)
  return '<button aria-label="'+(tower?colors[i]:i+1+'번 조각')+'" data-k="'+i+'" class="piece '+(count()===4||count()===5&&i<2?'wide ':'')+(used?'used':sel===i?'sel':'')+'" '+(won||used?'disabled':'')+'>'+svg(...size(p),block(p,palette[i]))+'<span>'+(tower?colors[i]+' '+remaining(i)+'개':used?'✓':i+1)+'</span></button>'
  }).join('')
+ $('#caption').textContent=tower?'건축가의 약속':free?'내 조각 상자':L===2?'조각 찾기　'+placed.length+' / '+P.m:'내 조각 상자　'+placed.length+' / '+count()
  $('#undo').disabled=!undo.length;$('#rotate').hidden=!L||tower||won;$('#rotate').disabled=!available(sel)
  $('#hint').hidden=free||won;$('#next').hidden=!won;$('#next').textContent=L===4&&!part?'두 번째 모양 →':n===49?'별 모음':'다음 놀이 →'
  paint();say(msg)
@@ -216,11 +217,19 @@ function legal(m){
 }
 function snapshot(){tipStep=0;undo.push([placed.slice(),stacks.slice(),sel,turn.slice()]);hintMove=null}
 function place(x,y,offset){
- if(won||!available(sel))return
+ if(won)return
  if(tower){
- if(x<0||x>=w||stacks[x].length>=4)return say('이 줄은 네 층까지 쌓을 수 있어요.')
- snapshot();stacks[x]+='ryb'[sel];draw(stacks.join('').length===P.cnt.reduce((a,b)=>a+b)?'약속을 다시 살펴봐요. 힌트를 눌러 보세요.':'아래에서부터 한 층씩 세어 봐요.');return
+  if(x<0||x>=w||y<0||y>=h)return
+  const floor=h-1-y, column=stacks[x], prev=column[floor], remove=prev!=='.'
+  if(remove&&offset)return say('이미 블록이 있어요. 빈칸에 놓아요.')
+  if(!remove&&!available(sel))return say('놓은 블록을 누르면 뺄 수 있어요.')
+  snapshot()
+  stacks[x]=column.slice(0,floor)+(remove?'.':'ryb'[sel])+column.slice(floor+1)
+  if(remove)sel='ryb'.indexOf(prev)
+  draw(remove?'블록을 뺐어요. 새로 놓을 칸을 눌러요.':P.cnt.every((_,i)=>remaining(i)===0)?'약속을 다시 봐요. 바꿀 블록을 누르면 빠져요.':(floor+1)+'층에 놓았어요. 놓은 블록을 누르면 빠져요.')
+  return
  }
+ if(!available(sel))return
  let p=shape(sel),opts=offset?[offset]:p
  let m=hintMove&&hintMove[0]===sel&&cells(hintMove).some(a=>same(a,[x,y]))?hintMove:opts.map(([a,b])=>[sel,turn[sel],x-a,y-b]).find(legal)
  if(!m&&!free)window.Rewards?.fail(2,n);if(!m)return say(L?'겹치지 않게 놓아 봐요. 조각을 돌려도 좋아요.':'빈칸 안에 겹치지 않게 놓아요.')
@@ -231,15 +240,31 @@ function take(i){
 }
 function choose(i){
  if(!available(i)||won)return
- if(sel!==i){hintMove=null;tipStep=0};sel=i;paint();all('.piece').forEach((b,j)=>b.classList.toggle('sel',j===i));say(tower?'쌓고 싶은 줄을 눌러요.':'빈칸을 눌러 놓아 봐요.')
+ if(sel!==i){hintMove=null;tipStep=0};sel=i;paint();all('.piece').forEach((b,j)=>b.classList.toggle('sel',j===i));say(tower?'놓고 싶은 칸을 눌러요.':'빈칸을 눌러 놓아 봐요.')
 }
 function hint(){
+ if(won||free)return
  if(tipStep++===0)return say(['모서리에 닿는 긴 조각부터 살펴봐요.','긴 쪽이 가로인지 세로인지 비교해요.','비어 있는 칸을 세고 조각의 크기와 비교해요.','먼저 각 줄에 몇 층을 쌓을지 생각해요.','가장 좁은 곳에 맞는 조각부터 찾아요.'][L]+' 한 번 더 누르면 자리를 보여 줘요.')
  
- let s=P.sol.find(z=>tower?stacks.every((a,i)=>z[i].startsWith(a)):placed.every(a=>z.some(b=>a[0]===b[0]&&same(cells(a),cells(b)))))
+ let s=P.sol.find(z=>tower?stacks.every((a,i)=>[...a].every((c,j)=>c==='.'||z[i][j]===c)):placed.every(a=>z.some(b=>a[0]===b[0]&&same(cells(a),cells(b)))))
  if(!s){hintMove=null;paint();return say('지금은 완성할 수 없어요. 한 번 뒤로 가 볼까요?')}
- if(tower){let x=stacks.findIndex((a,i)=>a!==s[i]);sel='ryb'.indexOf(s[x][stacks[x].length]);hintMove=[sel,x];draw('왼쪽에서 '+(x+1)+'번째 줄에 '+colors[sel]+'을 놓아요.')}
- else{hintMove=s.find(a=>available(a[0]));sel=hintMove[0];turn[sel]=hintMove[1];draw((sel+1)+'번 조각을 흐린 색 자리에 놓아 봐요.')}
+ if(tower){
+  let x=stacks.findIndex((a,i)=>a!==s[i].padEnd(h,'.'))
+  if(x<0)return
+  let floor=[...s[x]].findIndex((c,j)=>stacks[x][j]==='.')
+  sel='ryb'.indexOf(s[x][floor]);hintMove=[sel,x,floor]
+  draw('왼쪽에서 '+(x+1)+'번째 줄의 '+(floor+1)+'층에 '+colors[sel]+' 블록을 놓아요.')
+ }
+ else{
+ let move=s.find(a=>a[0]===sel&&available(sel))||s.find(a=>available(a[0]))
+ if(!move)return say('놓은 조각을 한 번 살펴봐요.')
+ sel=move[0]
+ if(!same(shape(sel),shape(sel,move[1]))&&tipStep===2){
+  draw((sel+1)+'번 조각을 돌려 봐요. 힌트를 다시 누르면 자리가 보여요.');return
+ }
+ if(!same(shape(sel),shape(sel,move[1])))snapshot()
+ hintMove=move;turn[sel]=move[1];draw((sel+1)+'번 조각을 옅은 색 자리에 놓아요.')
+ }
 }
 function snap(i,x,y,off){
  let candidates=[[0,0],[-1,0],[1,0],[0,-1],[0,1]]
@@ -275,7 +300,10 @@ document.onpointermove=e=>{
  ghost=document.createElement('div');ghost.id='ghost';ghost.innerHTML=svg(...size(p),block(p,palette[drag.i]));ghost.style.width=size(p)[0]*cell+'px';document.body.append(ghost)
  }
  board.querySelectorAll('.landing').forEach(el=>el.remove())
- if(!tower){
+ if(tower){
+ let [x,y]=xy(e)
+ if(stacks[x]?.[h-1-y]==='.')board.firstChild.insertAdjacentHTML('beforeend','<rect class="landing" x="'+(100*x+4)+'" y="'+(100*y+4)+'" width="92" height="92" rx="9"/>')
+ }else{
  let [x,y]=xy(e),old=placed
  if(drag.from)placed=placed.filter(a=>a[0]!==drag.i)
  let hit=x>=0&&y>=0&&x<w&&y<h&&snap(drag.i,x,y,drag.off)
@@ -312,16 +340,20 @@ document.onpointercancel=document.onpointerup=e=>{
  place(x,y,moving?d.off:null)
 }
 $('#tray').onclick=e=>{let b=e.target.closest('.piece');if(b&&e.detail===0)choose(+b.dataset.k)}
-$('#rotate').onclick=()=>{snapshot();turn[sel]=(turn[sel]+1)%4;hintMove=null;draw('오른쪽으로 한 번 돌렸어요.')}
-$('#undo').onclick=()=>{[placed,stacks,sel,turn]=undo.pop();hintMove=null;draw('한 번 뒤로 왔어요.')}
+$('#rotate').onclick=()=>{if(same(shape(sel),shape(sel,(turn[sel]+1)%4)))return say('이 조각은 돌려도 모양이 같아요.');snapshot();turn[sel]=(turn[sel]+1)%4;hintMove=null;draw('오른쪽으로 한 번 돌렸어요.')}
+$('#undo').onclick=()=>{if(!undo.length)return;tipStep=0;[placed,stacks,sel,turn]=undo.pop();hintMove=null;draw('한 번 뒤로 왔어요.')}
 $('#reset').onclick=()=>start(n,part)
 $('#next').onclick=()=>L===4&&!part?start(n,1):n===49?menu():start(n+1)
 $('#hint').onclick=hint
 $('nav').innerHTML=titles.map((t,i)=>'<button><b>'+(i+1)+'</b>'+t+'</button>').join('')
-all('nav button').forEach((b,i)=>b.onclick=()=>start(i*10))
+all('nav button').forEach((b,i)=>b.onclick=()=>{
+ const first=Array.from({length:10},(_,k)=>i*10+k).find(k=>!saved.stars.includes(k))
+ const dest=first??i*10
+ start(dest,dest===saved.n&&dest>=40?saved.part:0)
+})
 function menu(){
  $('#list').innerHTML=titles.map((t,i)=>'<strong>'+t+(saved.stars.filter(j=>Math.floor(j/10)===i).length===10?'　🏅':'')+'</strong>'+Array.from({length:10},(_,j)=>'<button data-n="'+(i*10+j)+'" class="'+(saved.stars.includes(i*10+j)?'star':'')+'">'+(j+1)+'</button>').join('')).join('')
- all('#list button').forEach(b=>b.onclick=()=>{dialog.close();start(+b.dataset.n)})
+ all('#list button').forEach(b=>b.onclick=()=>{dialog.close();let dest=+b.dataset.n;start(dest,dest===saved.n&&dest>=40&&!saved.stars.includes(dest)?saved.part:0)})
  dialog.showModal()
 }
 $('#stars').onclick=menu;$('#close').onclick=()=>dialog.close()
