@@ -52,8 +52,16 @@ dialog{width:min(94%,660px);padding:20px}dialog::backdrop{background:#18395088}#
 #result{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:1.45em;color:#185049}
 #result strong{padding:.6em 1.3em;background:#fff9df;border:3px solid #fbbb50;border-radius:22px;box-shadow:0 5px #96632055}
 .wheel{transform-box:fill-box;transform-origin:50% 50%}
-.moving .wheel{animation:roll .52s linear infinite}
-@keyframes roll{to{transform:rotate(-360deg)}}
+#train.departed{visibility:hidden}
+#result>div{display:grid;justify-items:center;gap:10px;font-size:clamp(17px,2vw,26px)}
+#replay{pointer-events:auto;background:#306955;color:white;padding:8px 16px;min-height:44px;font-size:16px}
+@media(prefers-reduced-motion:reduce){#train.moving #engine::before,#train.moving #engine::after{display:none}}
+.moving #engine::before,.moving #engine::after{
+ content:"";position:absolute;left:21%;top:13%;width:11%;aspect-ratio:1;border-radius:50%;pointer-events:none;
+ background:#fffef6;box-shadow:.45em .1em .15em #fffefaec,-.24em -.2em .15em #fffcf3ed;
+ animation:puff .54s ease-out both}
+.moving #engine::after{animation-delay:.16s}
+@keyframes puff{from{opacity:0;transform:scale(.3)}20%{opacity:1}to{opacity:0;transform:translate(210%,-155%) scale(1.5)}}
 .ghost{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-60%) rotate(-6deg);opacity:.95}
 #stars{white-space:nowrap}
 #list button.done{background:#ffdf87;color:#603c1c}
@@ -93,7 +101,7 @@ main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
 <path d="M0 210Q100 72 232 145T513 153T802 136T1000 165V300H0Z" fill="#96cbab"/><path d="M0 185Q151 235 300 170T600 180T920 166L1000 139V300H0Z" fill="#b7db87"/>
 <use href="#tree" x="39" y="181"/><use href="#tree" x="956" y="190"/><use href="#tree" transform="translate(904 195) scale(.7)"/>
 <path d="M0 246Q255 212 504 235T1000 224V300H0" fill="#8cc889"/><path d="M0 262H1000V300H0" fill="#ebcc87"/></svg>
-<div id="signal"></div><div id="rail"></div><div id="train"></div><div id="result" hidden><strong>★ 승차권 한 장 획득!</strong></div></div>
+<div id="signal"></div><div id="rail"></div><div id="train"></div><div id="result" hidden><div><strong>★ 승차권 한 장 획득!</strong><button type="button" id="replay">↻ 출발 다시 보기</button></div></div></div>
 <div id="tray"></div></section>
 <footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">출발!</button><button id="next" class="go">다음 기차 →</button></footer></article></main>
 <dialog><h2>나의 승차권</h2><p>1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><button id="close" class="go">돌아가기</button></dialog>
@@ -164,9 +172,9 @@ function stageProgress(){
 function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
 function say(text){$('#msg').textContent=text}
 function start(i){document.dispatchEvent(new Event('park-start'));
- epoch++;motion?.cancel();clearDrag();n=i;l=Math.floor(n/10);j=n%10
+ epoch++;cancelAnimationFrame(motion);motion=null;$('#train').style.removeProperty('transform');$('#train').style.removeProperty('opacity');clearDrag();n=i;l=Math.floor(n/10);j=n%10
  saved.n=i;save();won=busy=false;selected=null;pool=[];slots=[];clues=[];lit=[];historyList=[];answers=[];mode=l===0||l===4?'swap':'fill'
- $('#result').hidden=true;$('#train').classList.remove('moving')
+ $('#result').hidden=true;$('#train').classList.remove('moving','departed')
  let title,tag,info
  if(l===0){
  orient=j%2===0?1:-1;goal=sortedSets[j].slice().sort((x,y)=>orient*(value(x)-value(y)))
@@ -210,7 +218,7 @@ function movable(i){return mode==='swap'||l===2||slots.includes(i)}
 function used(k){return pool.slice(0,k+1).filter(v=>v===pool[k]).length<=a.filter((v,i)=>v===pool[k]&&(l===2?a[i]!==initial[i]:slots.includes(i))).length}
 function render(){
  $('article').classList.toggle('win',won)
- $('#signal').textContent=won?'출발 완료':titles[l]+'역'
+ $('#signal').textContent=busy?'출발!':won?'출발 완료':titles[l]+'역'
  $('#rules').className=l===4?'many':''
  $('#rules').innerHTML=rules.map((r,i)=>'<span>'+(l===4?'<b>'+(i+1)+'</b>':'')+r+'</span>').join('')
  $('#train').innerHTML='<div id="engine">'+engine()+'</div>'+a.map((v,i)=>{
@@ -298,7 +306,7 @@ function hint(){
  if(l===3)return say(patterns[j][3])
  say((k+1)+'번째 칸을 살펴봐요. '+Math.abs(delta)+'씩 '+(delta>0?'커져요.':'작아져요.'))
 }
-async function check(){
+function check(){
  if(busy||won)return
  if(a.includes(null))return say('물음표를 모두 채운 뒤 출발해요.')
  if(!solved()){window.Rewards?.fail(5,n);
@@ -306,20 +314,42 @@ async function check(){
   if(l===2)return say('바뀐 칸을 다시 누르면 처음 수로 돌아와요. 이웃한 수의 차이를 비교해요.')
   return say(l===0?'순서가 뒤바뀐 이웃 칸을 찾아요.':'왼쪽부터 규칙에 맞는지 확인해 봐요.')
  }
- let id=++epoch,train=$('#train'),fresh=!saved.done.includes(n)
+ const fresh=!saved.done.includes(n)
  window.Rewards?.playWin(5,n);if(fresh)saved.done.push(n)
- won=busy=true;selected=null;lit=[];save();render();say('출발! 칙칙폭폭!')
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
-  train.classList.add('moving')
-  motion=train.animate([{transform:'translateX(0)'},{transform:'translateX(-107%)',offset:.46},{transform:'translateX(-107%)',opacity:0,offset:.47},{transform:'translateX(107%)',opacity:0,offset:.53},{transform:'translateX(107%)',opacity:1,offset:.54},{transform:'translateX(0)'}],{duration:2200,easing:'ease-in-out'})
-  setTimeout(()=>{if(id===epoch){$('#result strong').textContent=fresh?'★ 승차권 한 장 획득!':'★ 다시 성공!';$('#result').hidden=false}},800)
-  setTimeout(()=>{if(id===epoch)$('#result').hidden=true},1510)
-  await motion.finished.catch(()=>{})
- }
- if(id!==epoch)return
- busy=false;train.classList.remove('moving');$('#result').hidden=true;render()
- say(saved.done.length===50?'승차권 50장 완성! 멋진 기관사예요.':'★ '+['크기 순서대로 연결했어요!','뛰어세기 성공!','잘못된 수를 모두 고쳤어요!','숨은 규칙을 찾았어요!','단서를 모두 만족했어요!'][l])
+ won=true;selected=null;lit=[];save()
+ $('#result strong').textContent=fresh?'★ 승차권 한 장 획득!':'★ 다시 성공!'
+ depart()
 }
+function depart(){
+ if(!won||busy)return
+ const id=++epoch,train=$('#train')
+ busy=true;$('#result').hidden=true
+ train.classList.remove('departed')
+ render();say('출발! 칙칙폭폭!')
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+ const travel=reduced?train.offsetWidth*.095:train.offsetWidth+train.offsetLeft
+ const wheels=all('#train .wheel'),radius=Math.max(1,train.querySelector('.car').offsetWidth*19/160)
+ train.classList.add('moving')
+ let begin
+ function frame(now){
+  if(id!==epoch)return
+  if(begin===undefined)begin=now
+  const p=Math.min(1,(now-begin)/(reduced?850:1200))
+  const distance=travel*(reduced?p:p*(.22+.78*p))
+  train.style.transform='translate3d('+(-distance)+'px,0,0)'
+  if(reduced)train.style.opacity=String(Math.min(1,(1-p)*4))
+  for(const wheel of wheels)wheel.style.transform='rotate('+(-distance/radius)+'rad)'
+  if(p<1){motion=requestAnimationFrame(frame);return}
+  motion=null;busy=false
+  train.classList.remove('moving');train.classList.add('departed')
+  train.style.removeProperty('transform');train.style.removeProperty('opacity')
+  render();$('#result').hidden=false
+  say(saved.done.length===50?'승차권 50장 완성! 멋진 기관사예요.':'★ '+['크기 순서대로 연결했어요!','뛰어세기 성공!','잘못된 수를 모두 고쳤어요!','숨은 규칙을 찾았어요!','단서를 모두 만족했어요!'][l])
+ }
+ motion=requestAnimationFrame(frame)
+}
+$('#replay').onclick=depart
+
 let initial
 $('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
 stageProgress()

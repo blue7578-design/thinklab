@@ -65,6 +65,12 @@ body{background:linear-gradient(#b7e6ee,#fff7ce 76%,#e3efbb)}
 main nav button{position:relative}
 main nav button::after{content:'';position:absolute;left:12%;right:12%;bottom:1px;height:4px;border-radius:4px;background:linear-gradient(90deg,#e8a329 var(--played,0%),#aeaa9438 0);pointer-events:none}
 main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
+#river .bank{top:57%;line-height:1.15;gap:2px;pointer-events:none}
+#river #finish{top:auto;bottom:59%}
+#river .bank b{justify-self:center;background:#fffdf0e6;border-radius:15px;padding:1px 7px}
+#river .perch{position:absolute;width:min(12%,51cqh);pointer-events:none;transform:translate(-50%,-50%);height:auto}
+#river .pad{left:5.75%;top:44%}
+#river .boulder{left:94.25%;top:68%}
 </style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body data-ride="8">
 <link rel="stylesheet" href="park.css"><main><header><a href="home.html">← 놀이터 지도</a><h1>🐸 숫자 징검다리</h1><button id="stars"></button></header>
 <nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
@@ -79,7 +85,7 @@ main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
 <g fill="white"><circle cx="35" cy="32" r="12"/><circle cx="55" cy="277" r="10"/></g><g fill="#ffb33e"><circle cx="35" cy="32" r="6"/><circle cx="55" cy="277" r="5"/></g></g>
 </defs><rect width="1000" height="320" fill="url(#waves)"/><use href="#shore"/><use href="#shore" transform="translate(1000 320) rotate(180)"/></svg>
 <svg id="path" viewBox="0 0 1000 320" preserveAspectRatio="none"><polyline fill="none" stroke="#fffde3" stroke-width="7" stroke-dasharray="10 8"/></svg>
-<div class="bank">출발<b id="from"></b></div><div class="bank" id="finish">도착<b id="to"></b></div><div id="cols"></div>
+<img class="perch pad" src="wash/pad.webp" alt=""><img class="perch boulder" src="wash/boulder.webp" alt=""><div class="bank">출발<b id="from"></b></div><div class="bank" id="finish">도착<b id="to"></b></div><div id="cols"></div>
 <svg id="frog" viewBox="0 0 100 87" aria-label="개구리"><image x="0" y="0" width="100" height="87" href="wash/frog.webp"/></svg>
 </div><div id="trail"></div></section>
 <footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">확인!</button><button id="next" class="go">다음 문제 →</button></footer></article></main>
@@ -122,8 +128,8 @@ function step(i,r){
 }
 $('#cols').onclick=e=>{let b=e.target.closest('button');if(b)step(+b.dataset.i,+b.dataset.r)}
 function paint(){
- let points=[[55,134],...a.map((r,i)=>[120+760*(i+.5)/grid.length,85+85.6*r])]
- if(won)points.push([945,134])
+ let points=[[57.5,140],...a.map((r,i)=>[120+760*(i+.5)/grid.length,85+85.6*r])]
+ if(won)points.push([942.5,205])
  $('#path polyline').setAttribute('points',points.join(' '))
  let f=$('#frog'),[x,y]=points.at(-1),old=f.getBoundingClientRect();f.classList.toggle('jumped',!won&&a.length>0)
  let jumped=!won&&a.length

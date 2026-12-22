@@ -68,7 +68,7 @@ body{background:linear-gradient(#bddcf9,#fff0df 80%)}
 .car{transform:none;translate:-50% -50%}.car:active{transform:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
-#lines{transform-box:view-box;transform-origin:50% 50%}
+#lines,#axis{transform-box:view-box;transform-origin:50% 50%}
 #markers{position:absolute;inset:0;pointer-events:none}
 #markers b{position:absolute;translate:-50% -50%;display:grid;place-items:center;width:6.3%;height:6.3%;border-radius:50%;background:#443c61;color:white;font-size:3.8cqw;box-shadow:0 0 0 1px white}
 #markers .arrival{background:#0f604b;box-shadow:0 0 0 3px #ffcf46}
@@ -88,6 +88,30 @@ main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
 #spin .car .friend{max-height:8.1cqw}
 #wheel #counter{background:radial-gradient(circle,#fff7d7 40%,#ffdb83 68%,#ad692a 72%);border-color:#ad6931;color:#69391c}
 #spin .car.rider{outline:3px solid #e59823}
+#stage #panel{min-width:0;padding-inline:3%}
+#panel #rules{grid-template-columns:minmax(0,1fr);text-wrap:balance}
+#panel #rules span{font-size:clamp(21px,2.12vw,30px);line-height:1.38;word-break:keep-all;overflow-wrap:anywhere;padding:10px 12px}
+#panel #guide{font-size:clamp(19px,1.86vw,26px);line-height:1.3}
+#panel #cards button{font-size:clamp(25px,2.4vw,34px);min-width:clamp(54px,5.4vw,76px);min-height:clamp(52px,5vw,70px)}
+#panel #cards{gap:9px}
+@media(max-height:700px),(max-width:960px){
+ #stage #panel{gap:9px;padding-block:4px}
+ #panel #rules{gap:6px}
+ #panel #rules span{padding:6px 9px;font-size:clamp(19px,2.14vw,24px)}
+ #panel #rules:has(span:nth-child(3)) span{font-size:clamp(18px,2vw,22px);padding:4px 6px}
+ #panel #guide{font-size:19px}
+ #panel #cards button{min-width:50px;min-height:48px;font-size:24px;padding:4px}
+}
+#success{width:min(92vw,440px);padding:20px 22px 24px;border:3px solid #dec085;border-radius:28px;color:#503921;background:#fffbee url(park-grain.svg);background-blend-mode:soft-light;box-shadow:0 12px 48px #24312647}
+#success::backdrop{background:#173a3380}
+#success .ride{display:block;width:min(128px,21vh);aspect-ratio:1;margin:0 auto;background:url(rides.webp) 0 100% /400% 300%}
+#success h2{font:inherit;font-size:clamp(29px,4vw,38px);color:#235f47;margin:4px 0 8px}
+#success p{font-size:clamp(18px,2vw,23px);line-height:1.4;word-break:keep-all;margin:0 0 14px}
+#success .stamp{background:#ffedb9;border-radius:30px;color:#764615;padding:6px 16px;display:inline-block;font-size:18px}
+#success form{display:flex;justify-content:center;gap:12px;margin-top:20px}
+#success button{min-height:50px;font-size:clamp(17px,2vw,21px);padding:8px 15px}
+#success .go{background:#306955}
+#review{background:#fffdf6;border-color:#dfc998}
 </style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body data-ride="9">
 <link rel="stylesheet" href="park.css"><main><header><a href="home.html">← 놀이터 지도</a><h1>🎡 생각 관람차</h1><button id="stars"></button></header>
 <nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
@@ -109,6 +133,13 @@ main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
 <div id="panel"><div id="rules"></div><div id="guide"></div><div id="cards"></div></div></div></section>
 <footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">확인!</button><button id="next" class="go">다음 문제 →</button></footer></article></main>
 <dialog><h2>나의 별 도장</h2><p>1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><button id="close" class="go">돌아가기</button></dialog>
+<dialog id="success" aria-labelledby="successTitle" aria-describedby="successText">
+ <i class="ride" aria-hidden="true"></i>
+ <h2 id="successTitle">성공!</h2>
+ <p id="successText"></p>
+ <div class="stamp" id="stampTotal"></div>
+ <form method="dialog"><button id="review">다시 보기</button><button class="go" id="advance" type="button" autofocus></button></form>
+</dialog>
 <script>
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i)
 const key=Journal.scope('thinklab.wheel.v1')
@@ -199,7 +230,7 @@ function paint(){
  let text=l===3?(v??i+1):v??(l===4?'·':'?')
  return '<button class="car '+(focus?'focus ':'')+(empty&&l!==3?'blank ':'')+(won&&holes.includes(i)?'res':'')+'" style="--hue:'+([0,145,200,40,325,267][symbols.indexOf(v)]??0)+'deg;left:'+x+'%;top:'+y+'%;--c:'+color(v)+'" data-i="'+i+'" aria-label="'+(i+1)+'번 '+(v??'빈칸')+'" '+(!active||won?'aria-disabled="true"':'')+'><span class="'+(symbols.includes(v)?'symbol':'')+'">'+friend(text)+'</span>'+(l!==3||v?'<small>'+(i+1)+'</small>':'')+'</button>'
  }).join('')
- $('#guide').textContent=won?'★ 성공!':l===3?(sel===null?'출발 위치 · '+(origin+1)+'번':'내가 고른 위치 · '+(sel+1)+'번'):l===4?(sel===null?'동물 카드 선택':sel+' 태울 자리 선택'):(sel===null?'모두 채웠어요.':(sel+1)+'번 칸에 넣을 카드')
+ $('#guide').textContent=won?'★ 정답을 확인해요.':l===3?(sel===null?'출발 위치 · '+(origin+1)+'번':'내가 고른 위치 · '+(sel+1)+'번'):l===4?(sel===null?'동물 카드 선택':sel+' 태울 자리 선택'):(sel===null?'모두 채웠어요.':(sel+1)+'번 칸에 넣을 카드')
  $('#cards').innerHTML=opts.map((v,i)=>'<button style="--c:'+color(v)+'" class="'+(sel===v&&l===4?'focus':'')+'" data-k="'+i+'" '+(won?'disabled':'')+'>'+friend(v)+'</button>').join('')
 }
 function pick(i){
@@ -245,11 +276,25 @@ function judge(){
  if(a.some((v,i)=>v!==full[i]))return hint()
  return ''
 }
+let roundId=0
+const success=$('#success')
+$('#review').onclick=()=>{
+ if(l!==3)$('#wheel').getAnimations({subtree:true}).forEach(x=>x.cancel())
+}
+$('#advance').onclick=()=>{success.close();$('#next').click()}
+function showSuccess(id){
+ if(id!==roundId||!won||$('dialog[open]'))return
+ $('#successText').textContent=l===3?(origin+1)+'번에서 출발해 '+(answer+1)+'번에 도착했어요!':['맞은편에 같은 모양을 놓았어요!','거울에 비친 짝을 모두 찾았어요!','두 수의 합을 모두 맞혔어요!','','동물 친구들이 제자리를 찾았어요!'][l]
+ $('#stampTotal').textContent='★ 별 도장 '+saved.done.length+' / 50'
+ $('#advance').textContent=$('#next').textContent
+ success.showModal()
+}
 function celebrate(){
+ const id=roundId
  say(saved.done.length===50?'별 도장 50개 완성!':l===3?(origin+1)+'번에서 출발해 '+(answer+1)+'번에 도착했어요!':'★ 모든 짝을 찾았어요!')
- const spin=$('#spin'),cars=all('.car'),legs=l===3?turns:[size]
+ const spin=$('#spin'),cars=all('.car'),legs=l===3?turns:[size/4]
  let angle=0,frames=[{rotate:'0deg',offset:0}],elapsed=0
- const durations=legs.map(v=>l===3?600+Math.abs(v)*135:1800)
+ const durations=legs.map(v=>l===3?600+Math.abs(v)*135:1050)
  const duration=durations.reduce((x,y)=>x+y,0)+260*(legs.length-1)
  legs.forEach((v,i)=>{
   frames.at(-1).easing='ease-in-out'
@@ -272,10 +317,13 @@ function celebrate(){
   $('#wheel').append(marks)
  }
  const timing={duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:duration,fill:'forwards'}
- spin.animate(frames,timing)
+ if(!spin.animate){showSuccess(id);return}
+ const rotation=spin.animate(frames,timing)
  $('#lines').animate(frames,timing)
+ if(l===1)$('#axis').animate(frames,timing)
  const upright=frames.map(f=>({...f,rotate:-parseFloat(f.rotate)+'deg'}))
  cars.forEach(c=>c.animate(upright,timing))
+ rotation.onfinish=()=>showSuccess(id)
 }
 const tones=['#bd5134','#2079ab','#24845b','#8859ae','#ac601a']
 let saved={n:0,done:[]}
@@ -292,7 +340,7 @@ function stageProgress(){
  })
 }
 function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
-function start(i){document.dispatchEvent(new Event('park-start'));guideStep=0;
+function start(i){roundId++;if(success.open)success.close();document.dispatchEvent(new Event('park-start'));guideStep=0;
  n=i;l=Math.floor(i/10);j=i%10;t=j<3?0:j<6?1:2;saved.n=n;save()
  historyList=[];won=false;sel=null
  $('#number').textContent=['기초','응용','도전'][t]+'　'+(j+1)+' / 10'
@@ -321,7 +369,7 @@ $('#reset').onclick=()=>start(n)
 $('#undo').onclick=()=>{[a,sel]=historyList.pop();render();say('한 번 되돌렸어요.')}
 $('#check').onclick=check;$('#hint').onclick=()=>say(hint())
 $('#next').onclick=()=>n===49?menu():start(n+1)
-function menu(){
+function menu(){roundId++;
  $('#list').innerHTML=titles.map((s,i)=>'<strong>'+s+'　'+saved.done.filter(k=>Math.floor(k/10)===i).length+'/10</strong>'+range(10).map(v=>{let k=i*10+v;return '<button class="'+(saved.done.includes(k)?'done ':'')+(n===k?'current':'')+'">'+(v+1)+'</button>'}).join('')).join('')
  all('#list button').forEach((b,k)=>b.onclick=()=>{$('dialog').close();start(k)})
  $('dialog').showModal()
