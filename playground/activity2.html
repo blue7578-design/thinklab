@@ -29,11 +29,26 @@ footer{margin-top:1.8vh;gap:9px}footer button{background:#eee9d8;box-shadow:0 3p
 @media(max-width:850px){nav button{gap:3px;font-size:13px}footer button{padding:9px}.piece{padding:4px}#tray{gap:7px}}
 @media(max-width:730px),(orientation:portrait){body{--s:min(12vw,7vh,74px)}main{padding:10px 0}.title{font-size:1.1em;padding:6px 10px}button,a{padding:8px}nav{margin:14px auto;gap:4px}nav button{flex-direction:column;font-size:clamp(11px,2.8vw,15px);border-radius:12px;padding:6px 0}section{display:flex;flex-direction:column}.line{flex-wrap:wrap;gap:6px}.line strong{font-size:1em}#goal{flex-basis:100%;order:3}#tray{display:flex;justify-content:center}.piece{width:19%;height:calc(var(--s)*1.35)}.piece.wide{width:24%}.field{min-height:calc(var(--s)*4.6)}aside{gap:8px}footer{flex-wrap:wrap;margin:10px 0 4px}#msg{flex-basis:100%;order:-1}#rules{font-size:.95em;line-height:1.5}#list{gap:3px}dialog{padding:10px}.tools button{padding:7px 16px}}
 </style>
-<svg id="grass" xmlns="http://www.w3.org/2000/svg"><defs>
+<body data-ride="2"><svg id="grass" xmlns="http://www.w3.org/2000/svg"><defs>
 <g id="leaf" fill="none" stroke="#549e50" stroke-width="3.5" stroke-linecap="round" opacity=".45"><path d="M0 0l-5 -7M4 0l2 -11M9 1l6 -5"/></g>
 <g id="flower"><g fill="ivory"><circle cy="-7" r="5"/><circle cy="7" r="5"/><circle cx="7" r="5"/><circle cx="-7" r="5"/></g><circle r="5" fill="#ffbd32"/></g>
 <pattern id="lawn" width="325" height="227" patternUnits="userSpaceOnUse"><use href="#leaf" x="42" y="23"/><use href="#leaf" x="182" y="103"/><use href="#leaf" x="284" y="49"/><use href="#leaf" x="76" y="181"/><use href="#leaf" x="256" y="205"/><use href="#flower" x="28" y="115"/><use href="#flower" transform="translate(209 173) scale(.7)"/><path d="M94 59l4 -8M100 60l5 -5M304 147l3 -7M309 148l6 -5" stroke="#eafead" stroke-width="4" stroke-linecap="round"/></pattern></defs><rect width="100%" height="100%" fill="url(#lawn)"/></svg>
-<main><header><a href="home.html">← 놀이터 지도</a><div class="title">블록 놀이터</div><button id="stars"></button></header>
+<link rel="stylesheet" href="park.css">
+<style>
+/* layoutPlan alone positions cards relative to the tray. */
+body[data-ride="2"] main #tray{position:relative;display:block;isolation:isolate;min-width:0;width:100%;max-height:none}
+body[data-ride="2"] main #tray .piece{position:absolute;box-sizing:border-box;margin:0;min-width:0;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:3px 3px 21px;border-radius:13px;box-shadow:0 2px #74502b24}
+body[data-ride="2"] main #tray .piece.sel{outline:3px solid #306955;outline-offset:-3px}
+body[data-ride="2"] main #tray .piece svg{display:block;overflow:hidden;pointer-events:none}
+body[data-ride="2"] main #tray .piece span{bottom:1px;padding:0 4px;line-height:18px;pointer-events:none}
+body[data-ride="2"] main #tray[data-kind=tower] .piece{padding-bottom:27px}
+body[data-ride="2"] main .field{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-width:0}
+@media(max-width:740px),(orientation:portrait){
+ body[data-ride="2"] main section{display:flex;flex-direction:column;height:auto}
+ body[data-ride="2"] main #tray{flex:none;height:clamp(156px,33vw,290px)}
+ body[data-ride="2"] main .field{height:clamp(210px,45vw,410px);min-height:0}
+}
+</style><main><header><a href="home.html">← 놀이터 지도</a><div class="title">블록 놀이터</div><button id="stars"></button></header>
 <nav></nav><article><div class="line"><small id="num"></small><strong id="name"></strong><div id="goal"></div></div>
 <section><div class="field"><div id="board"></div></div><aside><div id="caption"></div><ol id="rules"></ol><div id="tray"></div><div class="tools"><button id="rotate">↻ 조각 돌리기</button><button id="extra" hidden>작품 저장</button></div></aside></section>
 <footer><button id="undo">↶ 한 번 뒤로</button><button id="reset">처음부터</button><div role="status" id="msg"></div><button id="hint">힌트</button><button id="next" hidden></button></footer></article></main>
@@ -51,7 +66,7 @@ if(typeof saved!=='object'||Array.isArray(saved))saved={}
 if(!Array.isArray(saved.stars))saved.stars=[]
 if(!Number.isInteger(saved.n)||saved.n<0||saved.n>=50)saved.n=0
 if(saved.part!==1)saved.part=0
-let n,L,P,part,free,tower,w,h,cell,placed,turn,sel,undo,won,drag,ghost,hintMove,stacks
+let tipStep=0;let n,L,P,part,free,tower,w,h,cell,placed,turn,sel,undo,won,drag,ghost,hintMove,stacks
 const playUser=Journal.sid(),playGame=2,playField='stars';
 let sending=false,again=false,lastCount=-1;
 async function sendStars(){
@@ -93,7 +108,8 @@ function block(p,c,alpha=1){
  return '<g opacity="'+alpha+'">'+ink+edge+'</g>'
 }
 function start(i,b=0){
- free=i===50;n=i;L=Math.floor(i/10);tower=L===3;part=b
+ clearBlockDrag()
+ tipStep=0;free=i===50;n=i;L=Math.floor(i/10);tower=L===3;part=b
  P=free?{name:'나만의 작품',ps:data[49].ps,t:Array.from({length:36},(_,j)=>[j%6,Math.floor(j/6)])}:data[i]
  if(b)P={...P,...P.second}
  ;[w,h]=tower?[P.h.length,4]:size(P.t)
@@ -105,24 +121,80 @@ function start(i,b=0){
  $('#rules').innerHTML=(P.rules||[]).map(x=>'<li>'+x+'</li>').join('');$('#rules').hidden=!tower
  $('#caption').textContent=tower?'건축가의 약속':L===2?'어떤 조각이 들어갈까요?':'내 조각 상자'
  $('#extra').hidden=!free
- save();draw(tower?'색을 고르고 쌓을 줄을 눌러요.':'조각을 끌어 놓거나, 조각을 고른 뒤 빈칸을 눌러요.')
+ save();draw(n<2?'옅은 색을 보고 같은 조각을 놓아요.':tower?'색을 고르고 쌓을 줄을 눌러요.':'조각을 끌어 놓거나, 조각을 고른 뒤 빈칸을 눌러요.')
 }
 function remaining(i){return P.cnt[i]-stacks.join('').split('ryb'[i]).length+1}
 function available(i){return tower?remaining(i)>0:!placed.some(a=>a[0]===i)}
 function count(){return tower?3:L===2?5:P.ps.length}
+// Keep the same footprint while rotating or placing a piece.
+function layoutPlan(boxes,width,height,limit,towerMode){
+ const gap=9,pad=14,tag=towerMode?24:18
+ let best
+ for(let mask=0;mask<1<<(boxes.length-1);mask++){
+  const rows=[[]]
+  boxes.forEach(([x,y],i)=>{
+   if(i&&(mask&(1<<(i-1))))rows.push([])
+   rows.at(-1).push({x,y,i})
+  })
+  const widths=rows.map(r=>r.reduce((s,b)=>s+b.x,0))
+  const heights=rows.map(r=>Math.max(...r.map(b=>b.y)))
+  const u=Math.floor(Math.min(limit,(height-(gap+pad+tag)*rows.length+gap)/heights.reduce((a,b)=>a+b),
+   ...rows.map((r,i)=>(width-(pad+gap)*r.length+gap)/widths[i])))
+  if(u<1||best&&best.unit>=u)continue
+  let top=0,slots=[]
+  rows.forEach((r,k)=>{
+   let left=0
+   const spare=(width+gap-(pad+gap)*r.length-widths[k]*u)/r.length
+   const rowHeight=heights[k]*u+pad+tag
+   for(const b of r){
+    const ww=b.x*u+pad+spare
+    slots.push({left,top,width:ww,height:rowHeight})
+    left+=ww+gap
+   }
+   top+=rowHeight+gap
+  })
+  const shift=(height-top+gap)/2
+  slots.forEach(s=>s.top+=shift)
+  best={unit:u,slots}
+ }
+ return best
+}
+function fitBlocks(){
+ const tray=$('#tray'),field=$('.field')
+ const buttons=all('#tray .piece')
+ if(!buttons.length||!tray.clientWidth||!field.clientWidth)return
+ const dims=buttons.map((b,i)=>tower?[1,1]:size(shape(i)))
+ const boxes=dims.map(([x,y])=>L?[Math.max(x,y),Math.max(x,y)]:[x,y])
+ const plan=layoutPlan(boxes,tray.clientWidth,tray.clientHeight,Math.min((field.clientWidth-16)/w,(field.clientHeight-16)/h),tower)
+ if(!plan)return
+ cell=plan.unit
+ const resize=(el,x,y)=>{el.style.width=x*cell+'px';el.style.height=y*cell+'px'}
+ resize(board,w,h)
+ resize(board.firstChild,w,h)
+ buttons.forEach((b,i)=>{
+  for(const [prop,v] of Object.entries(plan.slots[i]))b.style[prop]=v+'px'
+  resize(b.querySelector('svg'),...dims[i])
+ })
+ if(ghost&&drag)resize(ghost,...size(tower?[[0,0]]:shape(drag.i)))
+}
+
 function paint(){
  let content='',grid=tower?Array.from({length:w*h},(_,i)=>[i%w,Math.floor(i/w)]):P.t
  for(let [x,y] of grid)content+='<rect x="'+(x*100+2)+'" y="'+(y*100+2)+'" width="96" height="96" rx="9" fill="'+(free||tower?'#ffffff90':'#becfac')+'" stroke="#92aa80" stroke-width="2" stroke-dasharray="8 5"/>'
  if(tower)stacks.forEach((s,x)=>[...s].forEach((c,j)=>content+=block([[x,h-1-j]],palette['ryb'.indexOf(c)])))
  else for(let a of [...P.fix||[],...placed])content+=block(cells(a),palette[a[0]])
+ if(!hintMove&&n<2&&!won&&!placed.length){
+ let m=P.sol[0].find(z=>z[0]===sel)
+ if(m)content+=block(cells(m),palette[sel],.32)
+ }
  if(hintMove){let p=tower?[[hintMove[1],h-1-stacks[hintMove[1]].length]]:cells(hintMove)
  content+=block(p,palette[hintMove[0]],.52)}
  board.innerHTML=svg(w,h,content)
- board.style.width='min(calc(var(--s) * '+w+' * '+Math.min(1.25,5/h)+'),'+(matchMedia('(max-width:730px),(orientation:portrait)').matches?82:46)+'vw)'
- board.firstChild.style.width='100%'
- cell=board.getBoundingClientRect().width/w
+ $('#tray').dataset.kind=tower?'tower':L?'rotate':'plain'
+ fitBlocks()
+
 }
-function draw(msg){const alreadyWon=won;
+function draw(msg){clearBlockDrag();const alreadyWon=won;
  won=!free&&(tower?P.sol.some(s=>same(s,stacks)):placed.length===(P.m||count())&&placed.flatMap(cells).length+(P.fix||[]).flatMap(cells).length===P.t.length)
  if(won){
  if(!alreadyWon&&!(L===4&&!part))window.Rewards?.playWin(2,n);if(!(L===4&&!part)&&!saved.stars.includes(n))saved.stars.push(n)
@@ -142,7 +214,7 @@ function legal(m){
  let used=new Set([...(P.fix||[]),...placed].flatMap(cells).map(String)),area=new Set(P.t.map(String))
  return cells(m).every(a=>area.has(String(a))&&!used.has(String(a)))
 }
-function snapshot(){undo.push([placed.slice(),stacks.slice(),sel,turn.slice()]);hintMove=null}
+function snapshot(){tipStep=0;undo.push([placed.slice(),stacks.slice(),sel,turn.slice()]);hintMove=null}
 function place(x,y,offset){
  if(won||!available(sel))return
  if(tower){
@@ -159,13 +231,19 @@ function take(i){
 }
 function choose(i){
  if(!available(i)||won)return
- if(sel!==i)hintMove=null;sel=i;paint();all('.piece').forEach((b,j)=>b.classList.toggle('sel',j===i));say(tower?'쌓고 싶은 줄을 눌러요.':'빈칸을 눌러 놓아 봐요.')
+ if(sel!==i){hintMove=null;tipStep=0};sel=i;paint();all('.piece').forEach((b,j)=>b.classList.toggle('sel',j===i));say(tower?'쌓고 싶은 줄을 눌러요.':'빈칸을 눌러 놓아 봐요.')
 }
 function hint(){
+ if(tipStep++===0)return say(['모서리에 닿는 긴 조각부터 살펴봐요.','긴 쪽이 가로인지 세로인지 비교해요.','비어 있는 칸을 세고 조각의 크기와 비교해요.','먼저 각 줄에 몇 층을 쌓을지 생각해요.','가장 좁은 곳에 맞는 조각부터 찾아요.'][L]+' 한 번 더 누르면 자리를 보여 줘요.')
+ 
  let s=P.sol.find(z=>tower?stacks.every((a,i)=>z[i].startsWith(a)):placed.every(a=>z.some(b=>a[0]===b[0]&&same(cells(a),cells(b)))))
  if(!s){hintMove=null;paint();return say('지금은 완성할 수 없어요. 한 번 뒤로 가 볼까요?')}
  if(tower){let x=stacks.findIndex((a,i)=>a!==s[i]);sel='ryb'.indexOf(s[x][stacks[x].length]);hintMove=[sel,x];draw('왼쪽에서 '+(x+1)+'번째 줄에 '+colors[sel]+'을 놓아요.')}
  else{hintMove=s.find(a=>available(a[0]));sel=hintMove[0];turn[sel]=hintMove[1];draw((sel+1)+'번 조각을 흐린 색 자리에 놓아 봐요.')}
+}
+function snap(i,x,y,off){
+ let candidates=[[0,0],[-1,0],[1,0],[0,-1],[0,1]]
+ return candidates.map(([a,b])=>[i,turn[i],x-off[0]+a,y-off[1]+b]).find(legal)
 }
 function xy(e){let b=board.getBoundingClientRect();cell=b.width/w;return [Math.floor((e.clientX-b.left)/cell),Math.floor((e.clientY-b.top)/cell)]}
 function begin(e){
@@ -196,26 +274,45 @@ document.onpointermove=e=>{
  let p=tower?[[0,0]]:shape(drag.i)
  ghost=document.createElement('div');ghost.id='ghost';ghost.innerHTML=svg(...size(p),block(p,palette[drag.i]));ghost.style.width=size(p)[0]*cell+'px';document.body.append(ghost)
  }
+ board.querySelectorAll('.landing').forEach(el=>el.remove())
+ if(!tower){
+ let [x,y]=xy(e),old=placed
+ if(drag.from)placed=placed.filter(a=>a[0]!==drag.i)
+ let hit=x>=0&&y>=0&&x<w&&y<h&&snap(drag.i,x,y,drag.off)
+ placed=old
+ if(hit)for(let [u,v] of cells(hit)){
+ let r=document.createElementNS('http://www.w3.org/2000/svg','rect')
+ for(let [k,z] of Object.entries({x:u*100+4,y:v*100+4,width:92,height:92,rx:9,class:'landing'}))r.setAttribute(k,z)
+ board.firstChild.append(r)
+ }}
  ghost.style.left=e.clientX-(drag.off[0]+.5)*cell+'px';ghost.style.top=e.clientY-(drag.off[1]+.5)*cell+'px'
 }
+function clearBlockDrag(){
+ board.querySelectorAll('.landing').forEach(el=>el.remove())
+ ghost?.remove();ghost=drag=null
+}
+document.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)clearBlockDrag()})
+for(const event of ['blur','pagehide','resize'])window.addEventListener(event,clearBlockDrag)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearBlockDrag()})
 document.onpointercancel=document.onpointerup=e=>{
  if(!drag||drag.id!==e.pointerId)return
- let d=drag,moving=!!ghost;ghost?.remove();ghost=drag=null
+ let d=drag,moving=!!ghost;clearBlockDrag()
  if(e.type==='pointercancel')return
  let [x,y]=xy(e)
  if(d.from){
  if(!moving)return take(d.i)
  let old=placed;placed=placed.filter(a=>a[0]!==d.i)
- let m=[d.i,turn[d.i],x-d.off[0],y-d.off[1]],ok=legal(m)
+ let m=x>=0&&y>=0&&x<w&&y<h&&snap(d.i,x,y,d.off),ok=!!m
  placed=old;if(!ok)return say('원래 자리로 돌아왔어요.')
  snapshot();placed=placed.map(a=>a[0]===d.i?m:a);draw('조각을 옮겼어요.');return
  }
  if(d.b&&!moving)return
  if(x<0||y<0||x>=w||y>=h)return
+ if(moving&&!tower){let target=snap(sel,x,y,d.off);if(target){snapshot();placed.push(target);draw('점선 자리에 놓았어요.');return}}
  place(x,y,moving?d.off:null)
 }
 $('#tray').onclick=e=>{let b=e.target.closest('.piece');if(b&&e.detail===0)choose(+b.dataset.k)}
-$('#rotate').onclick=()=>{turn[sel]=(turn[sel]+1)%4;hintMove=null;draw('오른쪽으로 한 번 돌렸어요.')}
+$('#rotate').onclick=()=>{snapshot();turn[sel]=(turn[sel]+1)%4;hintMove=null;draw('오른쪽으로 한 번 돌렸어요.')}
 $('#undo').onclick=()=>{[placed,stacks,sel,turn]=undo.pop();hintMove=null;draw('한 번 뒤로 왔어요.')}
 $('#reset').onclick=()=>start(n,part)
 $('#next').onclick=()=>L===4&&!part?start(n,1):n===49?menu():start(n+1)
@@ -232,5 +329,13 @@ $('#free').onclick=()=>{dialog.close();start(50)}
 $('#extra').onclick=()=>{
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svg(6,6,'<rect width="600" height="600" fill="#fffbed"/>'+placed.map(m=>block(cells(m),palette[m[0]])).join(''))],{type:'image/svg+xml'}));a.download='나의-블록-작품.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
-start(saved.n,saved.part)
-</script></html>
+start(saved.n,saved.n>=40?saved.part:0)
+addEventListener('resize',()=>requestAnimationFrame(paint))
+document.fonts.ready.then(paint)
+window.addEventListener('resize',fitBlocks)
+if(window.ResizeObserver){
+ const observer=new ResizeObserver(fitBlocks)
+ observer.observe($('#tray'))
+ observer.observe($('.field'))
+}
+</script><script src="park.js"></script></html>
