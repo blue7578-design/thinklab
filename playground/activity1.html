@@ -91,13 +91,16 @@ ol{width:fit-content}li{padding:2px}.palette button{width:13vw}
 .pattern .tile{flex-basis:var(--size)}
 }
 .pattern.double{display:grid;grid-template-columns:repeat(6,1fr);max-width:min(100%,65vh);gap:6px}.pattern.double .tile{width:100%}
-</style></head><body>
+main nav button{position:relative}
+main nav button::after{content:'';position:absolute;left:12%;right:12%;bottom:1px;height:4px;border-radius:4px;background:linear-gradient(90deg,#e8a329 var(--played,0%),#aeaa9438 0);pointer-events:none}
+main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
+</style></head><body data-ride="1">
 <svg id="sky" xmlns="http://www.w3.org/2000/svg"><defs>
 <g id="cloud" fill="white" opacity=".7"><rect width="167" height="37" rx="19"/><circle cx="47" r="29"/><circle cx="92" cy="-9" r="42"/><circle cx="132" r="24"/></g>
 <pattern id="air" width="540" height="390" patternUnits="userSpaceOnUse"><use href="#cloud" x="30" y="95"/><use href="#cloud" transform="translate(327 295) scale(.77)"/><path d="M203 230q15 0 19 13q7 -16 22 -17M340 56q10 0 14 9q6 -10 16 -11" stroke="#6ab1d2" fill="none" stroke-width="4" stroke-linecap="round"/></pattern>
 <pattern id="hills" width="520" height="112" patternUnits="userSpaceOnUse"><path d="M0 77Q140 -44 280 75T520 77V112H0" fill="#93d4ad"/><path d="M0 95Q115 130 280 60T520 95V112H0" fill="#67bfad"/><g transform="translate(96 46)"><path d="M0 50L8 0L16 50" fill="white"/><g fill="#ff8f5d" transform="translate(8 0) rotate(23)"><path id="fin" d="M0 0L-9 -28L0 -37Z"/><use href="#fin" transform="rotate(90)"/><use href="#fin" transform="rotate(180)"/><use href="#fin" transform="rotate(270)"/><circle r="5" fill="#ffd561"/></g></g></pattern></defs>
 <rect width="100%" height="100%" fill="url(#air)"/><svg y="100%" overflow="visible"><rect y="-112" width="100%" height="112" fill="url(#hills)"/></svg></svg>
-<main><header><a href="home.html">← 놀이터 지도</a><h1><svg width="46" viewBox="0 0 50 36"><g fill="none" stroke-width="5"><path d="M4 30a21 21 0 0 1 42 0" stroke="#f47361"/><path d="M9 30a16 16 0 0 1 32 0" stroke="#ffca45"/><path d="M14 30a11 11 0 0 1 22 0" stroke="#2bb998"/><path d="M19 30a6 6 0 0 1 12 0" stroke="#5483d8"/></g></svg>무지개 미끄럼틀</h1><button id="stars"></button></header>
+<link rel="stylesheet" href="park.css"><main><header><a href="home.html">← 놀이터 지도</a><h1><svg width="46" viewBox="0 0 50 36"><g fill="none" stroke-width="5"><path d="M4 30a21 21 0 0 1 42 0" stroke="#f47361"/><path d="M9 30a16 16 0 0 1 32 0" stroke="#ffca45"/><path d="M14 30a11 11 0 0 1 22 0" stroke="#2bb998"/><path d="M19 30a6 6 0 0 1 12 0" stroke="#5483d8"/></g></svg>무지개 미끄럼틀</h1><button id="stars"></button></header>
 <nav></nav>
 <article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
 <section id="game"></section>
@@ -111,11 +114,7 @@ const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],ga
 const names=['토끼','곰','고양이','강아지','판다'],titles=['줄을 서요','무지개 규칙','누가 먼저?','어디로 갈까?','길 설계사']
 const paint=['#f16c57','#379fe1','#f6b827','#32ae8d','#a07bd9'],tones=['#da573d','#3285c4','#268973','#885dbe','#b86020']
 const svg=(w,h,g)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'">'+g+'</svg>'
-const face=i=>{
- let fur=['#fffdf2','#c78852','#ffbb65','#fff0cf','#fff'][i],dark='#52392f',ear=['<ellipse cx="-13" cy="-16" rx="7" ry="18" fill="#fffdf2" transform="rotate(-11)"/><ellipse cx="-13" cy="-18" rx="3" ry="12" fill="#ffb7b2" stroke="none" transform="rotate(-11)"/>','<circle cx="-16" cy="-10" r="8" fill="#bf7946"/><circle cx="-16" cy="-10" r="4" fill="#ffd1a5" stroke="none"/>','<path d="M-21 0L-20 -22L-4 -12" fill="#ffbb65"/>','<ellipse cx="-21" cy="-2" rx="7" ry="15" fill="#ad6a47" transform="rotate(15)"/>','<circle cx="-15" cy="-12" r="8" fill="#3e3844"/>'][i]
- const both=s=>s+'<g transform="scale(-1 1)">'+s+'</g>'
- return '<g stroke="'+dark+'" stroke-width="1.8" stroke-linejoin="round">'+both(ear)+'<ellipse cy="3" rx="21" ry="18" fill="'+fur+'"/>'+(i===2?both('<path d="M-14 6L-25 4M-14 9L-25 11"/>'):'')+'<g stroke="none">'+(i===4?both('<ellipse cx="-8" cy="1" rx="6" ry="7" fill="#433a40"/>'):'')+both('<circle cx="-8" cy="1" r="2.7" fill="'+(i===4?'white':dark)+'"/><ellipse cx="-13" cy="8" rx="4" ry="2.6" fill="#f4928b"/>')+'<ellipse cy="7" rx="7.3" ry="6" fill="#fff6e5"/><path d="M-3 4Q0 2 3 4L0 7Z" fill="'+dark+'"/></g><path d="M-4 8Q0 13 4 8" fill="none" stroke-linecap="round"/></g>'
-}
+const face=i=>'<image x="-26" y="-31" width="52" height="54" href="wash/'+['rabbit','bear','cat','dog','panda'][i]+'.webp"/>'
 function animal(i,x,y,k=1){return '<g transform="translate('+x+' '+y+') scale('+k+')">'+face(i)+'</g>'}
 const portrait=i=>svg(64,64,animal(i,32,38))
 const key=Journal.scope('thinklab.rainbow.v1'),range=k=>Array.from({length:k},(_,i)=>i),same=(a,b)=>String(a)===String(b)
@@ -147,7 +146,16 @@ addEventListener('online',()=>sendStars());
 addEventListener('pageshow',()=>{if(playUser!==Journal.sid())location.reload();else sendStars()});
 addEventListener('storage',()=>{if(playUser!==Journal.sid())location.reload()});
 
-function save(){try{localStorage.setItem(key,JSON.stringify(saved));sendStars()}catch{}$('#stars').textContent='⭐ '+saved.done.length+'/50 목록'}
+function stageProgress(){
+ all('nav button').slice(0,5).forEach((b,k)=>{
+ let ids=Array.from({length:10},(_,j)=>10*k+j),left=ids.filter(x=>!saved.done.includes(x))
+ b.style.setProperty('--played',(10-left.length)*10+'%')
+ b.title=(10-left.length)+' / 10 완료'
+ b.setAttribute('aria-label',b.textContent+' '+b.title)
+ b.onclick=()=>start(left[0]??10*k)
+ })
+}
+function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(saved));sendStars()}catch{}$('#stars').textContent='⭐ '+saved.done.length+'/50 목록'}
 let n,l,j,a,goal,sel,stack,won,busy,token=0,drag,clues,solutions,holes,ink,desc,lit,m,rows,locks,cast
 let reverse=false,via=null,dist,ruleText='',measures
 const challenges=[
@@ -248,7 +256,7 @@ function designs(s){
  return out
 }
 function say(s){$('#msg').textContent=s}
-function start(i){
+function start(i){document.dispatchEvent(new Event('park-start'));
  token++;clearDrag();n=i;l=Math.floor(i/10);j=i%10;sel=-1;stack=[];won=busy=false;lit=[];ink=0;locks=[];solutions=[];$('#show').hidden=true
  saved.n=n;save()
  let title,tag;reverse=false;via=null;measures=null;ruleText=''
@@ -259,7 +267,14 @@ function start(i){
  let height=j%4<2
  tag=height?'높이 비교':'길이 비교'
  title=(height?(desc?'가장 높은':'가장 낮은'):(desc?'가장 긴':'가장 짧은'))+' 미끄럼틀부터 차례로 놓아요.'
- if(j>=4){measurement();tag='단위는 m';title=['높이 순서대로 낮은 것부터 놓아요.','길이 순서대로 긴 것부터 놓아요.','두 수를 더해 비교해요.','두 수의 차이를 비교해요.','미끄럼틀 점수를 비교해요.','두 조건에 맞게 줄을 세워요.'][j-4]}
+ if(j>=4){
+  measurement();tag='단위는 m'
+  let byH=j%2===0,desc=j===6||j===7
+  measures=range(m).map((_,z)=>({h:byH?[[4,2,6,3,5],[6,4,2,5,3],[3,6,4,2,5]][Math.floor((j-4)/2)][z]:2+z%2,d:byH?8:([[7,4,9,6,8],[6,8,4,7,9],[9,7,6,8,4]][Math.floor((j-4)/2)][z])}))
+  let prop=byH?'h':'d';goal=range(m).sort((u,v)=>(measures[u][prop]-measures[v][prop])*(desc?-1:1))
+  ruleText=byH?'바닥부터 꼭대기까지의 높이를 봐요.':'비스듬한 미끄럼틀의 길이를 봐요.'
+  title=byH?(desc?'높은 것부터 놓아요.':'낮은 것부터 놓아요.'):(desc?'긴 것부터 놓아요.':'짧은 것부터 놓아요.')
+ }
  a=shuffle(range(m),n*238+33)
  }else if(l===1){
  goal=[...patterns[j]].map(Number);holes=gaps[j];a=goal.map((v,k)=>holes.includes(k)?-1:v)
@@ -304,7 +319,7 @@ function slide(k){
  let d='M25 '+y+' L'+x+' 174'
  let rail='<path d="M25 '+y+'V174M9 174V'+y+'H25" stroke="#a97545" fill="none" stroke-width="4"/>'
  for(let i=164;i>y+6;i-=12)rail+='<path d="M9 '+i+'H25" stroke="#a97545" stroke-width="3"/>'
- return svg(160,196,'<path d="M4 180H156" stroke="#71bc83" stroke-width="6" stroke-linecap="round"/>'+rail+'<path d="'+d+'" stroke="'+c+'" stroke-width="13" stroke-linecap="round"/><path d="'+d+'" stroke="white" stroke-opacity=".55" stroke-width="3"/><circle cx="25" cy="'+y+'" r="6" fill="'+c+'"/>')
+ return svg(160,196,'<path d="M0 '+y+'H159" stroke="#88704c" stroke-dasharray="5 5" stroke-width="2"/><path d="M4 180H156" stroke="#71bc83" stroke-width="6" stroke-linecap="round"/>'+rail+'<path d="'+d+'" stroke="'+c+'" stroke-width="13" stroke-linecap="round"/><path d="'+d+'" stroke="white" stroke-opacity=".55" stroke-width="3"/><circle cx="25" cy="'+y+'" r="6" fill="'+c+'"/>')
 }
 function piece(v){
  let p=['<circle cx="30" cy="30" r="23"/>','<rect x="9" y="9" width="42" height="42" rx="6"/>','<path d="M30 5L56 53H4Z"/>','<path d="M30 3L57 30L30 57L3 30Z"/>']
@@ -437,8 +452,10 @@ function hint(){
  if(repeat&&repeat!==8)lit.push(i>=repeat?i-repeat:i+repeat)
  render();return say(j===8?'세 칸씩 묶어요. 동그라미 두 개, 네모 두 개, 세모 두 개로 시작해요.':j===9?'같은 모양이 두 번씩 나와요.':repeat+'칸씩 묶어서 비교해 봐요.')
  }
- if(l===3){render();let k=cast.indexOf(goal[i]);if(reverse){let t=destinations(rows).indexOf(goal[i]);$('#dest').children[t].style.outline='3px solid orange';return say(names[goal[i]]+'의 길을 아래에서 위로 따라가요.')}$('#rider'+k).style.filter='drop-shadow(0 0 6px #f49c20)';return say(names[goal[i]]+'의 길을 위에서부터 천천히 따라가요.')}
- if(measures){render();return say((i+1)+'번째 자리를 다시 살펴봐요. '+['높이부터 비교한 뒤 같은 높이만 길이를 봐요.','길이가 같은 두 개 중 더 높은 게 앞이에요.','높이와 길이를 더한 수를 하나씩 써 봐요.','길이에서 높이를 뺀 수가 가장 큰 것을 먼저 찾아요.','높이 + 높이 + 길이를 계산해요.','길이별로 묶은 다음 한 묶음 안에서 높이를 비교해요.'][j-4])}
+ if(l===3){render();let k=cast.indexOf(goal[i]);let path=$('#path'+k)
+ path.setAttribute('stroke','#613692');path.setAttribute('stroke-width',7);path.setAttribute('stroke-dasharray','10 6')
+ if(reverse){let t=destinations(rows).indexOf(goal[i]);$('#dest').children[t].style.outline='3px solid orange';return say(names[goal[i]]+'의 길을 아래에서 위로 따라가요.')}$('#rider'+k).style.filter='drop-shadow(0 0 6px #f49c20)';return say(names[goal[i]]+'의 길을 위에서부터 천천히 따라가요.')}
+ if(measures){render();return say((i+1)+'번째 자리를 살펴봐요. '+ruleText)}
  lit.push(a.indexOf(goal[i]));render();say('표시된 두 미끄럼틀의 자리를 바꿔 볼까요?')
 }
 function animate(ms,fn,id){
@@ -509,7 +526,7 @@ function check(){
  ride(ok)
 }
 $('nav').innerHTML=titles.map((s,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+s+'</button>').join('')
-all('nav button').forEach((b,i)=>b.onclick=()=>start(i*10))
+stageProgress()
 $('#undo').onclick=()=>{a=stack.pop();sel=-1;lit=[];render();say('한 번 되돌렸어요.')}
 $('#reset').onclick=()=>start(n);$('#check').onclick=check;$('#hint').onclick=hint;$('#again').onclick=()=>ride(true)
 $('#next').onclick=()=>n===49?openList():start(n+1)
@@ -520,4 +537,4 @@ function openList(){
 }
 $('#stars').onclick=openList;$('#close').onclick=()=>menu.close()
 start(saved.n)
-</script></body></html>
+</script></body><script src="park.js"></script></html>

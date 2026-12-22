@@ -91,8 +91,16 @@ body{background:linear-gradient(#b7e6ee,#fff7ce 76%,#e3efbb)}
 #left{left:12%}#right{left:88%}
 @media(max-width:740px){.pan[data-load="1"] .dish{width:72%}.dish{height:16px}.pan{padding-bottom:9px}.pan .pet{width:32%}}
 
-</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body>
-<main><header><a href="home.html">← 놀이터 지도</a><h1>🐻 동물 시소</h1><button id="stars"></button></header>
+main nav button{position:relative}
+main nav button::after{content:'';position:absolute;left:12%;right:12%;bottom:1px;height:4px;border-radius:4px;background:linear-gradient(90deg,#e8a329 var(--played,0%),#aeaa9438 0);pointer-events:none}
+main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
+#field #base{width:min(14%,48cqh);filter:drop-shadow(0 4px 2px #61401144)}
+#field #beam:after{background:url(wash/plank.webp) center/100% 100% no-repeat;border:0;top:-22%;bottom:-22%;filter:drop-shadow(0 2px 1px #69321155)}
+#field #beam:before{background:radial-gradient(circle at 35% 25%,#fffbc4,#f9c85e 30%,#b9721a 75%);border:2px solid #965821;width:min(3cqw,10cqh)}
+#beam .pan{padding-bottom:clamp(12px,7cqh,25px)}
+#beam .dish{filter:drop-shadow(0 2px 1px #7c572c44)}
+</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body data-ride="7">
+<link rel="stylesheet" href="park.css"><main><header><a href="home.html">← 놀이터 지도</a><h1>🐻 동물 시소</h1><button id="stars"></button></header>
 <nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
 <section id="game"><div id="rules"></div><div id="field">
 <svg id="land" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
@@ -102,7 +110,7 @@ body{background:linear-gradient(#b7e6ee,#fff7ce 76%,#e3efbb)}
 <use href="#tree" x="39" y="181"/><use href="#tree" x="956" y="190"/><use href="#tree" transform="translate(904 195) scale(.7)"/>
 <path d="M0 222Q330 182 569 212T1000 194V300H0" fill="#bada78"/>
 <path d="M0 275Q240 223 566 267T1000 221V300H0" fill="#9ccc66"/></svg>
-<svg id="base" viewBox="0 0 150 100" preserveAspectRatio="none"><ellipse cx="75" cy="92" rx="73" ry="8" fill="#688945" opacity=".45"/><path d="M64 10Q75 -2 86 10L132 84Q137 93 124 93H26Q13 93 18 84Z" fill="#36887b" stroke="#195e59" stroke-width="4"/><path d="M75 13L33 82H75Z" fill="#58ab8c"/></svg>
+<svg id="base" viewBox="0 0 150 100" preserveAspectRatio="none"><image href="wash/stand.webp" width="150" height="100" preserveAspectRatio="none"/></svg>
 <div id="beam"><div class="pan" id="left"></div><div class="pan" id="right"></div></div><div id="banner"></div></div>
 <div id="options"></div></section>
 <footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">확인!</button><button id="next" class="go">다음 문제 →</button></footer></article></main>
@@ -111,16 +119,7 @@ body{background:linear-gradient(#b7e6ee,#fff7ce 76%,#e3efbb)}
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i)
 const titles=['누가 무거울까','기울기 예측','빈자리 채우기','균형 맞추기','무게 탐정'],tones=['#bd5134','#2079ab','#24845b','#8859ae','#ac601a'],key=Journal.scope('thinklab.seesaw.v1')
 const names=['곰','토끼','고양이','병아리','강아지','판다'],colors=['#cc8855','#fff8ed','#f5a85a','#ffda59','#efc383','#fffdf5']
-function face(i){
- let c=colors[i],dark='#50362b',ear=i===5?'#423b39':c
- let ears=[-1,1].map(d=>'<g transform="translate(50 0) scale('+d+' 1)">'+(
- i===1?'<ellipse cx="16" cy="26" rx="11" ry="24" fill="white"/><ellipse cx="16" cy="26" rx="5" ry="17" fill="#ffafb1" stroke="none"/>':
- i===2?'<path d="M9 38L34 12Q39 8 38 53Z" fill="'+c+'"/><path d="M22 33L33 21L34 39Z" stroke="none" fill="#ffcfbf"/>':
- i===3?'<path d="M0 36Q-3 9 9 18Q15 23 0 36" fill="#f2ab34"/>':
- i===4?'<ellipse cx="34" cy="49" rx="13" ry="25" fill="#965232"/>':
- '<circle cx="28" cy="32" r="14" fill="'+ear+'"/><circle cx="28" cy="32" r="7" stroke="none" fill="#f8b292"/>')+'</g>').join('')
- return '<svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="'+dark+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+ears+'<rect x="23" y="60" width="54" height="37" rx="18" fill="'+c+'"/><ellipse cx="50" cy="84" rx="15" ry="12" fill="#ffefd2" stroke="none"/><path d="M11 59Q11 26 50 26Q89 26 89 59C89 91 11 91 11 59" fill="'+c+'"/>'+[32,68].map(x=>(i===5?'<ellipse cx="'+x+'" cy="55" rx="11" ry="13" fill="#473e39"/>':'')+'<circle cx="'+x+'" cy="55" r="4" fill="#34291f"/><circle cx="'+(x-1)+'" cy="53" r="1.7" fill="white" stroke="none"/><ellipse cx="'+(x<50?23:77)+'" cy="65" rx="6" ry="4" stroke="none" fill="#f99383"/><ellipse cx="'+x+'" cy="91" rx="11" ry="7" fill="'+ear+'"/>').join('')+(i===3?'<path d="M40 62L50 56L60 62L50 70Z" fill="#ec8621"/>':'<ellipse cx="50" cy="65" rx="13" ry="10" fill="#fff5db" stroke="none"/><path d="M46 60H54L50 64Z" fill="#493127"/><path d="M42 66Q46 71 50 65Q54 71 58 66" fill="none" stroke-width="2"/>')+'</g></svg>'
-}
+function face(i){return '<svg viewBox="0 0 100 100" aria-hidden="true"><image href="wash/'+['bear','rabbit','cat','chick','dog','panda'][i]+'.webp" width="100" height="100" preserveAspectRatio="xMidYMax meet"/></svg>'}
 const sum=x=>x.reduce((a,b)=>a+b,0)
 const read=[
  [[0],[1],1,[0,1],0,'','아래로 내려간 쪽이 더 무거워요.'],
@@ -134,7 +133,7 @@ const read=[
  [[0,1],[2,2],0,[0,1,2],0,'고양이가 토끼보다 무거워요.','왼쪽 토끼가 오른쪽 고양이 한 마리보다 가벼워요. 나머지 둘은 어떨까요?'],
  [[5,2],[0,1],0,[0,1,2,5],0,'고양이는 토끼보다, 판다는 고양이보다 무거워요.','오른쪽 토끼가 왼쪽 고양이보다 가벼우니 곰은 판다보다 어때야 할까요?']]
 const compare=[
- [[4],[2]],[[3],[5]],[[2,3],[5]],[[6,3],[4,6]],[[8,5],[7,6]],[[9,4],[6,5]],[[8,7,6],[11,9]],[[12,12],[8,8,8]],[[16,9,7],[18,15]],[[23,18,12],[17,17,18]]]
+ [[4],[2]],[[3],[5]],[[2,3],[5]],[[6,3],[4,6]],[[8,5],[7,6]],[[9,4],[6,5]],[[2,3,4],[5,3]],[[6,6],[4,4,4]],[[7,3,5],[8,8]],[[7,5,6],[8,4,5]]]
 // Fixed load, right load, available weights, number of open seats
 const fill=[
  [[5],[],[2,5,4],1],[[7],[3],[4,5,3],1],[[3,5],[2],[5,4,6],1],
@@ -156,8 +155,17 @@ let saved={n:0,done:[]}
 try{saved=JSON.parse(localStorage.getItem(key))||saved}catch{}
 let n,l,j,L,R,pool,limit,ans,choice,places,historyList,won,tip,angle,drag,sel,weights
 function say(s){$('#msg').textContent=s}
-function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
-function start(i){
+function stageProgress(){
+ all('nav button').slice(0,5).forEach((b,k)=>{
+ let ids=Array.from({length:10},(_,j)=>10*k+j),left=ids.filter(x=>!saved.done.includes(x))
+ b.style.setProperty('--played',(10-left.length)*10+'%')
+ b.title=(10-left.length)+' / 10 완료'
+ b.setAttribute('aria-label',b.textContent+' '+b.title)
+ b.onclick=()=>start(left[0]??10*k)
+ })
+}
+function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
+function start(i){document.dispatchEvent(new Event('park-start'));
  clear();n=i;l=Math.floor(i/10);j=i%10;saved.n=n;save()
  won=false;sel=choice=null;historyList=[];angle=0;limit=0;pool=[];weights=[]
  let title,rule,buttons=[],animal=false
@@ -202,14 +210,14 @@ function tilt(){
  f.style.setProperty('--angle',(-angle*Math.min(9,Math.atan(f.clientHeight*.125/(f.clientWidth*.304))*180/Math.PI))+'deg')
 }
 window.addEventListener('resize',tilt)
-function render(){
+function render(){if(pool.length){let [x,y]=totals();angle=Math.sign(x-y)}
  tilt()
  $('#banner').textContent=won?'★ 성공!':l===0?'기울기를 살펴봐요':l===4?'양쪽이 같아요':l===1?'잠금 중':l===2?'빈자리 '+(limit-places.filter(Boolean).length)+'개':'남은 동물 '+places.filter(v=>!v).length+'마리'
  all('.pan').forEach((b,t)=>{
  let d=t+1,base=t?R:L
  b.innerHTML=base.map(v=>v<0?'<div class="rock">'+(-v)+'칸</div>':'<div class="pet">'+(l===0||l===4?face(v)+'<small>'+names[v]+'</small>':pet(v))+'</div>').join('')+pool.map((v,k)=>places[k]===d?'<button class="pet" data-out="'+k+'" aria-label="'+v+'칸 내리기">'+pet(v)+'</button>':'').join('')+(l===2&&t?'<div class="blank">?</div>'.repeat(limit-places.filter(Boolean).length):l===3&&!places.includes(d)?'<div class="blank">＋</div>':'')
  b.dataset.load=Math.min(3,b.children.length)
- b.insertAdjacentHTML('beforeend','<svg class="dish" viewBox="0 0 240 34" preserveAspectRatio="none" aria-hidden="true"><path d="M4 4 Q32 13 63 13 H177 Q208 13 236 4 Q229 30 189 31 H51 Q11 30 4 4Z" fill="var(--paint)" stroke="#274f59" stroke-width="3.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M16 12 Q37 19 64 19 H176 Q203 19 224 12" fill="none" stroke="#fff9" stroke-width="3" stroke-linecap="round"/></svg>')
+ b.insertAdjacentHTML('beforeend','<svg class="dish" viewBox="0 0 240 34" preserveAspectRatio="none" aria-hidden="true"><image href="wash/'+(t?'sky':'rose')+'.webp" width="240" height="34" preserveAspectRatio="none"/></svg>')
  b.classList.toggle('target',sel!==null&&(l===3||t===1));b.tabIndex=l===3&&!won?0:-1
  b.setAttribute('aria-label',t?'오른쪽':'왼쪽')
  })
@@ -223,7 +231,7 @@ function put(k,d){
  if(won||k===null||places[k]===d)return
  if(d&&l===2&&d!==2)return say('오른쪽 빈자리에 태워요.')
  if(d&&places.filter(v=>v===d).length>=(l===2?limit:3))return say('자리가 가득 찼어요. 탄 동물을 눌러 내려요.')
- record();places[k]=d;render();say(ready()?'확인을 눌러 균형을 확인해요.':'시소에 탄 동물을 누르면 다시 내려요.')
+ record();places[k]=d;let [left,right]=totals();angle=Math.sign(left-right);render();say('왼쪽 '+left+'칸 · 오른쪽 '+right+'칸　'+(left===right?(ready()?'같아요! 확인을 눌러요.':'남은 동물도 태워요.'):(left>right?'왼쪽':'오른쪽')+'이 '+Math.abs(left-right)+'칸 더 무거워요.'))
 }
 function card(k){
  if(won||places[k])return
@@ -272,7 +280,7 @@ function check(){
  say(l===0?tip:l===4?names[mystery[j][2]]+' 한 마리는 '+ans+'칸이에요!':'왼쪽 '+x+'칸 · 오른쪽 '+y+'칸　'+(x===y?'수평이에요!':(x>y?'왼쪽':'오른쪽')+'이 '+Math.abs(x-y)+'칸 더 무거워요!'))
 }
 $('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
-all('nav button').forEach((b,k)=>b.onclick=()=>start(k*10))
+stageProgress()
 $('#reset').onclick=()=>start(n)
 $('#undo').onclick=()=>{[places,choice]=historyList.pop();sel=null;if(l!==0)angle=0;render();say('한 번 되돌렸어요.')}
 $('#check').onclick=check;$('#hint').onclick=()=>say(tip)
@@ -284,4 +292,4 @@ function menu(){
 }
 $('#stars').onclick=menu;$('#close').onclick=()=>$('dialog').close()
 start(saved.n)
-</script></body></html>
+</script></body><script src="park.js"></script></html>

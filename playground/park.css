@@ -1,0 +1,119 @@
+@font-face{font-family:ParkTitle;src:url(park-title.woff) format('woff');font-display:swap}
+html body{font-family:ParkTitle,"Malgun Gothic",sans-serif;font-weight:400;background:#f6efda url(park-background.webp) center bottom/100% 122% fixed no-repeat;color:#423c2e}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;background:url(park-grain.svg);opacity:.12;z-index:3}
+body>#grass,body>#sky{display:none}
+body button,body a,body main :is(h1,h2,.title,#name,#goal,#caption){font-family:inherit;font-weight:400}
+main header h1,main header .title{background:none;border:0;box-shadow:none;padding:0;color:#583f27;text-shadow:0 2px #fff9e0;display:flex;align-items:center;gap:6px;margin:0}
+header .rideIcon{display:inline-block;width:clamp(40px,7.5vh,72px);aspect-ratio:1;background:url(rides.webp) var(--ride) /400% 300%}
+main header :is(button,a),main nav button,main footer button,main .tools button{background:#fffdf3;color:#543e29;border:1px solid #d6c59c;box-shadow:0 3px #87623638;border-radius:15px}
+main nav button b{background:#f0e7cb;color:#614721;border-radius:9px}
+main nav button:is(.active,.on),main footer :is(#next,#check),main .tools #rotate{background:#306955;color:white;border-color:#285c48;box-shadow:0 3px #214a3733}
+main nav :is(.on,.active) b{background:#ffedb4;color:#543821}
+main article,body dialog,main footer{background:#fffdf4fa;box-shadow:0 4px 10px #765c3029;border:2px solid #ddc997;border-radius:22px}
+main footer{border-radius:16px;padding:4px 7px;margin-top:1vh}
+main #msg{color:#285b47;text-align:center;line-height:1.25}
+main #hint{background:#ffe19a;color:#70430f}
+main #number,main .row #num,main .line #num{color:#255c47;background:#e0efde}
+main #label{color:#65431f;background:#f7eac8}
+main button:focus-visible,main a:focus-visible{outline:4px solid #2877a9}
+main .field{background:radial-gradient(#ccb98a80 1px,transparent 1.6px) 0 0/18px 18px,#f6eed6;border-color:#ddcead}
+main #tray .piece{background-color:#fffdf7;border-radius:16px}
+main #tray .piece.sel{background:#eef8df;outline:2px solid #347155}
+main #tray .piece svg{flex:none;max-width:none;max-height:none}
+main #tray .piece span{font-size:14px}
+main #board .landing{stroke:#207458;stroke-width:5;stroke-dasharray:10 6;fill:#e2f5ca;pointer-events:none}
+main .controls button,main #unit button{min-width:48px;min-height:48px}
+main #rules .marked,main ol .marked{background:#d6efce;color:#28553d;box-shadow:inset 0 0 0 2px #538350}
+main .marked:after{content:' ✓'}
+[role=checkbox]{cursor:pointer;touch-action:manipulation}
+[role=checkbox]:focus-visible{outline:3px solid #38789c}
+main #map button.route{background:#ffe39c;color:#5c401a;box-shadow:inset 0 0 0 3px #b97635}
+main #map button.stop{background:#306955;color:white}
+main #rules .stepDone{opacity:.72;text-decoration:line-through}
+main .col button.stone.now{box-shadow:0 0 0 3px #327558,0 4px 0 #254b3e3b}
+main .col button.stone.now.blocked{box-shadow:none;opacity:.6}
+main #row .slot.grouped{background-color:#e0efdd}
+main #row .slot.grouped.pick{outline:3px solid #ae622f}
+main .clueGlow{outline:3px dashed #a95825;outline-offset:2px}
+@media(min-width:741px) and (orientation:landscape){
+body main{width:min(96vw,1320px);max-width:none;padding:1vh 0}
+main header{height:max(48px,7.6vh)}
+main header h1, main header .title{font-size:clamp(22px,2.35vw,34px)}
+main header :is(a,button),main nav button,main footer button,main .tools button{min-height:48px;padding:5px 12px;font-size:clamp(15px,1.55vw,21px)}
+main nav{gap:8px;margin:1vh 0}
+main nav button{padding:4px 2px;white-space:nowrap;font-size:clamp(14px,1.59vw,22px)}
+main article{padding:1.1vh 1.35vw}
+main article h2,main #goal{font-size:clamp(19px,2vw,29px)}
+main footer{gap:7px}
+main #msg{font-size:clamp(15px,1.55vw,21px)}
+main #tray .piece{padding:4px}
+main #tray .piece.wide{grid-column:span 3}
+body[data-ride="2"] section{grid-template-columns:56fr 44fr;height:55dvh;min-height:270px}
+body[data-ride="2"] .field{min-height:0;min-width:0;overflow:hidden}
+body[data-ride="2"] aside{min-width:0;min-height:0;gap:7px}
+body[data-ride="2"] #tray{min-height:0;flex:1;grid-auto-rows:minmax(0,1fr);max-height:35vh}
+body[data-ride="2"] .piece{height:100%;min-height:0}
+body[data-ride="2"] #rules{margin:0;text-align:left;line-height:1.35}
+body[data-ride="2"] .line{margin-bottom:1vh}
+body[data-ride="12"] #map button{font-size:clamp(18px,2.1vw,26px)}
+}
+@media(max-height:630px) and (orientation:landscape){body main{padding:4px 0}main nav{margin:5px 0}main footer{margin-top:5px}main #msg{font-size:15px}main article{padding-block:5px}}
+@media(prefers-reduced-motion:no-preference){main .wonPop{animation:starPop .48s ease-out}@keyframes starPop{40%{transform:scale(1.08);background-color:#ffde87}}}
+@media(min-width:741px) and (orientation:landscape){
+main #map span{width:clamp(42px,7.2vh,58px)}
+main #map .route span{background:#ffe396;color:#66351a}
+main #map .stop span{background:#306955;color:white}
+main #deck button,main #unit button{min-height:48px}
+main footer button[aria-pressed=true]{background:#f5ddaf}
+}
+@media(min-width:741px) and (orientation:landscape) and (max-height:710px){
+body[data-ride="6"] #bins{min-height:36vh}
+body[data-ride="6"] .bin{max-width:24vh}
+body[data-ride="6"] .bin:first-child{max-width:30vh}
+body[data-ride="6"] #game{gap:4px;margin:4px 0}
+body[data-ride="6"] .badge{padding:2px 10px}
+body[data-ride="12"] #scene{padding-block:2px}
+body[data-ride="12"] #game{margin:3px 0;gap:4px}
+}
+@media(min-width:741px) and (orientation:landscape) and (max-height:585px){
+main #number,main #label,main #num,main .row #label{padding:3px 8px}
+main .row{margin-bottom:3px}
+main #track{max-width:56vh}
+main :is(#field,aside){gap:4px}
+main #choices .choice svg{max-height:19vh}
+main #game{margin-block:3px}
+main nav button{font-size:14px}
+}
+body[data-ride="3"] #choices:has(.choice:nth-child(2):last-child){align-content:center}
+
+/* Watercolor playground */
+main{--meadow:url(wash/meadow.webp);--pond:url(wash/pond.webp)}
+main #land,main #water{display:none}
+main :is(#station,#orchard),body:is([data-ride="7"],[data-ride="9"]) main #field,body:is([data-ride="10"],[data-ride="11"]) main #scene,main #game .panel{
+ background:#e0efbc var(--meadow) center/100% 100% no-repeat;box-shadow:inset 0 0 0 1px #967b4024}
+main #river{background:#9cdbdb var(--pond) center/100% 100% no-repeat}
+main #river .bank{color:#234a39;text-shadow:0 0 3px white,0 0 6px white}
+main #river .stone:not(.on,.now,:hover){background:radial-gradient(ellipse at 40% 30%,#fffef3,#ebe4cf 73%,#d0c8b2);border-color:#fffcf0;box-shadow:0 5px #938f7c,0 9px #346d7670}
+main #game .panel .card:not(.picked,.lit){background-color:#fffef5e8;box-shadow:0 4px #78563544;border-color:#cebc92}
+main #game .panel .ordinal,main #game .panel .sub{color:#403925;text-shadow:0 0 4px #fff,0 0 6px #fff}
+body[data-ride="2"] main .field{background:radial-gradient(#95794a54 1px, transparent 1.4px) 0 0/19px 19px,linear-gradient(#fff9e6b8,#fff8e6ae),var(--meadow) center/cover;border-color:#d6c59c}
+body[data-ride="3"] main #field{background:linear-gradient(#fffef5ba,#f8fff786),var(--pond) center/100% 100%;border-color:#abcec6}
+body[data-ride="4"] main #field{background:radial-gradient(ellipse,#fffff9 15%,#fffff966 57%,transparent 90%),var(--meadow) center/cover;border-color:#d0cfac}
+body[data-ride="4"] main #board text{paint-order:stroke;stroke:#fffdf6;stroke-width:3px}
+body[data-ride="9"] main #field{background-size:cover;background-position:35% center}
+main #game .car img,main #cards img,main .friend{width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle;pointer-events:none}
+body[data-ride="11"] main .slot span{font-size:clamp(13px,1.5vw,21px);white-space:nowrap;color:#483120;border:1px solid #ceac78}
+body[data-ride="11"] main .slot em{top:68%}
+body[data-ride="11"] main #deck button img{display:block;width:1em;height:1em}
+body[data-ride="11"] .slot em img{width:1em;height:1em}
+body[data-ride="12"] main #scene{background:radial-gradient(circle at 32% 24%,#fffebc 0 1px,transparent 2px) 0 0/94px 71px,linear-gradient(145deg,#3a3260e8,#23476dca),var(--pond) center/100% 100%}
+body[data-ride="10"] main #roof{background:repeating-linear-gradient(101deg,#ec9278 0 5%,#fff0be 5% 10%);border-color:#b26444}
+body[data-ride="10"] main #scene .slot.grouped:not(.pick){background-color:#f7ffe2af}
+main #orchard .place svg{filter:drop-shadow(0 4px 2px #59492430)}
+main #orchard .controls button,main #unit button:not([aria-pressed=true]){background:#fffdf5;color:#32533e;box-shadow:0 3px #77603740}
+main #orchard .badge{background:#fffcf3f5;color:#604026}
+main :is(.field,#field,.panel,#scene,#station,#river,#orchard){position:relative;isolation:isolate}
+main :is(.field,#field,.panel,#scene,#station,#river,#orchard)::before{content:"";position:absolute;inset:0;background:url(park-grain.svg);pointer-events:none;border-radius:inherit;z-index:2;mix-blend-mode:multiply;opacity:.15}
+main #rules .friend{width:1.12em;height:1.12em;vertical-align:-.2em}
+body[data-ride="1"] #game .panel .card:not(.picked,.lit){background:linear-gradient(#fffcf4a6,#fffef4ae),var(--meadow) center/cover}
+body[data-ride="1"] #game .panel .card small{background:#fff9e4eb;border-radius:14px;padding:0 10px}

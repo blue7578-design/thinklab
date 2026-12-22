@@ -23,11 +23,14 @@ dialog{width:min(94%,680px);padding:20px}dialog::backdrop{background:#27204c88}#
 @media(max-height:680px){body{--height:48vh;font-size:15px}main{padding:1.2vh 0}nav{margin:1.4vh 0}button,a,nav button{padding:8px}article{padding:1.2vh 1vw}.row,footer{margin:6px 0}#field,aside{gap:6px}}
 @media(max-width:930px){nav button{font-size:13px;padding:9px 0}button,a{padding:9px}nav b{margin-right:2px}.choice b{font-size:12px}.choice{padding:6px 3px 6px 14px}}
 @media(max-width:730px),(orientation:portrait){body{--height:min(34vh,71vw);font-size:clamp(13px,3.45vw,18px)}h1{font-size:1.27em;gap:2px}h1 svg{width:27px}header{gap:3px}main{padding:8px 0}nav{gap:4px;margin:12px 0}nav button{display:grid;justify-items:center;gap:4px;font-size:clamp(11px,2.75vw,15px);padding:6px 0;border-radius:13px}nav b{margin:0}article{padding:10px 6px;border-radius:20px}.row{flex-wrap:wrap;gap:5px;margin-bottom:8px}h2{flex-basis:100%;order:3;font-size:1.12em}#label,#num{padding:5px 10px}section{display:flex;flex-direction:column;gap:10px}#field{min-height:27vh;padding:7px 3px}aside{gap:7px}#choices{grid-template-columns:repeat(4,1fr);gap:5px}.choice{padding:18px 2px 3px}.choice svg{height:min(18vw,14vh)}.choice b{font-size:10px;top:1px;left:3px}#model svg{max-height:16vh}#note{max-width:100%}footer{flex-wrap:wrap;gap:6px;margin:10px 0 4px}#msg{flex-basis:100%;order:-1}dialog{padding:10px}#list{gap:3px}#tools{gap:6px}button,a{padding:8px 7px}}
-</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body>
+main nav button{position:relative}
+main nav button::after{content:'';position:absolute;left:12%;right:12%;bottom:1px;height:4px;border-radius:4px;background:linear-gradient(90deg,#e8a329 var(--played,0%),#aeaa9438 0);pointer-events:none}
+main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
+</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body data-ride="3">
 <svg id="sky" xmlns="http://www.w3.org/2000/svg"><defs>
 <pattern id="stars" width="210" height="180" patternUnits="userSpaceOnUse"><path d="M29 9Q30 23 41 24Q30 25 29 39Q28 25 17 24Q28 23 29 9M163 92Q164 101 171 102Q164 103 163 112Q162 103 155 102Q162 101 163 92" fill="#fff"/><circle cx="87" cy="144" r="3" fill="#ffffd2"/><circle cx="140" cy="18" r="2" fill="white"/></pattern>
 <pattern id="garden" width="310" height="120" patternUnits="userSpaceOnUse" y="100%"><path d="M0 110Q40 48 82 83Q150 18 204 88Q267 51 310 110V120H0" fill="#908ada" opacity=".45"/><g stroke="#648ac1" stroke-width="4" fill="#99d9de"><path d="M60 120Q46 83 58 49M60 111Q21 105 27 80Q51 79 60 111M60 98Q65 66 87 68Q85 95 60 98M228 120Q215 91 230 70"/></g><g fill="#fff9fe"><circle cx="58" cy="38" r="12"/><circle cx="47" cy="50" r="12"/><circle cx="69" cy="50" r="12"/><circle cx="58" cy="60" r="11"/><circle cx="230" cy="70" r="13"/></g><circle cx="58" cy="49" r="9" fill="#ffcd65"/><circle cx="230" cy="70" r="6" fill="#ffcd65"/></pattern></defs><rect width="100%" height="100%" fill="url(#stars)"/><svg y="100%" overflow="visible"><rect y="-120" width="100%" height="120" fill="url(#garden)"/></svg></svg>
-<main><header><a id="home" href="home.html">← 놀이터 지도</a><h1><svg width="38" height="44" viewBox="0 0 40 46"><path d="M20 30v11m-8 1h16" stroke="#684796" stroke-width="5" stroke-linecap="round"/><ellipse cx="20" cy="18" rx="14" ry="16" fill="#fcfeff" stroke="#674797" stroke-width="3"/><ellipse cx="20" cy="18" rx="11" ry="13" fill="#8ed9ff"/><path d="M12 20L22 8M15 26L27 12" stroke="white" stroke-width="3"/></svg>거울의 집</h1><button id="gems"></button></header>
+<link rel="stylesheet" href="park.css"><main><header><a id="home" href="home.html">← 놀이터 지도</a><h1><svg width="38" height="44" viewBox="0 0 40 46"><path d="M20 30v11m-8 1h16" stroke="#684796" stroke-width="5" stroke-linecap="round"/><ellipse cx="20" cy="18" rx="14" ry="16" fill="#fcfeff" stroke="#674797" stroke-width="3"/><ellipse cx="20" cy="18" rx="11" ry="13" fill="#8ed9ff"/><path d="M12 20L22 8M15 26L27 12" stroke="white" stroke-width="3"/></svg>거울의 집</h1><button id="gems"></button></header>
 <nav></nav><article><div class="row"><span id="num"></span><h2></h2><span id="label"></span></div>
 <section><div id="field"><div id="board"></div></div><aside><div id="caption"></div><div id="choices"></div><div id="model"></div><div id="tools"></div><div id="note"></div></aside></section>
 <footer><button id="reset">↻ 다시</button><button id="undo">↶ 한 칸 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button class="primary" id="check">확인하기</button><button class="primary" id="next">다음 놀이 →</button><a id="link" hidden href="../shape/topic6.html">도형 탐험대 →</a></footer></article></main>
@@ -48,7 +51,16 @@ const key=Journal.scope('thinklab.mirror.gems.1')
 let state={done:[],n:0,bonus:false}
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
 let n,l,j,dir,w,h,src,target,base,user,axis,pos,ink,historyList,won,choices,selected,mark,drag,free,bonus,mirror,limit,seen
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+function stageProgress(){
+ all('nav button').slice(0,5).forEach((b,k)=>{
+ let ids=Array.from({length:10},(_,j)=>10*k+j),left=ids.filter(x=>!state.done.includes(x))
+ b.style.setProperty('--played',(10-left.length)*10+'%')
+ b.title=(10-left.length)+' / 10 완료'
+ b.setAttribute('aria-label',b.textContent+' '+b.title)
+ b.onclick=()=>start(left[0]??10*k)
+ })
+}
+function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
 function say(s){$('#msg').textContent=s}
 function gems(){$('#gems').textContent='💎 '+state.done.length+'/50 목록'}
 function pair(a,d){return d==='x'?a.map(r=>r.concat(r.slice().reverse())):a.concat(flip(a,'y'))}
@@ -66,7 +78,7 @@ function start(i){
  let right=flip(src,dir),other=flip(src,dir==='x'?'y':'x')
  choices=[src,other,flip(other,dir)]
  if(j>=5){let alt=right.map(r=>r.slice()),f=alt.flat(),a=f.findIndex(Boolean),b=f.findIndex(c=>c&&c!==f[a]);if(b>=0){let m=alt.length;alt[Math.floor(a/m)][a%m]=f[b];alt[Math.floor(b/m)][b%m]=f[a];choices[2]=alt}}
- choices.splice([1,3,0,2,3,1,2,0,2,1][j],0,right)
+ if(j<2)choices=choices.filter(c=>!eq(c,right)).slice(0,1);choices.splice(j===1?0:[1,3,0,2,3,1,2,0,2,1][j],0,right)
  target=pair(src,dir);axis=src.length
  }else if(l===1){
  target=pair(src,'x');axis=src[0].length
@@ -100,7 +112,7 @@ function start(i){
 }
 function tile(c,x,y){
  let body=['','<circle cx="25" cy="25" r="6"/>','<path d="M17 25L25 17L33 25L25 33Z"/>','<path d="M16 25H34M25 16V34" stroke="white" stroke-width="4"/>','<rect x="19" y="19" width="12" height="12"/>','<path d="M16 22H34M16 28H34" stroke="white" stroke-width="3"/>'][c]
- return '<g transform="translate('+x*50+' '+y*50+')"><rect x="3" y="3" width="44" height="44" rx="9" fill="'+colors[c]+'" stroke="#323350" stroke-opacity=".14" stroke-width="1.6"/><g fill="white" opacity=".85">'+body+'</g></g>'
+ return '<g transform="translate('+x*50+' '+y*50+')"><rect x="3" y="3" width="44" height="44" rx="9" fill="'+colors[c]+'" stroke="#323350" stroke-opacity=".14" stroke-width="1.6"/><image x="5" y="5" width="40" height="40" href="wash/paper.webp" opacity=".22" style="mix-blend-mode:soft-light;pointer-events:none"/><g fill="white" opacity=".85">'+body+'</g></g>'
 }
 function editable(x,y){return l===4?x<axis&&y<axis:dir==='x'?x>=axis:y>=axis}
 function grid(a,lines=[],mode=''){
@@ -131,6 +143,11 @@ function result(){
 function draw(){
  let lines=l===4?[['x',axis],['y',axis]]:mirror&&pos!==null?[[mirror,pos]]:l===2?[]:[[dir,axis]]
  B.innerHTML=grid(result(),lines,'live')
+ if(l===1&&!won){let svg=B.firstChild
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(editable(x,y)&&user[y][x]){
+ let u=dir==='x'?2*axis-1-x:x,v=dir==='y'?2*axis-1-y:y
+ svg.insertAdjacentHTML('beforeend','<rect x="'+(u*50+3)+'" y="'+(v*50+3)+'" width="44" height="44" rx="8" fill="none" stroke="#246044" stroke-dasharray="5 4" stroke-width="3" pointer-events="none"/>')
+ }}
  $('article').classList.toggle('win',won)
  $('#undo').disabled=!historyList.length||won
  $('#check').hidden=!l||free||won;$('#next').hidden=!won||bonus;$('#hint').hidden=won||free
@@ -199,8 +216,8 @@ function hint(){
  }else{
  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(editable(x,y)&&user[y][x]!==target[y][x]){
  mark=[[x,y]]
- if(l===1)mark.push([dir==='x'?w-1-x:x,dir==='y'?h-1-y:y])
- say(!target[y][x]?'점선 칸은 비워 두세요.':l===4?'점선 칸의 짝을 목표 무늬의 오른쪽 위에서 찾아요.':'점선 두 칸을 같은 색으로 칠해요.')
+ if(l===4)mark.push([w-1-x,y],[x,h-1-y],[w-1-x,h-1-y]);if(l===1)mark.push([dir==='x'?w-1-x:x,dir==='y'?h-1-y:y])
+ say(!target[y][x]?'점선 칸은 비워 두세요.':l===4?'점선 네 칸은 짝이에요. 목표 무늬를 보고 왼쪽 위를 칠해요.':'거울에서 '+(dir==='x'?x-axis+1:y-axis+1)+'칸째예요. 짝과 같은 색을 칠해요.')
  draw();return
  }
  say('이제 확인하기를 눌러 봐요.')
@@ -222,7 +239,7 @@ function check(){
  }
 }
 $('nav').innerHTML=names.map((s,i)=>'<button><b>'+(i+1)+'</b>'+s+'</button>').join('')
-all('nav button').forEach((b,i)=>b.onclick=()=>start(i*10))
+stageProgress()
 $('#undo').onclick=()=>{let [x,y,c]=historyList.pop();user[y][x]=c;mark=null;draw();say('한 칸을 되돌렸어요.')}
 $('#check').onclick=check;$('#hint').onclick=hint;$('#reset').onclick=()=>start(n);$('#next').onclick=()=>start(n+1)
 $('#gems').onclick=()=>{
@@ -232,4 +249,4 @@ $('#gems').onclick=()=>{
 }
 $('#close').onclick=()=>D.close();$('#bonus').onclick=()=>{D.close();start(50)};$('#free').onclick=()=>{D.close();start(51)}
 start(state.n)
-</script></body></html>
+</script></body><script src="park.js"></script></html>

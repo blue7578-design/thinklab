@@ -101,7 +101,7 @@ function block(p,c,alpha=1){
  let set=new Set(p.map(String)),ink='',edge=''
  for(let [x,y] of p){
  let a=x*100,b=y*100
- ink+='<rect x="'+a+'" y="'+b+'" width="100" height="100" fill="'+c+'" stroke="#ffffff55" stroke-width="2"/><path d="M'+(a+13)+' '+(b+36)+'v-22h53" fill="none" stroke="white" opacity=".27" stroke-width="6" stroke-linecap="round"/>'
+ ink+='<rect x="'+a+'" y="'+b+'" width="100" height="100" fill="'+c+'" stroke="#ffffff55" stroke-width="2"/><image x="'+a+'" y="'+b+'" width="100" height="100" href="wash/paper.webp" opacity=".22" style="mix-blend-mode:soft-light;pointer-events:none"/><path d="M'+(a+13)+' '+(b+36)+'v-22h53" fill="none" stroke="white" opacity=".27" stroke-width="6" stroke-linecap="round"/>'
  for(let [dx,dy,X,Y,A,B] of [[0,-1,3,3,97,3],[1,0,97,3,97,97],[0,1,3,97,97,97],[-1,0,3,3,3,97]]){
  if(!set.has([x+dx,y+dy]+''))edge+='<path d="M'+(a+X)+' '+(b+Y)+'L'+(a+A)+' '+(b+B)+'" stroke="#443329" opacity=".36" stroke-width="6" stroke-linecap="round"/>'
  }}

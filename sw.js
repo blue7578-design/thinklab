@@ -1,8 +1,11 @@
 // 생각을 키워요 PWA 서비스 워커
 // 수정 후 앱에 새 버전을 반영하려면 아래 CACHE_VERSION 숫자만 올려주세요 (예: v1 -> v2)
-const CACHE_VERSION = 'thinklab-main-watercolor-5-journal';
+const CACHE_VERSION = 'thinklab-main-watercolor-5-journal-park-03';
 
 const CORE_ASSETS = [
+  './playground/wash/cabin.webp','./playground/wash/plank.webp','./playground/wash/pony.webp','./playground/wash/rim.webp','./playground/wash/rose.webp','./playground/wash/sky.webp','./playground/wash/spokes.webp','./playground/wash/stand.webp','./playground/wash/track.webp','./playground/wash/wagon.webp',
+  './playground/wash/apple.webp','./playground/wash/basket.webp','./playground/wash/bear.webp','./playground/wash/cat.webp','./playground/wash/chest.webp','./playground/wash/chick.webp','./playground/wash/dog.webp','./playground/wash/frog.webp','./playground/wash/home.webp','./playground/wash/horse.webp','./playground/wash/meadow.webp','./playground/wash/panda.webp','./playground/wash/paper.webp','./playground/wash/plane.webp','./playground/wash/pond.webp','./playground/wash/rabbit.webp','./playground/wash/train.webp','./playground/wash/tree.webp',
+  './playground/park.css','./playground/park.js','./playground/park-title.woff','./playground/park-grain.svg','./playground/park-background.webp','./playground/rides.webp','./playground/activity1.html','./playground/activity2.html','./playground/activity3.html','./playground/activity4.html','./playground/activity5.html','./playground/activity6.html','./playground/activity7.html','./playground/activity8.html','./playground/activity9.html','./playground/activity10.html','./playground/activity11.html','./playground/activity12.html',
   './journal-art/0.webp','./journal-art/1.webp','./journal-art/2.webp','./journal-art/title.woff','./journal-art/grain.svg',
   './arcade-link.js','./arcade-link.css',
   './awards/main.js','./awards/play.js','./playground/home.html',

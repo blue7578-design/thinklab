@@ -70,8 +70,20 @@ article{padding:10px 5px;border-radius:20px}#game{min-height:0;gap:12px}#station
 .car .long{font-size:clamp(10px,2.8cqw,20px)}.car .order{font-size:clamp(10px,2cqw,17px);padding:1px 4px;top:-28%}
 #rules.many{gap:5px}#rules span{font-size:.92em}#tray{gap:7px}#tray button{min-width:44px;padding:7px 10px}footer{flex-wrap:wrap;gap:6px;min-height:0}#msg{order:-1;flex-basis:100%;margin:3px 0}#list{gap:3px}dialog{padding:10px}
 }
-</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body>
-<main><header><a href="home.html">← 놀이터 지도</a><h1><svg width="44" viewBox="0 0 52 45"><rect x="11" y="2" width="30" height="34" rx="10" fill="#e86644"/><rect x="15" y="7" width="22" height="12" rx="3" fill="#fff7cb"/><path d="M18 35L12 44M34 35L40 44" stroke="#56483a" stroke-width="4"/><circle cx="18" cy="27" r="4" fill="#ffdf83"/><circle cx="34" cy="27" r="4" fill="#ffdf83"/></svg>숫자 기차</h1><button id="stars"></button></header>
+main nav button{position:relative}
+main nav button::after{content:'';position:absolute;left:12%;right:12%;bottom:1px;height:4px;border-radius:4px;background:linear-gradient(90deg,#e8a329 var(--played,0%),#aeaa9438 0);pointer-events:none}
+main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
+#station #rail{background:url(wash/track.webp) center/26% 100% repeat-x;height:12%;bottom:6.5%}
+#rail:before,#rail:after{display:none}
+#train .car .sign{top:24%;bottom:39%;left:12%;right:12%;font-size:min(3.2cqw,4.9vh);border:0;background:transparent;color:#472e20}
+#train .car .long{font-size:min(2.24cqw,3.3vh)}
+#train .car.fixed .sign{color:#385046;background:#def2ed66}
+#train .car.empty .sign{border:2px dashed #a6794e;background:#fffdf6}
+#train .car.picked .sign{background:#ffe5a6;box-shadow:0 0 0 3px #176f7a}
+#train .car .order{color:#4a341f}
+@media(max-width:740px){#train .car .sign{font-size:3.2cqw}#train .car .long{font-size:2cqw}}
+</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body data-ride="5">
+<link rel="stylesheet" href="park.css"><main><header><a href="home.html">← 놀이터 지도</a><h1><svg width="44" viewBox="0 0 52 45"><rect x="11" y="2" width="30" height="34" rx="10" fill="#e86644"/><rect x="15" y="7" width="22" height="12" rx="3" fill="#fff7cb"/><path d="M18 35L12 44M34 35L40 44" stroke="#56483a" stroke-width="4"/><circle cx="18" cy="27" r="4" fill="#ffdf83"/><circle cx="34" cy="27" r="4" fill="#ffdf83"/></svg>숫자 기차</h1><button id="stars"></button></header>
 <nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
 <section id="game"><div id="rules"></div>
 <div id="station">
@@ -91,22 +103,14 @@ if(location.protocol==='file:')$('a').onclick=e=>{if(!document.referrer&&!locati
 const titles=['줄을 맞춰요','뛰어세기','수리 기차','규칙 탐정','기관사 도전'],tones=['#d15b39','#2374ae','#21826b','#885ab0','#b26825'],colors=['#f47b52','#5eafd4','#ffbf53','#58bd9c','#a98cd6','#ef8692','#63abc2']
 const svg=(g,box='0 0 160 135')=>'<svg viewBox="'+box+'" aria-hidden="true">'+g+'</svg>'
 function wheel(x,y,r){
- return '<g transform="translate('+x+' '+y+')"><g class="wheel"><circle r="'+r+'" fill="#374555" stroke="#2e3441" stroke-width="2"/><circle r="'+r*.7+'" fill="#b4cccf"/><path d="M-'+r*.62+' 0H'+r*.62+'M0 -'+r*.62+'V'+r*.62+'" stroke="#5d727c" stroke-width="4"/><circle r="'+r*.25+'" fill="#fbd982"/></g></g>'
+ return '<g transform="translate('+x+' '+y+')"><image class="wheel" style="clip-path:circle(48% at 50% 50%)" href="wash/spokes.webp" x="-'+r+'" y="-'+r+'" width="'+2*r+'" height="'+2*r+'"/></g>'
 }
-function engine(){return svg('<g stroke="#5a4435" stroke-width="3" stroke-linejoin="round"><path d="M6 116L25 88H59V117Z" fill="#ee6344"/><rect x="17" y="50" width="95" height="50" rx="22" fill="#ec6641"/><rect x="31" y="20" width="18" height="30" fill="#344b59"/><rect x="24" y="14" width="32" height="11" rx="4" fill="#ffbe4c"/><rect x="85" y="14" width="62" height="86" rx="7" fill="#1d9686"/><rect x="78" y="7" width="76" height="14" rx="6" fill="#f69745"/><rect x="94" y="28" width="43" height="43" rx="9" fill="#dcf7ff"/><path d="M10 99H160" stroke-width="10"/><ellipse cx="26" cy="74" rx="14" ry="21" fill="#ffc348"/><circle cx="116" cy="52" r="16" fill="#e5ac6a"/><circle cx="104" cy="39" r="6" fill="#e5ac6a"/><circle cx="128" cy="39" r="6" fill="#e5ac6a"/><path d="M110 51v1M122 51v1M113 57q3 4 6 0" stroke-linecap="round"/></g>'+wheel(48,113,20)+wheel(114,109,24))}
-function car(i){return svg('<path d="M-6 103H166" stroke="#5a4435" stroke-width="9"/><rect x="7" y="11" width="146" height="92" rx="14" fill="'+colors[i]+'" stroke="#674936" stroke-width="3"/><rect x="2" y="5" width="156" height="13" rx="6" fill="'+colors[i]+'" stroke="#674936" stroke-width="3"/><rect x="9" y="96" width="142" height="11" rx="5" fill="#925d44"/>'+wheel(39,118,16)+wheel(120,118,16))}
-const sortedSets=[
- ['7','3','9','5'],['18','11','15','13'],['29','31','28','30','27'],
- ['52','25','50','20','55'],['38','40','29','35','32'],['9+6','17','20−8','10','13+5'],
- ['109','91','190','119','101','99'],['99+1','110','120−9','89','101','109'],
- ['6×4','35−8','3×7','19+6','30','42−19'],['8×7','40+17','9×6','70−9','60','7×8−1']]
+function engine(){return svg('<image x="0" y="0" width="160" height="135" href="wash/train.webp"/>')}
+function car(i){return svg('<path d="M-5 97H165" stroke="#65452c" stroke-width="7"/><image href="wash/wagon.webp" width="160" height="135" preserveAspectRatio="none"/>'+wheel(42,110,19)+wheel(117.5,110,19))}
+const sortedSets=[[3,1,2],[2,5,4],[1,4,3,2],[6,3,5,4],[0,5,2,7],[8,4,7,1],[9,3,8,2,5],[10,4,2,7,9],[0,10,2,8,6],[9,1,5,7,3,10]].map(row=>row.map(String))
 function value(s){let p=s.split(/([+−])/),v=part=>part.split('×').reduce((z,x)=>z*Number(x),1),r=v(p[0]);for(let i=1;i<p.length;i+=2)r+=(p[i]==='+'?1:-1)*v(p[i+1]);return r}
-const skips=[
- [2,2,[2,4]],[5,5,[1,4]],[40,10,[2,3]],[24,-2,[1,3,5]],[13,5,[0,2,5]],[80,-10,[1,2,4]],
- [38,9,[1,3,5]],[116,-8,[0,3,4]],[135,25,[1,2,5,6]],[302,-15,[0,2,4,6]]]
-const repairs=[
- [1,1,[2],[8]],[2,2,[3],[7]],[30,-5,[4],[15]],[9,3,[1],[15]],[51,-4,[3],[40]],[17,6,[4],[42]],
- [76,7,[1,4],[82,105]],[143,-9,[2,5],[126,99]],[82,12,[0,3],[84,116]],[208,-13,[1,5],[194,145]]]
+const skips=[[1,1,[2]],[9,-1,[3]],[2,2,[2,4]],[15,-2,[1,4]],[3,3,[2,4]],[20,-3,[1,4]],[1,2,[1,3,5]],[19,-2,[0,3,4]],[2,3,[1,2,5,6]],[20,-3,[0,2,4,6]]]
+const repairs=[[1,1,[2],[8]],[2,2,[3],[7]],[30,-5,[4],[15]],[9,3,[1],[15]],[45,-4,[3],[40]],[17,6,[4],[42]],[6,7,[1,4],[12,35]],[49,-6,[2,5],[38,18]],[8,6,[0,3],[10,25]],[48,-7,[1,5],[40,14]]]
 const patterns=[
  [[2,4,2,4,2,4],[3,4],'같은 두 수가 반복돼요.','두 칸 전의 수를 봐요.'],
  [[1,3,5,1,3,5],[2,4],'세 수가 한 묶음이에요.','첫 세 칸과 다음 세 칸을 비교해요.'],
@@ -148,9 +152,18 @@ const same=(a,b)=>String(a)===String(b),key=Journal.scope('thinklab.train.v1')
 let saved={n:0,done:[]}
 try{saved=JSON.parse(localStorage.getItem(key))||saved}catch{}
 let n,l,j,a,goal,pool,slots,clues,rules,answers,mode,selected,historyList,lit,won,busy,drag,motion,epoch=0,delta,orient
-function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
+function stageProgress(){
+ all('nav button').slice(0,5).forEach((b,k)=>{
+ let ids=Array.from({length:10},(_,j)=>10*k+j),left=ids.filter(x=>!saved.done.includes(x))
+ b.style.setProperty('--played',(10-left.length)*10+'%')
+ b.title=(10-left.length)+' / 10 완료'
+ b.setAttribute('aria-label',b.textContent+' '+b.title)
+ b.onclick=()=>start(left[0]??10*k)
+ })
+}
+function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
 function say(text){$('#msg').textContent=text}
-function start(i){
+function start(i){document.dispatchEvent(new Event('park-start'));
  epoch++;motion?.cancel();clearDrag();n=i;l=Math.floor(n/10);j=n%10
  saved.n=i;save();won=busy=false;selected=null;pool=[];slots=[];clues=[];lit=[];historyList=[];answers=[];mode=l===0||l===4?'swap':'fill'
  $('#result').hidden=true;$('#train').classList.remove('moving')
@@ -158,8 +171,8 @@ function start(i){
  if(l===0){
  orient=j%2===0?1:-1;goal=sortedSets[j].slice().sort((x,y)=>orient*(value(x)-value(y)))
  title=orient===1?'작은 수부터 차례로 연결해요.':'큰 수부터 차례로 연결해요.'
- tag=j>=5&&j!==6?'계산과 비교':'수의 크기'
- rules=[j>=5&&j!==6?'식이 적힌 칸은 먼저 계산해요.':'기관차 바로 뒤가 첫 번째예요.']
+ tag='수의 크기'
+ rules=['기관차 바로 뒤가 첫 번째예요.']
  }else if(l===1||l===2){
  let data=(l===1?skips:repairs)[j]
  delta=data[1];slots=data[2].slice()
@@ -279,6 +292,8 @@ function hint(){
   let h=a.findIndex((v,i)=>i&&orient*(value(v)-value(a[i-1]))<0)
   lit=[h-1,h];render();return say('표시한 두 칸을 비교해요. '+(j>=5&&j!==6?'계산한 값은 '+value(a[h-1])+', '+value(a[h])+'예요.':'어느 수가 먼저 와야 할까요?'))
  }
+ if((l===1||l===2)&&k>0){
+ lit.push(k-1);render();return say(a[k-1]+(delta>0?' + ':' − ')+Math.abs(delta)+' = ?　'+' 어떤 수가 될까요?')}
  render()
  if(l===3)return say(patterns[j][3])
  say((k+1)+'번째 칸을 살펴봐요. '+Math.abs(delta)+'씩 '+(delta>0?'커져요.':'작아져요.'))
@@ -307,7 +322,7 @@ async function check(){
 }
 let initial
 $('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
-all('nav button').forEach((b,k)=>b.onclick=()=>start(k*10))
+stageProgress()
 $('#reset').onclick=()=>start(n)
 $('#undo').onclick=()=>{a=historyList.pop();lit=[];selected=null;render();say('한 번 되돌렸어요.')}
 $('#check').onclick=check;$('#hint').onclick=hint
@@ -319,4 +334,4 @@ function menu(){
 }
 $('#stars').onclick=menu;$('#close').onclick=()=>$('dialog').close()
 start(saved.n)
-</script></body></html>
+</script></body><script src="park.js"></script></html>

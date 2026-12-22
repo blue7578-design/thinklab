@@ -72,16 +72,15 @@ footer{flex-wrap:wrap;gap:5px}#msg{order:-1;flex-basis:100%}
 }
 @media(max-height:680px) and (min-width:741px){#bins{padding:5px 0 8px}.bin{gap:4px}#game{margin:1vh 0;gap:1vh}.controls button,#unit button{min-height:36px;padding:4px 9px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body>
-<main><header><a href="home.html">← 놀이터 지도</a><h1>🍎 열매 바구니</h1><button id="stars"></button></header>
+main nav button{position:relative}
+main nav button::after{content:'';position:absolute;left:12%;right:12%;bottom:1px;height:4px;border-radius:4px;background:linear-gradient(90deg,#e8a329 var(--played,0%),#aeaa9438 0);pointer-events:none}
+main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
+</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body data-ride="6">
+<link rel="stylesheet" href="park.css"><main><header><a href="home.html">← 놀이터 지도</a><h1>🍎 열매 바구니</h1><button id="stars"></button></header>
 <nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
 <section id="game"><div id="rules"></div><div id="orchard">
 <svg width="0" height="0" style="position:absolute"><defs>
-<g id="apple" stroke="#802f22" stroke-width="1.4" stroke-linejoin="round">
-<path d="M0 -5Q-13 -12 -10 2Q-7 13 0 10Q7 13 10 2Q13 -12 0 -5" fill="#ef5032"/>
-<path d="M0 -4Q1 -10 -2 -13" stroke="#613f28" stroke-width="2.4" fill="none"/>
-<path d="M0 -8Q2 -16 10 -13Q8 -7 0 -8" fill="#a8dc4b" stroke="#417522"/>
-<ellipse cx="-5" cy="-2" rx="2" ry="3" fill="#ffcf99" stroke="none"/></g>
+<g id="apple"><image x="-12" y="-13" width="24" height="26" href="wash/apple.webp"/></g>
 </defs></svg>
 <svg id="land" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
 <defs><g id="cloud" fill="white"><rect width="150" height="30" rx="15"/><circle cx="45" cy="2" r="26"/><circle cx="81" cy="-7" r="32"/><circle cx="113" cy="4" r="19"/></g><g id="tree"><rect x="-5" y="-8" width="10" height="50" fill="#986844"/><path d="M0 -80L-35 4H-21L-39 26H39L20 4H34Z" fill="#458c72"/><path d="M0 -80L0 18L30 18L11 -6H22Z" fill="#5fac79"/></g></defs>
@@ -91,7 +90,7 @@ footer{flex-wrap:wrap;gap:5px}#msg{order:-1;flex-basis:100%}
 <path d="M0 222Q330 182 569 212T1000 194V300H0" fill="#bada78"/>
 <path d="M0 275Q240 223 566 267T1000 221V300H0" fill="#9ccc66"/></svg>
 <div id="bins"></div></div>
-<div id="unit"><span>한 번에</span><button data-size="1">1개씩</button><button data-size="5">5개씩</button></div></section>
+<div id="unit"><span>한 번에</span><button data-size="1">1개씩</button><button data-size="5">5개씩</button><button data-size="10">10개씩</button></div></section>
 <footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">확인!</button><button id="next" class="go">다음 문제 →</button></footer></article></main>
 <dialog><h2>나의 사과 도장</h2><p>1~3번 기초　4~6번 응용　7~10번 도전</p><div id="list"></div><button id="close" class="go">돌아가기</button></dialog>
 <script>
@@ -104,14 +103,10 @@ let n,l,j,a,goal,initial,historyList,unit,won,drag,selected,hints
 function problem(i){
  let m=Math.floor(i/10),k=i%10,g,r=[],start,tip,left=0
  if(m===0){
- g=[[3,4],[6,2],[4,6],[7,8],[11,7],[9,13],[8,5,7],[12,7,9],[9,14,11],[15,13,12]][k]
- r=[k%2?'나에 '+g[1]+'개':'가에 '+g[0]+'개']
- if(k>=6)r.push(k%2?'가와 다의 차이는 '+(g[0]-g[2])+'개 · 가가 더 많아요':'가와 나를 합하면 '+(g[0]+g[1])+'개')
- if(k===8)r[1]='나와 다를 합하면 25개 · 나는 다보다 3개 많아요'
- if(k===6)r[1]='가와 나를 합하면 13개'
- tip=k<6?'정해진 바구니부터 채우고 남은 사과를 세어 봐요.':k===6?'가와 나의 합에서 가의 수를 빼 보세요.':'알려 준 수부터 빼고, 남은 두 바구니의 차이만큼 먼저 떼어 놓아요.'
+ g=[[1,2],[2,2],[3,2],[4,2],[2,5],[3,5],[5,4],[6,4],[3,7],[8,2]][k]
+ r=[k%2?'나에 '+g[1]+'개':'가에 '+g[0]+'개'];tip='알려 준 바구니부터 채우고 남은 사과를 다른 바구니에 담아요.'
  }else if(m===1){
- let [count,v,extra]=[[2,3,0],[2,5,0],[2,4,1],[3,4,0],[2,9,1],[3,6,0],[3,7,2],[3,9,1],[3,11,2],[3,14,1]][k]
+ let [count,v,extra]=[[2,2,0],[2,3,0],[2,4,1],[3,3,0],[2,6,1],[3,4,0],[3,4,2],[3,5,1],[3,6,2],[3,6,1]][k]
  g=Array(count).fill(v);left=extra
  r=[extra?'똑같이 최대한 많이 담고, 남는 사과는 나무에 두어요.':'모두 따서 바구니마다 같은 수로 나눠요.']
  if(k>=6)start=[v+extra+3,v-1,v-2,0]
@@ -135,15 +130,29 @@ function problem(i){
  return {goal:[left,...g],initial:start||[total,...g.map(()=>0)],rules:r,tip,total}
 }
 function art(i,v){
- let base=i?'<path d="M28 107Q25 -26 100 7Q175 -26 172 107" fill="none" stroke="#995929" stroke-width="9" transform="translate(0 22) scale(1 .85)"/><ellipse cx="100" cy="110" rx="91" ry="19" fill="#84471e"/>':'<path d="M82 187L91 105H109L118 187Z" fill="#995936"/><path d="M100 164L55 106M100 156L145 106" stroke="#995936" stroke-width="10"/><rect x="3" y="8" width="194" height="141" rx="55" fill="#3d8648"/><rect x="5" y="3" width="190" height="133" rx="55" fill="#71b646"/><ellipse cx="82" cy="23" rx="54" ry="22" fill="#92cb50"/>'
- let cols=i?(v<=15?5:6):(v<=25?5:v<=36?6:7),rows=Math.ceil(v/cols),step=Math.min(30,(i?148:164)/cols,(i?88:119)/rows)
- base+=range(v).map(k=>'<use href="#apple" transform="translate('+(100+(k%cols-(Math.min(cols,v-cols*Math.floor(k/cols))-1)/2)*step)+' '+((i?102:119)-Math.floor(k/cols)*step)+') scale('+step/25+')"/>').join('')
- if(i)base+='<path d="M12 110H188L171 180Q100 192 29 180Z" fill="#e8a24f" stroke="#985024" stroke-width="4"/><path d="M20 134H180M25 158H175M52 115L61 183M148 115L139 183" stroke="#bd7531" stroke-width="5"/><rect x="6" y="108" width="188" height="16" rx="8" fill="#ffcc72" stroke="#995226" stroke-width="4"/><circle cx="100" cy="149" r="29" fill="'+tones[i-1]+'" stroke="#fff2c5" stroke-width="4"/><text x="100" y="159" text-anchor="middle" fill="white" font-size="30">'+names[i]+'</text>'
+ let base=i?'<image href="wash/basket.webp" x="0" y="42" width="200" height="150" preserveAspectRatio="none"/>':'<image href="wash/tree.webp" x="0" y="0" width="200" height="194"/>'
+ let cols=i?(v<=3?3:v<=12?4:v<=20?5:6):(v<=6?3:v<=12?4:v<=25?5:v<=36?6:7)
+ let rows=Math.ceil(v/cols),step=Math.min(i?44:40,(i?155:150)/cols,(i?104:110)/Math.max(rows,1))
+ for(let k=0;k<v;k++){
+ let row=Math.floor(k/cols),cnt=Math.min(cols,v-row*cols)
+ let x=100+(k%cols-(cnt-1)/2)*step,y=(i?125-step*.5:76+(rows-1)*step/2)-row*step
+ base+='<use href="#apple" transform="translate('+x+' '+y+') scale('+step/26+')"/>'
+ }
+ if(i)base+='<circle cx="100" cy="155" r="27" fill="'+tones[i-1]+'" stroke="#fff2c5" stroke-width="3"/><text x="100" y="165" text-anchor="middle" fill="white" font-size="30">'+names[i]+'</text>'
  return '<svg viewBox="0 0 200 194" aria-hidden="true">'+base+'</svg>'
 }
 function mark(s){return s.replace(/(^|[ ·])([가나다])(?=에서|로 |에 |와 |보다 |는 |의 |가 |를 |가$|다$| 쪽| →| ·| [0-9]+개)/g,'$1($2)')}
 function say(s){$('#msg').textContent=mark(s)}
-function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
+function stageProgress(){
+ all('nav button').slice(0,5).forEach((b,k)=>{
+ let ids=Array.from({length:10},(_,j)=>10*k+j),left=ids.filter(x=>!saved.done.includes(x))
+ b.style.setProperty('--played',(10-left.length)*10+'%')
+ b.title=(10-left.length)+' / 10 완료'
+ b.setAttribute('aria-label',b.textContent+' '+b.title)
+ b.onclick=()=>start(left[0]??10*k)
+ })
+}
+function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
 function start(i){
  n=i;l=Math.floor(i/10);j=i%10;won=false;historyList=[];unit=1;selected=null;hints=0;clear()
  let p=problem(i);goal=p.goal;initial=p.initial;a=initial.slice()
@@ -158,8 +167,8 @@ function start(i){
 function render(){
  $('article').classList.toggle('win',won)
  $('#bins').className=a.length===3?'two':''
- $('#bins').innerHTML=a.map((v,i)=>'<div class="bin"><div class="badge">'+names[i]+' <b>'+v+'</b>개</div><button class="place" data-bin="'+i+'" aria-label="'+names[i]+' '+v+'개" '+(won?'disabled':'')+'>'+art(i,v)+'</button>'+(i?'<div class="controls"><button aria-label="'+names[i]+' 빼기" data-minus="'+i+'" '+(won||v<unit?'disabled':'')+'>−</button><button aria-label="'+names[i]+' 담기" data-plus="'+i+'" '+(won||a[0]<unit?'disabled':'')+'>＋</button></div>':'')+'</div>').join('')
- all('[data-size]').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.size===unit);b.disabled=won})
+ $('#bins').innerHTML=a.map((v,i)=>'<div class="bin"><div class="badge">'+names[i]+' <b>'+v+'</b>개</div><button class="place" data-bin="'+i+'" aria-label="'+names[i]+' '+v+'개" '+(won?'disabled':'')+'>'+art(i,v)+'</button>'+(i?'<div class="controls"><button aria-label="'+names[i]+' 빼기" data-minus="'+i+'" '+(won||v<unit?'disabled':'')+'>−'+unit+'</button><button aria-label="'+names[i]+' 담기" data-plus="'+i+'" '+(won||a[0]<unit?'disabled':'')+'>＋'+unit+'</button></div>':'')+'</div>').join('')
+ all('[data-size]').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.size===unit);b.disabled=won;b.hidden=+b.dataset.size>sum(a)})
  $('#undo').disabled=!historyList.length||won
  $('#hint').hidden=$('#check').hidden=won;$('#next').hidden=!won
  $('#next').textContent=n===49?'도장 목록':j===9?'다음 단계 →':'다음 문제 →'
@@ -167,7 +176,7 @@ function render(){
 function move(from,to){
  if(won||from===to)return
  selected=null;render()
- if(a[from]<unit)return say(unit===5?'5개보다 적어요. 1개씩으로 바꿔 봐요.':'옮길 사과가 없어요.')
+ if(a[from]<unit)return say(unit>1?'묶음보다 적어요. 1개씩으로 바꿔 봐요.':'옮길 사과가 없어요.')
  historyList.push(a.slice());a[from]-=unit;a[to]+=unit;render()
  say(names[from]+' → '+names[to]+'　'+unit+'개 이동 · 다 담았으면 확인을 눌러요.')
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)all('.place')[to].animate([{translate:'0 -8px'},{translate:'0 0'}],{duration:220})
@@ -179,7 +188,7 @@ function tap(i){
  selected=null;render();return say('선택을 풀었어요.')
  }
  if(i&&a[0]>=unit)return move(0,i)
- if(a[i]<unit)return say(unit===5?'1개씩으로 바꿔 봐요.':'사과가 있는 바구니를 선택해요.')
+ if(a[i]<unit)return say(unit>1?'1개씩으로 바꿔 봐요.':'사과가 있는 바구니를 선택해요.')
  selected=i;all('.place')[i].style.filter='drop-shadow(0 0 6px #ffde23)';say(names[i]+'에서 사과를 받을 곳을 눌러요.')
 }
 const bins=$('#bins')
@@ -215,7 +224,9 @@ function hint(){
  if(solved())return say('잘 담았어요! 확인을 눌러요.')
  if(hints++%2===0)return say(problem(n).tip)
  let x=a.findIndex((v,i)=>v>goal[i]),y=a.findIndex((v,i)=>v<goal[i])
- say(names[x]+'에서 '+names[y]+' 쪽으로 사과를 조금 옮겨 봐요.')
+ let amount=Math.min(a[x]-goal[x],goal[y]-a[y]),batch=amount>=10?10:amount>=5?5:1
+ all('[data-bin]').forEach(b=>b.classList.toggle('clueGlow',[x,y].includes(+b.dataset.bin)))
+ say(names[x]+' → '+names[y]+'　'+batch+'개씩 옮겨 봐요.')
 }
 function check(){
  if(won)return
@@ -230,7 +241,7 @@ function check(){
  save();render();say(saved.done.length===50?'사과 도장 50개 완성!':a.slice(1).join(' + ')+' = '+sum(a.slice(1))+'개'+(a[0]?' · 남은 사과 '+a[0]+'개':'')+'　★ 참 잘했어요!')
 }
 $('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
-all('nav button').forEach((b,k)=>b.onclick=()=>start(k*10))
+stageProgress()
 $('#reset').onclick=()=>start(n)
 $('#undo').onclick=()=>{a=historyList.pop();selected=null;render();say('한 번 되돌렸어요.')}
 $('#check').onclick=check;$('#hint').onclick=hint
@@ -242,4 +253,4 @@ function menu(){
 }
 $('#stars').onclick=menu;$('#close').onclick=()=>$('dialog').close()
 start(saved.n)
-</script></body></html>
+</script></body><script src="park.js"></script></html>

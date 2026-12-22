@@ -74,8 +74,22 @@ body{background:linear-gradient(#bddcf9,#fff0df 80%)}
 #markers .arrival{background:#0f604b;box-shadow:0 0 0 3px #ffcf46}
 .car.rider{background:#fff1ad;border-color:#b87813;font-size:7cqw}
 
-</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body>
-<main><header><a href="home.html">← 놀이터 지도</a><h1>🎡 생각 관람차</h1><button id="stars"></button></header>
+main nav button{position:relative}
+main nav button::after{content:'';position:absolute;left:12%;right:12%;bottom:1px;height:4px;border-radius:4px;background:linear-gradient(90deg,#e8a329 var(--played,0%),#aeaa9438 0);pointer-events:none}
+main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
+#spin .car{width:17%;height:19%;border:0;background:none;box-shadow:none;isolation:isolate;color:#352c37}
+#spin .car:before{content:'';position:absolute;inset:0;width:100%;height:100%;background:url(wash/cabin.webp) center/100% 100% no-repeat;z-index:-1;filter:hue-rotate(var(--hue,0deg)) drop-shadow(0 2px 1px #59391744)}
+#spin .car.blank:before{filter:grayscale(.85);opacity:.94}
+#spin .car.blank{color:#663914}
+#spin .car small{top:1%;left:-4%;background:#4c3d51}
+#spin .car span{transform:translateY(6%);font-weight:700}
+#spin .car.focus{outline:1cqw solid #e69b21;box-shadow:0 0 0 1.4cqw #fff}
+#spin .car.res{filter:drop-shadow(0 0 3px #297845)}
+#spin .car .friend{max-height:8.1cqw}
+#wheel #counter{background:radial-gradient(circle,#fff7d7 40%,#ffdb83 68%,#ad692a 72%);border-color:#ad6931;color:#69391c}
+#spin .car.rider{outline:3px solid #e59823}
+</style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body data-ride="9">
+<link rel="stylesheet" href="park.css"><main><header><a href="home.html">← 놀이터 지도</a><h1>🎡 생각 관람차</h1><button id="stars"></button></header>
 <nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
 <section id="game"><div id="stage"><div id="field"><svg id="land" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
 <defs><g id="cloud" fill="white"><rect width="150" height="30" rx="15"/><circle cx="45" cy="2" r="26"/><circle cx="81" cy="-7" r="32"/><circle cx="113" cy="4" r="19"/></g><g id="tree"><rect x="-5" y="-8" width="10" height="50" fill="#986844"/><path d="M0 -80L-35 4H-21L-39 26H39L20 4H34Z" fill="#458c72"/><path d="M0 -80L0 18L30 18L11 -6H22Z" fill="#5fac79"/></g></defs>
@@ -88,7 +102,7 @@ body{background:linear-gradient(#bddcf9,#fff0df 80%)}
 <div id="wheel">
 <svg viewBox="0 0 400 400" aria-hidden="true">
 <path d="M110 385L200 200L290 385" fill="none" stroke="#6a4354" stroke-width="21" stroke-linejoin="round"/><path d="M110 385L200 200L290 385" fill="none" stroke="#fb9671" stroke-width="13"/>
-<circle cx="200" cy="200" r="156" fill="#ffffff66" stroke="#735982" stroke-width="10"/><circle cx="200" cy="200" r="134" fill="none" stroke="#c18179" stroke-width="4"/>
+<circle cx="200" cy="200" r="151" fill="#fffff552" stroke="#ba8046" stroke-width="3"/>
 <g id="lines"></g><path id="axis" stroke="#d6284d" stroke-width="5" stroke-dasharray="10 6" fill="none"/>
 </svg><div id="spin"></div><div id="counter">★</div>
 </div></div>
@@ -109,9 +123,9 @@ function setup(){
  full=range(size).map(()=>null);clues=[];holes=[];turns=[];opts=[];offset=0;axis='';pairs=[];let title
  let order=mix(range(h),n*121+31),icons=mix(range(6),n*39+481)
  if(l<3){
- let reflect=l===1,vert=j%2===0,shift=l===0&&t===2,limit=[1,2,2,3,3,4,4,4,5,6][j]
+ let reflect=l===1,vert=j%2===0,shift=l===0&&j===9,limit=[1,2,2,3,3,4,4,4,5,6][j]
  if(reflect){offset=.5;axis=vert?'M200 0V400':'M0 200H400';if(!vert)offset=h%2===0?.5:0}
- let total=[6,9,10,14,18,25,32,45,60,100][j]
+ let total=[6,9,10,14,18,22,25,30,40,50][j]
  let vals=mix(range(Math.floor((total-1)/2)).map(x=>x+1),n*981+418)
  if(vals.length<h)vals.push(total/2)
  let k=0
@@ -140,7 +154,7 @@ function setup(){
  opts=mix(opts,n*73+812)
  }else if(l===3){
  title='관람차가 돌면 동물은 어디에 도착할까요?'
- origin=[0,4,2,7,1,8,3,7,10,2][j];turns=[[1],[-2],[3],[3,-1],[-2,-3],[5,-3],[4,-7,2],[-6,3,-5],[8,-4,5],[-7,11,-9]][j]
+ origin=[0,4,2,7,1,8,3,7,10,2][j];turns=[[1],[-2],[3],[3,-1],[-2,-3],[5,-3],[4,-2],[-3,2],[3,-1,2],[-4,5,-2]][j]
  full[origin]=animals[j%6];answer=mod(origin+turns.reduce((x,y)=>x+y,0))
  clues=turns.map((v,i)=>(i+1)+'. '+(v>0?'↻ 시계 방향 ':'↺ 반시계 방향 ')+Math.abs(v)+'칸')
  tip='출발 칸은 세지 않아요. 처음에는 '+(turns[0]>0?'번호가 커지는':'번호가 작아지는')+' 쪽으로 가요. 마지막 번호와 1번은 이웃해요.'
@@ -164,24 +178,29 @@ function setup(){
  tip='먼저 자리가 정해진 '+cast[0]+'의 단서부터 풀어요. 맞은편은 '+h+'칸 떨어져 있어요.'
  }
  a=full.map((v,i)=>holes.includes(i)?null:v);sel=l===3?null:l===4?null:holes[0]
- $('h2').textContent=title;$('#rules').innerHTML=clues.map(c=>'<span>'+c+'</span>').join('')
+ $('h2').textContent=title;$('#rules').innerHTML=clues.map(c=>'<span>'+paintClue(c)+'</span>').join('')
  $('#axis').setAttribute('d',axis)
- $('#lines').innerHTML=range(size).map(i=>{let [x,y]=pos(i);return '<path d="M200 200L'+x*4+' '+y*4+'" stroke="#8a7396" stroke-width="4"/>'}).join('')
- $('#counter').textContent=l===2?[6,9,10,14,18,25,32,45,60,100][j]:'★'
+ $('#lines').innerHTML=range(size).map(i=>{let [x,y]=pos(i);return '<path d="M200 200L'+x*4+' '+y*4+'" stroke="#876e57" stroke-width="3.5"/>'}).join('')+'<image href="wash/rim.webp" x="32" y="32" width="336" height="336"/>'
+ $('#counter').textContent=l===2?[6,9,10,14,18,22,25,30,40,50][j]:'★'
  $('#wheel').getAnimations({subtree:true}).forEach(x=>x.cancel())
  $('#markers')?.remove()
  say(l===3?'도착할 위치의 번호를 눌러요.':l===4?'동물을 고르고 태울 칸을 눌러요.':'빈칸을 누르고 알맞은 카드를 골라요.')
 }
 function color(v){let k=symbols.indexOf(v);return k<0?'#fff9e9':paints[k]}
+function paintClue(v){return Array.from(v,c=>friend(c)).join('')}
+function friend(v){
+ let k=animals.indexOf(v)
+ return k<0?v:'<img class="friend" alt="'+v+'" draggable="false" src="wash/'+['bear','rabbit','cat','dog','panda','chick'][k]+'.webp">'
+}
 function paint(){
  let spin=$('#spin')
  spin.innerHTML=a.map((v,i)=>{
  let [x,y]=pos(i),focus=l===3?sel===i:l<3&&sel===i,empty=v===null,active=l===4?full.indexOf(animals[mix(range(6),n*39+481)[0]])!==i:l===3||holes.includes(i)
  let text=l===3?(v??i+1):v??(l===4?'·':'?')
- return '<button class="car '+(focus?'focus ':'')+(empty&&l!==3?'blank ':'')+(won&&holes.includes(i)?'res':'')+'" style="left:'+x+'%;top:'+y+'%;--c:'+color(v)+'" data-i="'+i+'" aria-label="'+(i+1)+'번 '+(v??'빈칸')+'" '+(!active||won?'aria-disabled="true"':'')+'><span class="'+(symbols.includes(v)?'symbol':'')+'">'+text+'</span>'+(l!==3||v?'<small>'+(i+1)+'</small>':'')+'</button>'
+ return '<button class="car '+(focus?'focus ':'')+(empty&&l!==3?'blank ':'')+(won&&holes.includes(i)?'res':'')+'" style="--hue:'+([0,145,200,40,325,267][symbols.indexOf(v)]??0)+'deg;left:'+x+'%;top:'+y+'%;--c:'+color(v)+'" data-i="'+i+'" aria-label="'+(i+1)+'번 '+(v??'빈칸')+'" '+(!active||won?'aria-disabled="true"':'')+'><span class="'+(symbols.includes(v)?'symbol':'')+'">'+friend(text)+'</span>'+(l!==3||v?'<small>'+(i+1)+'</small>':'')+'</button>'
  }).join('')
  $('#guide').textContent=won?'★ 성공!':l===3?(sel===null?'출발 위치 · '+(origin+1)+'번':'내가 고른 위치 · '+(sel+1)+'번'):l===4?(sel===null?'동물 카드 선택':sel+' 태울 자리 선택'):(sel===null?'모두 채웠어요.':(sel+1)+'번 칸에 넣을 카드')
- $('#cards').innerHTML=opts.map((v,i)=>'<button style="--c:'+color(v)+'" class="'+(sel===v&&l===4?'focus':'')+'" data-k="'+i+'" '+(won?'disabled':'')+'>'+v+'</button>').join('')
+ $('#cards').innerHTML=opts.map((v,i)=>'<button style="--c:'+color(v)+'" class="'+(sel===v&&l===4?'focus':'')+'" data-k="'+i+'" '+(won?'disabled':'')+'>'+friend(v)+'</button>').join('')
 }
 function pick(i){
  if(won)return
@@ -208,9 +227,15 @@ function card(k){
 }
 $('#spin').onclick=e=>{let b=e.target.closest('button');if(b)pick(+b.dataset.i)}
 $('#cards').onclick=e=>{let b=e.target.closest('button');if(b)card(+b.dataset.k)}
+let guideStep=0
 function hint(){
+ if(l===3){
+ let k=guideStep++%turns.length,from=mod(origin+turns.slice(0,k).reduce((s,v)=>s+v,0))
+ all('.car').forEach((b,i)=>b.classList.toggle('clueGlow',i===from))
+ return (k+1)+'번째 길 · '+(from+1)+'번에서 '+(turns[k]>0?'↻ 시계 방향':'↺ 시계 반대 방향')+'으로 '+Math.abs(turns[k])+'칸 가요.'
+ }
  if(l<3){let i=holes.find(i=>a[i]!==full[i]);if(i===undefined)return '확인을 눌러요.'
- sel=i;paint();return (i+1)+'번의 짝은 '+(pairs[i]+1)+'번이에요. '+tip}
+ sel=i;paint();all('.car')[pairs[i]]?.classList.add('clueGlow');return (i+1)+'번의 짝은 '+(pairs[i]+1)+'번이에요. '+tip}
  if(l===4){let k=holes.find(i=>a[i]!==full[i]);return k===undefined?'확인을 눌러요.':k===holes[0]?tip:full[k]+'의 단서를 다시 읽어 봐요.'}
  return tip
 }
@@ -237,7 +262,7 @@ function celebrate(){
   cars.forEach((c,i)=>{
    c.classList.remove('focus')
    c.replaceChildren()
-   if(i===origin){c.textContent=full[origin];c.classList.add('rider')}
+   if(i===origin){c.innerHTML=friend(full[origin]);c.classList.add('rider')}
    else c.style.setProperty('--c',paints[i%paints.length])
    const [x,y]=pos(i),badge=document.createElement('b')
    badge.textContent=i+1;badge.style.left=x-5.6+'%';badge.style.top=y-5.5+'%'
@@ -257,8 +282,17 @@ let saved={n:0,done:[]}
 try{saved=JSON.parse(localStorage.getItem(key))||saved}catch{}
 let n,l,j,t,won,historyList,a,sel,q
 function say(s){$('#msg').textContent=s}
-function save(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
-function start(i){
+function stageProgress(){
+ all('nav button').slice(0,5).forEach((b,k)=>{
+ let ids=Array.from({length:10},(_,j)=>10*k+j),left=ids.filter(x=>!saved.done.includes(x))
+ b.style.setProperty('--played',(10-left.length)*10+'%')
+ b.title=(10-left.length)+' / 10 완료'
+ b.setAttribute('aria-label',b.textContent+' '+b.title)
+ b.onclick=()=>start(left[0]??10*k)
+ })
+}
+function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
+function start(i){document.dispatchEvent(new Event('park-start'));guideStep=0;
  n=i;l=Math.floor(i/10);j=i%10;t=j<3?0:j<6?1:2;saved.n=n;save()
  historyList=[];won=false;sel=null
  $('#number').textContent=['기초','응용','도전'][t]+'　'+(j+1)+' / 10'
@@ -282,7 +316,7 @@ function check(){
  save();render();celebrate()
 }
 $('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
-all('nav button').forEach((b,k)=>b.onclick=()=>start(k*10))
+stageProgress()
 $('#reset').onclick=()=>start(n)
 $('#undo').onclick=()=>{[a,sel]=historyList.pop();render();say('한 번 되돌렸어요.')}
 $('#check').onclick=check;$('#hint').onclick=()=>say(hint())
@@ -294,4 +328,4 @@ function menu(){
 }
 $('#stars').onclick=menu;$('#close').onclick=()=>$('dialog').close()
 start(saved.n)
-</script></body></html>
+</script></body><script src="park.js"></script></html>
