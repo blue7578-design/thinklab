@@ -171,7 +171,7 @@ function stageProgress(){
 }
 function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
 function say(text){$('#msg').textContent=text}
-function start(i){document.dispatchEvent(new Event('park-start'));
+function start(i){window.parkResult?.reset();document.dispatchEvent(new Event('park-start'));
  epoch++;cancelAnimationFrame(motion);motion=null;$('#train').style.removeProperty('transform');$('#train').style.removeProperty('opacity');clearDrag();n=i;l=Math.floor(n/10);j=n%10
  saved.n=i;save();won=busy=false;selected=null;pool=[];slots=[];clues=[];lit=[];historyList=[];answers=[];mode=l===0||l===4?'swap':'fill'
  $('#result').hidden=true;$('#train').classList.remove('moving','departed')
@@ -345,6 +345,7 @@ function depart(){
   train.style.removeProperty('transform');train.style.removeProperty('opacity')
   render();$('#result').hidden=false
   say(saved.done.length===50?'승차권 50장 완성! 멋진 기관사예요.':'★ '+['크기 순서대로 연결했어요!','뛰어세기 성공!','잘못된 수를 모두 고쳤어요!','숨은 규칙을 찾았어요!','단서를 모두 만족했어요!'][l])
+ window.parkResult?.show(n,saved.done.length,$('#msg').textContent)
  }
  motion=requestAnimationFrame(frame)
 }

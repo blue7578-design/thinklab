@@ -256,7 +256,7 @@ function designs(s){
  return out
 }
 function say(s){$('#msg').textContent=s}
-function start(i){document.dispatchEvent(new Event('park-start'));
+function start(i){window.parkResult?.reset();document.dispatchEvent(new Event('park-start'));
  token++;clearDrag();n=i;l=Math.floor(i/10);j=i%10;sel=-1;stack=[];won=busy=false;lit=[];ink=0;locks=[];solutions=[];$('#show').hidden=true
  saved.n=n;save()
  let title,tag;reverse=false;via=null;measures=null;ruleText=''
@@ -510,7 +510,7 @@ async function ride(ok){
  show.hidden=true
  }
  busy=false
- if(ok){render();if(l>=3)range(m).forEach(i=>$('#rider'+i).setAttribute('transform','translate('+X(i)+' 40)'));say(saved.done.length===50?'⭐ 무지개 별 50개를 모두 모았어요!':'⭐ 성공! '+['차례대로 잘 놓았어요.','규칙을 찾아 무지개를 완성했어요.','모든 단서에 맞게 줄을 섰어요.','모두 제자리에 도착했어요.','모든 미끄럼틀이 연결됐어요.'][l])}
+ if(ok){window.parkResult?.show(n,saved.done.length,['차례대로 잘 놓았어요!','규칙을 찾아 무지개를 완성했어요!','모든 단서에 맞게 줄을 섰어요!','모두 제자리에 도착했어요!','모든 미끄럼틀을 연결했어요!'][l]);render();if(l>=3)range(m).forEach(i=>$('#rider'+i).setAttribute('transform','translate('+X(i)+' 40)'));say(saved.done.length===50?'⭐ 무지개 별 50개를 모두 모았어요!':'⭐ 성공! '+['차례대로 잘 놓았어요.','규칙을 찾아 무지개를 완성했어요.','모든 단서에 맞게 줄을 섰어요.','모두 제자리에 도착했어요.','모든 미끄럼틀이 연결됐어요.'][l])}
  else{
  $('#reset').disabled=$('#hint').disabled=$('#check').disabled=false;$('#undo').disabled=!stack.length
  if(via&&destinations(rows.slice(0,via.row))[via.col]!==via.animal)say('별을 지난 친구는 '+names[destinations(rows.slice(0,via.row))[via.col]]+'! '+names[via.animal]+'의 길을 별에 이어요.')

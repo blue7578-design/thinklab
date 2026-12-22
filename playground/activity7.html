@@ -180,7 +180,7 @@ function stageProgress(){
  })
 }
 function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
-function start(i){document.dispatchEvent(new Event('park-start'));
+function start(i){window.parkResult?.reset();document.dispatchEvent(new Event('park-start'));
  clear();n=i;l=Math.floor(i/10);j=i%10;saved.n=n;save()
  won=false;sel=choice=null;historyList=[];angle=0;limit=0;pool=[];weights=[]
  let title,rule,buttons=[],animal=false
@@ -293,6 +293,7 @@ function check(){
  window.Rewards?.playWin(7,n);if(!saved.done.includes(n))saved.done.push(n)
  save();render()
  say(l===0?tip:l===4?names[mystery[j][2]]+' 한 마리는 '+ans+'칸이에요!':'왼쪽 '+x+'칸 · 오른쪽 '+y+'칸　'+(x===y?'수평이에요!':(x>y?'왼쪽':'오른쪽')+'이 '+Math.abs(x-y)+'칸 더 무거워요!'))
+ window.parkResult?.show(n,saved.done.length,$('#msg').textContent)
 }
 $('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
 stageProgress()

@@ -153,7 +153,7 @@ function stageProgress(){
  })
 }
 function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
-function start(i){
+function start(i){window.parkResult?.reset();
  n=i;l=Math.floor(i/10);j=i%10;won=false;historyList=[];unit=1;selected=null;hints=0;clear()
  let p=problem(i);goal=p.goal;initial=p.initial;a=initial.slice()
  saved.n=n;save()
@@ -239,6 +239,7 @@ function check(){
  won=true;selected=null
  window.Rewards?.playWin(6,n);if(!saved.done.includes(n))saved.done.push(n)
  save();render();say(saved.done.length===50?'사과 도장 50개 완성!':a.slice(1).join(' + ')+' = '+sum(a.slice(1))+'개'+(a[0]?' · 남은 사과 '+a[0]+'개':'')+'　★ 참 잘했어요!')
+ window.parkResult?.show(n,saved.done.length,a.slice(1).join(' + ')+' = '+sum(a.slice(1))+'개'+(a[0]?' · 남은 사과 '+a[0]+'개':''))
 }
 $('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
 stageProgress()

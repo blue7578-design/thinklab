@@ -299,7 +299,7 @@ function grid(a,id=''){
  }))
  return b+'</g><circle cx="'+s/2+'" cy="'+s/2+'" r="4.5" fill="#183452" stroke="white" stroke-width="1.6"/></svg>'
 }
-function start(i){
+function start(i){window.parkResult?.reset();
  cancelCard()
  token++;$("#next").disabled=$("#replay").disabled=false;n=i;free=i===51;bonus=i===50;l=free?1:bonus?3:Math.floor(i/10);j=i%10
  busy=won=preview=false;turns=0;mark=pen=null;undo=[];choice=-1
@@ -414,7 +414,7 @@ function rotateInPlace(group,from,to,duration,id){
   requestAnimationFrame(step)
  })
 }
-async function play(path=steps,wrong=''){
+async function play(path=steps,wrong='',reward=false){
  if(busy)return
  busy=true;let id=++token;mark=null;draw()
  let g=$(l===3?'#model .spin':'#board .spin'),total=0
@@ -443,8 +443,9 @@ async function play(path=steps,wrong=''){
  initial=mod(initial+seqSum(path));turns++;draw();say('지금까지 '+turns+'번 돌렸어요. 하트는 '+dir[initial]+' 방향에 있어요.')
  }else{
  stepsView(-1,true);$('#steps').title='보고 싶은 순서를 누르면 거기까지 돌아요.'
- if(restore||program||back){say(state.done.length===50?'바람개비 50개를 모두 모았어요!':restore?'✦ 모든 그림이 맞는 자리에 도착했어요!':program?'✦ 조건을 지키고 목표에 도착했어요!':'✦ 출발 방향은 '+dir[initial]+'! 거꾸로 잘 찾았어요.');return}
+ if(restore||program||back){say(state.done.length===50?'바람개비 50개를 모두 모았어요!':restore?'✦ 모든 그림이 맞는 자리에 도착했어요!':program?'✦ 조건을 지키고 목표에 도착했어요!':'✦ 출발 방향은 '+dir[initial]+'! 거꾸로 잘 찾았어요.');if(reward)window.parkResult?.show(n,state.done.length,$('#msg').textContent);return}
  say(state.done.length===50&&!bonus?'바람개비 50개를 모두 모았어요!':bonus?'5×5 회전 도전도 성공했어요!':'✦ 성공! '+[''+dir[goal]+' 방향으로 돌았어요.',items[subject]+' 모양이 '+dir[answer()]+'에 도착했어요.','돌린 그림과 고른 그림이 같아요.','처음 그림을 돌리니 내가 그린 그림과 같아요.','물음표에 알맞은 회전을 찾았어요.'][l])
+ if(reward)window.parkResult?.show(n,state.done.length,$('#msg').textContent)
  }
 }
 function check(){
@@ -467,7 +468,7 @@ function check(){
  }
  if(bonus)state.bonus=true
  else { window.Rewards?.playWin(4,n);if(!state.done.includes(n))state.done.push(n)}
- save();say('정답이에요! 함께 돌려 봐요.');play()
+ save();say('정답이에요! 함께 돌려 봐요.');play(steps,'',true)
 }
 function hint(){
  if(busy||won)return

@@ -117,3 +117,23 @@ main :is(.field,#field,.panel,#scene,#station,#river,#orchard)::before{content:"
 main #rules .friend{width:1.12em;height:1.12em;vertical-align:-.2em}
 body[data-ride="1"] #game .panel .card:not(.picked,.lit){background:linear-gradient(#fffcf4a6,#fffef4ae),var(--meadow) center/cover}
 body[data-ride="1"] #game .panel .card small{background:#fff9e4eb;border-radius:14px;padding:0 10px}
+
+#parkResult{width:min(92vw,440px);padding:20px 22px 24px;border:3px solid #dec085;border-radius:28px;color:#503921;background:#fffbee url(park-grain.svg);background-blend-mode:soft-light;box-shadow:0 12px 48px #24312647}
+#parkResult::backdrop{background:#173a3380}
+#parkResult .ride{display:block;width:min(128px,21vh);aspect-ratio:1;margin:0 auto;background:url(rides.webp) 0 100% /400% 300%}
+#parkResult h2{font:inherit;font-size:clamp(29px,4vw,38px);color:#235f47;margin:4px 0 8px}
+#parkResult p{font-size:clamp(18px,2vw,23px);line-height:1.4;word-break:keep-all;margin:0 0 14px}
+#parkResult .stamp{background:#ffedb9;border-radius:30px;color:#764615;padding:6px 16px;display:inline-block;font-size:18px}
+#parkResult form{display:flex;justify-content:center;gap:12px;margin-top:20px}
+#parkResult button{min-height:50px;font-size:clamp(17px,2vw,21px);padding:8px 15px}
+#parkResult .go{background:#306955}
+#parkResult .review{background:#fffdf6;border-color:#dfc998}
+
+#parkResult{box-sizing:border-box;max-height:94dvh;margin:auto;text-align:center;font-family:ParkTitle,"Malgun Gothic",sans-serif;overflow:auto}
+#parkResult .ride{height:auto;max-width:none;border:0;box-shadow:none}
+#parkResult h2,#parkResult p{padding:0;background:none;white-space:normal;overflow:visible;height:auto;max-height:none}
+#parkResult form{flex-wrap:wrap;padding:0}
+#parkResult button{font-family:inherit;line-height:1.2;border:2px solid transparent;border-radius:16px;cursor:pointer;box-shadow:0 3px #23475b20;min-width:0;width:auto}
+#parkResult button.review{border-color:#dfc998;color:#503921}
+#parkResult button.go{color:#fff;box-shadow:0 4px #104a49}
+@media(max-width:420px),(max-height:440px){#parkResult{padding:12px}#parkResult form{gap:8px;margin-top:10px}#parkResult button{padding:6px 10px}#parkResult .ride{width:min(90px,16vh)}}

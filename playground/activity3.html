@@ -69,7 +69,7 @@ function reflected(k){
  let a=make(limit*2,src.length,(x,y)=>src[y][x<k?x:2*k-1-x]||0)
  return dir==='x'?a:transpose(a)
 }
-function start(i){
+function start(i){window.parkResult?.reset();
  n=i;free=i===51;bonus=i===50;l=free?4:bonus?1:Math.floor(i/10);j=i%10
  dir=bonus?'x':(l===0?[3,5,6,9]:l===1?[3,5,7]:[1,3,5,6,9]).includes(j)?'y':'x'
  src=parse(bonus?'0010/0110/1011/0001/0101/0010':free?'0000/0000/0000/0000':patterns[l][j])
@@ -233,6 +233,7 @@ function check(){
  else { window.Rewards?.playWin(3,n);if(!state.done.includes(n))state.done.push(n)}
  save();gems();draw()
  say(bonus?'10칸을 모두 찾았어요! 도형 탐험대로 가 볼까요?':state.done.length===50?'💎 보석 50개를 모두 모았어요!':'💎 성공! '+['거울에서 같은 거리의 칸끼리 짝이에요.','짝끼리 거울까지의 거리가 같아요.','거울을 따라 접으면 두 그림이 포개져요.','거울이 한 칸 움직이면 짝은 두 칸 움직여요.','두 거울 덕분에 같은 무늬가 네 곳에 생겼어요.'][l])
+ window.parkResult?.show(n,state.done.length,bonus?'10칸을 모두 찾았어요!':$('#msg').textContent)
  }else{
  draw()
  say([dir==='x'?'위아래는 그대로, 왼쪽과 오른쪽을 바꿔 봐요.':'왼쪽과 오른쪽은 그대로, 위아래를 바꿔 봐요.','색과 거리를 한 번 더 살펴봐요.',!mirror?'세로 또는 가로를 골라요.':'선을 따라 접으면 같은 색끼리 만날까요?','그림 사이의 빈칸 수를 비교해 봐요.','무늬의 네 모서리와 가운데를 비교해 봐요.'][l])

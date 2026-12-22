@@ -223,7 +223,7 @@ function stageProgress(){
  })
 }
 function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
-function start(i){document.dispatchEvent(new Event('park-start'));
+function start(i){window.parkResult?.reset();document.dispatchEvent(new Event('park-start'));
  n=i;l=Math.floor(i/10);j=i%10;t=j<3?0:j<6?1:2;saved.n=n;save()
  historyList=[];won=false;sel=null
  $('#number').textContent=['기초','응용','도전'][t]+'　'+(j+1)+' / 10'
@@ -245,6 +245,7 @@ function check(){
  if(error)window.Rewards?.fail(11,n);if(error)return say(error)
  won=true;sel=null;window.Rewards?.playWin(11,n);if(!saved.done.includes(n))saved.done.push(n)
  save();render();celebrate()
+ window.parkResult?.show(n,saved.done.length,'동물 친구들이 모두 자기 집을 찾았어요!')
 }
 $('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
 stageProgress()

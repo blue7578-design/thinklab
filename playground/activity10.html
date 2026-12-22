@@ -214,7 +214,7 @@ function stageProgress(){
  })
 }
 function save(){stageProgress();try{localStorage.setItem(key,JSON.stringify(saved))}catch{}$('#stars').textContent='★ '+saved.done.length+'/50 목록'}
-function start(i){
+function start(i){window.parkResult?.reset();
  n=i;l=Math.floor(i/10);j=i%10;t=j<3?0:j<6?1:2;saved.n=n;save()
  historyList=[];won=false;sel=null
  $('#number').textContent=['기초','응용','도전'][t]+'　'+(j+1)+' / 10'
@@ -236,6 +236,7 @@ function check(){
  if(error)window.Rewards?.fail(10,n);if(error)return say(error)
  won=true;sel=null;window.Rewards?.playWin(10,n);if(!saved.done.includes(n))saved.done.push(n)
  save();render();celebrate()
+ window.parkResult?.show(n,saved.done.length,['다음에 올 목마를 찾았어요!','빈자리에 알맞은 목마를 찾았어요!','목마를 알맞은 자리로 옮겼어요!','두 규칙을 모두 찾았어요!','규칙을 따라 목마의 자리를 찾았어요!'][l])
 }
 $('nav').innerHTML=titles.map((v,i)=>'<button style="--t:'+tones[i]+'"><b>'+(i+1)+'</b>'+v+'</button>').join('')
 stageProgress()
