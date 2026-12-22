@@ -94,11 +94,26 @@ body{background:linear-gradient(#b7e6ee,#fff7ce 76%,#e3efbb)}
 main nav button{position:relative}
 main nav button::after{content:'';position:absolute;left:12%;right:12%;bottom:1px;height:4px;border-radius:4px;background:linear-gradient(90deg,#e8a329 var(--played,0%),#aeaa9438 0);pointer-events:none}
 main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
-#field #base{width:min(14%,48cqh);filter:drop-shadow(0 4px 2px #61401144)}
-#field #beam:after{background:url(wash/plank.webp) center/100% 100% no-repeat;border:0;top:-22%;bottom:-22%;filter:drop-shadow(0 2px 1px #69321155)}
-#field #beam:before{background:radial-gradient(circle at 35% 25%,#fffbc4,#f9c85e 30%,#b9721a 75%);border:2px solid #965821;width:min(3cqw,10cqh)}
-#beam .pan{padding-bottom:clamp(12px,7cqh,25px)}
-#beam .dish{filter:drop-shadow(0 2px 1px #7c572c44)}
+#field #base{height:39%;width:min(35%,94cqh);bottom:1%;z-index:1;pointer-events:none}
+#field #beam{top:57%;height:9%;width:86%;left:7%}
+#field #beam:before{display:none}
+#field #beam:after{inset:0 7%;background:url(wash/oak.webp) center/100% 100% no-repeat;border:0;filter:drop-shadow(0 3px 2px #8f4d242d)}
+#field #beam.multi:after{inset:0 1%}
+#beam .pan:after{display:block;content:'';position:absolute;inset:100% 0 auto;height:6cqh;border:0;background:none}
+#beam .pan{width:34%;padding:0;transform:translateX(-50%);gap:1%;min-height:23cqh}
+#beam #left{left:18%}
+#beam #right{left:82%}
+#beam .pet{width:min(32%,34cqh);height:38cqh;justify-content:flex-end}
+#beam .pan[data-load="1"] .pet{width:min(64%,46cqh);height:46cqh}
+#beam .pan[data-load="2"] .pet{width:min(47%,39cqh);height:39cqh}
+#beam .pet svg{width:100%;height:100%;pointer-events:none}
+#left .bunny,#right .rider:not(.bunny){transform:scaleX(-1)}
+#beam .pet small{position:absolute;top:calc(100% + 5.6cqh);line-height:1.16;padding:2px clamp(4px,1cqw,14px);font-size:clamp(13px,min(1.8cqw,7cqh),21px);color:#603821;background:#fff7db;border:1px solid #d9ac6d;box-shadow:0 2px 3px #80521a30;transform:rotate(calc(-1 * var(--angle)));transition:transform .55s cubic-bezier(.24,.9,.4,1.16)}
+#beam .blank,#beam .rock{margin-bottom:3cqh;width:min(29%,26cqh);font-size:clamp(14px,2cqw,25px)}
+#beam .rock{background:#f5e7ce;color:#64412a;border-color:#a2764c}
+#field #banner{top:3%;font-size:clamp(12px,1.4vw,19px)}
+#beam .pan.target,#beam .pan.over{background:#fff9d45e}
+@media(max-width:600px){#beam .pet small{font-size:11px;padding:2px}#beam .rock{font-size:11px}#field #base{width:40%}#field #beam{width:96%;left:2%}}
 </style><script src="../journal.js"></script><script src="../awards/play.js"></script></head><body data-ride="7">
 <link rel="stylesheet" href="park.css"><main><header><a href="home.html">← 놀이터 지도</a><h1>🐻 동물 시소</h1><button id="stars"></button></header>
 <nav></nav><article><div class="row"><span id="number"></span><h2></h2><span id="label"></span></div>
@@ -110,7 +125,7 @@ main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
 <use href="#tree" x="39" y="181"/><use href="#tree" x="956" y="190"/><use href="#tree" transform="translate(904 195) scale(.7)"/>
 <path d="M0 222Q330 182 569 212T1000 194V300H0" fill="#bada78"/>
 <path d="M0 275Q240 223 566 267T1000 221V300H0" fill="#9ccc66"/></svg>
-<svg id="base" viewBox="0 0 150 100" preserveAspectRatio="none"><image href="wash/stand.webp" width="150" height="100" preserveAspectRatio="none"/></svg>
+<svg id="base" viewBox="0 0 150 100" preserveAspectRatio="none"><image href="wash/heart.webp" width="150" height="100" preserveAspectRatio="none"/></svg>
 <div id="beam"><div class="pan" id="left"></div><div class="pan" id="right"></div></div><div id="banner"></div></div>
 <div id="options"></div></section>
 <footer><button id="reset">↻ 다시</button><button id="undo">↶ 뒤로</button><div id="msg" role="status"></div><button id="hint">힌트</button><button id="check" class="go">확인!</button><button id="next" class="go">다음 문제 →</button></footer></article></main>
@@ -119,7 +134,7 @@ main #rules .alert,main ol .bad{outline:3px solid #c66628;outline-offset:-2px}
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],range=n=>Array.from({length:n},(_,i)=>i)
 const titles=['누가 무거울까','기울기 예측','빈자리 채우기','균형 맞추기','무게 탐정'],tones=['#bd5134','#2079ab','#24845b','#8859ae','#ac601a'],key=Journal.scope('thinklab.seesaw.v1')
 const names=['곰','토끼','고양이','병아리','강아지','판다'],colors=['#cc8855','#fff8ed','#f5a85a','#ffda59','#efc383','#fffdf5']
-function face(i){return '<svg viewBox="0 0 100 100" aria-hidden="true"><image href="wash/'+['bear','rabbit','cat','chick','dog','panda'][i]+'.webp" width="100" height="100" preserveAspectRatio="xMidYMax meet"/></svg>'}
+function face(i){return '<svg preserveAspectRatio="xMidYMax meet" class="rider '+(i===1?'bunny':'')+'" viewBox="0 0 100 100" aria-hidden="true"><image href="wash/rider'+i+'.webp" width="100" height="100" preserveAspectRatio="xMidYMax meet"/></svg>'}
 const sum=x=>x.reduce((a,b)=>a+b,0)
 const read=[
  [[0],[1],1,[0,1],0,'','아래로 내려간 쪽이 더 무거워요.'],
@@ -207,17 +222,17 @@ function totals(){return [1,2].map(d=>sum(d===1?L:R)+sum(pool.filter((_,k)=>plac
 function ready(){return pool.length?(l===2?places.filter(Boolean).length===limit:places.every(Boolean)):choice!==null}
 function tilt(){
  const f=$('#field')
- f.style.setProperty('--angle',(-angle*Math.min(9,Math.atan(f.clientHeight*.125/(f.clientWidth*.304))*180/Math.PI))+'deg')
+ f.style.setProperty('--angle',(-angle*Math.min(9,Math.atan(f.clientHeight*.118/(f.clientWidth*.2752))*180/Math.PI))+'deg')
 }
 window.addEventListener('resize',tilt)
 function render(){if(pool.length){let [x,y]=totals();angle=Math.sign(x-y)}
  tilt()
+ $('#beam').classList.toggle('multi',l===2||l===3||L.length>1||R.length>1)
  $('#banner').textContent=won?'★ 성공!':l===0?'기울기를 살펴봐요':l===4?'양쪽이 같아요':l===1?'잠금 중':l===2?'빈자리 '+(limit-places.filter(Boolean).length)+'개':'남은 동물 '+places.filter(v=>!v).length+'마리'
  all('.pan').forEach((b,t)=>{
  let d=t+1,base=t?R:L
  b.innerHTML=base.map(v=>v<0?'<div class="rock">'+(-v)+'칸</div>':'<div class="pet">'+(l===0||l===4?face(v)+'<small>'+names[v]+'</small>':pet(v))+'</div>').join('')+pool.map((v,k)=>places[k]===d?'<button class="pet" data-out="'+k+'" aria-label="'+v+'칸 내리기">'+pet(v)+'</button>':'').join('')+(l===2&&t?'<div class="blank">?</div>'.repeat(limit-places.filter(Boolean).length):l===3&&!places.includes(d)?'<div class="blank">＋</div>':'')
  b.dataset.load=Math.min(3,b.children.length)
- b.insertAdjacentHTML('beforeend','<svg class="dish" viewBox="0 0 240 34" preserveAspectRatio="none" aria-hidden="true"><image href="wash/'+(t?'sky':'rose')+'.webp" width="240" height="34" preserveAspectRatio="none"/></svg>')
  b.classList.toggle('target',sel!==null&&(l===3||t===1));b.tabIndex=l===3&&!won?0:-1
  b.setAttribute('aria-label',t?'오른쪽':'왼쪽')
  })
@@ -236,7 +251,7 @@ function put(k,d){
 function card(k){
  if(won||places[k])return
  if(l===2)return put(k,2)
- sel=k===sel?null:k;render();say(sel===null?'카드를 골라요.':'왼쪽이나 오른쪽 받침을 눌러요.')
+ sel=k===sel?null:k;render();say(sel===null?'카드를 골라요.':'시소의 왼쪽이나 오른쪽을 눌러요.')
 }
 $('#options').onclick=e=>{
  let b=e.target.closest('button');if(!b||won||b.disabled)return
