@@ -47,7 +47,7 @@ const TOPICS_META = [
         name: "1단계", count: 12,
         mission: "칸 안의 숫자만큼 변을 둘러 끊어지지 않는 닫힌 울타리를 완성하세요. (3×3~4×4)",
         guideTitle: "1단계 · 울타리 그리기 기본 규칙",
-        guideRule: "칸 안의 숫자(0, 1, 2, 3)는 그 칸의 네 변 중 초록색 울타리 선이 지나가는 개수입니다. 모든 선은 끊어지거나 갈라지지 않고 닫힌 고리를 이루어야 합니다.",
+        guideRule: "칸 안의 숫자(0, 1, 2, 3)는 그 칸의 네 변 중 초록색 울타리 선이 지나가는 개수입니다. 모든 선은 끊기거나 갈라지지 않는 단 하나의 닫힌 고리를 이루어야 합니다.",
         guideStrategy: "변을 두 번 터치하면 '✕ 메모'가 표시됩니다. 숫자 '0' 주변 네 변에는 모두 ✕를 먼저 표시해 길을 막아두세요!"
       },
       {
@@ -325,31 +325,31 @@ const TOPICS_META = [
     stages: [
       {
         name: "1단계", count: 12,
-        mission: "위쪽 보기 그림(A → B)의 변하는 관계를 보고, ?에 알맞은 그림을 고른 뒤 이유를 적으세요.",
-        guideTitle: "1단계 · 관계 유추하기 (A : B = C : ?)",
-        guideRule: "첫 번째 그림이 두 번째 그림으로 변할 때의 규칙을 찾아 세 번째 그림에 똑같이 적용합니다.",
-        guideStrategy: "도형의 회전(90도·180도), 상하·좌우 뒤집기, 안팎 크기 교환, 색칠 반전 중 어떤 변화가 일어났는지 비교해 보세요!"
+        mission: "주어진 4개의 그림이 가진 공통점을 찾아 빈칸에 알맞은 그림을 고르고 이유를 적으세요.",
+        guideTitle: "1단계 · 숨은 공통점 찾기",
+        guideRule: "눈에 잘 띄는 모양·색의 공통점부터 시작해, 뒤로 갈수록 조각 수·각도·점의 위치까지 살펴봅니다.",
+        guideStrategy: "바깥 테두리, 색칠된 부분, 조각 수를 차례로 비교하고 마지막에는 각도와 점의 위치도 살펴보세요."
       },
       {
         name: "2단계", count: 12,
-        mission: "주어진 4개의 그림이 가진 공통점을 찾아 빈칸에 알맞은 그림을 고르고 이유를 적으세요.",
-        guideTitle: "2단계 · 숨은 공통점 찾기",
-        guideRule: "4개의 그림이 겉모양은 달라 보여도 모두 공통으로 가지고 있는 기하학적 성질이 1가지 있습니다.",
-        guideStrategy: "바깥 테두리 모양, 색칠된 면적 비율(절반), 분할된 조각 수, 점대칭 여부 등을 하나씩 점검해 보세요!"
+        mission: "1 → 2 → 3 → 4 순서대로 변하는 규칙을 찾아 5번째 빈칸 그림을 고르고 이유를 적으세요.",
+        guideTitle: "2단계 · 순차 변화 규칙 추론 ①",
+        guideRule: "그림 한 가지가 일정하게 변하는 규칙을 찾습니다. 뒤 문항은 위치와 색처럼 두 특징을 함께 살펴봅니다.",
+        guideStrategy: "개수와 방향 중 무엇이 달라지는지 먼저 하나씩 확인한 뒤, 뒤 문항에서는 위치와 색도 따로 기록해 보세요."
       },
       {
         name: "3단계", count: 12,
-        mission: "1 → 2 → 3 → 4 순서대로 변하는 규칙을 찾아 5번째 빈칸 그림을 고르고 이유를 적으세요.",
-        guideTitle: "3단계 · 순차 변화 규칙 추론 ①",
-        guideRule: "왼쪽에서 오른쪽으로 한 단계씩 진행할 때마다 일정한 규칙으로 그림이 바뀝니다.",
-        guideStrategy: "점이나 선의 개수가 1개·2개씩 늘거나 줄어드는지, 아니면 시계 방향으로 한 칸씩 이동하는지 관찰해 보세요!"
+        mission: "두 가지 이상이 동시에 변하는 복합·누적 규칙을 찾아 5번째 그림을 고르고 이유를 적으세요.",
+        guideTitle: "3단계 · 복합·누적 변화 규칙 추론 ②",
+        guideRule: "두 가지 변화가 함께 나타납니다. 각 특징의 규칙을 따로 찾은 뒤, 둘 다 맞는 그림을 고릅니다.",
+        guideStrategy: "한꺼번에 보지 말고 두 특징을 따로 기록한 다음, 각 규칙을 모두 만족하는 그림을 고르세요."
       },
       {
         name: "4단계", count: 12,
-        mission: "두 가지 이상이 동시에 변하는 복합·누적 규칙을 찾아 5번째 그림을 고르고 이유를 적으세요.",
-        guideTitle: "4단계 · 복합·누적 변화 규칙 추론 ②",
-        guideRule: "바깥 도형과 안쪽 도형이 서로 다른 규칙으로 동시에 변하는 심화 패턴입니다.",
-        guideStrategy: "한꺼번에 보려 하지 말고 ① 바깥 테두리 변화, ② 안쪽 도형 개수/위치 변화를 따로 나누어 추적하면 쉽게 풀립니다!"
+        mission: "위쪽 보기 그림(A → B)의 변하는 관계를 보고, ?에 알맞은 그림을 고른 뒤 이유를 적으세요.",
+        guideTitle: "4단계 · 관계 유추하기 (A : B = C : ?)",
+        guideRule: "첫 번째 그림에서 두 번째 그림으로 바뀐 관계를 찾아 세 번째 그림에 적용합니다. 뒤 문항은 회전·뒤집기와 여러 표시의 위치 변화도 함께 살펴봅니다.",
+        guideStrategy: "A에서 B로 바뀐 점을 하나씩 말해 본 뒤, 같은 변화가 C에서도 일어나도록 적용해 보세요."
       }
     ]
   },
@@ -519,9 +519,12 @@ function injectCommonLayout() {
 
           <!-- 하단 컴팩트 탐정 추리 포인트 (리마인더) -->
           <div class="mt-3 pt-2.5 border-t border-[#F3EFE6]">
-            <div class="rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] px-2.5 py-2">
-              <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
-              <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
+            <div class="logic-tip-card rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] px-2.5 py-2">
+              <img class="logic-tip-art" src="./logic-hero.png" alt="다락방 탐정 사무소 그림" loading="lazy">
+              <div class="logic-tip-copy">
+                <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
+                <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
+              </div>
             </div>
           </div>
         </aside>

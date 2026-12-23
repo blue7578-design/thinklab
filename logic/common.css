@@ -2,10 +2,13 @@
 /* common.css - 12개 주제 공통 스타일 및 태블릿 가로모드 최적화 */
 body {
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-  background-color: #FDFBF7;
-  background-image: radial-gradient(#DCECE6 1.5px, transparent 1.5px);
-  background-size: 24px 24px;
-  color: #2D3748;
+  background-color: #FAF6EE;
+  background-image:
+    radial-gradient(#E5D9C3 1.3px, transparent 1.3px),
+    radial-gradient(#EFE6D5 1.3px, #FAF6EE 1.3px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+  color: #2F2A24;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -164,4 +167,14 @@ body .study-tools > button {
  #workspaceView .border-dashed > div:first-child:has(#wsMissionText) {gap:4px;}
  #workspaceView div:has(> #wsMissionText) {padding:4px 10px;}
  #workspaceView div:has(> #wsActionButtons) {gap:4px;}
+}
+
+
+/* 논리 탐정단 하단 추리 포인트: 삽화와 단서를 함께 보여 줍니다. */
+.logic-tip-card { display:flex; align-items:center; gap:9px; }
+.logic-tip-art { width:52px; height:48px; flex:none; object-fit:cover; object-position:center 55%; border-radius:9px; border:1px solid #E5D9C3; background:#FAF6EE; }
+.logic-tip-copy { min-width:0; flex:1; }
+@media (min-width:768px) and (max-height:760px) {
+  .logic-tip-art { width:42px; height:40px; }
+  .logic-tip-card { gap:7px; padding:6px 8px; }
 }

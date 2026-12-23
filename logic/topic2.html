@@ -441,7 +441,7 @@
           }
         }
       }
-      if (loopCount > 2) {
+      if (loopCount !== 1) {
         renderFenceBoard();
         showWsFeedback(`❌ 폐곡선 고리가 ${loopCount}개로 나뉘었어요! 하나의 닫힌 고리로 연결해 주세요.`, "bg-[#FEE2E2] text-[#DC2626] border border-[#FCA5A5]");
         return;
