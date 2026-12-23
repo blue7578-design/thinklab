@@ -107,7 +107,7 @@
     <link rel="stylesheet" href="./common.css" />
     <script src="./common.js"></script>
     <script defer src="../tablet-board.js"></script>
-</head>
+<style>.hidden{display:none!important}</style></head>
 <body class="topic-workspace-body min-h-screen flex flex-col font-sans antialiased selection:bg-lavender-200 selection:text-lavender-800">
 
     <!-- 공통 상단 헤더 (common.js 렌더링) -->
@@ -261,291 +261,7 @@
 
     <!-- ===================================================================== -->
 
-    <!-- ==================== 교무실 비밀번호 인증 모달 ==================== -->
-    <div id="teacher-pwd-modal" class="hidden fixed inset-0 z-50 bg-gray-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white border-2 border-amber-300 rounded-3xl max-w-sm w-full p-6 shadow-2xl modal-animate">
-            <div class="flex items-center gap-3 mb-3">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-xl shadow-xs">
-                    🔐
-                </div>
-                <div>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                        교무실 출입 인증
-                    </span>
-                    <h3 class="text-lg font-extrabold text-gray-800 mt-0.5">교사 관리 비밀번호</h3>
-                </div>
-            </div>
-            <p class="text-xs text-gray-600 mb-3 leading-relaxed">
-                교사 관리 센터에 입장하려면 비밀번호를 입력하세요.<br>
-                <span class="text-[11px] text-beige-700">(초기 비밀번호: <strong>1234</strong> · 입장 후 변경 가능)</span>
-            </p>
-            <input id="teacher-pwd-input" type="password" placeholder="비밀번호 입력"
-                onkeydown="if(event.key==='Enter') submitTeacherPassword()"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-300 focus:border-amber-500 focus:outline-none text-sm font-extrabold text-gray-800 mb-4" />
-            <div class="flex gap-2">
-                <button type="button" onclick="closeTeacherPwdModal()"
-                    class="flex-1 py-2.5 rounded-xl bg-beige-100 hover:bg-beige-200 text-beige-800 font-bold text-xs sm:text-sm transition cursor-pointer">
-                    취소
-                </button>
-                <button type="button" onclick="submitTeacherPassword()"
-                    class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E08E1B] hover:from-[#E0921E] hover:to-[#CE7E12] text-white font-extrabold text-xs sm:text-sm shadow-sm transition cursor-pointer">
-                    확인 →
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== 교사 미리보기 복귀 플로팅 버튼 ==================== -->
-    <button id="btn-exit-preview" onclick="exitStudentPreview()"
-        class="hidden fixed bottom-4 right-4 z-50 px-3.5 py-2 rounded-full bg-slate-800/90 hover:bg-slate-900 text-white font-bold text-xs shadow-lg border border-slate-600 flex items-center gap-1.5 transition active:scale-95 cursor-pointer">
-        <span>👩‍🏫</span> <span>교사 화면으로 복귀</span>
-    </button>
-
-    <!-- ==================== 학생 입장(학번·이름 입력) 모달 ==================== -->
-    <div id="student-entry-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white border-2 border-lavender-300 rounded-3xl max-w-md w-full p-6 shadow-2xl modal-animate">
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-lavender-500 to-purple-600 text-white flex items-center justify-center text-2xl shadow-xs">
-                    🎒
-                </div>
-                <div>
-                    <span id="entry-class-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lavender-100 text-lavender-800 border border-lavender-200">
-                        수리 연구소 수업
-                    </span>
-                    <h3 class="text-xl font-extrabold text-gray-800 mt-0.5">연구원 입장하기</h3>
-                </div>
-            </div>
-            <p class="text-xs sm:text-sm text-gray-600 mb-4 leading-relaxed">
-                선생님이 배정한 <strong id="entry-assigned-summary" class="text-lavender-700">수리 연구소</strong> 과제를 시작합니다.<br>
-                반·번호와 이름을 입력하고 시작 버튼을 눌러주세요!
-            </p>
-            <div class="flex flex-col gap-3 mb-5">
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">학번 (반 · 번호)</label>
-                    <input id="student-id-input" type="text" placeholder="예: 2반 5번"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-200 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">이름</label>
-                    <input id="student-name-input" type="text" placeholder="예: 김민준"
-                        onkeydown="if(event.key==='Enter') submitStudentEntry()"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-beige-50 border-2 border-beige-200 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
-                </div>
-            </div>
-            <button type="button" onclick="submitStudentEntry()"
-                class="w-full py-3 rounded-2xl bg-gradient-to-r from-lavender-500 to-purple-600 hover:from-lavender-600 hover:to-purple-700 text-white font-extrabold text-base shadow-md transition active:scale-95 cursor-pointer">
-                🚀 연구 시작하기
-            </button>
-        </div>
-    </div>
-
-    <!-- ==================== 교사 수업 관리 & 모니터링 센터 모달 ==================== -->
-    <div id="teacherModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white border-2 border-beige-200 rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden modal-animate">
-            <!-- 모달 헤더 -->
-            <div class="bg-gradient-to-r from-amber-50 to-beige-100 border-b border-beige-200 px-5 py-3.5 flex items-center justify-between gap-2 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-2xl">👩‍🏫</span>
-                    <div>
-                        <h3 class="text-lg sm:text-xl font-extrabold text-gray-800 leading-tight">수리 연구소 교사 수업 관리 센터</h3>
-                        <p class="text-xs text-beige-700">주제·단계 잠금 링크를 생성하고 학생 해결 과정을 실시간 모니터링합니다</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeTeacherModal()"
-                    class="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 border border-beige-200 text-gray-600 hover:text-rose-600 font-bold text-base flex items-center justify-center transition cursor-pointer">
-                    ✕
-                </button>
-            </div>
-
-            <!-- 탭 메뉴 -->
-            <div class="bg-beige-100 border-b border-beige-200 px-5 pt-2.5 flex items-center gap-2 shrink-0">
-                <button type="button" id="tab-btn-assign" onclick="switchTeacherTab('assign')"
-                    class="px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer">
-                    🔗 ① 수업 배정 및 학생 링크 생성
-                </button>
-                <button type="button" id="tab-btn-monitor" onclick="switchTeacherTab('monitor')"
-                    class="px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer">
-                    📊 ② 학생 해결과정 모니터링
-                </button>
-            </div>
-
-            <!-- 탭 1: 수업 배정 및 학생 링크 생성 -->
-            <div id="teacher-panel-assign" class="p-5 overflow-y-auto flex-1 flex flex-col gap-4">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-beige-50 border border-beige-200 rounded-2xl p-4 flex flex-col gap-3">
-                        <h4 class="text-base font-extrabold text-gray-800 flex items-center gap-1.5">
-                            <span>1️⃣ 수업 범위 지정</span>
-                        </h4>
-                        <div>
-                            <label class="block text-xs font-bold text-beige-800 mb-1">학급 / 수업명</label>
-                            <input id="assign-class-input" type="text" value="창의탐구반 1교시" oninput="updateGeneratedStudentUrl()"
-                                placeholder="예: 창의탐구반 1교시"
-                                class="w-full px-3 py-2 rounded-xl bg-white border border-beige-300 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800" />
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-beige-800 mb-1">수리 연구소 주제 선택</label>
-                            <select id="assign-topic-select" onchange="onAssignTopicChange()"
-                                class="w-full px-3 py-2 rounded-xl bg-white border border-beige-300 focus:border-lavender-500 focus:outline-none text-sm font-bold text-gray-800">
-                            </select>
-                        </div>
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="text-xs font-bold text-beige-800">허용할 단계 선택 (체크된 단계만 학생에게 노출)</label>
-                                <div class="flex items-center gap-1.5 text-[11px] font-bold">
-                                    <button type="button" onclick="toggleAllAssignLevels(true)" class="text-lavender-700 hover:underline cursor-pointer">전체 선택</button>
-                                    <span class="text-slate-300">|</span>
-                                    <button type="button" onclick="toggleAllAssignLevels(false)" class="text-slate-500 hover:underline cursor-pointer">전체 해제</button>
-                                </div>
-                            </div>
-                            <div id="assign-levels-box" class="grid grid-cols-1 gap-2 bg-white border border-beige-200 rounded-xl p-3"></div>
-                        </div>
-                    </div>
-
-                    <div class="bg-lavender-50/70 border border-lavender-200 rounded-2xl p-4 flex flex-col justify-between gap-3">
-                        <div class="flex flex-col gap-3">
-                            <div class="flex items-center justify-between">
-                                <h4 class="text-base font-extrabold text-gray-800">2️⃣ 구글 시트 연동 & 학생 링크</h4>
-                                <span id="assign-code-badge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-lavender-600 text-white">
-                                    수업코드 #MTH-1
-                                </span>
-                            </div>
-                            <div class="bg-white border border-lavender-200 rounded-xl p-2.5">
-                                <div class="flex items-center justify-between mb-1">
-                                    <label class="text-[11px] font-bold text-lavender-800">🌐 Google Apps Script 웹앱 URL (전체 시리즈 공통 적용)</label>
-                                    <span id="gas-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">미연결 (로컬 저장)</span>
-                                </div>
-                                <input id="assign-gas-url" type="url" oninput="onGasUrlInput(this.value)"
-                                    placeholder="https://script.google.com/macros/s/.../exec"
-                                    class="w-full px-2.5 py-1.5 rounded-lg bg-beige-50 border border-beige-300 focus:border-lavender-500 focus:outline-none text-xs font-mono text-slate-700" />
-                                <p class="text-[10px] text-beige-700 mt-1 leading-snug">
-                                    도형 탐험대·교무실과 동일한 Google Apps Script 웹앱 URL을 사용하면 전체 시리즈에 자동 반영됩니다.
-                                </p>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-lavender-800 mb-1">생성된 학생 전용 접속 URL</label>
-                                <textarea id="generated-student-url" rows="2" readonly
-                                    class="w-full p-2.5 rounded-xl bg-white border border-lavender-200 text-xs font-mono text-slate-700 focus:outline-none resize-none"></textarea>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                            <button type="button" onclick="copyGeneratedStudentUrl()"
-                                class="flex-1 py-2.5 px-4 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
-                                <span>📋</span> <span>학생 링크 복사</span>
-                            </button>
-                            <button type="button" onclick="previewStudentMode()"
-                                class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer">
-                                <span>🎒</span> <span>학생 화면 미리보기</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 하단 교사 보안(비밀번호 변경) 및 로컬 진도 관리 바 -->
-                <div class="bg-beige-50 border border-beige-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs font-extrabold text-gray-700">🔐 교사 비밀번호 변경 (전체 공통):</span>
-                        <input id="new-teacher-pwd-input" type="password" placeholder="새 비밀번호 (4자리 이상)"
-                            class="px-2.5 py-1.5 rounded-lg bg-white border border-beige-300 text-xs font-bold text-gray-800 w-40" />
-                        <button type="button" onclick="changeTeacherPassword()"
-                            class="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-900 text-white font-bold text-xs cursor-pointer">
-                            비밀번호 저장
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <button type="button" onclick="applyDemoProgress()"
-                            class="px-3 py-1.5 rounded-lg bg-lavender-100 hover:bg-lavender-200 text-lavender-800 font-bold text-xs cursor-pointer">
-                            ✨ 샘플 진도 채우기
-                        </button>
-                        <button type="button" onclick="resetAllProgress()"
-                            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs cursor-pointer">
-                            🔄 전체 진도 초기화
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 탭 2: 학생 해결과정 모니터링 -->
-            <div id="teacher-panel-monitor" class="hidden p-5 overflow-y-auto flex-1 flex flex-col gap-4">
-                <!-- 상단 요약 카드 -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div class="bg-beige-100 border border-beige-200 rounded-2xl p-3">
-                        <div class="text-xs font-bold text-beige-700">참여 학생 수</div>
-                        <div id="mon-stat-students" class="text-2xl font-extrabold text-gray-800 mt-0.5">0명</div>
-                    </div>
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
-                        <div class="text-xs font-bold text-emerald-700">완료된 문항 기록</div>
-                        <div id="mon-stat-completed" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0건 (0%)</div>
-                    </div>
-                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
-                        <div class="text-xs font-bold text-amber-700">현재 풀이 중</div>
-                        <div id="mon-stat-inprogress" class="text-2xl font-extrabold text-amber-700 mt-0.5">0건</div>
-                    </div>
-                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
-                        <div class="text-xs font-bold text-rose-700">🔴 도움 필요 (시도5+ / 힌트2+)</div>
-                        <div id="mon-stat-help" class="text-2xl font-extrabold text-rose-600 mt-0.5">0건</div>
-                    </div>
-                </div>
-
-                <!-- 필터 및 도구 바 -->
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-beige-50 border border-beige-200 rounded-2xl p-3">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select id="mon-filter-topic" onchange="renderMonitorDashboard()"
-                            class="px-2.5 py-1.5 rounded-xl bg-white border border-beige-300 text-xs font-bold text-gray-800">
-                            <option value="all">전체 주제</option>
-                        </select>
-                        <select id="mon-filter-status" onchange="renderMonitorDashboard()"
-                            class="px-2.5 py-1.5 rounded-xl bg-white border border-beige-300 text-xs font-bold text-gray-800">
-                            <option value="all">전체 상태</option>
-                            <option value="help">🔴 도움필요만</option>
-                            <option value="solving">🟡 풀이중만</option>
-                            <option value="done">🟢 완료만</option>
-                        </select>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" id="btn-sync-gas" onclick="syncMonitorLogsFromGas(true)"
-                            class="hidden px-3 py-1.5 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white font-bold text-xs transition active:scale-95 cursor-pointer">
-                            🔄 구글 시트 새로고침
-                        </button>
-                        <button type="button" onclick="generateSampleMonitorLogs()"
-                            class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-bold text-xs transition active:scale-95 cursor-pointer">
-                            🧪 샘플 학생 데이터 생성
-                        </button>
-                        <button type="button" onclick="exportMonitorLogsCsv()"
-                            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition active:scale-95 cursor-pointer">
-                            📥 CSV 엑셀 다운로드
-                        </button>
-                        <button type="button" onclick="clearMonitorLogs()"
-                            class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs transition active:scale-95 cursor-pointer">
-                            🗑️ 기록 초기화
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 풀이 과정 상세 테이블 -->
-                <div class="border border-beige-200 rounded-2xl overflow-x-auto bg-white">
-                    <table class="w-full text-left border-collapse text-xs">
-                        <thead>
-                            <tr class="bg-beige-100 border-b border-beige-200 text-beige-800 font-bold">
-                                <th class="py-2.5 px-3">상태</th>
-                                <th class="py-2.5 px-3">학번 · 이름</th>
-                                <th class="py-2.5 px-3">수업명</th>
-                                <th class="py-2.5 px-3">주제 · 단계 · 문항</th>
-                                <th class="py-2.5 px-3 text-center">시도/배치</th>
-                                <th class="py-2.5 px-3 text-center">다시하기</th>
-                                <th class="py-2.5 px-3 text-center">힌트</th>
-                                <th class="py-2.5 px-3 text-center">소요시간</th>
-                                <th class="py-2.5 px-3">최근 활동</th>
-                            </tr>
-                        </thead>
-                        <tbody id="mon-logs-tbody" class="divide-y divide-beige-100"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 하단 토스트 알림 -->
+    
     <div id="toastNotification" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-gray-800/95 text-white text-xs sm:text-sm font-semibold shadow-lg backdrop-blur-xs">
         알림 메시지
     </div>
@@ -1210,7 +926,7 @@
     0
    ],
    "HIDDEN_SUM",
-   "세 변을 더하면 꼭짓점만 두 번 세므로 꼭짓점의 합은 30 − 21 = 9입니다. 꼭짓점 1·5·3을 쓰면 1+4+5 = 5+2+3 = 3+6+1 = 10입니다."
+   "꼭대기부터 왼쪽 아래로 돌아가며 각 변을 더해요. 1+4+5 = 5+2+3 = 3+6+1 = 10. 세 변의 합이 모두 같으면 정답이에요."
   ],
   [
    6,
@@ -1232,7 +948,7 @@
     0
    ],
    "HIDDEN_SUM",
-   "세 변을 더하면 꼭짓점만 두 번 세므로 꼭짓점의 합은 33 − 21 = 12입니다. 꼭짓점 2·4·6을 쓰면 2+5+4 = 4+1+6 = 6+3+2 = 11입니다."
+   "꼭대기부터 왼쪽 아래로 돌아가며 각 변을 더해요. 2+5+4 = 4+1+6 = 6+3+2 = 11. 세 변의 합이 모두 같으면 정답이에요."
   ],
   [
    6,
@@ -1254,7 +970,7 @@
     0
    ],
    "HIDDEN_SUM",
-   "세 변을 더하면 꼭짓점만 두 번 세므로 꼭짓점의 합은 48 − 33 = 15입니다. 꼭짓점 3·5·7을 쓰면 3+8+5 = 5+4+7 = 7+6+3 = 16입니다."
+   "꼭대기부터 왼쪽 아래로 돌아가며 각 변을 더해요. 3+8+4 = 4+6+5 = 5+7+3 = 15. 또는 3+8+5 = 5+4+7 = 7+6+3 = 16. 세 변의 합이 모두 같으면 정답이에요."
   ]
  ],
  "3": [
@@ -1306,7 +1022,7 @@
     0
    ],
    "HIDDEN_SUM",
-   "세 변을 더하면 꼭짓점만 두 번 세므로 꼭짓점의 합은 57 − 39 = 18입니다. 꼭짓점 4·6·8을 쓰면 4+9+6 = 6+5+8 = 8+7+4 = 19입니다."
+   "꼭대기부터 왼쪽 아래로 돌아가며 각 변을 더해요. 4+9+5 = 5+7+6 = 6+8+4 = 18. 또는 4+9+6 = 6+5+8 = 8+7+4 = 19. 세 변의 합이 모두 같으면 정답이에요."
   ],
   [
    6,
@@ -1328,7 +1044,7 @@
     0
    ],
    "HIDDEN_SUM",
-   "세 변을 더하면 꼭짓점만 두 번 세므로 꼭짓점의 합은 66 − 45 = 21입니다. 꼭짓점 5·7·9을 쓰면 5+10+7 = 7+6+9 = 9+8+5 = 22입니다."
+   "꼭대기부터 왼쪽 아래로 돌아가며 각 변을 더해요. 5+10+6 = 6+8+7 = 7+9+5 = 21. 또는 5+10+7 = 7+6+9 = 9+8+5 = 22. 세 변의 합이 모두 같으면 정답이에요."
   ],
   [
    9,
@@ -2098,7 +1814,7 @@
             } else if (mode === "STEP_6") {
                 missionText = `규칙 수열 타일을 배치해 세 변의 합 ${targetSum} 만들기!`;
             } else if (mode === "HIDDEN_SUM") {
-                missionText = "숨은 목표 변의 합(?)을 추리해 세 변이 모두 같아지게 완성하기!";
+                missionText = "한 변의 합은 자유예요. 세 변의 합이 모두 같도록 타일을 놓아요!";
             } else if (mode === "M2_TRI") {
                 missionText = `창의 미션: 서로 다른 꼭짓점 조합으로 변의 합 ${targetSum} 2가지 찾기!`;
             }
@@ -2132,6 +1848,7 @@
             let count = 0;
 
             function checkPartial(pos) {
+                if (prob.hideTarget) return true;
                 if (n === 6) {
                     if (pos === 2) {
                         const s0 = board[0] + board[1] + board[2];
@@ -2157,7 +1874,7 @@
             function dfs(pos) {
                 if (count >= prob.requiredSolutions) return;
                 if (pos === n) {
-                    const allOk = sides.every(s => s.reduce((a, i) => a + board[i], 0) === prob.targetSum);
+                    const allOk = sides.every(s => s.reduce((a, i) => a + board[i], 0) === (prob.hideTarget ? sides[0].reduce((a,i) => a + board[i], 0) : prob.targetSum));
                     if (allOk) {
                         const vSig = vIdx.map(i => board[i]).sort((a, b) => a - b).join(",");
                         if (!vertexSigs.has(vSig)) {
@@ -2301,12 +2018,30 @@
             `;
         }
 
+        // 이전 6타일 문제의 부분 풀이가 새 9타일 문제에 합산되지 않도록 분리한다.
+        function triangleAttempts(key, prob) {
+            const id = prob.requiredSolutions === 2 && prob.nodeCount === 9 ? key + "-nine" : key;
+            const list = state.t7.savedSolutions[id] || (state.t7.savedSolutions[id] = []);
+            // 기존 9칸 문항의 타일이 같은 값만큼 커진 경우 저장한 꼭짓점도 함께 옮긴다.
+            const shift = {"3-11": 1, "3-12": 2, "3-13": 2, "3-14": 3}[key];
+            if (shift && id !== key && list.length) {
+                const expected = 3 * prob.targetSum - prob.tiles.reduce((a,b) => a+b, 0);
+                list.forEach((sig, i) => {
+                    const v = sig.split(",").map(Number);
+                    if (v.length === 3 && v.reduce((a,b) => a+b, 0) === expected - 3*shift)
+                        list[i] = v.map(x => x + shift).join(", ");
+                });
+            }
+            return list;
+        }
+
         function renderTopic7View() {
             const s = state.t7.stage;
             const idx = state.t7.index;
             const prob = getCurrentT7Problem();
             const key = `${s}-${idx}`;
-            const saved = state.t7.savedSolutions[key] || [];
+            const saved = triangleAttempts(key, prob);
+            const sumForSolution = sig => (prob.tiles.reduce((a,b) => a+b, 0) + sig.split(",").reduce((a,b) => a+Number(b), 0)) / 3;
             const t7Topic = topicsData[6];
 
             document.getElementById("t7SidebarStageCount").textContent = `${t7Topic.completed[s - 1]} / 12 완료`;
@@ -2337,7 +2072,7 @@
             document.getElementById("t7CanvasHeaderTitle").textContent = `${s}-${idx + 1}`;
             document.getElementById("t7CanvasStatusPill").textContent = `${prob.nodeCount}칸 마법삼각형`;
             document.getElementById("t7NodeCountBadge").textContent = `${prob.nodeCount}칸 배열`;
-            document.getElementById("t7TargetSumDisplay").textContent = prob.hideTarget && !state.t7.solvedMap[key] ? "?" : prob.targetSum;
+            document.getElementById("t7TargetSumDisplay").textContent = prob.hideTarget ? (saved.length ? sumForSolution(saved[saved.length - 1]) : "?") : prob.targetSum;
             document.getElementById("t7SelectedTileDisplay").textContent = state.t7.selectedTileVal !== null ? state.t7.selectedTileVal : "—";
             document.getElementById("t7MissionBadge").innerHTML = `<span>💡</span><span>${prob.missionText}</span>`;
             document.getElementById("t7HintText").textContent = prob.hint;
@@ -2350,7 +2085,9 @@
             document.getElementById("t7SideSumsBar").innerHTML = sides.map((indices, i) => {
                 const full = indices.every(ix => state.t7.board[ix] > 0);
                 const sum = indices.reduce((a, ix) => a + (state.t7.board[ix] || 0), 0);
-                const isMatch = full && sum === prob.targetSum;
+                const isMatch = full && (prob.hideTarget
+                    ? state.t7.board.every(v => v > 0) && sides.every(side => side.reduce((a,j) => a + state.t7.board[j], 0) === sum)
+                    : sum === prob.targetSum);
                 return `
                     <div class="rounded-2xl px-2.5 py-2 border text-center ${isMatch ? 'bg-emerald-50 border-emerald-400 text-emerald-800' : 'bg-white/95 border-beige-300 text-beige-800'}">
                         <div class="text-[10px] font-extrabold opacity-80">${sideNames[i]}</div>
@@ -2382,7 +2119,7 @@
                 : `<span class="text-xs font-semibold text-beige-600">빈 원이 모두 채워지면 [황금 삼각형 완성 확인하기]를 눌러 주세요!</span>`;
 
             document.getElementById("t7SavedSolutionsList").innerHTML = saved.length > 0
-                ? saved.map((sol, i) => `<div class="px-3 py-1.5 rounded-xl bg-white border border-lavender-200 font-mono">해답 ${i + 1}: 세 꼭짓점 {${sol}} (변의 합 ${prob.targetSum})</div>`).join("")
+                ? saved.map((sol, i) => `<div class="px-3 py-1.5 rounded-xl bg-white border border-lavender-200 font-mono">해답 ${i + 1}: 세 꼭짓점 {${sol}} (변의 합 ${sumForSolution(sol)})</div>`).join("")
                 : `<div class="text-xs text-gray-500">아직 완성된 황금 삼각형이 없습니다.</div>`;
         }
 
@@ -2390,7 +2127,9 @@
             const prob = getCurrentT7Problem();
             const banner = document.getElementById("t7FeedbackBanner");
 
-            if (state.t7.board.some(v => !v || v === 0)) {
+            if (state.t7.board.length !== prob.nodeCount ||
+                !prob.tiles.every(v => state.t7.board.includes(v)) ||
+                prob.clues.some((v,i) => v > 0 && state.t7.board[i] !== v)) {
                 banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
                 banner.textContent = "삼각형의 빈 원에 남은 숫자 타일을 모두 배치해 주세요!";
                 banner.classList.remove("hidden");
@@ -2399,7 +2138,7 @@
 
             const sides = getT7SideIndices(prob.nodeCount);
             const sums = sides.map(s => s.reduce((a, ix) => a + state.t7.board[ix], 0));
-            if (!(sums[0] === sums[1] && sums[1] === sums[2] && sums[0] === prob.targetSum)) {
+            if (!(sums[0] === sums[1] && sums[1] === sums[2] && (prob.hideTarget || sums[0] === prob.targetSum))) {
                 banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-rose-50 text-rose-700 border border-rose-200";
                 banner.textContent = `세 변의 합이 (${sums.join(", ")})이에요! 세 변 모두 ${prob.hideTarget ? '똑같은 수' : prob.targetSum}가 되도록 꼭짓점 숫자를 조정해 보세요!`;
                 banner.classList.remove("hidden");
@@ -2409,16 +2148,16 @@
             const key = `${state.t7.stage}-${state.t7.index}`;
             const vIdx = getT7VertexIndices(prob.nodeCount);
             const vertexSig = vIdx.map(i => state.t7.board[i]).sort((a, b) => a - b).join(", ");
-            if (!state.t7.savedSolutions[key]) state.t7.savedSolutions[key] = [];
-            if (state.t7.savedSolutions[key].includes(vertexSig)) {
+            const attempts = triangleAttempts(key, prob);
+            if (prob.requiredSolutions > 1 && attempts.includes(vertexSig)) {
                 banner.className = "mt-5 max-w-xl w-full px-5 py-3.5 rounded-full text-xs sm:text-sm font-extrabold text-center bg-amber-50 text-amber-800 border border-amber-300";
                 banner.textContent = "이미 찾은 꼭짓점 조합이에요! 다른 세 숫자를 꼭짓점에 놓아 두 번째 황금 삼각형을 만들어 보세요!";
                 banner.classList.remove("hidden");
                 return;
             }
 
-            state.t7.savedSolutions[key].push(vertexSig);
-            const foundCount = state.t7.savedSolutions[key].length;
+            if (!attempts.includes(vertexSig)) attempts.push(vertexSig);
+            const foundCount = attempts.length;
 
             if (foundCount >= prob.requiredSolutions) {
                 state.t7.solvedMap[key] = true;
@@ -2426,7 +2165,7 @@
                 saveStateToStorage();
                 renderTopic7View();
                 updateGlobalHeaderCounters();
-                openSuccessModal(`황금비율 마법삼각형 ${state.t7.stage}단계 ${state.t7.index + 1}번 문제를 완벽히 완성했어요!`, `세 변의 합 = ${prob.targetSum} · 꼭짓점 {${vertexSig}}`);
+                openSuccessModal(`황금비율 마법삼각형 ${state.t7.stage}단계 ${state.t7.index + 1}번 문제를 완벽히 완성했어요!`, `한 변의 합 = ${sums[0]} · 꼭짓점 {${vertexSig}}`);
             } else {
                 saveStateToStorage();
                 state.t7.board = [...prob.clues];
@@ -2487,714 +2226,14 @@
 
 
         /* =========================================================================
-         * 12. 교무실 비밀번호 인증 · 수업 배정 & 학생 링크 생성 · 모니터링 센터
+         * 자유탐구 기록
          * ========================================================================= */
-        const MATH_LOGS_STORAGE_KEY = 'math_lab_logs_v1';
-        const MATH_GAS_URL_STORAGE_KEY = 'math_lab_gas_url_v1';
-        const SHAPE_GAS_URL_STORAGE_KEY = 'shape_explorer_gas_url_v1';
-        const UNIFIED_TEACHER_PWD_KEY = 'thinking_series_teacher_pwd_v1';
-        const DEFAULT_TEACHER_PWD = '1234';
-
-        let pendingTeacherTab = 'assign';
-        let sessionConfig = {
-            isStudentMode: false,
-            isPreview: false,
-            className: '자유 탐구',
-            assignedTopicId: null, // 1..9
-            allowedStages: null,   // [1, 2, 3, 4] (1-based)
-            studentId: '',
-            studentName: '',
-            gasUrl: ''
-        };
-
-        let activeAttemptTracker = null;
-        let monitorPollTimer = null;
-        let monitorChannel = null;
-        try {
-            if (typeof BroadcastChannel !== 'undefined') {
-                monitorChannel = new BroadcastChannel('math_lab_monitor');
-                monitorChannel.onmessage = () => {
-                    const modal = document.getElementById('teacherModal');
-                    if (modal && !modal.classList.contains('hidden')) {
-                        renderMonitorDashboard();
-                    }
-                };
-            }
-        } catch (e) {}
-
-        function getTeacherPassword() {
-            try {
-                return localStorage.getItem(UNIFIED_TEACHER_PWD_KEY) || localStorage.getItem('math_lab_teacher_pwd_v1') || DEFAULT_TEACHER_PWD;
-            } catch (e) {
-                return DEFAULT_TEACHER_PWD;
-            }
-        }
-
-        function openTeacherModal(tabName = 'assign') {
-            pendingTeacherTab = tabName || 'assign';
-            const pwdModal = document.getElementById('teacher-pwd-modal');
-            const pwdInput = document.getElementById('teacher-pwd-input');
-            if (pwdModal && pwdInput) {
-                pwdInput.value = '';
-                pwdModal.classList.remove('hidden');
-                setTimeout(() => pwdInput.focus(), 50);
-            } else {
-                openTeacherModalDirectly(pendingTeacherTab);
-            }
-        }
-
-        function closeTeacherPwdModal() {
-            const pwdModal = document.getElementById('teacher-pwd-modal');
-            if (pwdModal) pwdModal.classList.add('hidden');
-        }
-
-        function submitTeacherPassword() {
-            const pwdInput = document.getElementById('teacher-pwd-input');
-            const entered = pwdInput ? pwdInput.value.trim() : '';
-            if (entered !== getTeacherPassword()) {
-                showToast('⚠️ 비밀번호가 일치하지 않습니다! (초기 비밀번호: 1234)');
-                if (pwdInput) { pwdInput.value = ''; pwdInput.focus(); }
-                return;
-            }
-            closeTeacherPwdModal();
-            openTeacherModalDirectly(pendingTeacherTab);
-        }
-
-        function changeTeacherPassword() {
-            const inp = document.getElementById('new-teacher-pwd-input');
-            const nextPwd = inp ? inp.value.trim() : '';
-            if (!nextPwd || nextPwd.length < 4) {
-                showToast('⚠️ 새 비밀번호를 4자리 이상 입력해 주세요!');
-                return;
-            }
-            try {
-                localStorage.setItem(UNIFIED_TEACHER_PWD_KEY, nextPwd);
-                localStorage.setItem('math_lab_teacher_pwd_v1', nextPwd);
-                localStorage.setItem('shape_explorer_teacher_pwd_v1', nextPwd);
-            } catch (e) {}
-            if (inp) inp.value = '';
-            showToast('🔐 교사 관리 비밀번호가 전체 시리즈에 공통 저장되었습니다!');
-        }
-
-        function openTeacherModalDirectly(tabName = 'assign') {
-            initTeacherModalSelectors();
-            document.getElementById('teacherModal').classList.remove('hidden');
-            switchTeacherTab(tabName);
-        }
-
-        function closeTeacherModal() {
-            document.getElementById('teacherModal').classList.add('hidden');
-            if (monitorPollTimer) {
-                clearInterval(monitorPollTimer);
-                monitorPollTimer = null;
-            }
-            renderTopicsGrid();
-        }
-
-        function loadMonitorLogs() {
-            try {
-                const raw = localStorage.getItem(MATH_LOGS_STORAGE_KEY);
-                return raw ? JSON.parse(raw) : [];
-            } catch (e) {
-                return [];
-            }
-        }
-
-        function saveMonitorLogs(logs) {
-            try {
-                localStorage.setItem(MATH_LOGS_STORAGE_KEY, JSON.stringify(logs));
-                if (monitorChannel) monitorChannel.postMessage({ type: 'logs_updated' });
-            } catch (e) {}
-        }
-
-        function getActiveGasUrl() {
-            if (sessionConfig.gasUrl) return sessionConfig.gasUrl;
-            try {
-                return localStorage.getItem(MATH_GAS_URL_STORAGE_KEY) || localStorage.getItem(SHAPE_GAS_URL_STORAGE_KEY) || '';
-            } catch (e) {
-                return '';
-            }
-        }
-
-        function sendRecordToGas(record) {
-            const url = getActiveGasUrl();
-            if (!url || !url.startsWith('http')) return;
-            fetch(url, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'upsert', record })
-            }).catch(() => {});
-        }
-
-        async function syncMonitorLogsFromGas(showFeedback = false) {
-            const url = getActiveGasUrl();
-            if (!url || !url.startsWith('http')) return;
-            try {
-                const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`);
-                const data = await res.json();
-                if (data && data.ok && Array.isArray(data.logs)) {
-                    const mathOnly = data.logs.filter(l => String(l.topicId).startsWith('math_'));
-                    saveMonitorLogs(mathOnly.length > 0 ? mathOnly : data.logs);
-                    renderMonitorDashboard();
-                    if (showFeedback) showToast(`🔄 구글 시트에서 최신 기록을 불러왔습니다.`);
-                }
-            } catch (e) {
-                if (showFeedback) showToast('⚠️ 구글 시트 연결을 확인해 주세요 (배포 권한: 모든 사용자).');
-            }
-        }
-
-        function formatNowTime() {
-            const d = new Date();
-            const hh = String(d.getHours()).padStart(2, '0');
-            const mm = String(d.getMinutes()).padStart(2, '0');
-            const ss = String(d.getSeconds()).padStart(2, '0');
-            return `${hh}:${mm}:${ss}`;
-        }
-
-        function startAttemptTracking(topicNum, stageNum, problemIdx) {
-            Journal.visit(stageNum-1,problemIdx); if(Journal.free) return;
-            const topicObj = topicsData.find(t => t.id === topicNum);
-            if (!topicObj) return;
-            const sId = sessionConfig.studentId || '자유연구';
-            const sName = sessionConfig.studentName || '체험학생';
-            const topicKey = `math_${topicNum}`;
-            const key = `${sId}_${sName}|${sessionConfig.className}|${topicKey}|${stageNum - 1}|${problemIdx}`;
-
-            const logs = loadMonitorLogs();
-            const existing = logs.find(item => item.key === key);
-
-            activeAttemptTracker = {
-                key,
-                studentId: sId,
-                studentName: sName,
-                className: sessionConfig.className || '자유 탐구',
-                topicId: topicKey,
-                topicTitle: topicObj.title,
-                levelIdx: stageNum - 1,
-                levelTitle: `${stageNum}단계`,
-                problemIdx: problemIdx,
-                problemNum: problemIdx + 1,
-                status: existing && existing.status === 'done' ? 'done' : 'solving',
-                attempts: existing ? existing.attempts : 0,
-                resets: existing ? existing.resets : 0,
-                hints: existing ? existing.hints : 0,
-                elapsedSec: existing ? existing.elapsedSec : 0,
-                startedAt: Date.now(),
-                updatedAt: formatNowTime()
-            };
-            persistCurrentAttempt();
-        }
-
-        function persistCurrentAttempt() {
-            if (!activeAttemptTracker) return;
-            const now = Date.now();
-            const deltaSec = Math.floor((now - activeAttemptTracker.startedAt) / 1000);
-            if (deltaSec > 0) {
-                activeAttemptTracker.elapsedSec += deltaSec;
-                activeAttemptTracker.startedAt = now;
-            }
-            activeAttemptTracker.updatedAt = formatNowTime();
-
-            if (activeAttemptTracker.status !== 'done') {
-                if (activeAttemptTracker.attempts >= 5 || activeAttemptTracker.hints >= 2) {
-                    activeAttemptTracker.status = 'help';
-                } else {
-                    activeAttemptTracker.status = 'solving';
-                }
-            }
-
-            const logs = loadMonitorLogs();
-            const idx = logs.findIndex(item => item.key === activeAttemptTracker.key);
-            const record = { ...activeAttemptTracker };
-            delete record.startedAt;
-
-            if (idx !== -1) logs[idx] = record;
-            else logs.unshift(record);
-            saveMonitorLogs(logs);
-            sendRecordToGas(record);
-        }
-
-        function recordTelemetryEvent(eventType) {
-  Journal.event(eventType);
-            if (!activeAttemptTracker) return;
-            if (eventType === 'attempt') activeAttemptTracker.attempts += 1;
-            else if (eventType === 'reset') activeAttemptTracker.resets += 1;
-            else if (eventType === 'hint') activeAttemptTracker.hints += 1;
-            else if (eventType === 'solved') {
-                activeAttemptTracker.attempts = Math.max(1, activeAttemptTracker.attempts + 1);
-                activeAttemptTracker.status = 'done';
-            }
-            persistCurrentAttempt();
-        }
-
-        setInterval(() => {
-            if (activeAttemptTracker && activeAttemptTracker.status !== 'done') {
-                persistCurrentAttempt();
-            }
-        }, 5000);
-
-        function initTeacherModalSelectors() {
-            const topicSel = document.getElementById('assign-topic-select');
-            const filterSel = document.getElementById('mon-filter-topic');
-            const gasInput = document.getElementById('assign-gas-url');
-            const playableTopics = topicsData.filter(t => t.id >= 1 && t.id <= 9);
-            if (topicSel && topicSel.options.length === 0) {
-                topicSel.innerHTML = playableTopics.map(t => `<option value="${t.id}">주제 ${t.id}. ${t.title}</option>`).join('');
-            }
-            if (filterSel && filterSel.options.length <= 1) {
-                filterSel.innerHTML = `<option value="all">전체 주제</option>` + playableTopics.map(t => `<option value="math_${t.id}">주제 ${t.id}. ${t.title}</option>`).join('');
-            }
-            if (gasInput) {
-                const savedUrl = getActiveGasUrl();
-                gasInput.value = savedUrl;
-                updateGasBadgeUI(savedUrl);
-            }
-            onAssignTopicChange();
-        }
-
-        function updateGasBadgeUI(url) {
-            const badge = document.getElementById('gas-status-badge');
-            const syncBtn = document.getElementById('btn-sync-gas');
-            const valid = url && url.startsWith('https://script.google.com/');
-            if (badge) {
-                badge.textContent = valid ? '🟢 시트 연동됨' : '미연결 (로컬 저장)';
-                badge.className = valid
-                    ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700'
-                    : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
-            }
-            if (syncBtn) {
-                if (valid) syncBtn.classList.remove('hidden');
-                else syncBtn.classList.add('hidden');
-            }
-        }
-
-        function onGasUrlInput(val) {
-            const trimmed = val.trim();
-            sessionConfig.gasUrl = trimmed;
-            try {
-                localStorage.setItem(MATH_GAS_URL_STORAGE_KEY, trimmed);
-                localStorage.setItem(SHAPE_GAS_URL_STORAGE_KEY, trimmed);
-            } catch (e) {}
-            updateGasBadgeUI(trimmed);
-            updateGeneratedStudentUrl();
-        }
-
-        function switchTeacherTab(tabName) {
-            const btnAssign = document.getElementById('tab-btn-assign');
-            const btnMonitor = document.getElementById('tab-btn-monitor');
-            const panelAssign = document.getElementById('teacher-panel-assign');
-            const panelMonitor = document.getElementById('teacher-panel-monitor');
-
-            if (monitorPollTimer) {
-                clearInterval(monitorPollTimer);
-                monitorPollTimer = null;
-            }
-
-            if (tabName === 'assign') {
-                btnAssign.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer';
-                btnMonitor.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer';
-                panelAssign.classList.remove('hidden');
-                panelMonitor.classList.add('hidden');
-                updateGeneratedStudentUrl();
-            } else {
-                btnMonitor.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-white text-lavender-700 border-beige-200 cursor-pointer';
-                btnAssign.className = 'px-4 py-2 rounded-t-xl font-extrabold text-sm sm:text-base border-t border-x transition bg-beige-200/70 text-beige-800 border-transparent hover:bg-white/60 cursor-pointer';
-                panelMonitor.classList.remove('hidden');
-                panelAssign.classList.add('hidden');
-                renderMonitorDashboard();
-                if (getActiveGasUrl()) {
-                    syncMonitorLogsFromGas(false);
-                    monitorPollTimer = setInterval(() => syncMonitorLogsFromGas(false), 6000);
-                }
-            }
-        }
-
-        function onAssignTopicChange() {
-            const box = document.getElementById('assign-levels-box');
-            if (!box) return;
-            box.innerHTML = STAGE_NAMES.map((name, idx) => `
-                <label class="flex items-center gap-2 p-2 rounded-lg border border-beige-200 hover:bg-lavender-50/70 cursor-pointer select-none">
-                    <input type="checkbox" value="${idx + 1}" checked onchange="updateGeneratedStudentUrl()"
-                        class="assign-level-chk w-4 h-4 accent-purple-600 rounded cursor-pointer" />
-                    <div class="text-xs">
-                        <div class="font-bold text-gray-800">${name}</div>
-                        <div class="text-[10px] text-beige-700">12문항 · 단계별 사고력 확장</div>
-                    </div>
-                </label>
-            `).join('');
-            updateGeneratedStudentUrl();
-        }
-
-        function toggleAllAssignLevels(checked) {
-            document.querySelectorAll('.assign-level-chk').forEach(chk => { chk.checked = checked; });
-            updateGeneratedStudentUrl();
-        }
-
-        function getSelectedAssignConfig() {
-            const className = document.getElementById('assign-class-input').value.trim() || '수리 연구소 수업';
-            const topicId = Number(document.getElementById('assign-topic-select').value) || 1;
-            const stages = Array.from(document.querySelectorAll('.assign-level-chk:checked')).map(el => Number(el.value));
-            return { className, topicId, stages };
-        }
-
-        function updateGeneratedStudentUrl() {
-            const { className, topicId, stages } = getSelectedAssignConfig();
-            const curUrl = window.location.href.split('?')[0].split('#')[0];
-            const baseUrl = curUrl.replace(/[^/]*$/, `topic${topicId}.html`);
-            const params = new URLSearchParams();
-            params.set('mode', 'student');
-            params.set('class', className);
-            params.set('topic', String(topicId));
-            params.set('levels', stages.length > 0 ? stages.join(',') : '1');
-
-            const gasUrl = getActiveGasUrl();
-            if (gasUrl && gasUrl.startsWith('http')) {
-                params.set('gas', gasUrl);
-            }
-
-            const fullUrl = `${baseUrl}?${params.toString()}`;
-            document.getElementById('generated-student-url').value = fullUrl;
-
-            const codeSteps = (stages.length > 0 ? stages.join('') : '1');
-            document.getElementById('assign-code-badge').textContent = `수업코드 #MTH${topicId}-${codeSteps}`;
-        }
-
-        function copyGeneratedStudentUrl() {
-            const { stages } = getSelectedAssignConfig();
-            if (stages.length === 0) {
-                showToast('⚠️ 최소 1개 이상의 단계를 선택해 주세요!');
-                return;
-            }
-            const textarea = document.getElementById('generated-student-url');
-            textarea.select();
-            textarea.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                showToast('📋 학생 전용 잠금 링크가 복사되었습니다! 학급 게시판에 붙여넣어 주세요.');
-            } catch (e) {
-                showToast('링크 창을 선택해 Ctrl+C로 복사해 주세요.');
-            }
-        }
-
-        function previewStudentMode() {
-            const { className, topicId, stages } = getSelectedAssignConfig();
-            if (stages.length === 0) {
-                showToast('⚠️ 미리보기할 단계를 최소 1개 선택해 주세요!');
-                return;
-            }
-            closeTeacherModal();
-            activateStudentMode({
-                className,
-                topicId,
-                allowedStages: stages,
-                isPreview: true
-            });
-        }
-
-        function exitStudentPreview() {
-            const savedGasUrl = getActiveGasUrl();
-            sessionConfig = {
-                isStudentMode: false,
-                isPreview: false,
-                className: '자유 탐구',
-                assignedTopicId: null,
-                allowedStages: null,
-                studentId: '',
-                studentName: '',
-                gasUrl: savedGasUrl
-            };
-            window.location.href = 'home.html';
-        }
-
-        function activateStudentMode({ className, topicId, allowedStages, isPreview, gasUrl }) {
-            const tNum = Number(topicId) || 1;
-            const topicObj = topicsData.find(t => t.id === tNum) || topicsData[0];
-            const validStages = Array.isArray(allowedStages) && allowedStages.length > 0 ? allowedStages : [1];
-
-            sessionConfig = {
-                isStudentMode: true,
-                isPreview: !!isPreview,
-                className: className || '수리 연구소 수업',
-                assignedTopicId: topicObj.id,
-                allowedStages: validStages,
-                studentId: '',
-                studentName: '',
-                gasUrl: gasUrl || getActiveGasUrl()
-            };
-
-            const btnTeacher = document.getElementById('btn-teacher-center');
-            if (btnTeacher) btnTeacher.classList.add('hidden');
-            document.querySelectorAll('button[onclick="navigateToHome()"]').forEach(b => b.classList.add('hidden'));
-
-            const exitBtn = document.getElementById('btn-exit-preview');
-            if (exitBtn) {
-                if (isPreview) exitBtn.classList.remove('hidden');
-                else exitBtn.classList.add('hidden');
-            }
-
-            const levelNames = validStages.map(st => `${st}단계`).join(', ');
-            document.getElementById('entry-class-badge').textContent = sessionConfig.className;
-            document.getElementById('entry-assigned-summary').textContent = `${topicObj.title} (${levelNames})`;
-
-            if (isPreview) {
-                document.getElementById('student-id-input').value = '미리보기';
-                document.getElementById('student-name-input').value = '테스트학생';
-            }
-            document.getElementById('student-entry-modal').classList.remove('hidden');
-            updateGlobalHeaderCounters();
-        }
-
-        function submitStudentEntry() {
-            const sId = document.getElementById('student-id-input').value.trim();
-            const sName = document.getElementById('student-name-input').value.trim();
-            if (!sId || !sName) {
-                showToast('학번과 이름을 모두 입력해 주세요!');
-                return;
-            }
-            sessionConfig.studentId = sId;
-            sessionConfig.studentName = sName;
-
-            const badge = document.getElementById('student-profile-badge');
-            if (badge) {
-                badge.textContent = `🎒 ${sId} ${sName}`;
-                badge.classList.remove('hidden');
-            }
-
-            document.getElementById('student-entry-modal').classList.add('hidden');
-
-            const targetFile = `topic${sessionConfig.assignedTopicId}.html`;
-            const curFile = window.location.pathname.split('/').pop();
-            if (curFile !== targetFile) {
-                const params = new URLSearchParams();
-                params.set('mode', 'student');
-                params.set('class', sessionConfig.className);
-                params.set('topic', String(sessionConfig.assignedTopicId));
-                params.set('levels', sessionConfig.allowedStages.join(','));
-                params.set('sid', sessionConfig.studentId);
-                params.set('sname', sessionConfig.studentName);
-                if (sessionConfig.isPreview) params.set('preview', '1');
-                if (sessionConfig.gasUrl) params.set('gas', sessionConfig.gasUrl);
-                window.location.href = `${targetFile}?${params.toString()}`;
-            } else {
-                const firstStage = sessionConfig.allowedStages[0] || 1;
-                const fn = window[`selectT${sessionConfig.assignedTopicId}Problem`];
-                if (typeof fn === 'function') fn(firstStage, 0);
-            }
-        }
-
-        function renderMonitorDashboard() {
-            const logs = loadMonitorLogs();
-            const filterTopic = document.getElementById('mon-filter-topic').value;
-            const filterStatus = document.getElementById('mon-filter-status').value;
-
-            const uniqueStudents = new Set(logs.map(l => `${l.studentId}_${l.studentName}`));
-            const totalDone = logs.filter(l => l.status === 'done').length;
-            const totalSolving = logs.filter(l => l.status === 'solving').length;
-            const totalHelp = logs.filter(l => l.status === 'help').length;
-            const rate = logs.length > 0 ? Math.round((totalDone / logs.length) * 100) : 0;
-
-            document.getElementById('mon-stat-students').textContent = `${uniqueStudents.size}명`;
-            document.getElementById('mon-stat-completed').textContent = `${totalDone}건 (${rate}%)`;
-            document.getElementById('mon-stat-inprogress').textContent = `${totalSolving}건`;
-            document.getElementById('mon-stat-help').textContent = `${totalHelp}건`;
-
-            const filtered = logs.filter(item => {
-                if (filterTopic !== 'all' && item.topicId !== filterTopic) return false;
-                if (filterStatus !== 'all' && item.status !== filterStatus) return false;
-                return true;
-            });
-
-            const tbody = document.getElementById('mon-logs-tbody');
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="py-8 text-center text-beige-700 font-medium">
-                    아직 기록된 학생 풀이 데이터가 없습니다. 학생 화면에서 문제를 풀거나 상단의 <strong>[🧪 샘플 학생 데이터 생성]</strong> 버튼을 눌러보세요!
-                </td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(item => {
-                let statusBadge = '';
-                if (item.status === 'done') {
-                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">🟢 완료</span>`;
-                } else if (item.status === 'help') {
-                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold animate-pulse">🔴 도움필요</span>`;
-                } else {
-                    statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">🟡 풀이중</span>`;
-                }
-
-                const min = Math.floor((item.elapsedSec || 0) / 60);
-                const sec = (item.elapsedSec || 0) % 60;
-                const timeText = min > 0 ? `${min}분 ${sec}초` : `${sec}초`;
-
-                return `<tr class="hover:bg-beige-50/70 ${item.status === 'help' ? 'bg-rose-50/35' : ''}">
-                    <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
-                    <td class="py-2.5 px-3 font-bold text-gray-800 whitespace-nowrap">${item.studentId} ${item.studentName}</td>
-                    <td class="py-2.5 px-3 text-beige-800 whitespace-nowrap">${item.className}</td>
-                    <td class="py-2.5 px-3 font-bold text-gray-800 whitespace-nowrap">${item.topicTitle} · ${item.levelTitle} · ${item.problemNum}번</td>
-                    <td class="py-2.5 px-3 text-center font-bold ${item.attempts >= 5 ? 'text-rose-600' : 'text-gray-800'}">${item.attempts}회</td>
-                    <td class="py-2.5 px-3 text-center text-beige-700">${item.resets}회</td>
-                    <td class="py-2.5 px-3 text-center font-bold ${item.hints >= 2 ? 'text-amber-700' : 'text-beige-700'}">${item.hints}회</td>
-                    <td class="py-2.5 px-3 text-center text-beige-700 whitespace-nowrap">${timeText}</td>
-                    <td class="py-2.5 px-3 text-beige-600 whitespace-nowrap">${item.updatedAt || '-'}</td>
-                </tr>`;
-            }).join('');
-        }
-
-        function generateSampleMonitorLogs() {
-            const samples = [
-                { key: '2반 1번_강서준|창의탐구반 1교시|math_1|0|0', studentId: '2반 1번', studentName: '강서준', className: '창의탐구반 1교시', topicId: 'math_1', topicTitle: '고장 난 계산기', levelIdx: 0, levelTitle: '1단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 2, resets: 0, hints: 0, elapsedSec: 38, updatedAt: formatNowTime() },
-                { key: '2반 4번_김지아|창의탐구반 1교시|math_1|0|2', studentId: '2반 4번', studentName: '김지아', className: '창의탐구반 1교시', topicId: 'math_1', topicTitle: '고장 난 계산기', levelIdx: 0, levelTitle: '1단계', problemIdx: 2, problemNum: 3, status: 'help', attempts: 7, resets: 2, hints: 2, elapsedSec: 142, updatedAt: formatNowTime() },
-                { key: '2반 7번_박도윤|창의탐구반 1교시|math_3|1|0', studentId: '2반 7번', studentName: '박도윤', className: '창의탐구반 1교시', topicId: 'math_3', topicTitle: '반쪽 피자 조각 가게', levelIdx: 1, levelTitle: '2단계', problemIdx: 0, problemNum: 1, status: 'done', attempts: 3, resets: 1, hints: 0, elapsedSec: 54, updatedAt: formatNowTime() },
-                { key: '2반 11번_이수빈|창의탐구반 1교시|math_6|0|4', studentId: '2반 11번', studentName: '이수빈', className: '창의탐구반 1교시', topicId: 'math_6', topicTitle: '수수께끼 블록 저울', levelIdx: 0, levelTitle: '1단계', problemIdx: 4, problemNum: 5, status: 'solving', attempts: 3, resets: 0, hints: 1, elapsedSec: 49, updatedAt: formatNowTime() },
-                { key: '2반 15번_최하은|창의탐구반 1교시|math_9|0|1', studentId: '2반 15번', studentName: '최하은', className: '창의탐구반 1교시', topicId: 'math_9', topicTitle: '가나다 판별기', levelIdx: 0, levelTitle: '1단계', problemIdx: 1, problemNum: 2, status: 'done', attempts: 1, resets: 0, hints: 0, elapsedSec: 29, updatedAt: formatNowTime() }
-            ];
-            const existing = loadMonitorLogs();
-            const map = new Map(existing.map(item => [item.key, item]));
-            samples.forEach(s => map.set(s.key, s));
-            saveMonitorLogs(Array.from(map.values()));
-            renderMonitorDashboard();
-            showToast('🧪 5명의 샘플 학생 해결 과정 데이터가 추가되었습니다.');
-        }
-
-        function exportMonitorLogsCsv() {
-            const logs = loadMonitorLogs();
-            if (logs.length === 0) {
-                showToast('다운로드할 풀이 기록이 없습니다.');
-                return;
-            }
-            const header = ['상태', '학번', '이름', '수업명', '주제', '단계', '문항번호', '시도횟수', '다시하기횟수', '힌트사용횟수', '소요시간(초)', '최근활동시각'];
-            const statusMap = { done: '완료', solving: '풀이중', help: '도움필요' };
-            const rows = logs.map(l => [
-                statusMap[l.status] || l.status,
-                `"${l.studentId}"`,
-                `"${l.studentName}"`,
-                `"${l.className}"`,
-                `"${l.topicTitle}"`,
-                `"${l.levelTitle}"`,
-                l.problemNum,
-                l.attempts,
-                l.resets,
-                l.hints,
-                l.elapsedSec,
-                `"${l.updatedAt}"`
-            ].join(','));
-
-            const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `수리연구소_해결과정_${new Date().toISOString().slice(0, 10)}.csv`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            showToast('📥 CSV 파일 다운로드가 시작되었습니다.');
-        }
-
-        function clearMonitorLogs() {
-            saveMonitorLogs([]);
-            const url = getActiveGasUrl();
-            if (url && url.startsWith('http')) {
-                fetch(url, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'clear' })
-                }).catch(() => {});
-            }
-            renderMonitorDashboard();
-            showToast('🗑️ 모니터링 기록이 초기화되었습니다.');
-        }
-
-        function applyDemoProgress() {
-            topicsData[0].completed = [12, 8, 3, 0];
-            topicsData[1].completed = [12, 6, 2];
-            topicsData[2].completed = [10, 5, 1];
-            topicsData[3].completed = [9, 4, 1];
-            topicsData[4].completed = [7, 3, 1];
-            topicsData[5].completed = [6, 3, 1];
-            topicsData[6].completed = [5, 2, 1];
-            topicsData[7].completed = [4, 2, 1];
-            topicsData[8].completed = [4, 2, 1];
-            saveStateToStorage();
-            renderTeacherModal();
-            renderTopicsGrid();
-            showToast("시연용 샘플 진행도를 채웠습니다!");
-        }
-
-        function resetAllProgress() {
-            topicsData.forEach(t => (t.completed = [0, 0, 0, 0]));
-            state.t1.savedSolutions = {}; state.t1.solvedMap = {};
-            state.t2.savedPaths = {}; state.t2.solvedMap = {};
-            state.t3.savedRecipes = {}; state.t3.solvedMap = {};
-            state.t4.savedSolutions = {}; state.t4.solvedMap = {};
-            state.t5.savedRules = {}; state.t5.solvedMap = {};
-            state.t6.savedCombos = {}; state.t6.solvedMap = {};
-            state.t7.savedSolutions = {}; state.t7.solvedMap = {};
-            state.t8.savedSolutions = {}; state.t8.solvedMap = {};
-            state.t9.savedDesigns = {}; state.t9.solvedMap = {};
-            saveStateToStorage();
-            renderTeacherModal();
-            renderTopicsGrid();
-            showToast("전체 진행 기록을 0 / 576으로 초기화했습니다.");
-        }
-
+        const sessionConfig={isStudentMode:false,isPreview:false,allowedStages:null};
+        function startAttemptTracking(topicNum,stageNum,problemIdx){Journal.visit(stageNum-1,problemIdx)}
+        function recordTelemetryEvent(eventType){Journal.event(eventType)}
         window.addEventListener("DOMContentLoaded", () => {
             loadStateFromStorage();
             state.currentTopicId = 7;
-            const params = new URLSearchParams(window.location.search);
-            if (params.get("mode") === "student") {
-                const className = params.get("class") || "수리 연구소 수업";
-                const gasParam = params.get("gas") || "";
-                const levelsRaw = params.get("levels");
-                const allowedStages = levelsRaw
-                    ? levelsRaw.split(",").map(v => Number(v)).filter(n => n >= 1 && n <= 4)
-                    : [1];
-                const isPreview = params.get("preview") === "1";
-                const sid = params.get("sid") || "";
-                const sname = params.get("sname") || "";
-
-                if (sid && sname) {
-                    sessionConfig = {
-                        isStudentMode: true,
-                        isPreview,
-                        className,
-                        assignedTopicId: 7,
-                        allowedStages: allowedStages.length > 0 ? allowedStages : [1],
-                        studentId: sid,
-                        studentName: sname,
-                        gasUrl: gasParam || getActiveGasUrl()
-                    };
-                    const btnT = document.getElementById("btn-teacher-center");
-                    if (btnT) btnT.classList.add("hidden");
-                    document.querySelectorAll('button[onclick="navigateToHome()"]').forEach(b => b.classList.add("hidden"));
-                    if (isPreview) document.getElementById("btn-exit-preview").classList.remove("hidden");
-                    const badge = document.getElementById("student-profile-badge");
-                    if (badge) {
-                        badge.textContent = `🎒 ${sid} ${sname}`;
-                        badge.classList.remove("hidden");
-                    }
-                    updateGlobalHeaderCounters();
-                    selectT7Problem(sessionConfig.allowedStages[0], 0);
-                } else {
-                    activateStudentMode({
-                        className,
-                        topicId: 7,
-                        allowedStages: allowedStages.length > 0 ? allowedStages : [1],
-                        isPreview,
-                        gasUrl: gasParam
-                    });
-                }
-                return;
-            }
-            const topic = topicsData.find(t => t.id === 7);
-            if (topic && topic.locked) {
-                showToast("선생님이 현재 잠금 설정한 주제입니다. 홈으로 이동합니다.");
-                setTimeout(() => { window.location.href = "home.html"; }, 1200);
-                return;
-            }
             updateGlobalHeaderCounters();
             selectT7Problem(state.t7.stage, state.t7.index);
         });
