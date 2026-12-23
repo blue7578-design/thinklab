@@ -519,12 +519,9 @@ function injectCommonLayout() {
 
           <!-- 하단 컴팩트 탐정 추리 포인트 (리마인더) -->
           <div class="mt-3 pt-2.5 border-t border-[#F3EFE6]">
-            <div class="logic-tip-card rounded-xl bg-[#F4F9F7] border border-[#D5EBE4] px-2.5 py-2">
-              <img class="logic-tip-art" src="./logic-hero.png" alt="다락방 탐정 사무소 그림" loading="lazy">
-              <div class="logic-tip-copy">
-                <div class="text-[11px] font-extrabold text-[#0F766E] mb-0.5">💡 탐정 추리 포인트</div>
-                <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
-              </div>
+            <div class="rounded-xl px-2.5 py-2">
+              <div class="text-[11px] font-extrabold mb-0.5">💡 탐정 추리 포인트</div>
+              <p id="wsTopicTip" class="text-[11px] text-[#52606D] leading-snug"></p>
             </div>
           </div>
         </aside>

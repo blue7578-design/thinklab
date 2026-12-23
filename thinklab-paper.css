@@ -8,13 +8,13 @@
  --tl-text:ThinkText,Pretendard,'Noto Sans KR',sans-serif;
  --tl-title:ThinkTitle,var(--tl-text);
  --tl-line:#ddd6c6;--tl-paper:#fffdf6;--tl-shadow:0 3px 12px #60421b0d;
- --tl-ink:#405b3d;--tl-tint:#e5eedf;--tl-art:url('images/card-shape.png');
+ --tl-ink:#405b3d;--tl-tint:#e5eedf;--tl-art:url('images/treehouse.webp');--tl-art-y:38%;
 }
 body:has(#lab-common-sidebar),html[data-atlas=math]{
- --tl-ink:#815123;--tl-tint:#f5e8cc;--tl-art:url('images/card-math.png');
+ --tl-ink:#815123;--tl-tint:#f5e8cc;--tl-art:url('images/clock.webp');--tl-art-y:33%;
 }
 body:has(#wsStageButtons),html[data-atlas=logic]{
- --tl-ink:#3d5d76;--tl-tint:#e0ebf2;--tl-art:url('images/card-logic.png');
+ --tl-ink:#3d5d76;--tl-tint:#e0ebf2;--tl-art:url('images/attic.webp');--tl-art-y:66%;
 }
 html body,body .hub,html[data-atlas] #atlas,body :is(button,input,textarea,select),body .font-jua{
  font-family:var(--tl-text)!important;
@@ -113,7 +113,7 @@ body :is(#shape-sidebar,#workspaceView aside,#lab-common-sidebar) :is(div:has(>#
  }
  body :is(#shape-sidebar,#workspaceView aside,#lab-common-sidebar)>div:has(#wsTopicTip,.compact-tip-box)::before{
    content:"";flex:1 1 0;max-height:clamp(80px,15vh,150px);margin-bottom:-1px;display:block;
-   border-radius:12px 12px 0 0;background:var(--tl-art) center 43%/cover no-repeat;
+   border-radius:12px 12px 0 0;background:var(--tl-art) center var(--tl-art-y,43%)/cover no-repeat;
    mask-image:linear-gradient(black 60%,transparent);
  }
  body #shape-sidebar #wsTopicTip{display:block;word-break:keep-all}
