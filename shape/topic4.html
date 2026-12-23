@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
     <script defer src="../tablet-board.js"></script>
-<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script></head>
+<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script><style>.hidden{display:none!important}</style></head>
 <body>
     <script src="./catalog.js"></script>
     <script src="./common.js"></script>
@@ -134,6 +134,7 @@
 
         function getCustomProblemMission(lIdx, pIdx) {
             const lvl = VERIFIED_PENTO_LEVELS[lIdx], prob = lvl.problems[pIdx];
+            if (prob.isTriple) return '판마다 두 조각으로 채워요. 같은 짝은 순서를 바꿔도 한 가지예요.';
             const baseMission = TOPICS_META.find(t => t.key === 'pentomino').stages[lIdx].mission;
             return prob && prob.label ? `${baseMission} — [목표 모양: ${prob.label}]` : baseMission;
         }
@@ -237,6 +238,10 @@
             const wrapper = document.getElementById('puzzle-board-wrapper'), status = document.getElementById('status-banner');
             const maxX = Math.max(...prob.target.map(c => c[0])), maxY = Math.max(...prob.target.map(c => c[1]));
             const sz = prob.isTriple ? (window.innerWidth < 768 ? 36 : 45) : (maxX >= 8 || maxY >= 6 ? 48 : 58);
+            const pairs = prob.isTriple ? pentoState.placedBoards.map(list =>
+                list.length === 2 ? list.map(p => p.pieceId).sort().join('+') : '') : [];
+            const unique = new Set(pairs.filter(Boolean));
+            const repeated = i => pairs[i] && pairs.indexOf(pairs[i]) !== i;
             function buildBoard(boardIdx, placedList, titleText) {
                 const placedMap = new Map();
                 placedList.forEach(p => p.cells.forEach(([dx, dy]) => placedMap.set(`${p.ax + dx},${p.ay + dy}`, p.pieceId)));
@@ -246,13 +251,13 @@
                     return `<div onclick="handlePentoSlotClick(${x}, ${y}, ${boardIdx})" data-side="${boardIdx}" data-coord="${key}" class="target-slot absolute cursor-pointer hover:bg-[#FFF0E5]/70" style="left:${x*sz+5}px; top:${y*sz+5}px; width:${sz-1}px; height:${sz-1}px;"></div>`;
                 }).join('');
                 if (prob.isTriple) {
-                    const done = placedList.length === 2, pairLabel = placedList.length > 0 ? placedList.map(p => p.pieceId).join(' + ') : '2조각 선택';
+                    const done = placedList.length === 2 && !repeated(boardIdx), pairLabel = repeated(boardIdx) ? "같은 짝" : placedList.length > 0 ? placedList.map(p => p.pieceId).join(' + ') : '2조각 선택';
                     return `<div class="bg-white border-2 ${done ? 'border-emerald-400' : 'border-[#FCD9BD]'} rounded-2xl p-2 flex flex-col items-center shadow-2xs"><div class="w-full flex items-center justify-between gap-2 mb-1 px-1"><span class="text-xs font-black ${done ? 'text-emerald-700' : 'text-[#C2410C]'}">${titleText}</span><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-[#FFF0E5] text-[#C2410C]'}">${pairLabel}</span></div><div class="relative bg-[#F7F3EA]/90 border border-[#E5DEC9] rounded-xl" style="width:${(maxX+1)*sz+12}px; height:${(maxY+1)*sz+12}px;">${slots}</div></div>`;
                 }
                 return `<div id="main-puzzle-board" class="relative bg-[#F7F3EA]/90 border border-[#E5DEC9] rounded-2xl shadow-inner" style="width:${(maxX+1)*sz+12}px; height:${(maxY+1)*sz+12}px;">${slots}</div>`;
             }
             if (prob.isTriple) {
-                status.textContent = '같은 도형을 서로 다른 2조각 조합 3가지로 각각 채워보세요!';
+                status.textContent = `서로 다른 짝 ${unique.size} / 3 · ` + (pairs.some((_,i)=>repeated(i)) ? '같은 짝이 있어요. 한 조각을 눌러 바꿔 보세요.' : unique.size === 3 ? '세 가지 방법 완성!' : '다른 판에서는 같은 조각을 다시 써도 돼요.');
                 wrapper.innerHTML = buildBoard(0, pentoState.placedBoards[0], '방법 ①') + buildBoard(1, pentoState.placedBoards[1], '방법 ②') + buildBoard(2, pentoState.placedBoards[2], '방법 ③');
             } else {
                 status.textContent = `배치됨: ${pentoState.placedPieces.length} / ${prob.requiredCount}조각`;
@@ -265,7 +270,6 @@
             if (e.button !== undefined && e.button !== 0) return;
             const prob = VERIFIED_PENTO_LEVELS[pentoState.levelIdx].problems[pentoState.problemIdx];
             if (!prob.isTriple && pentoState.placedPieces.some(p => p.pieceId === pid)) return;
-            pentoState.selectedPieceId = pid;
             const pp = PENTO_PIECES[pid], cells = pentoState.pieceOrientations[pid] || pp.cells, cw = 42, ch = 42;
             const maxX = Math.max(...cells.map(c => c[0])), maxY = Math.max(...cells.map(c => c[1])), ghost = document.getElementById('drag-ghost');
             ghost.style.width = `${(maxX + 1) * cw}px`; ghost.style.height = `${(maxY + 1) * ch}px`;
@@ -273,10 +277,16 @@
             const anchor = cells[0];
             dragContext = { key: pid, cells, offsetX: (anchor[0] + 0.5) * cw, offsetY: (anchor[1] + 0.5) * ch, startX: e.clientX, startY: e.clientY, moved: false, hoverSlot: null };
         }
+        window.addEventListener('pointercancel', () => {
+            if (!dragContext) return;
+            dragContext = null;
+            document.getElementById('drag-ghost').style.display = 'none';
+            renderAllGameUI();
+        });
         window.addEventListener('pointermove', (e) => {
             if (!dragContext) return;
             if (Math.hypot(e.clientX - dragContext.startX, e.clientY - dragContext.startY) < 5 && !dragContext.moved) return;
-            if (!dragContext.moved) { dragContext.moved = true; renderAllGameUI(); }
+            if (!dragContext.moved) { dragContext.moved = true; pentoState.selectedPieceId = dragContext.key; renderAllGameUI(); }
             const ghost = document.getElementById('drag-ghost'); ghost.style.display = 'block'; ghost.style.left = `${e.clientX - dragContext.offsetX}px`; ghost.style.top = `${e.clientY - dragContext.offsetY}px`;
             document.querySelectorAll('.target-slot').forEach(el => el.classList.remove('preview-valid', 'preview-invalid'));
             ghost.style.display = 'none'; const under = document.elementFromPoint(e.clientX, e.clientY); ghost.style.display = 'block';

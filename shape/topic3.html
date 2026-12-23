@@ -8,7 +8,11 @@
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
     <script defer src="../tablet-board.js"></script>
-<script src="../journal.js"></script><script src="../awards/main.js"></script></head>
+<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script><style>.hidden{display:none!important}</style><style>
+#pieces-tray .used-piece {position:relative;opacity:1;background:#edf3ed;border-color:#67836f}
+#pieces-tray .used-piece > div {opacity:.25}
+#pieces-tray .used-piece::after {content:"✓ 사용";position:absolute;color:#245438;font-size:12px;font-weight:800;background:#f4fff4e8;border-radius:6px;padding:2px;pointer-events:none}
+</style></head>
 <body>
     <script src="./catalog.js"></script>
     <script src="./common.js"></script>
@@ -153,36 +157,24 @@
         function rotateSelectedPiece() { if (tetroState.selectedSlotIdx === null) return; const s = tetroState.selectedSlotIdx; tetroState.pieceOrientations[s] = rotateTetro90(tetroState.pieceOrientations[s]); renderAllGameUI(); }
         function flipSelectedPiece(dir) { if (tetroState.selectedSlotIdx === null) return; const s = tetroState.selectedSlotIdx; tetroState.pieceOrientations[s] = flipTetro(tetroState.pieceOrientations[s], dir); renderAllGameUI(); }
         function resetCurrentBoard() { recordTelemetryEvent('reset'); tetroState.placedPieces = []; tetroState.selectedSlotIdx = null; renderAllGameUI(); }
-        function showHint() {
-            recordTelemetryEvent('hint');
-            const prob = VERIFIED_TETRO_LEVELS[tetroState.levelIdx].problems[tetroState.problemIdx];
-            const nextSol = prob.solution.find(s => !tetroState.placedPieces.some(p => p.pieceId === s.pieceId && p.ax === s.ax && p.ay === s.ay));
-            if (!nextSol) return;
-            const slotIdx = prob.pieces.findIndex((pid, i) => pid === nextSol.pieceId && !tetroState.placedPieces.some(p => p.slotIdx === i));
-            if (slotIdx !== -1) {
-                tetroState.pieceOrientations[slotIdx] = nextSol.cells; tetroState.selectedSlotIdx = slotIdx; renderAllGameUI();
-                const keySet = new Set(nextSol.cells.map(([dx, dy]) => `${nextSol.ax + dx},${nextSol.ay + dy}`));
-                document.querySelectorAll('.target-slot[data-coord]').forEach(el => { if (keySet.has(el.dataset.coord)) el.classList.add('hint-glow'); });
-                showToast('💡 노란색 점선 위치에 선택한 조각을 놓아보세요!');
-            }
-        }
+        function showHint() { Study.toggle(); }
         function renderAllGameUI() {
             renderLevelAndProblemTabs();
             const lvl = VERIFIED_TETRO_LEVELS[tetroState.levelIdx], prob = lvl.problems[tetroState.problemIdx];
-            document.getElementById('level-rule-badge').textContent = lvl.ruleBadge;
+            document.getElementById('level-rule-badge').textContent = tetroState.levelIdx === 3 ? prob.requiredCount + '조각 모두 사용' : lvl.ruleBadge;
             const hasSel = tetroState.selectedSlotIdx !== null;
             ['btn-rotate-cw', 'btn-flip-h', 'btn-flip-v'].forEach(id => { const b = document.getElementById(id); b.classList.remove('hidden'); b.classList.add('inline-flex'); b.disabled = !hasSel; });
-            document.getElementById('tray-instruction').textContent = prob.requiredCount < prob.pieces.length ? `5개 중 ${prob.requiredCount}개` : `주어진 ${prob.pieces.length}조각`;
+            document.getElementById('tray-instruction').textContent = prob.requiredCount < prob.pieces.length ? `${prob.pieces.length}개 중 ${prob.requiredCount}개` : `주어진 ${prob.pieces.length}조각`;
             const tSz = prob.pieces.length >= 8 ? 11 : 13;
             document.getElementById('pieces-tray').innerHTML = prob.pieces.map((pid, slotIdx) => {
                 const p = TETRO_PIECES[pid], cells = tetroState.pieceOrientations[slotIdx] || p.cells;
                 const isUsed = tetroState.placedPieces.some(pl => pl.slotIdx === slotIdx), isSel = tetroState.selectedSlotIdx === slotIdx;
                 const maxX = Math.max(...cells.map(c => c[0])), maxY = Math.max(...cells.map(c => c[1]));
                 const cellsHtml = cells.map(([x, y]) => `<div class="tetro-cell absolute" style="left:${x*tSz+1}px; top:${y*tSz+1}px; width:${tSz-1}px; height:${tSz-1}px; background:${p.fill}; border-color:${p.border};"></div>`).join('');
-                return `<div onclick="selectTetroSlot(${slotIdx})" onpointerdown="startDrag(event, ${slotIdx})" class="piece-card bg-white border-2 border-[#FCD9BD] rounded-xl px-2 py-1 flex items-center justify-center cursor-grab active:cursor-grabbing ${isUsed ? 'used-piece' : ''} ${isSel ? 'selected-piece' : ''}"><div class="relative pointer-events-none" style="width:${(maxX+1)*tSz+2}px; height:${(maxY+1)*tSz+2}px;">${cellsHtml}</div></div>`;
+                return `<div aria-label="${pid} 조각 ${isUsed ? '사용함' : isSel ? '선택함' : '사용 가능'}" onclick="selectTetroSlot(${slotIdx})" onpointerdown="startDrag(event, ${slotIdx})" class="piece-card bg-white border-2 border-[#FCD9BD] rounded-xl px-2 py-1 flex items-center justify-center cursor-grab active:cursor-grabbing ${isUsed ? 'used-piece' : ''} ${isSel ? 'selected-piece' : ''}"><div class="relative pointer-events-none" style="width:${(maxX+1)*tSz+2}px; height:${(maxY+1)*tSz+2}px;">${cellsHtml}</div></div>`;
             }).join('');
 
-            document.getElementById('status-banner').textContent = `배치됨: ${tetroState.placedPieces.length} / ${prob.requiredCount}조각`;
+            document.getElementById('status-banner').textContent = `놓은 조각 ${tetroState.placedPieces.length}개 · 더 놓을 조각 ${prob.requiredCount - tetroState.placedPieces.length}개`;
             const maxX = Math.max(...prob.target.map(c => c[0])), maxY = Math.max(...prob.target.map(c => c[1]));
             const viewport = document.getElementById('board-viewport');
             const availW = viewport ? Math.max(240, viewport.clientWidth - 32) : 420;
@@ -204,7 +196,6 @@
         function startDrag(e, slotIdx) {
             if (e.button !== undefined && e.button !== 0) return;
             if (tetroState.placedPieces.some(p => p.slotIdx === slotIdx)) return;
-            tetroState.selectedSlotIdx = slotIdx;
             const pid = VERIFIED_TETRO_LEVELS[tetroState.levelIdx].problems[tetroState.problemIdx].pieces[slotIdx], tp = TETRO_PIECES[pid];
             const cells = tetroState.pieceOrientations[slotIdx] || tp.cells, sz = (window._currentBoardCellSize || 48) * (parseFloat(document.getElementById("puzzle-board-wrapper").style.scale) || 1);
             const maxX = Math.max(...cells.map(c => c[0])), maxY = Math.max(...cells.map(c => c[1])), ghost = document.getElementById('drag-ghost');
@@ -213,10 +204,16 @@
             const anchor = cells[0];
             dragContext = { key: slotIdx, cells, offsetX: (anchor[0] + 0.5) * sz, offsetY: (anchor[1] + 0.5) * sz, startX: e.clientX, startY: e.clientY, moved: false, hoverSlot: null };
         }
+        window.addEventListener('pointercancel', () => {
+            if (!dragContext) return;
+            dragContext = null;
+            document.getElementById('drag-ghost').style.display = 'none';
+            renderAllGameUI();
+        });
         window.addEventListener('pointermove', (e) => {
             if (!dragContext) return;
             if (Math.hypot(e.clientX - dragContext.startX, e.clientY - dragContext.startY) < 5 && !dragContext.moved) return;
-            if (!dragContext.moved) { dragContext.moved = true; renderAllGameUI(); }
+            if (!dragContext.moved) { dragContext.moved = true; tetroState.selectedSlotIdx = dragContext.key; renderAllGameUI(); }
             const ghost = document.getElementById('drag-ghost'); ghost.style.display = 'block'; ghost.style.left = `${e.clientX - dragContext.offsetX}px`; ghost.style.top = `${e.clientY - dragContext.offsetY}px`;
             document.querySelectorAll('.target-slot').forEach(el => el.classList.remove('preview-valid', 'preview-invalid'));
             ghost.style.display = 'none'; const under = document.elementFromPoint(e.clientX, e.clientY); ghost.style.display = 'block';

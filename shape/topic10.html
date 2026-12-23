@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
     <script defer src="../tablet-board.js"></script>
-<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script></head>
+<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script><style>.hidden{display:none!important}</style></head>
 <body>
     <script src="./catalog.js"></script>
     <script src="./common.js"></script>
@@ -75,7 +75,7 @@ function getCellEdges(shape, cell) {
                 if (!adj.has(b)) adj.set(b, []);
                 adj.get(a).push(b); adj.get(b).push(a);
             });
-            for (const d of deg.values()) if (d !== 2 && d !== 4) return { closed: false, area: 0, enclosedCells: [] };
+            for (const d of deg.values()) if (d !== 2 && d !== 4 && !(shape === 'tri' && d === 6)) return { closed: false, area: 0, enclosedCells: [] };
             const vertices = Array.from(deg.keys());
             const vis = new Set([vertices[0]]), q = [vertices[0]];
             while (q.length > 0) {
@@ -85,26 +85,15 @@ function getCellEdges(shape, cell) {
             if (vis.size !== vertices.length) return { closed: false, area: 0, enclosedCells: [] };
 
             if (shape === 'sq') {
-                const outside = new Set(), bq = [];
-                for (let y = -1; y <= rows; y++) for (let x = -1; x <= cols; x++) {
-                    if (x === -1 || x === cols || y === -1 || y === rows) { outside.add(`${x},${y}`); bq.push([x, y]); }
-                }
-                while (bq.length > 0) {
-                    const [cx, cy] = bq.shift();
-                    const dirs = [
-                        { nx: cx, ny: cy - 1, ek: `${cx},${cy}|${cx + 1},${cy}` },
-                        { nx: cx, ny: cy + 1, ek: `${cx},${cy + 1}|${cx + 1},${cy + 1}` },
-                        { nx: cx - 1, ny: cy, ek: `${cx},${cy}|${cx},${cy + 1}` },
-                        { nx: cx + 1, ny: cy, ek: `${cx + 1},${cy}|${cx + 1},${cy + 1}` }
-                    ];
-                    for (const d of dirs) {
-                        if (d.nx < -1 || d.nx > cols || d.ny < -1 || d.ny > rows) continue;
-                        const nk = `${d.nx},${d.ny}`;
-                        if (!outside.has(nk) && !edgesSet.has(d.ek)) { outside.add(nk); bq.push([d.nx, d.ny]); }
+                // 삼각 모눈과 같이 각 칸 중심에서 경계를 홀수 번 건너는 영역만 센다.
+                const enclosed = [];
+                for (let y=0;y<rows;y++) {
+                    let inside=false;
+                    for(let x=0;x<cols;x++){
+                        if(edgesSet.has(`${x},${y}|${x},${y+1}`)) inside=!inside;
+                        if(inside) enclosed.push([x,y]);
                     }
                 }
-                const enclosed = [];
-                for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (!outside.has(`${x},${y}`)) enclosed.push([x, y]);
                 return { closed: enclosed.length > 0, area: enclosed.length, enclosedCells: enclosed };
             } else {
                 // 각 행의 중간을 왼쪽부터 훑는다. 세로변과 빗변을 지날 때마다
@@ -150,7 +139,7 @@ function getCellEdges(shape, cell) {
         function getCustomProblemMission(lIdx, pIdx) {
             const prob = AREA_LEVELS[lIdx]?.problems[pIdx];
             const baseMission = TOPICS_META.find(t => t.key === 'area').stages[lIdx].mission;
-            if(lIdx===2 && [1,5].includes(pIdx))return prob.label+' · 칸들이 꼭짓점에서만 만나도 돼요. 모든 막대를 이어 닫아 주세요.';
+            if(lIdx>=2) return prob.label+' · 막대를 모두 이어 닫아요. 꼭짓점끼리 만나도 돼요.';
             return prob && prob.label ? `${baseMission} — [${prob.label}]` : baseMission;
         }
 
@@ -179,7 +168,7 @@ function getCellEdges(shape, cell) {
                     recordTelemetryEvent('solved');
                     updateGlobalSolvedHeader();
                     openTopicSuccessModal(`도형의 넓이 ${prob.answer}을 정확히 구했어요!`);
-                } else { showToast('아쉬워요! 도형 안쪽 칸을 터치하거나 [보조 점선 보기]를 눌러 세어보세요.'); }
+                } else { showWrongAnswer('아쉬워요! 도형 안쪽 칸을 터치하거나 [보조 점선 보기]를 눌러 세어보세요.'); }
             }
         }
         function getMovedMatchstickCount() {
@@ -240,7 +229,7 @@ function getCellEdges(shape, cell) {
                 sideAnswerPanel.classList.remove('hidden');
                 sideAnswerPanel.innerHTML = `<div class="bg-white border-2 border-[#FCD9BD] rounded-2xl p-4 shadow-sm flex flex-col items-center gap-2.5 min-w-[168px]"><span class="text-xs font-extrabold text-[#C2410C] bg-[#FFF0E5] px-2.5 py-0.5 rounded-full border border-[#FED7AA]">도형의 넓이</span><input id="side-area-input" type="number" inputmode="numeric" min="1" max="99" value="${areaState.inputVal}" oninput="areaState.inputVal = this.value" onkeydown="if(event.key==='Enter') checkAreaAnswer()" placeholder="숫자 입력" class="w-28 h-12 text-center text-2xl font-black text-[#2F2A24] bg-[#FDFBF7] border-2 border-[#EA580C] focus:outline-none rounded-xl shadow-inner" /><button onclick="checkAreaAnswer()" class="w-full py-2.5 px-4 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white font-extrabold text-sm shadow-xs transition active:scale-95 cursor-pointer">✨ 정답 확인</button></div>`;
             } else {
-                status.textContent = prob.freeBuildCount ? `모눈의 선분을 눌러 성냥개비 ${prob.freeBuildCount}개로 넓이 ${prob.targetArea}인 닫힌 도형을 만드세요` : `성냥개비를 눌러 집어 든 뒤 다른 빈 선분을 눌러 옮기세요 (${prob.moveCount}개 이동 → 넓이 ${prob.targetArea})`;
+                status.textContent = prob.freeBuildCount ? `모눈의 선분을 눌러 성냥개비 ${prob.freeBuildCount}개로 넓이 ${prob.targetArea}인 닫힌 도형을 만드세요` : `막대를 누른 뒤 빈 선을 눌러요. 처음 자리에서 빠진 막대가 ${prob.moveCount}개여야 해요.`;
                 wrapper.innerHTML = renderAreaMatchstickMoveSvg(lvl.shape, prob);
             }
         }

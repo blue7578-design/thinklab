@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
     <script defer src="../tablet-board.js"></script>
-<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script></head>
+<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script><style>.hidden{display:none!important}</style></head>
 <body>
     <script src="./catalog.js"></script>
     <script src="./common.js"></script>
@@ -97,7 +97,7 @@ function renderNetGridSvg(cells, options = {}) {
             startAttemptTracking('net', lIdx, pIdx);
             renderAllGameUI();
         }
-        function selectSingleChoice(choiceId) { netState.selectedChoice = choiceId; recordTelemetryEvent('attempt'); renderAllGameUI(); }
+        function selectSingleChoice(choiceId) { netState.selectedChoice = choiceId; renderAllGameUI(); }
         function toggleInteractiveCell(key) {
             if (netState.interactiveSet.has(key)) netState.interactiveSet.delete(key);
             else {
@@ -105,7 +105,6 @@ function renderNetGridSvg(cells, options = {}) {
                 if (prob.type === 'interactive_grid') netState.interactiveSet.clear();
                 netState.interactiveSet.add(key);
             }
-            recordTelemetryEvent('attempt');
             renderAllGameUI();
         }
         function normalizeKoreanAnswer(str) { return String(str || '').replace(/[\s,·\[\]\(\)]/g, '').trim(); }
@@ -116,7 +115,7 @@ function renderNetGridSvg(cells, options = {}) {
 
         function checkNetAnswer() {
             const lvl = NET_LEVELS[netState.levelIdx], prob = lvl.problems[netState.problemIdx];
-            recordTelemetryEvent('attempt');
+            if(prob.type.startsWith('interactive') && !netState.interactiveSet.size){showToast('먼저 그림에서 답을 골라요.');return;}
             let isCorrect = false;
             if (prob.type === 'choice') {
                 if (netState.selectedChoice === null) { showToast('먼저 보기를 선택해 주세요!'); return; }
@@ -127,7 +126,7 @@ function renderNetGridSvg(cells, options = {}) {
                 if (prob.answerSet) {
                     const chars = Array.from(userRaw);
                     isCorrect = new Set(chars).size === chars.length && chars.length === prob.answerSet.length && prob.answerSet.every(c => chars.includes(c));
-                 } else if(netState.levelIdx===2 && netState.problemIdx===3) {
+                 } else if(typeof prob.answer==='string' && /^[0-9]+([.][0-9]+)?$/.test(prob.answer)) {
                     const num=String(netState.inputVal).trim();
                     isCorrect=/^[0-9]+([.][0-9]+)?$/.test(num) && Number(num)===Number(prob.answer);
                 } else isCorrect = (userRaw === normalizeKoreanAnswer(prob.answer));
@@ -137,6 +136,7 @@ function renderNetGridSvg(cells, options = {}) {
                 const picked = Array.from(netState.interactiveSet);
                 isCorrect = picked.length === 1 && prob.validAnswers.includes(picked[0]);
             }
+            recordTelemetryEvent('attempt');
             if (isCorrect) {
                 netState.solvedSet.add(`${netState.levelIdx}-${netState.problemIdx}`);
                 recordTelemetryEvent('solved');
@@ -144,7 +144,7 @@ function renderNetGridSvg(cells, options = {}) {
                 renderLevelAndProblemTabs();
                 openTopicSuccessModal(`${netState.levelIdx + 1}-${prob.id} 펼친그림 문제를 정확히 해결했어요!`);
             } else {
-                showToast('아쉬워요! 펼친그림을 머릿속으로 다시 한 번 접어보세요.');
+                showWrongAnswer('아쉬워요! 펼친그림을 머릿속으로 다시 한 번 접어보세요.');
             }
         }
         function showHint() {
@@ -164,7 +164,8 @@ function renderNetGridSvg(cells, options = {}) {
             wrapper.innerHTML = prob.render();
             if (prob.type === 'text') {
                 sidePanel.classList.remove('hidden');
-                sidePanel.innerHTML = `<div class="bg-white border-2 border-[#FCD9BD] rounded-2xl p-4 shadow-sm flex flex-col items-center gap-3 min-w-[180px]"><span class="text-xs font-extrabold text-[#C2410C] bg-[#FFF0E5] px-2.5 py-0.5 rounded-full border border-[#FED7AA]">정답 입력</span><input id="net-answer-input" type="text" value="${netState.inputVal}" oninput="netState.inputVal = this.value" onkeydown="if(event.key==='Enter') checkNetAnswer()" placeholder="${prob.placeholder || '답 입력'}" class="w-36 h-12 text-center text-xl font-black text-[#2F2A24] bg-[#FDFBF7] border-2 border-[#EA580C] focus:outline-none rounded-xl shadow-inner" /><button onclick="checkNetAnswer()" class="w-full py-2.5 px-4 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white font-extrabold text-sm shadow-xs transition active:scale-95 cursor-pointer">✨ 정답 확인</button></div>`;
+                sidePanel.innerHTML = `<div class="bg-white border-2 border-[#FCD9BD] rounded-2xl p-4 shadow-sm flex flex-col items-center gap-3 min-w-[180px]"><span class="text-xs font-extrabold text-[#C2410C] bg-[#FFF0E5] px-2.5 py-0.5 rounded-full border border-[#FED7AA]">정답 입력</span><input id="net-answer-input" type="text" value="" oninput="netState.inputVal = this.value" onkeydown="if(event.key==='Enter') checkNetAnswer()" placeholder="${prob.placeholder || '답 입력'}" class="w-36 h-12 text-center text-xl font-black text-[#2F2A24] bg-[#FDFBF7] border-2 border-[#EA580C] focus:outline-none rounded-xl shadow-inner" /><button onclick="checkNetAnswer()" class="w-full py-2.5 px-4 rounded-xl bg-[#EA580C] hover:bg-[#C2410C] text-white font-extrabold text-sm shadow-xs transition active:scale-95 cursor-pointer">✨ 정답 확인</button></div>`;
+                document.getElementById('net-answer-input').value=netState.inputVal;
             } else {
                 sidePanel.classList.add('hidden');
                 sidePanel.innerHTML = '';

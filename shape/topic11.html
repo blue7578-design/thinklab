@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
     <script defer src="../tablet-board.js"></script>
-<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script></head>
+<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script><style>.hidden{display:none!important}</style></head>
 <body>
     <script src="./catalog.js"></script>
     <script src="./common.js"></script>
@@ -79,7 +79,7 @@ function computeCubeViews(grid) {
         }
         function loadCubeProblem(lIdx, pIdx) {
             document.getElementById('secondBuild')?.remove();
-            cubeState.tryAgain=null;
+            cubeState.tryAgain=null; cubeState.removeMode=false;
             cubeState.levelIdx = lIdx; cubeState.problemIdx = pIdx; cubeState.inputCount = ''; cubeState.showLayerHint = false;
             cubeState.planInputs = [['', '', ''], ['', '', ''], ['', '', '']];
             cubeState.userViews = { top: new Set(), front: new Set(), side: new Set() };
@@ -97,7 +97,7 @@ function computeCubeViews(grid) {
                 recordTelemetryEvent('solved');
                 updateGlobalSolvedHeader();
                 openTopicSuccessModal(`쌓기나무 전체 개수 ${prob.views.total}개를 정확히 구했어요!`);
-            } else { showToast('아쉬워요! 뒤쪽에 가려져 바닥을 받치고 있는 쌓기나무도 함께 세어보세요.'); }
+            } else { showWrongAnswer('아쉬워요! 뒤쪽에 가려져 바닥을 받치고 있는 쌓기나무도 함께 세어보세요.'); }
         }
         function onCubePlanCellInput(r, c, el) {
             const cleaned = el.value.replace(/[^0-9]/g, '').slice(-1);
@@ -140,7 +140,8 @@ function computeCubeViews(grid) {
         }
         function onCubeCellStackClick(r, c) {
             const cur = cubeState.userGrid[r][c];
-            cubeState.userGrid[r][c] = cur >= 4 ? 0 : cur + 1;
+            if(cubeState.removeMode && !cur){showToast('쌓기나무가 있는 칸을 눌러 주세요.');return;}
+            cubeState.userGrid[r][c] = cubeState.removeMode ? cur - 1 : cur >= 4 ? 0 : cur + 1;
             recordTelemetryEvent('attempt');
             renderAllGameUI();
             checkCubeBuildAutoWin();
@@ -181,7 +182,7 @@ function computeCubeViews(grid) {
                 recordTelemetryEvent('attempt');
                 for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
                     const num = cubeState.planInputs[r][c] === '' ? 0 : Number(cubeState.planInputs[r][c]);
-                    if (num !== prob.grid[r][c]) { showToast('⚠️ 층수가 다른 칸이 있어요! 빈 칸은 0을 쓰거나 비워두고 각 칸의 높이를 다시 세어보세요.'); return; }
+                    if (num !== prob.grid[r][c]) { showWrongAnswer('⚠️ 층수가 다른 칸이 있어요! 빈 칸은 0을 쓰거나 비워두고 각 칸의 높이를 다시 세어보세요.'); return; }
                 }
                 cubeState.solvedSet.add(`${cubeState.levelIdx}-${cubeState.problemIdx}`);
                 recordTelemetryEvent('solved'); updateGlobalSolvedHeader();
@@ -192,17 +193,17 @@ function computeCubeViews(grid) {
                     cubeState.solvedSet.add(`${cubeState.levelIdx}-${cubeState.problemIdx}`);
                     recordTelemetryEvent('solved'); updateGlobalSolvedHeader();
                     openTopicSuccessModal(`위 · 앞 · 옆에서 본 모양을 모두 완벽하게 그렸어요!`);
-                } else showToast('⚠️ 위 · 앞 · 옆 세 방향 중 다시 확인해야 할 칸이 있어요!');
+                } else showWrongAnswer('⚠️ 위 · 앞 · 옆 세 방향 중 다시 확인해야 할 칸이 있어요!');
             } else if (mode === 'buildFromPlan') {
                 recordTelemetryEvent('attempt');
-                for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (cubeState.userGrid[r][c] !== prob.grid[r][c]) { showToast('⚠️ 설계도에 적힌 층수와 다르게 쌓인 칸이 있어요!'); return; }
+                for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (cubeState.userGrid[r][c] !== prob.grid[r][c]) { showWrongAnswer('⚠️ 설계도에 적힌 층수와 다르게 쌓인 칸이 있어요!'); return; }
                 checkCubeBuildAutoWin();
             } else if (mode === 'buildFromViews') {
                 recordTelemetryEvent('attempt');
                 const uViews = computeCubeViews(cubeState.userGrid), tViews = prob.views;
-                if (JSON.stringify(uViews.top) !== JSON.stringify(tViews.top)) showToast('⚠️ [위에서 본 모양]이 조건과 달라요!');
-                else if (JSON.stringify(uViews.front) !== JSON.stringify(tViews.front)) showToast('⚠️ [앞에서 본 모양]의 층수가 조건과 달라요!');
-                else if (JSON.stringify(uViews.side) !== JSON.stringify(tViews.side)) showToast('⚠️ [옆에서 본 모양]의 층수가 조건과 달라요!');
+                if (JSON.stringify(uViews.top) !== JSON.stringify(tViews.top)) showWrongAnswer('⚠️ [위에서 본 모양]이 조건과 달라요!');
+                else if (JSON.stringify(uViews.front) !== JSON.stringify(tViews.front)) showWrongAnswer('⚠️ [앞에서 본 모양]의 층수가 조건과 달라요!');
+                else if (JSON.stringify(uViews.side) !== JSON.stringify(tViews.side)) showWrongAnswer('⚠️ [옆에서 본 모양]의 층수가 조건과 달라요!');
                 else checkCubeBuildAutoWin();
             }
         }
@@ -271,6 +272,9 @@ function computeCubeViews(grid) {
             } else {
                 status.textContent = '위 · 앞 · 옆 세 방향 모양을 모두 만족하도록 3D 바닥 칸을 클릭해 쌓으세요';
                 wrapper.innerHTML = renderCubeThreeViewsReadonly(prob.views) + renderIsometricCubeSvg(cubeState.userGrid, true, true);
+            }
+            if(mode==='buildFromPlan'||mode==='buildFromViews'){
+                status.textContent=cubeState.removeMode?'기둥을 누르면 한 층씩 내려가요.':'한 번 누르면 한 층씩 쌓여요. 4층에서 다시 누르면 비워져요.';
             }
         }
 function renderIsometricCubeSvg(grid, interactive = false, showDirArrows = true) {
@@ -370,7 +374,7 @@ function renderIsometricCubeSvg(grid, interactive = false, showDirArrows = true)
             }
 
             const titleBadge = interactive
-                ? `<div class="text-xs font-extrabold text-lime-800 bg-lime-100 border border-lime-300 px-2.5 py-0.5 rounded-full mb-1">내가 쌓는 판 (클릭: +1층 / 4층 다음 클릭: 비우기)</div>`
+                ? `<div class="text-xs font-extrabold text-lime-800 bg-lime-100 border border-lime-300 px-2.5 py-0.5 rounded-full mb-1">내가 쌓는 판 · ${cubeState.removeMode ? '한 층 빼기' : '한 층 쌓기'}</div>`
                 : `<div class="text-xs font-bold text-[#6E5D4F] mb-1">입체 모양</div>`;
 
             return `<div class="bg-white border-2 ${interactive ? 'border-lime-300' : 'border-[#E6D8C5]'} rounded-2xl p-3 shadow-inner flex flex-col items-center justify-center">
@@ -508,6 +512,13 @@ function renderIsometricCubeSvg(grid, interactive = false, showDirArrows = true)
                 instr.textContent = cubeState.tryAgain ? '선택 도전 · 첫 모양과 다르게 쌓기' : '위·앞·옆 모양 보고 추론 쌓기';
                 const curTotal = cubeState.userGrid.flat().reduce((a, b) => a + b, 0);
                 tray.innerHTML = `<span class="px-3 py-1 rounded-xl bg-white border border-[#FCD9BD] text-xs font-bold text-[#7C2D12]">현재 쌓은 개수: <strong>${curTotal}개</strong> (세 방향 모양을 모두 맞추세요)</span>`;
+            }
+            if(mode==='buildFromViews'||mode==='buildFromPlan'){
+                const total=cubeState.userGrid.flat().reduce((a,b)=>a+b,0);
+                tray.innerHTML=[false,true].map(remove=>{
+                    const sel=remove===cubeState.removeMode;
+                    return `<button type="button" aria-pressed="${sel}" onclick="cubeState.removeMode=${remove};renderAllGameUI()" style="min-height:40px;padding:5px 12px;font-weight:bold;border-radius:12px;background:${sel?'#236253':'white'};color:${sel?'white':'#236253'};border:1px solid #236253">${remove?'− 한 층 빼기':'+ 한 층 쌓기'}</button>`;
+                }).join('')+`<b>총 ${total}개</b>`;
             }
             renderPuzzleBoard();
         }

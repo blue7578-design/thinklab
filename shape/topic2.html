@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
     <script defer src="../tablet-board.js"></script>
-<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script></head>
+<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script><style>.hidden{display:none!important}</style></head>
 <body>
     <script src="./catalog.js"></script>
     <script src="./common.js"></script>
@@ -335,7 +335,7 @@
             const lvl = SUTILE_48_LEVELS[suTileState.levelIdx];
             const prob = lvl.problems[suTileState.problemIdx];
 
-            document.getElementById('level-rule-badge').textContent = lvl.ruleBadge;
+            document.getElementById('level-rule-badge').textContent = prob.bonus.length ? '★×2는 가로·세로에 두 배' : lvl.ruleBadge.replace(' · 보너스','');
 
             const hasSel = !!suTileState.selectedPieceId;
             const btnRot = document.getElementById('btn-rotate-cw');
@@ -391,7 +391,7 @@
             const wrapper = document.getElementById('puzzle-board-wrapper');
             const status = document.getElementById('status-banner');
             const modeLabel = prob.sumMode === 'row' ? '가로합 집중' : (prob.sumMode === 'col' ? '세로합 집중' : '가로·세로 동시');
-            status.textContent = `${modeLabel} · 배치: ${suTileState.placedPieces.length} / ${prob.requiredCount}개`;
+            status.textContent = `${modeLabel} · 배치: ${suTileState.placedPieces.length} / ${prob.requiredCount}개` + (prob.bonus.length ? ` · ★×2 ${prob.bonus.length}칸은 두 배 (3 → 6)` : "");
 
             const sz = prob.cols >= 5 || prob.rows >= 5 ? 50 : 58;
             const { rowSums, colSums } = computeCurrentBoardSums(prob);
@@ -412,14 +412,14 @@
                     const value=placedMap.get(x+','+y)?.v ?? fixedMap.get(x+','+y);
                     return value==null ? '□×2' : value+'×2='+2*value;
                 });
-                status.textContent='★ 가로와 세로에 각각 더해요  ·  '+expressions.join('  /  ');
+                status.textContent='★ 가로·세로 두 배  ·  '+expressions.join('  /  ');
             }
             let gridCellsHtml = '';
             for (let y = 0; y < prob.rows; y++) {
                 for (let x = 0; x < prob.cols; x++) {
                     const key = `${x},${y}`;
                     const isBonus = bonusSet.has(key);
-                    const bonusBadge = isBonus ? `<span class="absolute top-0.5 right-1 text-[9px] font-black text-amber-600 pointer-events-none">★×2</span>` : '';
+                    const bonusBadge = isBonus ? `<span class="absolute top-0 right-0 text-[12px] leading-none rounded bg-amber-100 font-black text-amber-900 pointer-events-none">★×2</span>` : '';
 
                     if (fixedMap.has(key)) {
                         const fv = fixedMap.get(key);
@@ -447,7 +447,7 @@
                             <div onclick="handleBoardCellClick(${x}, ${y})" data-coord="${key}"
                                  class="target-slot relative rounded-lg cursor-pointer hover:bg-[#FFF0E5]/75 flex items-center justify-center ${isBonus ? 'bg-amber-50/70 border-amber-400' : ''}"
                                  style="width:${sz}px; height:${sz}px;">
-                                ${isBonus ? `<span class="text-[11px] font-black text-amber-500 pointer-events-none">★×2</span>` : ''}
+                                ${isBonus ? `<span class="text-[15px] font-black text-amber-800 pointer-events-none">★×2</span>` : ''}
                             </div>
                         `;
                     }
@@ -510,9 +510,9 @@
         function getCustomProblemMission(lIdx, pIdx) {
             const prob = SUTILE_48_LEVELS[lIdx]?.problems[pIdx];
             if (!prob) return null;
-            if (prob.sumMode === 'row') return "1~2칸 숫자 조각을 회전해 배치하고 오른쪽의 [가로합] 목표를 모두 맞추세요.";
-            if (prob.sumMode === 'col') return "1~2칸 숫자 조각을 회전해 배치하고 아래쪽의 [세로합] 목표를 모두 맞추세요.";
-            return null;
+            const sums = prob.sumMode === 'row' ? '가로합' : prob.sumMode === 'col' ? '세로합' : '가로합과 세로합';
+            const count = prob.pieces.length > prob.requiredCount ? `${prob.pieces.length}개 중 ${prob.requiredCount}개만` : `${prob.requiredCount}개를 모두`;
+            return `조각 ${count} 놓고 ${sums}을 맞추세요.` + (lIdx === 3 ? ' 빈칸은 0이에요.' : '');
         }
 
         let polyDragCtx = null;
@@ -524,7 +524,6 @@
             const piece = prob.pieces.find(p => p.id === pieceId);
             if (!piece) return;
 
-            suTileState.selectedPieceId = pieceId;
             const col = POLY_COLORS[piece.colorIdx];
             const cells = getCurrentPieceCells(piece);
             const cw = 42;
@@ -555,11 +554,17 @@
             };
         }
 
+        window.addEventListener('pointercancel', () => {
+            if (!polyDragCtx) return;
+            polyDragCtx = null;
+            document.getElementById('drag-ghost').style.display = 'none';
+            renderAllGameUI();
+        });
         window.addEventListener('pointermove', (e) => {
             if (!polyDragCtx) return;
             if (Math.hypot(e.clientX - polyDragCtx.startX, e.clientY - polyDragCtx.startY) < 5 && !polyDragCtx.moved) return;
             if (!polyDragCtx.moved) {
-                polyDragCtx.moved = true;
+                polyDragCtx.moved = true; suTileState.selectedPieceId = polyDragCtx.piece.id;
                 renderAllGameUI();
             }
 

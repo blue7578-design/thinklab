@@ -8,7 +8,12 @@
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
     <script defer src="../tablet-board.js"></script>
-<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script></head>
+<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script><style>.hidden{display:none!important}</style><style>
+#pieces-tray .selected-piece {background:#fff5d2;border-color:#1b7469;box-shadow:0 0 0 2px #1b7469}
+#pieces-tray .used-piece {position:relative;opacity:1;border-color:#809886}
+#pieces-tray .used-piece>div {opacity:.22}
+#pieces-tray .used-piece::after {content:"✓";position:absolute;color:#195141;font-size:20px;font-weight:bold}
+</style></head>
 <body>
     <script src="./catalog.js"></script>
     <script src="./common.js"></script>
@@ -416,7 +421,7 @@
                 </div>`;
             }).join('');
 
-            document.getElementById('status-banner').textContent = `배치됨: ${brickState.placedPieces.length} / ${prob.requiredCount}조각`;
+            document.getElementById('status-banner').textContent = `${brickState.selectedPieceId ? BRICK_PIECES[brickState.selectedPieceId].name+" 선택 · " : ""}놓은 조각 ${brickState.placedPieces.length}개 · 더 놓을 조각 ${prob.requiredCount-brickState.placedPieces.length}개`;
             const maxX = Math.max(...prob.target.map(c => c[0])), maxY = Math.max(...prob.target.map(c => c[1]));
             const cw = window.innerWidth < 640 ? 58 : 74, ch = window.innerWidth < 640 ? 37 : 46;
             const placedMap = new Map();
@@ -438,9 +443,9 @@
         function startDrag(e, pid) {
             if (e.button !== undefined && e.button !== 0) return;
             if (brickState.placedPieces.some(p => p.pieceId === pid)) return;
-            brickState.selectedPieceId = pid;
             const bp = BRICK_PIECES[pid], cells = brickState.pieceOrientations[pid] || bp.cells;
-            const cw = 48, ch = 31, maxX = Math.max(...cells.map(c => c[0])), maxY = Math.max(...cells.map(c => c[1]));
+            const box = document.querySelector('.target-slot[data-coord]').getBoundingClientRect();
+            const cw = box.width + 2, ch = box.height + 2, maxX = Math.max(...cells.map(c => c[0])), maxY = Math.max(...cells.map(c => c[1]));
             const ghost = document.getElementById('drag-ghost');
             ghost.style.width = `${(maxX + 1) * cw}px`; ghost.style.height = `${(maxY + 1) * ch}px`;
             ghost.innerHTML = cells.map(([x, y]) => `<div class="absolute rounded-md border-2" style="left:${x*cw}px; top:${y*ch}px; width:${cw-1}px; height:${ch-1}px; background:${bp.fill}; border-color:${bp.border};"></div>`).join('');
@@ -448,10 +453,16 @@
             dragContext = { key: pid, cells, offsetX: (anchor[0] + 0.5) * cw, offsetY: (anchor[1] + 0.5) * ch, startX: e.clientX, startY: e.clientY, moved: false, hoverSlot: null };
         }
 
+        window.addEventListener('pointercancel', () => {
+            if (!dragContext) return;
+            dragContext = null;
+            document.getElementById('drag-ghost').style.display = 'none';
+            renderAllGameUI();
+        });
         window.addEventListener('pointermove', (e) => {
             if (!dragContext) return;
             if (Math.hypot(e.clientX - dragContext.startX, e.clientY - dragContext.startY) < 5 && !dragContext.moved) return;
-            if (!dragContext.moved) { dragContext.moved = true; renderAllGameUI(); }
+            if (!dragContext.moved) { dragContext.moved = true; brickState.selectedPieceId = dragContext.key; renderAllGameUI(); }
             const ghost = document.getElementById('drag-ghost');
             ghost.style.display = 'block';
             ghost.style.left = `${e.clientX - dragContext.offsetX}px`;
@@ -491,6 +502,9 @@
                         checkBrickWin();
                     }
                 }
+            }
+            if (dragContext.moved && !brickState.placedPieces.some(p=>p.pieceId===dragContext.key)) {
+                showToast('조각을 놓을 빈칸을 눌러 보세요. 모양이 맞지 않으면 뒤집어 보세요.');
             }
             dragContext = null;
         });

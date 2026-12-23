@@ -32,7 +32,7 @@ const TOPICS_META = [
       { name: "1단계", mission: "주어진 3조각을 돌리고 뒤집어 도형을 빈틈없이 완성하세요. (12칸)", guideTitle: "1단계 · 테트로미노 기본 규칙", guideRule: "4개의 정사각형이 이어진 테트로미노 3조각을 모두 사용해 12칸 도형을 채웁니다.", guideStrategy: "ㄱ자(L)나 ㅗ자(T)처럼 꺾인 조각을 구석 모서리에 먼저 끼워 맞추세요!" },
       { name: "2단계", mission: "주어진 4조각을 돌리고 뒤집어 도형을 빈틈없이 완성하세요. (16칸)", guideTitle: "2단계 · 4조각 16칸 조합", guideRule: "4개의 테트로미노 조각을 회전·반전하여 16칸 도형을 완성합니다.", guideStrategy: "2×2 정사각형(O) 조각이 있다면 2×2 공간이 확보되는 위치부터 먼저 고정하세요!" },
       { name: "3단계", mission: "제시된 5조각 중 알맞은 4조각만 골라 도형을 완성하세요. (16칸)", guideTitle: "3단계 · 5개 중 4조각 선별 추리", guideRule: "5개의 조각 중 4개만 사용하여 16칸 도형을 완성해야 합니다.", guideStrategy: "일자(I) 4칸 막대가 들어갈 자리가 있는지 먼저 확인하면 탈락할 조각을 쉽게 찾을 수 있습니다!" },
-      { name: "4단계", mission: "같은 모양 조각들을 회전·반전해 대칭 및 복합 도형을 완성하세요.", guideTitle: "4단계 · 동일 조각 대칭 조합", guideRule: "모양이 같은 조각 여러 개를 서로 다른 방향으로 돌려 대칭 도형을 완성합니다.", guideStrategy: "도형을 반으로 나누어 한쪽을 채운 뒤, 나머지 조각을 180° 회전하거나 뒤집어 대칭으로 배치해 보세요!" }
+      { name: "4단계", mission: "5~8개의 조각을 모두 써서 빈칸 없이 채우세요.", guideTitle: "같은 조각 활용하기", guideRule: "같은 모양도 하나씩 따로 사용해요.", guideStrategy: "가장 좁은 자리부터 살펴봐요." }
     ]
   },
   {
@@ -71,7 +71,7 @@ const TOPICS_META = [
     stages: [
       { name: "1단계", mission: "왼쪽 격자의 색칠된 모양을 화살표 방향과 각도만큼 돌려 오른쪽 격자에 색칠하세요.", guideTitle: "1단계 · 색칠 칸 회전 이동", guideRule: "제시된 회전 방향(시계/반시계)과 각도(90°, 180°, 270°)만큼 격자 전체를 돌렸을 때 색칠되는 칸을 칠하세요.", guideStrategy: "격자 판 전체를 고개만 살짝 기울여 돌린다고 상상해 보세요. 왼쪽 위 모서리가 어디로 이동하는지 먼저 기준을 잡으세요!" },
       { name: "2단계", mission: "왼쪽 모눈 위 다각형을 화살표 방향과 각도만큼 돌려 오른쪽 모눈의 꼭짓점을 이어 그리세요.", guideTitle: "2단계 · 다각형 선분 돌리기", guideRule: "오른쪽 모눈판의 격자점을 차례로 눌러 회전된 다각형의 모든 변을 연결한 뒤 [정답 확인]을 누르세요.", guideStrategy: "도형의 가장 긴 수직·수평 변이 90° 회전 후 수평·수직 변으로 바뀌는 것부터 먼저 그리면 나머지 꼭짓점이 쉽게 보입니다!" },
-      { name: "3단계", mission: "원래 모양에서 출발해 ① 시계 90° → ② 시계 180° → ③ 시계 270° 세 격자판을 차례로 완성하세요.", guideTitle: "3단계 · 연속 3단계 회전 완성", guideRule: "세 개의 격자판 모두에 각각 90°, 180°, 270° 회전한 다각형을 완성해야 합니다.", guideStrategy: "①번(90°)을 완성한 뒤, ①번 모양을 다시 시계방향으로 90° 돌리면 ②번(180°)이 됩니다!" },
+      { name: "3단계", mission: "세 판 모두 처음 모양을 기준으로 시계 방향으로 각각 90°, 180°, 270° 돌려 그리세요.", guideTitle: "처음 모양에서 각각 돌리기", guideRule: "모눈의 중심을 고정해요.", guideStrategy: "맨 위의 점이 오른쪽, 아래, 왼쪽으로 옮겨 가는지 확인해요." },
       { name: "4단계", mission: "모눈 한가운데 회전의 중심(●)을 기준으로 지정된 각도와 방향만큼 돌린 모양을 그리세요.", guideTitle: "4단계 · 중심점(●) 기준 회전", guideRule: "가운데 중심점(●)을 고정한 채 도형을 회전시킨 위치를 그립니다.", guideStrategy: "중심점(●)에서 각 꼭짓점까지 '오른쪽 몇 칸, 위 몇 칸' 떨어져 있는지 세어 90°씩 방향을 돌려 찍어보세요!" }
     ]
   },
@@ -79,9 +79,9 @@ const TOPICS_META = [
     id: 8, key: "congruent", title: "합동도형",
     tip: "합동은 돌리거나 뒤집었을 때 모양과 크기가 완전히 겹치는 도형이에요. 차지하는 칸 수부터 먼저 세어보세요!",
     stages: [
-      { name: "1단계", mission: "기준 도형을 돌리거나 뒤집었을 때 모양과 크기가 완전히 겹치는 합동 도형을 고르세요.", guideTitle: "1단계 · 합동 조각 찾기", guideRule: "보기 ①~④ 중 기준 도형과 모양과 크기가 완전히 같은 도형 1개를 선택하세요.", guideStrategy: "먼저 격자 칸 수(넓이)가 다른 보기를 탈락시킨 뒤, 가장 긴 변의 길이와 직각·예각 모양을 비교하세요!" },
+      { name: "1단계", mission: "기준 도형을 돌리거나 뒤집었을 때 모양과 크기가 완전히 겹치는 합동 도형을 고르세요.", guideTitle: "1단계 · 합동 조각 찾기", guideRule: "먼저 무엇을 고르는지 읽어요. ‘모두’가 있으면 조건에 맞는 보기를 빠짐없이 고르고, ‘아닌 것’도 잘 살펴요.", guideStrategy: "먼저 격자 칸 수(넓이)가 다른 보기를 탈락시킨 뒤, 가장 긴 변의 길이와 직각·예각 모양을 비교하세요!" },
       { name: "2단계", mission: "점판 위에 기준 도형과 모양과 크기가 같은 합동 도형을 직접 그리세요.", guideTitle: "2단계 · 합동 도형 직접 그리기", guideRule: "기준 도형을 평행 이동, 회전, 또는 뒤집기 한 합동 도형을 오른쪽 점판에 완성하세요.", guideStrategy: "기준 도형의 직각을 낀 두 변의 길이를 먼저 옮겨 그린 뒤 나머지 꼭짓점을 연결하면 정확합니다!" },
-      { name: "3단계", mission: "격자 도형의 점선을 눌러 똑같은 모양과 크기의 2개 합동 조각으로 나누세요.", guideTitle: "3단계 · 도형을 2개의 합동으로 나누기", guideRule: "전체 도형을 합동인 2개의 조각으로 나누는 경계선을 그어야 합니다.", guideStrategy: "전체 칸 수를 2로 나눈 값이 한 조각의 칸 수입니다. 도형의 한가운데 점을 기준으로 점대칭 선을 그어보세요!" },
+      { name: "3단계", mission: "점선을 눌러 문제에 적힌 수만큼 나누세요. 모든 조각의 모양과 크기가 같아야 해요.", guideTitle: "3단계 · 합동인 조각으로 나누기", guideRule: "문제에 적힌 개수만큼 나누세요. 1~6번은 2조각, 7~8번은 3조각, 9~12번은 4조각이에요.", guideStrategy: "전체 칸 수를 조각 수로 나눠요. 모양도 같아야 해요. 조각 안에 남은 선은 다시 눌러 지워요." },
       { name: "4단계", mission: "격자 도형을 모양과 크기가 같은 3~4개의 합동 조각으로 분할하세요.", guideTitle: "4단계 · 3~4개 합동 조각 분할하기", guideRule: "전체 칸 수를 조각 수(3개 또는 4개)로 나눈 크기만큼 똑같은 모양이 나오도록 경계선을 그으세요.", guideStrategy: "튀어나온 구석 칸이 어떤 모양의 일부가 되어야 전체가 똑같이 나뉠지 먼저 한 조각의 틀을 정해보세요!" }
     ]
   },
@@ -182,7 +182,12 @@ function getTopicStateSolvedSet(topicKey) {
   return map[topicKey] || brickState.solvedSet;
 }
 
-function showToast(msg) { if(/맞지 않|아니에요|틀렸|다시 (확인|살펴|생각|시도)|달라요|다릅니다|같지 않/.test(msg))window.Journal?.event('wrong');
+// 오답은 제출한 답의 판정에서만 기록한다. 안내 문구와 조작은 기록하지 않는다.
+function showWrongAnswer(msg) {
+  Journal.event('wrong');
+  showToast(msg);
+}
+function showToast(msg) {
   const box = document.getElementById("toast-box");
   if (!box) return;
   box.textContent = msg;
@@ -317,7 +322,7 @@ function injectCommonWorkspaceLayout() {
                 class="hidden px-2.5 py-1.5 rounded-xl bg-white hover:bg-[#FFEDD5] border border-[#FCD9BD] text-[#9A3412] font-extrabold text-xs items-center gap-1 transition active:scale-95 cursor-pointer">
                 <span>📐</span> <span id="btn-area-grid-label">보조 점선 보기</span>
               </button>
-              <div class="study-tools"><button id="btn-hint" onclick="handleTopicHintClick()"
+              <div class="study-tools"><button id="btn-hint" onclick="Study.toggle()"
                 class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FEF3C7] hover:bg-[#FDE68A]/80 border border-[#FDE68A] text-xs font-extrabold text-[#B45309] transition cursor-pointer active:scale-95">
                 <span>💡</span> <span>힌트</span>
               </button>
@@ -656,6 +661,7 @@ function openStageGuideModal(forceOpen = false) {
   document.getElementById("stageGuideModalRule").textContent = stage.guideRule || stage.mission;
   document.getElementById("stageGuideModalStrategy").textContent = stage.guideStrategy || topicMeta.tip;
 
+  Study.guide(stageIdx);
   const modal = document.getElementById("stageGuideModal");
   modal.classList.remove("hidden");
   modal.classList.add("flex");
@@ -920,6 +926,7 @@ function openTopicSuccessModal(descText, reflectionText = null) {
     }
   }
 
+  Study.success(document.getElementById("success-next-btn").parentElement);
   document.getElementById("success-modal").classList.remove("hidden");
 }
 

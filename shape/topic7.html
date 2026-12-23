@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
     <script defer src="../tablet-board.js"></script>
-<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script></head>
+<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script><style>.hidden{display:none!important}</style></head>
 <body>
     <script src="./catalog.js"></script>
     <script src="./common.js"></script>
@@ -152,18 +152,18 @@ function rotateCellCoord(x, y, N, dir, deg) {
                 rotateState.userCells.forEach(k => { if (!ansSet.has(k)) extra++; });
                 ansSet.forEach(k => { if (!rotateState.userCells.has(k)) missing++; });
                 if (extra === 0 && missing === 0) checkRotateAutoWin();
-                else if (extra > 0) showToast(`⚠️ 회전한 위치가 아닌 칸이 ${extra}칸 색칠되어 있어요!`);
-                else showToast(`아직 ${missing}칸이 더 필요해요!`);
+                else if (extra > 0) showWrongAnswer(`⚠️ 회전한 위치가 아닌 칸이 ${extra}칸 색칠되어 있어요!`);
+                else showWrongAnswer(`아직 ${missing}칸이 더 필요해요!`);
             } else if (prob.mode === 'polySingle' || prob.mode === 'polyCenter') {
                 const uSet = gridSegments(rotateState.userEdges[0]), expected=gridSegments(prob.targetEdgeSet);
                 let extra = 0, missing = 0;
                 uSet.forEach(k => { if (!expected.has(k)) extra++; });
                 expected.forEach(k => { if (!uSet.has(k)) missing++; });
                 if (extra === 0 && missing === 0) checkRotateAutoWin();
-                else if (extra > 0) showToast(`⚠️ 정답과 다른 선분이 ${extra}개 있어요! 선분을 클릭하면 지울 수 있어요.`);
-                else showToast(`아직 연결하지 않은 선분이 ${missing}개 남았어요!`);
+                else if (extra > 0) showWrongAnswer(`⚠️ 정답과 다른 선분이 ${extra}개 있어요! 선분을 클릭하면 지울 수 있어요.`);
+                else showWrongAnswer(`아직 연결하지 않은 선분이 ${missing}개 남았어요!`);
             } else {
-                for (let b = 0; b < 3; b++) { if (!setsAreEqual(rotateState.userEdges[b], prob.targets[b].edgeSet)) { showToast(`⚠️ ${b + 1}번째(${prob.targets[b].deg}°) 격자판의 선분을 다시 확인해 보세요!`); return; } }
+                for (let b = 0; b < 3; b++) { if (!setsAreEqual(rotateState.userEdges[b], prob.targets[b].edgeSet)) { showWrongAnswer(`⚠️ ${b + 1}번째(${prob.targets[b].deg}°) 격자판의 선분을 다시 확인해 보세요!`); return; } }
                 checkRotateAutoWin();
             }
         }
@@ -180,9 +180,7 @@ function rotateCellCoord(x, y, N, dir, deg) {
         }
 function getRotateArrowSvg(dir, deg) {
             const isCw = dir === 'cw';
-            const arcPath = isCw ? 'M 22 8 A 14 14 0 1 1 10 28' : 'M 22 8 A 14 14 0 1 0 34 28';
-            const headPts = isCw ? '7,24 14,26 10,32' : '37,24 30,26 34,32';
-            return `<div class="flex flex-col items-center justify-center gap-1 px-1 shrink-0"><svg width="44" height="44" viewBox="0 0 44 44" class="overflow-visible"><circle cx="22" cy="22" r="14" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="2,2"/><path d="${arcPath}" fill="none" stroke="#6D28D9" stroke-width="3" stroke-linecap="round"/><polygon points="${headPts}" fill="#6D28D9"/></svg><span class="text-[11px] font-extrabold text-violet-700 bg-violet-50 border border-violet-200 px-2 py-0.5 rounded-full whitespace-nowrap">${isCw ? '시계' : '반시계'} ${deg}°</span></div>`;
+            return `<div class="flex flex-col items-center justify-center gap-1 px-1 shrink-0"><span style="font: bold 42px/1 sans-serif;color:#6D28D9">${isCw ? '↻' : '↺'}</span><span class="text-[11px] font-extrabold text-violet-700 bg-violet-50 border border-violet-200 px-2 py-0.5 rounded-full whitespace-nowrap">${isCw ? '시계' : '반시계'} ${deg}°</span></div>`;
         }
         function renderRotateCellsBoard(prob) {
             const N = prob.N, cellSz = window.innerWidth < 640 ? 34 : 42, size = N * cellSz;
@@ -197,7 +195,7 @@ function getRotateArrowSvg(dir, deg) {
                 else if (isGhost) { rBg = '#EDE9FE'; rInner = `<div class="w-full h-full border-2 border-dashed border-violet-500 pointer-events-none"></div>`; }
                 rightHtml += `<div onpointerdown="onRotateCellPointerDown(event, ${x}, ${y})" onpointerenter="onRotateCellPointerEnter(${x}, ${y})" class="absolute border border-slate-300 flex items-center justify-center cursor-pointer hover:bg-violet-50/70 transition-colors" style="left:${x * cellSz}px; top:${y * cellSz}px; width:${cellSz}px; height:${cellSz}px; background-color:${rBg};">${rInner}</div>`;
             }
-            return `<div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5"><div class="bg-white border border-[#E6D8C5] rounded-2xl p-2.5 shadow-2xs flex flex-col items-center gap-1.5"><span class="text-xs font-bold text-[#6E5D4F]">원래 모양</span><div class="relative border border-slate-400" style="width:${size}px; height:${size}px;">${leftHtml}</div></div>${getRotateArrowSvg(prob.dir, prob.deg)}<div class="bg-white border-2 border-violet-200 rounded-2xl p-2.5 shadow-2xs flex flex-col items-center gap-1.5"><span class="text-xs font-bold text-violet-700">돌린 모양 (터치·드래그 색칠)</span><div class="relative border border-slate-400 touch-none" style="width:${size}px; height:${size}px;">${rightHtml}</div></div></div>`;
+            return `<div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5"><div class="bg-white border border-[#E6D8C5] rounded-2xl p-2.5 shadow-2xs flex flex-col items-center gap-1.5"><span class="text-xs font-bold text-[#6E5D4F]">처음 모양</span><div class="relative border border-slate-400" style="width:${size}px; height:${size}px;">${leftHtml}<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:13px;height:13px;border:2px solid white;border-radius:50%;background:#111827;pointer-events:none"></span></div></div>${getRotateArrowSvg(prob.dir, prob.deg)}<div class="bg-white border-2 border-violet-200 rounded-2xl p-2.5 shadow-2xs flex flex-col items-center gap-1.5"><span class="text-xs font-bold text-violet-700">돌린 모양 (터치·드래그 색칠)</span><div class="relative border border-slate-400 touch-none" style="width:${size}px; height:${size}px;">${rightHtml}<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:13px;height:13px;border:2px solid white;border-radius:50%;background:#111827;pointer-events:none"></span></div></div></div>`;
         }
         function buildInteractivePolySvg({ N, cols, rows, unit, pad, givenVerts, ghostVerts, boardIdx, centerPt }) {
             const C = cols || N, R = rows || N, w = C * unit + pad * 2, h = R * unit + pad * 2;
@@ -220,12 +218,13 @@ function getRotateArrowSvg(dir, deg) {
                     svg += `<circle cx="${cx}" cy="${cy}" r="12" fill="transparent" onclick="onRotateVertexClick(${boardIdx}, ${x}, ${y})" class="cursor-pointer"/>`;
                 }
             }
+            if (!centerPt && N) centerPt = [N/2, N/2];
             if (centerPt) svg += `<circle cx="${pad + centerPt[0] * unit}" cy="${pad + centerPt[1] * unit}" r="6.5" fill="#111827" stroke="#FFFFFF" stroke-width="2" class="pointer-events-none"/>`;
             return `<svg width="${w}" height="${h}" class="select-none overflow-visible">${svg}</svg>`;
         }
         function renderRotatePolySingleBoard(prob) {
             const unit = window.innerWidth < 640 ? 34 : 42;
-            return `<div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5"><div class="bg-white border border-[#E6D8C5] rounded-2xl p-2.5 shadow-2xs flex flex-col items-center gap-1"><span class="text-xs font-bold text-[#6E5D4F]">원래 모양</span>${buildInteractivePolySvg({ N: prob.N, unit, pad: 14, givenVerts: prob.verts, boardIdx: null })}</div>${getRotateArrowSvg(prob.dir, prob.deg)}<div class="bg-white border-2 border-violet-200 rounded-2xl p-2.5 shadow-2xs flex flex-col items-center gap-1"><span class="text-xs font-bold text-violet-700">돌린 모양 (점 이어 그리기)</span>${buildInteractivePolySvg({ N: prob.N, unit, pad: 14, ghostVerts: rotateState.showGhostHint ? prob.targetVerts : null, boardIdx: 0 })}</div></div>`;
+            return `<div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5"><div class="bg-white border border-[#E6D8C5] rounded-2xl p-2.5 shadow-2xs flex flex-col items-center gap-1"><span class="text-xs font-bold text-[#6E5D4F]">처음 모양</span>${buildInteractivePolySvg({ N: prob.N, unit, pad: 14, givenVerts: prob.verts, boardIdx: null })}</div>${getRotateArrowSvg(prob.dir, prob.deg)}<div class="bg-white border-2 border-violet-200 rounded-2xl p-2.5 shadow-2xs flex flex-col items-center gap-1"><span class="text-xs font-bold text-violet-700">돌린 모양 (점 이어 그리기)</span>${buildInteractivePolySvg({ N: prob.N, unit, pad: 14, ghostVerts: rotateState.showGhostHint ? prob.targetVerts : null, boardIdx: 0 })}</div></div>`;
         }
         function renderRotatePolyChainBoard(prob) {
             const unit = window.innerWidth < 768 ? 26 : Math.min(34, Math.max(23, Math.floor((window.innerHeight - 320) / (2 * (prob.N - 1)))));
@@ -234,7 +233,7 @@ function getRotateArrowSvg(dir, deg) {
                 const done = setsAreEqual(rotateState.userEdges[idx], t.edgeSet);
                 return `<div class="flex items-center gap-1.5"><div class="flex flex-col items-center text-violet-700 font-extrabold text-[11px]"><span>↻</span><span>${t.deg}°</span></div><div class="bg-white border-2 ${done ? 'border-emerald-400' : 'border-violet-200'} rounded-2xl p-2 shadow-2xs flex flex-col items-center gap-1"><span class="text-[11px] font-extrabold ${done ? 'text-emerald-700' : 'text-violet-700'}">${['①', '②', '③'][idx]} ${t.deg}° (${rotateState.userEdges[idx].size}/${t.edgeSet.size})</span>${buildInteractivePolySvg({ N: prob.N, unit, pad: 10, ghostVerts: rotateState.showGhostHint ? t.verts : null, boardIdx: idx })}</div></div>`;
             }).join('');
-            return `<div class="rotation-grid flex items-center justify-center gap-2 flex-wrap"><div class="bg-white border border-[#E6D8C5] rounded-2xl p-2 shadow-2xs flex flex-col items-center gap-1"><span class="text-[11px] font-bold text-[#6E5D4F]">원래 모양</span>${origSvg}</div>${boardsHtml}</div>`;
+            return `<div class="rotation-grid flex items-center justify-center gap-2 flex-wrap"><div class="bg-white border border-[#E6D8C5] rounded-2xl p-2 shadow-2xs flex flex-col items-center gap-1"><span class="text-[11px] font-bold text-[#6E5D4F]">처음 모양</span>${origSvg}</div>${boardsHtml}</div>`;
         }
         function renderRotatePolyCenterBoard(prob) {
             const unit = window.innerWidth < 640 ? 24 : window.innerHeight < 680 ? 26 : 31;
@@ -248,7 +247,7 @@ function getRotateArrowSvg(dir, deg) {
             const status = document.getElementById('status-banner');
             if (prob.mode === 'cells') { status.textContent = `색칠한 칸: ${rotateState.userCells.size} / ${prob.targetCells.length}칸`; wrapper.innerHTML = renderRotateCellsBoard(prob); }
             else if (prob.mode === 'polySingle') { status.textContent = `연결한 격자 구간 ${gridSegments(rotateState.userEdges[0]).size} / ${gridSegments(prob.targetEdgeSet).size}개`; wrapper.innerHTML = renderRotatePolySingleBoard(prob); }
-            else if (prob.mode === 'polyChain') { status.textContent = '① 90° · ② 180° · ③ 270° 세 격자판을 모두 완성하세요'; wrapper.innerHTML = renderRotatePolyChainBoard(prob); }
+            else if (prob.mode === 'polyChain') { status.textContent = '세 판 모두 처음 모양에서 출발해요. ●은 그대로 두세요.'; wrapper.innerHTML = renderRotatePolyChainBoard(prob); }
             else { status.textContent = `연결한 격자 구간 ${gridSegments(rotateState.userEdges[0]).size} / ${gridSegments(prob.targetEdgeSet).size}개`; wrapper.innerHTML = renderRotatePolyCenterBoard(prob); }
         }
 
@@ -258,10 +257,10 @@ function getRotateArrowSvg(dir, deg) {
             document.getElementById('level-rule-badge').textContent = lvl.ruleBadge;
             const btnCheck = document.getElementById('btn-topic-check'); btnCheck.classList.remove('hidden'); btnCheck.classList.add('inline-flex');
             const instr = document.getElementById('tray-instruction'), tray = document.getElementById('pieces-tray');
-            if (prob.mode === 'cells') { instr.textContent = '색칠 칸 돌리기'; tray.innerHTML = `<span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#FCD9BD] text-xs font-bold text-[#7C2D12]">회전 규칙: <strong class="text-[#EA580C]">${prob.dir === 'cw' ? '시계방향 ↻' : '반시계방향 ↺'} ${prob.deg}°</strong></span>`; }
-            else if (prob.mode === 'polySingle') { instr.textContent = '다각형 선분 돌리기'; tray.innerHTML = `<span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#FCD9BD] text-xs font-bold text-[#7C2D12]">회전 규칙: <strong class="text-[#EA580C]">${prob.dir === 'cw' ? '시계방향 ↻' : '반시계방향 ↺'} ${prob.deg}°</strong></span>`; }
-            else if (prob.mode === 'polyChain') { instr.textContent = '연속 3단계 회전'; tray.innerHTML = `<span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#FCD9BD] text-xs font-bold text-[#7C2D12]">① 시계 90° → ② 시계 180° → ③ 시계 270°</span>`; }
-            else { instr.textContent = '중심점(●) 기준 회전'; tray.innerHTML = `<span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#FCD9BD] text-xs font-bold text-[#7C2D12]">가운데 점(●) 기준 <strong class="text-[#EA580C]">${prob.dir === 'cw' ? '시계방향 ↻' : '반시계방향 ↺'} ${prob.deg}°</strong></span>`; }
+            if (prob.mode === 'cells') { instr.textContent = '색칠 칸 돌리기'; tray.innerHTML = `<span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#FCD9BD] text-xs font-bold text-[#7C2D12]">● 중심으로 <strong class="text-[#EA580C]">${prob.dir === 'cw' ? '시계방향 ↻' : '반시계방향 ↺'} ${prob.deg}°</strong></span>`; }
+            else if (prob.mode === 'polySingle') { instr.textContent = '다각형 선분 돌리기'; tray.innerHTML = `<span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#FCD9BD] text-xs font-bold text-[#7C2D12]">● 중심으로 <strong class="text-[#EA580C]">${prob.dir === 'cw' ? '시계방향 ↻' : '반시계방향 ↺'} ${prob.deg}°</strong></span>`; }
+            else if (prob.mode === 'polyChain') { instr.textContent = '처음 모양 기준'; tray.innerHTML = `<span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#FCD9BD] text-xs font-bold text-[#7C2D12]">↻ 시계 방향 · ① 90°　② 180°　③ 270°</span>`; }
+            else { instr.textContent = '중심점(●) 기준 회전'; tray.innerHTML = `<span class="px-2.5 py-0.5 rounded-lg bg-white border border-[#FCD9BD] text-xs font-bold text-[#7C2D12]">● 중심으로 <strong class="text-[#EA580C]">${prob.dir === 'cw' ? '시계방향 ↻' : '반시계방향 ↺'} ${prob.deg}°</strong></span>`; }
             renderPuzzleBoard();
         }
 

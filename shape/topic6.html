@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
     <link rel="stylesheet" href="./common.css" />
     <script defer src="../tablet-board.js"></script>
-<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script></head>
+<link rel="stylesheet" href="../study.css"><script src="./guides.js"></script><script src="../study.js"></script><script src="../journal.js"></script><script src="../awards/main.js"></script><style>.hidden{display:none!important}</style></head>
 <body>
     <script src="./catalog.js"></script>
     <script src="./common.js"></script>
@@ -137,6 +137,7 @@ function computeMirrorSolution(prob) {
             if (mirrorState.paintMode === 'add' && !mirrorState.userCells.has(key)) { mirrorState.userCells.add(key); renderPuzzleBoard(); checkMirrorAutoWin(); }
             else if (mirrorState.paintMode === 'remove' && mirrorState.userCells.has(key)) { mirrorState.userCells.delete(key); renderPuzzleBoard(); }
         }
+        window.addEventListener('pointercancel',()=>{mirrorState.isPainting=false;});
         window.addEventListener('pointerup', () => { if (mirrorState.isPainting) mirrorState.isPainting = false; });
 
         function checkMirrorAutoWin() {
@@ -163,8 +164,8 @@ function computeMirrorSolution(prob) {
             mirrorState.userCells.forEach(k => { if (!ansSet.has(k)) extra++; });
             ansSet.forEach(k => { if (!mirrorState.userCells.has(k)) missing++; });
             if (extra === 0 && missing === 0) checkMirrorAutoWin();
-            else if (extra > 0) showToast(`⚠️ 대칭이 아닌 칸이 ${extra}칸 칠해져 있어요! 다시 눌러 지워보세요.`);
-            else showToast(`아직 ${missing}칸이 더 필요해요! 접는 선을 따라 다시 확인해 보세요.`);
+            else if (extra > 0) showWrongAnswer(`⚠️ 대칭이 아닌 칸이 ${extra}칸 칠해져 있어요! 다시 눌러 지워보세요.`);
+            else showWrongAnswer(`아직 ${missing}칸이 더 필요해요! 접는 선을 따라 다시 확인해 보세요.`);
         }
         function resetCurrentBoard() { recordTelemetryEvent('reset'); initMirror(mirrorProblem()); renderAllGameUI(); }
         function showHint() {
@@ -192,7 +193,7 @@ function computeMirrorSolution(prob) {
             else if(kind==='steps')status.textContent='접기 '+(m.phase+1)+'/3 · 색칠 '+m.userCells.size+' / '+goal.size+'칸';
             else if(kind==='big' && m.focus)status.textContent='위에서 '+(m.focus[1]+1)+'행 · 왼쪽에서 '+(m.focus[0]+1)+'열 · '+m.userCells.size+'/'+goal.size+'칸';
             const refCols = prob.cols, refRows = prob.rows;
-            const cellSz = m.zoomed ? 44 : Math.max(20, Math.min(44, Math.floor(Math.min(Math.min(window.innerWidth - 64, 780) / refCols, (window.innerHeight < 760 ? 320 : 410) / refRows))));
+            const cellSz = m.zoomed ? 50 : Math.max(20, Math.min(44, Math.floor(Math.min(Math.min(window.innerWidth - 64, 780) / refCols, (window.innerHeight < 760 ? 320 : 410) / refRows))));
             const gridW = prob.cols * cellSz, gridH = prob.rows * cellSz, pad = 28;
             const givenSet = new Set(prob.given.map(([x, y]) => `${x},${y}`));
             const exampleSet = prob.isExample ? new Set(prob.targetAnswer.map(([x, y]) => `${x},${y}`)) : new Set();
@@ -213,6 +214,10 @@ function computeMirrorSolution(prob) {
                 if(kind==='big'&&m.focus&&(m.focus[0]===x||m.focus[1]===y))bgStyle+='box-shadow:inset 0 0 0 2px #0d9488;';
                 cellsHtml += `<div onpointerdown="onMirrorCellPointerDown(event, ${x}, ${y})" onpointerenter="onMirrorCellPointerEnter(${x}, ${y})" data-coord="${key}" class="target-slot absolute flex items-center justify-center transition-colors duration-75 ${cursorCls}" style="left:${pad + x * cellSz}px; top:${pad + y * cellSz}px; width:${cellSz}px; height:${cellSz}px; border:1px solid #CBD5E1; ${bgStyle}">${innerMark}</div>`;
             }
+            if(kind==='big'){
+                for(let x=0;x<refCols;x++) cellsHtml+=`<b style="position:absolute;text-align:center;top:2px;left:${pad+x*cellSz}px;width:${cellSz}px;font-size:14px;color:#305c55">${x+1}</b>`;
+                for(let y=0;y<refRows;y++) cellsHtml+=`<b style="position:absolute;text-align:center;left:0;top:${pad+y*cellSz}px;line-height:${cellSz}px;width:26px;font-size:14px;color:#305c55">${y+1}</b>`;
+            }
             let svgLines = '';
             prob.folds.forEach((f,i) => { if(m.axisPending || (kind==="steps" && i!==m.phase))return;
                 if (f.type === 'v') { const lx = pad + f.pos * cellSz; svgLines += `<line x1="${lx}" y1="${pad - 6}" x2="${lx}" y2="${pad + gridH + 6}" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/><text x="${lx}" y="${pad - 12}" text-anchor="middle" fill="#1E293B" font-size="15" font-weight="bold">${f.label}</text>`; }
@@ -223,10 +228,15 @@ function computeMirrorSolution(prob) {
             const old=document.getElementById('mirrorScroll'),sx=old?.scrollLeft||0,sy=old?.scrollTop||0;
             wrapper.innerHTML = `<div id="main-puzzle-board"  class="relative bg-white border border-[#CBD5E1] rounded-2xl shadow-inner touch-none" style="width:${gridW + pad * 2}px; height:${gridH + pad * 2}px;">${cellsHtml}<svg class="absolute inset-0 pointer-events-none z-20" width="${gridW + pad * 2}" height="${gridH + pad * 2}">${svgLines}</svg></div>`;
             if(m.zoomed){
+                status.textContent='밀어서 이동 · 눌러서 색칠 · '+m.userCells.size+' / '+goal.size+'칸';
                 const board=wrapper.firstElementChild,sc=document.createElement('div');
-                sc.id='mirrorScroll';sc.style.cssText='overflow:auto;max-width:min(64vw,640px);max-height:48vh;scrollbar-width:auto;';
+                sc.id='mirrorScroll';sc.style.cssText='overflow:auto;max-width:min(64vw,640px);max-height:min(43vh,420px);overscroll-behavior:contain;touch-action:pan-x pan-y;scrollbar-width:auto;';
                 board.style.touchAction='pan-x pan-y';board.classList.remove('touch-none');
                 sc.appendChild(board);wrapper.appendChild(sc);sc.scrollLeft=sx;sc.scrollTop=sy;
+                if (!old && m.focus) {
+                    sc.scrollLeft=pad+(m.focus[0]+.5)*cellSz-sc.clientWidth/2;
+                    sc.scrollTop=pad+(m.focus[1]+.5)*cellSz-sc.clientHeight/2;
+                }
                 board.querySelectorAll('[data-coord]').forEach(el=>{
                     el.removeAttribute('onpointerdown');el.removeAttribute('onpointerenter');
                     el.onclick=ev=>{onMirrorCellPointerDown(ev,...el.dataset.coord.split(',').map(Number));m.isPainting=false;};
