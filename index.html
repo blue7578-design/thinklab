@@ -1005,11 +1005,7 @@ document.querySelectorAll('.hubmain [role="button"]').forEach(el=>el.addEventLis
         }
 
         function getTodayStr() {
-            const d = new Date();
-            const yyyy = d.getFullYear();
-            const mm = String(d.getMonth() + 1).padStart(2, '0');
-            const dd = String(d.getDate()).padStart(2, '0');
-            return `${yyyy}-${mm}-${dd}`;
+            return Journal.day();
         }
 
         function showToast(msg) {
@@ -1237,7 +1233,7 @@ async function fetchLessons(date){
  const url=getHubGasUrl(),seq=++serverSeq;
  if(!isServer(url)||!/^20\d\d-\d\d-\d\d$/.test(date))throw Error('서버 주소와 날짜를 확인하세요.');
  try{
-  const r=await fetch(url+'?date='+date+'&t='+Date.now()),d=await r.json();
+  const r=await fetch(url+'?date='+date+'&t='+Date.now(),{signal:AbortSignal.timeout(30000)}),d=await r.json();
   if(!d.ok||d.app!=='thinklab-1'||!Array.isArray(d.lessons))throw Error();
   if(url!==getHubGasUrl()||seq!==serverSeq)return;
   const list=d.lessons.map(({series,topicId,levels,id,items})=>{
@@ -1248,7 +1244,8 @@ async function fetchLessons(date){
   });
   saveDeployedLessons([...loadDeployedLessons().filter(l=>l.date!==date),...list]);
   renderDeployedLessonsList();updateHeroBannerBadge();
-  if(currentModalDate===date)renderTodayLessonsList()
+  if(currentModalDate===date)renderTodayLessonsList();
+  return list;
  }catch{throw Error('수업 목록을 받지 못했습니다. 통합 웹 앱 주소와 배포 권한을 확인하세요.')}
 }
 
@@ -1525,21 +1522,40 @@ async function fetchLessons(date){
             }
         }
 
+        // Public student endpoint from the classroom invitation. No teacher credentials.
+        const studentEndpoint = 'https://script.google.com/macros/s/AKfycbzPDKKkFfLyx_WgcAu6HpCYU536XbaV_6Pz_xp3HnPdovhMs3k7L71Jn1N7Ho3kMWJqMg/exec';
+        let todayState='', todayRequest=0, directEntry=false;
         async function openTodayLearningModal(forceDate) {
-            currentModalDate = forceDate || currentModalDate || getTodayStr();
-            document.getElementById('today-modal-date-badge').textContent = `📅 ${currentModalDate} 오늘의 학습`;
-            const inp = document.getElementById('student-num-input');
-            inp.value = localStorage.getItem(ACTIVE_STUDENT_KEY) || '';
-            document.getElementById('today-lesson-modal').classList.remove('hidden');
-            renderTodayLessonsList();
-
-            // 구글 시트에 배포된 최신 수업이 있으면 동기화
-            if (getHubGasUrl()) {
-                await refreshTodayLessonsFromCloud(true);
+            directEntry = !forceDate;
+            currentModalDate = forceDate || getTodayStr();
+            el2('today-modal-date-badge').textContent = '📅 '+currentModalDate+' 오늘의 학습';
+            const inp = el2('student-num-input');
+            const saved = inp.value = localStorage.getItem(ACTIVE_STUDENT_KEY) || '';
+            el2('today-lesson-modal').classList.remove('hidden');
+            if (!getHubGasUrl() && !loadDeployedLessons().some(x=>x.date===currentModalDate)) {
+                onHubGasUrlInput(studentEndpoint);
             }
+            if (!getHubGasUrl()) {
+                todayState='';
+                renderTodayLessonsList();
+                return;
+            }
+            await refreshTodayLessonsFromCloud(true, directEntry ? saved : '');
+        }
+
+        function enterSingleLesson(sid) {
+            if (!directEntry || todayState || !/^\d{4}$/.test(sid) ||
+                el2('student-num-input').value!==sid || Journal.sid()!==sid ||
+                el2('today-lesson-modal').classList.contains('hidden')) return false;
+            const list=Classroom.list(currentModalDate);
+            if(list.length!==1 || !Classroom.left(list[0],sid).length)return false;
+            directEntry=false;
+            launchLesson(list[0].id);
+            return true;
         }
 
         function closeTodayLearningModal() {
+            ++todayRequest; directEntry=false;
             document.getElementById('today-lesson-modal').classList.add('hidden');
         }
 
@@ -1557,22 +1573,42 @@ async function fetchLessons(date){
             Journal.login(val);Book.prepare();
             updateHeroBannerBadge();
             renderTodayLessonsList();
-            if(getHubGasUrl()){if(!Classroom.list(currentModalDate).length)await refreshTodayLessonsFromCloud(true);if(!Classroom.list(currentModalDate).length)return showToast('수업 목록을 확인한 뒤 다시 눌러 주세요.');
+            if(todayState) return refreshTodayLessonsFromCloud(true,val);
+            if(enterSingleLesson(val) || !Classroom.list(currentModalDate).length)return;
+            if(getHubGasUrl()){
                 showToast('입장 기록 전송 중…');
                 try{await Classroom.join(val,currentModalDate)}catch(e){if(Journal.sid()===val&&!el2('today-lesson-modal').classList.contains('hidden'))showToast(e.message);return}
             }
             showToast(`🎒 ${val}번 학생으로 확인되었습니다. 아래 수업을 선택하세요!`);
         }
 
-        async function refreshTodayLessonsFromCloud(silent=false){
-            if(!getHubGasUrl())return showToast('교사가 배포한 QR로 접속해 주세요.');
-            try{await fetchLessons(currentModalDate);if(!silent)showToast('수업 목록을 새로고침했습니다.')}
-            catch(e){showToast(e.message)}
+        async function refreshTodayLessonsFromCloud(silent=false,sid=''){
+            if(!getHubGasUrl())return renderTodayLessonsList();
+            const request=++todayRequest;
+            todayState='선생님이 배포한 수업을 확인하고 있어요…';
+            renderTodayLessonsList();
+            try{
+                const lessons=await fetchLessons(currentModalDate);
+                if(request!==todayRequest)return;
+                if(!lessons)throw Error();
+                todayState='';
+                renderTodayLessonsList();
+                if(!enterSingleLesson(sid) && !silent)showToast('수업 목록을 새로고침했습니다.');
+            }catch(e){
+                if(request!==todayRequest)return;
+                todayState='수업 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 ‘수업 새로고침’을 눌러 주세요.';
+                renderTodayLessonsList();
+            }
         }
         function renderTodayLessonsList() {
             const list = loadDeployedLessons().filter(l => l.date === currentModalDate);
             const container = document.getElementById('today-lessons-list');
-
+            if(todayState){
+                container.setAttribute('role','status');
+                container.textContent=todayState;
+                return;
+            }
+            container.removeAttribute('role');
             if (list.length === 0) {
                 container.innerHTML = `
                     <div class="p-4 rounded-2xl bg-[#FAF4E8] border border-[#EADBC8] text-center text-xs text-[#6E5D4F]">
@@ -1601,6 +1637,7 @@ async function fetchLessons(date){
         }
 
         async function launchLesson(lessonId) {
+            const request=todayRequest;
             const sid = document.getElementById('student-num-input').value.trim();
             if (!/^\d{4}$/.test(sid)) {
                 showToast('⚠️ 먼저 학년·반·번호 4자리 숫자를 입력해 주세요! (예: 3205)');
@@ -1611,7 +1648,7 @@ async function fetchLessons(date){
             let limit;
             try{await Promise.race([Book.prepare(),new Promise(resolve=>{limit=setTimeout(resolve,1200)})])}
             finally{clearTimeout(limit)}
-            if(Journal.sid()!==sid)return;
+            if(request!==todayRequest || Journal.sid()!==sid)return;
 
             const lesson = loadDeployedLessons().find(l => l.id === lessonId);
             if (!lesson) return;
